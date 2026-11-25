@@ -23,7 +23,7 @@ import subprocess
 import tempfile
 
 try:
-    from PIL import Image, ImageDraw, ImageFont
+    from PIL import Image, ImageDraw, ImageFilter, ImageFont
     HAS_PIL = True
 except Exception:
     HAS_PIL = False
@@ -70,6 +70,53 @@ def detect_jp_font(explicit: str = "") -> str:
     raise RuntimeError(
         "日本語フォントが見つかりません。preflight_muse.sh を実行するか plan.json の font_path を指定してください。"
     )
+
+
+MINCHO_CANDIDATES = [
+    ("/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc", 0),
+    ("/usr/share/fonts/noto-cjk/NotoSerifCJK-Bold.ttc", 0),
+    ("/usr/share/fonts/truetype/noto/NotoSerifCJK-Bold.ttc", 0),
+    ("/usr/share/fonts/opentype/noto/NotoSerifJP-Bold.otf", 0),
+    ("/Library/Fonts/NotoSerifJP-Bold.otf", 0),
+    ("/System/Library/Fonts/ヒラギノ明朝 ProN.ttc", 2),  # index 2 = W6
+]
+
+
+def detect_mincho_font() -> tuple[str, int] | None:
+    for p, idx in MINCHO_CANDIDATES:
+        if os.path.isfile(p):
+            return (p, idx)
+    if shutil.which("fc-list"):
+        res = subprocess.run(["fc-list", ":lang=ja", "file", "family"], text=True, capture_output=True)
+        for line in res.stdout.splitlines():
+            path, _, fam = line.partition(":")
+            if re.search(r"Serif|Mincho|明朝", fam, re.I) and os.path.isfile(path.strip()):
+                return (path.strip(), 0)
+    return None
+
+
+def resolve_font(specs: list[dict], base: tuple[str, int], warnings: list[str], label: str,
+                 default_family: str = "") -> tuple[str, int]:
+    """フォント指定を「細かい指定→全体指定→実行環境の自動検出」の順に解決する。
+    実在しないパスや明朝の未導入で止めず、置き換えて warnings に残す（他の実行環境でも書き出しを止めない）。"""
+    family = ""
+    for sp in specs:
+        fp = str(sp.get("font_path") or "")
+        if fp:
+            if os.path.isfile(fp):
+                return (fp, int(sp.get("font_index", 0)))
+            warnings.append(f"{label}: font_path が見つからないため自動検出のフォントで描きました: {fp}")
+        if sp.get("font_family"):
+            family = str(sp["font_family"]).strip().lower()
+            break  # 細かい階層の font_family は、粗い階層の font_path より優先
+    family = family or default_family
+    if family == "mincho":
+        found = detect_mincho_font()
+        if found:
+            return found
+        warnings.append(f"{label}: 明朝フォントが見つからないためゴシックで描きました（Noto Serif CJK を入れると明朝になります）")
+    idx = next((int(sp["font_index"]) for sp in specs if "font_index" in sp and not sp.get("font_path")), base[1])
+    return (base[0], idx if base[0] else 0)
 
 
 def ffprobe_duration(path: str) -> float:
@@ -244,6 +291,60 @@ def parse_color_runs(line: str, default_rgb: tuple[int, int, int]) -> list[tuple
     return runs or [(line, default_rgb)]
 
 
+def _draw_telop_line(
+    canvas: Image.Image,
+    raw_ln: str,
+    plain_ln: str,
+    x: int,
+    y: int,
+    font,
+    fill_rgb: tuple[int, int, int],
+    stroke_w: int,
+    has_tags: bool,
+    telop_style: str = "gothic_stroke",
+) -> None:
+    if telop_style == "price_gold" or telop_style.startswith("grad_"):
+        # グラデ文字（価格の金・成分見出しの色分け用）。行内の色タグは無視して1色系で描く
+        key = "gold" if telop_style == "price_gold" else telop_style[5:]
+        colors = PALETTE_COLORS.get(key, PALETTE_COLORS["gold"])
+        _draw_gradient_text(canvas, (x, y), plain_ln, font, colors, max(6, stroke_w))
+        return
+    if telop_style == "mincho_shadow":
+        # 柔らかい多層ドロップシャドウ＋繊細な暗め縁取り（SAKIYOMI系モダン明朝スタイル）
+        shadow_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        sdraw = ImageDraw.Draw(shadow_layer)
+        sdraw.text((x + 4, y + 6), plain_ln, font=font, fill=(0, 0, 0, 210), stroke_width=3, stroke_fill=(0, 0, 0, 190))
+        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=9))
+        canvas.alpha_composite(shadow_layer)
+
+        draw = ImageDraw.Draw(canvas)
+        thin_sw = max(2, int(round(stroke_w * 0.28)))
+        if not has_tags:
+            draw.text((x, y), plain_ln, font=font, fill=(*fill_rgb, 255), stroke_width=thin_sw, stroke_fill=(16, 18, 22, 235))
+        else:
+            runs = parse_color_runs(raw_ln, fill_rgb)
+            prefix = ""
+            for seg, seg_rgb in runs:
+                pref_w = int(draw.textlength(prefix, font=font)) if prefix else 0
+                sx = x + pref_w
+                draw.text((sx, y), seg, font=font, fill=(*seg_rgb, 255), stroke_width=thin_sw, stroke_fill=(16, 18, 22, 235))
+                prefix += seg
+    else:
+        draw = ImageDraw.Draw(canvas)
+        if not has_tags:
+            draw.text((x + 3, y + 3), plain_ln, font=font, fill=(0, 0, 0, 190), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 190))
+            draw.text((x, y), plain_ln, font=font, fill=(*fill_rgb, 255), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
+        else:
+            runs = parse_color_runs(raw_ln, fill_rgb)
+            prefix = ""
+            for seg, seg_rgb in runs:
+                pref_w = int(draw.textlength(prefix, font=font)) if prefix else 0
+                sx = x + pref_w
+                draw.text((sx + 3, y + 3), seg, font=font, fill=(0, 0, 0, 190), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 190))
+                draw.text((sx, y), seg, font=font, fill=(*seg_rgb, 255), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
+                prefix += seg
+
+
 def render_telop_png(
     text: str,
     font_path: str,
@@ -252,33 +353,54 @@ def render_telop_png(
     font_size: int = 60,
     fill_rgb: tuple[int, int, int] = (255, 255, 255),
     max_width: int = 720,
+    font_index: int = 0,
+    telop_style: str = "gothic_stroke",
+    telop_angle: float = 0.0,
+    line_scales: list[float] | None = None,
+    split_lines_prefix: str | None = None,
 ) -> dict:
-    """1080x1920 透明PNGにテロップを描画し、実測幅(px)・改行品質・安全領域収まりを返す（{{yellow:...}}等のインライン色強調対応）"""
+    """1080x1920 透明PNGにテロップを描画し、実測幅(px)・改行品質・安全領域収まりを返す。
+    {{yellow:...}}等のインライン色強調、明朝ソフトシャドウ、斜め角度、行別サイズ強弱、行別時間差レイヤー出力に対応。"""
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    font = ImageFont.truetype(font_path, font_size)
-    stroke_w = max(6, int(round(font_size * 0.125)))
-    line_gap = 14
+    base_font = ImageFont.truetype(font_path, font_size, index=font_index)
+    base_stroke_w = max(6, int(round(font_size * 0.125)))
+    line_gap = 18 if telop_style == "mincho_shadow" else 14
 
-    # インライン色タグがある場合は明示的な \n 改行を保ちつつ描画、ない場合は通常wrap
     has_tags = bool(INLINE_TAG_RE.search(text or ""))
-    if has_tags:
+    if telop_style == "price" and not line_scales and len([ln for ln in (text or "").splitlines() if ln.strip()]) >= 2:
+        line_scales = [0.62] * (len([ln for ln in text.splitlines() if ln.strip()]) - 1) + [1.9]
+    if has_tags or line_scales or abs(telop_angle) > 0.1:
         raw_lines = [ln.strip() for ln in text.strip().splitlines() if ln.strip()]
         wrapped_raw = raw_lines
         wrapped = [strip_color_tags(ln) for ln in raw_lines]
     else:
-        wrapped = wrap_japanese_telop(text, draw, font, stroke_w, max_width)
+        wrapped = wrap_japanese_telop(text, draw, base_font, base_stroke_w, max_width)
         wrapped_raw = wrapped
+
+    # 画面幅安全マージン（大きい斜め強調時は左右各80px以上残る920pxまで許容し自動縮小）
+    safe_max_w = 900 if (telop_style == "mincho_shadow" or line_scales or abs(telop_angle) > 0.1) else max_width
 
     line_metrics = []
     max_measured_w = 0
     total_h = 0
     for idx_l, (raw_ln, plain_ln) in enumerate(zip(wrapped_raw, wrapped)):
-        bbox = draw.textbbox((0, 0), plain_ln, font=font, stroke_width=stroke_w)
+        sc = float(line_scales[idx_l]) if (line_scales and idx_l < len(line_scales)) else 1.0
+        l_size = max(32, int(round(font_size * sc)))
+        l_font = ImageFont.truetype(font_path, l_size, index=font_index)
+        l_sw = max(5, int(round(l_size * 0.125)))
+        bbox = draw.textbbox((0, 0), plain_ln, font=l_font, stroke_width=l_sw)
         tw = bbox[2] - bbox[0]
+        # はみ出し防止の自動フィット
+        if tw > safe_max_w and tw > 0:
+            l_size = max(30, int(l_size * (safe_max_w / tw)))
+            l_font = ImageFont.truetype(font_path, l_size, index=font_index)
+            l_sw = max(5, int(round(l_size * 0.125)))
+            bbox = draw.textbbox((0, 0), plain_ln, font=l_font, stroke_width=l_sw)
+            tw = bbox[2] - bbox[0]
         th = bbox[3] - bbox[1]
         max_measured_w = max(max_measured_w, tw)
-        line_metrics.append((raw_ln, plain_ln, tw, th))
+        line_metrics.append((raw_ln, plain_ln, tw, th, l_font, l_sw))
         total_h += th + (line_gap if idx_l > 0 else 0)
 
     if pos_y is None or (isinstance(pos_y, str) and pos_y.strip().lower() == "center"):
@@ -286,23 +408,31 @@ def render_telop_png(
     else:
         y_start = int(pos_y)
 
+    pivot_y = y_start + total_h / 2.0
+    line_pngs: list[str] = []
+
+    def _line_style(i: int) -> str:
+        # price: 最終行だけ金グラデの大きい価格、それ以外は白＋黒縁の「○○円から」等
+        if telop_style == "price":
+            return "price_gold" if i == len(line_metrics) - 1 else "gothic_stroke"
+        return telop_style
+
     y = y_start
-    for raw_ln, plain_ln, tw, th in line_metrics:
+    for idx_l, (raw_ln, plain_ln, tw, th, l_font, l_sw) in enumerate(line_metrics):
         x = int((1080 - tw) / 2)
-        if not has_tags:
-            draw.text((x + 3, y + 3), plain_ln, font=font, fill=(0, 0, 0, 190), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 190))
-            draw.text((x, y), plain_ln, font=font, fill=(*fill_rgb, 255), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
-        else:
-            runs = parse_color_runs(raw_ln, fill_rgb)
-            # Measure exact kerning positions using prefix widths
-            prefix = ""
-            for seg, seg_rgb in runs:
-                pref_w = int(draw.textlength(prefix, font=font)) if prefix else 0
-                sx = x + pref_w
-                draw.text((sx + 3, y + 3), seg, font=font, fill=(0, 0, 0, 190), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 190))
-                draw.text((sx, y), seg, font=font, fill=(*seg_rgb, 255), stroke_width=stroke_w, stroke_fill=(0, 0, 0, 255))
-                prefix += seg
+        _draw_telop_line(img, raw_ln, plain_ln, x, y, l_font, fill_rgb, l_sw, has_tags, telop_style=_line_style(idx_l))
+        if split_lines_prefix:
+            l_img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+            _draw_telop_line(l_img, raw_ln, plain_ln, x, y, l_font, fill_rgb, l_sw, has_tags, telop_style=_line_style(idx_l))
+            if abs(telop_angle) > 0.1:
+                l_img = l_img.rotate(-telop_angle, resample=Image.Resampling.BICUBIC, center=(540, pivot_y))
+            lp = f"{split_lines_prefix}_l{idx_l}.png"
+            l_img.save(lp, "PNG")
+            line_pngs.append(lp)
         y += th + line_gap
+
+    if abs(telop_angle) > 0.1:
+        img = img.rotate(-telop_angle, resample=Image.Resampling.BICUBIC, center=(540, pivot_y))
 
     y_end = y - line_gap if line_metrics else y_start
     img.save(out_png, "PNG")
@@ -324,10 +454,348 @@ def render_telop_png(
         "max_width_px": max_measured_w,
         "y_start": y_start,
         "y_end": y_end,
-        "within_x180_900": max_measured_w <= max_width,
+        "within_x180_900": max_measured_w <= safe_max_w,
         "above_y1500": y_end <= 1500,
         "break_issues": break_issues,
+        "line_pngs": line_pngs,
     }
+
+
+# ---------------------------------------------------------------------------
+# 演出パレット（Pillowで出入りのフレーム列を作り、ffmpegで重ねる）
+# 参考動画を丸写しせず、ビートの役割ごとに選んで使うための部品群。
+# ---------------------------------------------------------------------------
+
+ANIM_FPS = 30
+PALETTE_TELOP_ANIMS = {"pop", "streak", "wipe", "glint", "rise", "blur_in"}
+PALETTE_COLORS = {
+    "pink": ((255, 196, 222), (255, 92, 150), (150, 20, 70)),
+    "cyan": ((214, 250, 255), (60, 196, 236), (10, 80, 120)),
+    "orange": ((255, 236, 170), (255, 140, 40), (120, 50, 10)),
+    "gold": ((255, 248, 196), (246, 180, 40), (92, 52, 12)),
+    "yellow": ((255, 255, 214), (255, 222, 60), (100, 70, 0)),
+    "red": ((255, 214, 196), (236, 52, 40), (110, 10, 10)),
+    "white": ((255, 255, 255), (226, 230, 236), (20, 22, 26)),
+}
+
+try:
+    import numpy as _np
+    HAS_NP = True
+except Exception:
+    HAS_NP = False
+
+
+def _ease_out(p: float) -> float:
+    p = max(0.0, min(1.0, p))
+    return 1 - (1 - p) ** 3
+
+
+def _load_font(path: str, size: int, index: int = 0):
+    try:
+        return ImageFont.truetype(path, size, index=index)
+    except Exception:
+        return ImageFont.truetype(path, size)
+
+
+def _draw_gradient_text(
+    canvas: Image.Image,
+    xy: tuple[int, int],
+    text: str,
+    font,
+    colors: tuple[tuple[int, int, int], tuple[int, int, int], tuple[int, int, int]],
+    stroke_w: int,
+    inner_stroke_rgb: tuple[int, int, int] | None = (255, 255, 255),
+    glow: bool = True,
+) -> None:
+    """上明るめ→下濃いめのグラデ文字＋白の内縁＋濃色の外縁＋柔らかいグロー（見出し・価格用）"""
+    top_rgb, base_rgb, outline_rgb = colors
+    x, y = xy
+    if glow:
+        g = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        ImageDraw.Draw(g).text((x, y), text, font=font, fill=(*base_rgb, 200), stroke_width=stroke_w + 8, stroke_fill=(*base_rgb, 170))
+        canvas.alpha_composite(g.filter(ImageFilter.GaussianBlur(radius=max(6, stroke_w))))
+    d = ImageDraw.Draw(canvas)
+    d.text((x + 2, y + 4), text, font=font, fill=(*outline_rgb, 255), stroke_width=stroke_w, stroke_fill=(*outline_rgb, 255))
+    if inner_stroke_rgb:
+        d.text((x, y), text, font=font, fill=(*inner_stroke_rgb, 255), stroke_width=max(2, stroke_w // 2), stroke_fill=(*inner_stroke_rgb, 255))
+    mask = Image.new("L", canvas.size, 0)
+    ImageDraw.Draw(mask).text((x, y), text, font=font, fill=255)
+    bbox = mask.getbbox()
+    if not bbox:
+        return
+    h = max(1, bbox[3] - bbox[1])
+    grad = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+    gd = ImageDraw.Draw(grad)
+    for yy in range(bbox[1], bbox[3] + 1):
+        p = (yy - bbox[1]) / h
+        p2 = min(1.0, p * 1.6)
+        col = tuple(int(top_rgb[k] * (1 - p2) + base_rgb[k] * p2) for k in range(3))
+        gd.line([(bbox[0], yy), (bbox[2], yy)], fill=(*col, 255))
+    canvas.paste(grad, (0, 0), mask)
+
+
+def _text_width(font, text: str, stroke_w: int) -> int:
+    d = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+    b = d.textbbox((0, 0), text, font=font, stroke_width=stroke_w)
+    return b[2] - b[0]
+
+
+def _fit_font(font_path: str, text: str, size: int, max_w: int, stroke_ratio: float, index: int = 0):
+    f = _load_font(font_path, size, index)
+    sw = max(3, int(round(size * stroke_ratio)))
+    w = _text_width(f, text, sw)
+    if w > max_w and w > 0:
+        size = max(28, int(size * max_w / w))
+        f = _load_font(font_path, size, index)
+        sw = max(3, int(round(size * stroke_ratio)))
+    return f, sw, size
+
+
+def render_headline_png(hl: dict, font_path: str, out_png: str, font_index: int = 0) -> dict:
+    """画面上部に出し続ける見出しブロック（キャッチ＋補足＋小補足）を描く。
+    hl = {"text": "ナイアシンアミド配合", "color": "cyan", "sub": "高保湿！ベタつかない", "sub2": "...", "y": 150}"""
+    img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    y = int(hl.get("y", 150))
+    colors = PALETTE_COLORS.get(str(hl.get("color", "orange")), PALETTE_COLORS["orange"])
+    lines_out = []
+    text = strip_color_tags(str(hl.get("text") or "")).strip()
+    if text:
+        f, sw, sz = _fit_font(font_path, text, int(hl.get("size", 112)), 980, 0.11, font_index)
+        tw = _text_width(f, text, sw)
+        _draw_gradient_text(img, (int((1080 - tw) / 2), y), text, f, colors, sw)
+        y += int(sz * 1.18) + 6
+        lines_out.append(text)
+    for key, size, ratio in (("sub", 60, 0.13), ("sub2", 44, 0.14)):
+        s = strip_color_tags(str(hl.get(key) or "")).strip()
+        if not s:
+            continue
+        f, sw, sz = _fit_font(font_path, s, int(hl.get(f"{key}_size", size)), 960, ratio, font_index)
+        tw = _text_width(f, s, sw)
+        x = int((1080 - tw) / 2)
+        sub_rgb = PALETTE_COLORS.get(str(hl.get(f"{key}_color", "")), None)
+        d = ImageDraw.Draw(img)
+        fill = sub_rgb[1] if sub_rgb else (255, 255, 255)
+        d.text((x + 2, y + 3), s, font=f, fill=(0, 0, 0, 170), stroke_width=sw, stroke_fill=(0, 0, 0, 170))
+        d.text((x, y), s, font=f, fill=(*fill, 255), stroke_width=sw, stroke_fill=(20, 20, 24, 255))
+        y += int(sz * 1.2) + 4
+        lines_out.append(s)
+    img.save(out_png, "PNG")
+    return {"lines": lines_out, "y_end": y, "overlaps_center_telop": y > 760}
+
+
+def render_caption_png(text: str, font_path: str, out_png: str, y: int = 1290, size: int = 38, font_index: int = 0) -> dict:
+    """画面下の小さなナレーション字幕（最大2行、TikTok下部UIより上）"""
+    img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    f = _load_font(font_path, size, font_index)
+    sw = max(3, int(round(size * 0.14)))
+    lines = wrap_japanese_telop(strip_color_tags(text), d, f, sw, 900)
+    yy = y
+    for ln in lines:
+        tw = _text_width(f, ln, sw)
+        d.text((int((1080 - tw) / 2), yy), ln, font=f, fill=(255, 255, 255, 255), stroke_width=sw, stroke_fill=(12, 12, 14, 255))
+        yy += int(size * 1.3)
+    img.save(out_png, "PNG")
+    issues = []
+    if len(lines) > 2:
+        issues.append(f"字幕が{len(lines)}行です（2行以内）")
+    if yy > 1420:
+        issues.append(f"字幕下端 y={yy} が下部UI（y≈1430〜）に掛かります")
+    return {"lines": lines, "y_end": yy, "issues": issues}
+
+
+def render_card_png(card: dict, out_png: str) -> dict:
+    """スクショや実績画像を角丸カード化して胸元に浮かせる（白縁・影・わずかな傾き・任意の丸囲み）"""
+    src = Image.open(card["image"]).convert("RGBA")
+    width = int(card.get("width", 860))
+    scale = width / src.width
+    h = int(src.height * scale)
+    max_h = int(card.get("max_height", 900))
+    if h > max_h:
+        crop_top = int(card.get("crop_top_ratio", 0.0) * src.height)
+        src = src.crop((0, crop_top, src.width, min(src.height, crop_top + int(max_h / scale))))
+        h = int(src.height * scale)
+    im = src.resize((width, h), Image.Resampling.LANCZOS)
+    radius = int(card.get("radius", 30))
+    border = int(card.get("border", 6))
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, im.width - 1, im.height - 1), radius=radius, fill=255)
+    framed = Image.new("RGBA", (im.width + border * 2, im.height + border * 2), (0, 0, 0, 0))
+    ImageDraw.Draw(framed).rounded_rectangle((0, 0, framed.width - 1, framed.height - 1), radius=radius + border, fill=(255, 255, 255, 235))
+    framed.paste(im, (border, border), mask)
+    ring = card.get("ring")
+    if ring:
+        rd = ImageDraw.Draw(framed)
+        ring_color = str(ring.get("color", "yellow"))
+        if ring_color not in {"yellow", "white", "gold"}:
+            ring_color = "yellow"  # 赤い囲み・矢印はOSで使わない。黄・白・金だけ許可
+        rc = PALETTE_COLORS[ring_color][1]
+        rx, ry = border + ring["x"] * im.width, border + ring["y"] * im.height
+        rw, rh = ring["w"] * im.width, ring["h"] * im.height
+        rd.ellipse((rx, ry, rx + rw, ry + rh), outline=(*rc, 255), width=int(ring.get("stroke", 9)))
+    tilt = float(card.get("tilt", 0.0))
+    if abs(tilt) > 0.05:
+        framed = framed.rotate(tilt, resample=Image.Resampling.BICUBIC, expand=True)
+    canvas = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    shadow = Image.new("RGBA", framed.size, (0, 0, 0, 0))
+    shadow.putalpha(framed.getchannel("A").point(lambda a: int(a * 0.55)))
+    cx = int((1080 - framed.width) / 2) + int(card.get("x_offset", 0))
+    cy = int(card.get("y", 640))
+    canvas.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(radius=18)), (cx + 6, cy + 18))
+    canvas.alpha_composite(framed, (cx, cy))
+    canvas.save(out_png, "PNG")
+    replaced = bool(ring) and str(ring.get("color", "yellow")) not in {"yellow", "white", "gold"}
+    return {"x": cx, "y": cy, "w": framed.width, "h": framed.height, "y_end": cy + framed.height, "ring_color_replaced": replaced}
+
+
+def _hmotion_blur(im: Image.Image, length: int) -> Image.Image:
+    """横方向の流し（残像）。numpyがあれば平均シフト、無ければ近似ぼかし"""
+    if length <= 1:
+        return im
+    if HAS_NP:
+        a = _np.asarray(im).astype(_np.float32)
+        a[..., :3] *= a[..., 3:4] / 255.0
+        acc = _np.zeros_like(a)
+        k = max(2, min(14, length // 6))
+        for i in range(k):
+            sh = int(round(-length / 2 + length * i / (k - 1)))
+            acc += _np.roll(a, sh, axis=1)
+        acc /= k
+        alpha = acc[..., 3:4]
+        rgb = _np.where(alpha > 0, acc[..., :3] * 255.0 / _np.maximum(alpha, 1e-3), 0)
+        out = _np.concatenate([_np.clip(rgb, 0, 255), _np.clip(alpha, 0, 255)], axis=-1).astype(_np.uint8)
+        return Image.fromarray(out, "RGBA")
+    return im.filter(ImageFilter.BoxBlur(max(1, length // 4)))
+
+
+def make_anim_frames(final_png: str, kind: str, out_prefix: str, reverse: bool = False) -> tuple[str, int, float]:
+    """最終状態の1080x1920 PNGから出入りのフレーム列を作る。戻り値: (パターン, 枚数, 秒数)
+    kind: pop / streak / wipe / glint / rise / blur_in"""
+    base = Image.open(final_png).convert("RGBA")
+    bbox = base.getbbox()
+    if not bbox:
+        return ("", 0, 0.0)
+    pad = 160
+    bx0, by0 = max(0, bbox[0] - pad), max(0, bbox[1] - pad)
+    bx1, by1 = min(1080, bbox[2] + pad), min(1920, bbox[3] + pad)
+    crop = base.crop((bx0, by0, bx1, by1))
+    cw, ch = crop.size
+    n = {"pop": 5, "streak": 4, "wipe": 11, "glint": 13, "rise": 6, "blur_in": 5}.get(kind, 5)
+    frames = []
+    for i in range(n):
+        p = (i + 1) / (n + 1)
+        e = _ease_out(p)
+        layer = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+        if kind == "pop":
+            s = 1.18 - 0.18 * e
+            im = crop.resize((max(2, int(cw * s)), max(2, int(ch * s))), Image.Resampling.BICUBIC)
+            layer.paste(im, ((cw - im.width) // 2, (ch - im.height) // 2), im)
+            layer.putalpha(layer.getchannel("A").point(lambda a, e=e: int(a * min(1.0, 0.35 + e))))
+        elif kind == "streak":
+            dx = int(-140 * (1 - e))
+            im = _hmotion_blur(crop, int(120 * (1 - e)))
+            layer.paste(im, (dx, 0), im)
+            layer.putalpha(layer.getchannel("A").point(lambda a, e=e: int(a * min(1.0, 0.5 + e))))
+        elif kind in {"wipe", "glint"}:
+            edge = int((bbox[0] - bx0) + (bbox[2] - bbox[0]) * e)
+            soft = 46
+            m = Image.new("L", (cw, ch), 0)
+            md = ImageDraw.Draw(m)
+            md.rectangle((0, 0, max(0, edge - soft), ch), fill=255)
+            for k in range(soft):
+                md.line([(edge - soft + k, 0), (edge - soft + k, ch)], fill=int(255 * (1 - k / soft)))
+            a = Image.composite(crop, layer, m)
+            layer = a
+            if kind == "glint":
+                band = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+                ImageDraw.Draw(band).rectangle((edge - 26, 0, edge + 6, ch), fill=(255, 255, 255, 210))
+                band = band.filter(ImageFilter.GaussianBlur(radius=10))
+                txt_a = crop.getchannel("A").point(lambda v: 255 if v > 40 else 0)
+                band.putalpha(Image.composite(band.getchannel("A"), Image.new("L", (cw, ch), 0), txt_a))
+                layer.alpha_composite(band)
+        elif kind == "rise":
+            dy = int(46 * (1 - e))
+            layer.paste(crop, (0, dy), crop)
+            layer.putalpha(layer.getchannel("A").point(lambda a, e=e: int(a * e)))
+        elif kind == "blur_in":
+            layer = crop.filter(ImageFilter.GaussianBlur(radius=14 * (1 - e)))
+            layer.putalpha(layer.getchannel("A").point(lambda a, e=e: int(a * min(1.0, 0.3 + e))))
+        else:
+            layer = crop
+        full = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+        full.paste(layer, (bx0, by0), layer)
+        frames.append(full)
+    if reverse:
+        frames = frames[::-1]
+    for i, fr in enumerate(frames):
+        fr.save(f"{out_prefix}_{i:03d}.png", "PNG")
+    return (f"{out_prefix}_%03d.png", n, n / ANIM_FPS)
+
+
+class _Layers:
+    """overlay連結の小さなビルダー（入力番号とラベルを管理）"""
+
+    def __init__(self, cmd: list[str], fc_parts: list[str], cur_label: str, next_idx: int, dur: float):
+        self.cmd, self.fc, self.cur, self.idx, self.dur = cmd, fc_parts, cur_label, next_idx, dur
+
+    def _ov(self, src_label: str, enable: str | None, extra: str = "") -> None:
+        out = f"[L{self.idx}]"
+        en = f":enable='{enable}'" if enable else ""
+        self.fc.append(f"{self.cur}{src_label}overlay=0:0:eof_action=pass{en}{extra}{out}")
+        self.cur = out
+        self.idx += 1
+
+    def static(self, png: str, start: float = 0.0, end: float | None = None) -> None:
+        self.cmd += ["-loop", "1", "-t", f"{self.dur:.4f}", "-i", png]
+        end = self.dur if end is None else end
+        self._ov(f"[{self.idx}:v]", f"between(t,{start:.3f},{end:.3f})")
+
+    def seq(self, pattern: str, start: float) -> None:
+        self.cmd += ["-framerate", str(ANIM_FPS), "-i", pattern]
+        lbl = f"[sq{self.idx}]"
+        self.fc.append(f"[{self.idx}:v]format=rgba,setpts=PTS+{start:.3f}/TB{lbl}")
+        self._ov(lbl, None)
+
+    def animated(self, png: str, anim_in: str, work_prefix: str, start: float = 0.0, anim_out: str = "none") -> None:
+        """入り（Pillowフレーム列）→静止→出（逆再生フレーム列）の3区間で重ねる"""
+        t_in = 0.0
+        if anim_in and anim_in != "none":
+            pat, n, t_in = make_anim_frames(png, anim_in, f"{work_prefix}_in")
+            if n:
+                self.seq(pat, start)
+        t_out = 0.0
+        out_pat = ""
+        if anim_out and anim_out != "none":
+            out_pat, n_out, t_out = make_anim_frames(png, "streak" if anim_out == "streak" else "blur_in", f"{work_prefix}_out", reverse=True)
+            if not n_out:
+                t_out = 0.0
+        hold_end = max(start + t_in + 0.05, self.dur - t_out)
+        self.static(png, start + t_in, hold_end)
+        if t_out > 0:
+            self.seq(out_pat, hold_end)
+
+
+def render_telop_avoiding_card(card_box: dict | None, text: str, font_path: str, out_png: str, **kw) -> dict:
+    """中央テロップが浮かせカードに重なる時だけ、カードの上（余白が無ければ下）へずらして描き直す"""
+    info = render_telop_png(text, font_path, out_png, **kw)
+    pos = kw.get("pos_y", "center")
+    if not card_box or not (pos is None or (isinstance(pos, str) and pos.strip().lower() == "center")):
+        return info
+    top, bottom = card_box["y"] - 20, card_box["y_end"] + 20
+    if info["y_end"] < top or info["y_start"] > bottom:
+        return info
+    h = info["y_end"] - info["y_start"]
+    above = card_box["y"] - h - 36
+    new_y = above if above >= 240 else card_box["y_end"] + 36
+    for lp in info.get("line_pngs", []):
+        try:
+            os.remove(lp)
+        except OSError:
+            pass
+    kw = {**kw, "pos_y": int(new_y)}
+    info = render_telop_png(text, font_path, out_png, **kw)
+    info["moved_for_card"] = "above" if new_y == above else "below"
+    return info
 
 
 def escape_drawtext_path(p: str) -> str:
@@ -421,6 +889,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
     voice = plan.get("voice", "ja-JP-NanamiNeural")
     title = re.sub(r"[^\w\-]+", "_", plan.get("title", "tiktok_output"))
     font_path = detect_jp_font(plan.get("font_path", ""))
+    base_font = (font_path, int(plan.get("font_index", 0)) if font_path == plan.get("font_path") else 0)
+    plan_font_spec = {"font_family": plan.get("font_family")} if plan.get("font_family") else {}
     cuts = plan.get("cuts") or []
     if not cuts:
         raise ValueError("cuts が空です。")
@@ -465,6 +935,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         fill_rgb = (191, 191, 191) if color_mode == "hlg" else (255, 255, 255)
         text_color_hex = "#BFBFBF" if color_mode == "hlg" else "#FFFFFF"
         telop_checks = []
+        palette_log: list[dict] = []
+        prev_headline_key = None
 
         with open(clip_list_file, "w", encoding="utf-8") as cf, open(audio_list_file, "w", encoding="utf-8") as af:
             for meta in cut_metas:
@@ -479,6 +951,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                 pos_y: int | str = "center" if raw_telop_y in (None, "", "center") else int(raw_telop_y)
                 drawtext_y = "(h-text_h)/2" if pos_y == "center" else str(pos_y)
                 telop_text = (c.get("telop") or "").strip()
+                used: list[str] = []
 
                 base_vf = [
                     f"setpts={slow}*PTS",
@@ -486,6 +959,47 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                     f"scale={sw}:{sh}:force_original_aspect_ratio=increase",
                     "crop=1080:1920",
                 ]
+                cam_motion = str(c.get("camera_motion") or plan.get("camera_motion") or "none").strip().lower()
+                if cam_motion != "none" and dur > 0.25:
+                    d_safe = max(0.3, dur)
+                    if cam_motion == "punch_in":
+                        # 冒頭0.22秒でスッと1.16倍へパンチイン＋緩やかに1.21倍へ寄る
+                        z_expr = f"1+0.16*(1-pow(max(0,1-t/0.22),3))+0.05*min(1,t/{d_safe:.3f})"
+                    elif cam_motion == "snap_out":
+                        # 冒頭0.20秒で1.20倍→1.04倍へキレよく引き、1.00へ落ち着く
+                        z_expr = f"1+0.04*(1-min(1,t/{d_safe:.3f}))+0.16*pow(max(0,1-t/0.20),3)"
+                    elif cam_motion == "push_in":
+                        # カット全体で滑らかに1.00→1.12倍へ寄る
+                        z_expr = f"1+0.12*min(1,t/{d_safe:.3f})"
+                    elif cam_motion == "pull_out":
+                        # カット全体で滑らかに1.13→1.01倍へ引く
+                        z_expr = f"1.13-0.12*min(1,t/{d_safe:.3f})"
+                    else:
+                        z_expr = ""
+                    if z_expr:
+                        base_vf += [
+                            f"scale=w='trunc(1080*({z_expr})/2)*2':h='trunc(1920*({z_expr})/2)*2':eval=frame",
+                            "crop=1080:1920:'(iw-1080)/2':'(ih-1920)/2'",
+                        ]
+
+                # 背景フォーカス：悩み・感情の山でテロップだけを立たせる（商品の見せ場には使わない）
+                if c.get("bg_focus"):
+                    base_vf += [
+                        "gblur=sigma=16",
+                        f"drawbox=x=0:y=0:w=iw:h=ih:color=black@{float(c.get('bg_focus_dim', 0.36)):.2f}:t=fill",
+                    ]
+                    used.append("bg_focus")
+                # カット頭のブラー：zoom_blur＝寄りの瞬間の全体ぼかし、whip＝横流しのつなぎ
+                cut_in = str(c.get("cut_in") or "none").strip().lower()
+                if cut_in == "zoom_blur":
+                    base_vf.append("gblur=sigma=11:enable='lt(t,0.067)'")
+                elif cut_in == "whip":
+                    base_vf.append("gblur=sigma=34:sigmaV=0.6:enable='lt(t,0.067)'")
+                if cut_in != "none":
+                    used.append(f"cut_in:{cut_in}")
+                if cam_motion != "none":
+                    used.append(f"camera:{cam_motion}")
+
                 if color_mode == "hlg" and not c.get("source_is_hlg", False):
                     base_vf += [
                         "zscale=tin=bt709:pin=bt709:min=bt709:rin=limited:t=linear:p=bt2020",
@@ -508,7 +1022,16 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                 ov_x = int(c.get("overlay_x", 0))
                 ov_y = int(c.get("overlay_y", 0))
 
-                if (telop_text and use_pil_overlay) or has_overlay:
+                card_box = None
+                card = c.get("card") if isinstance(c.get("card"), dict) else None
+                if card and not os.path.isfile(str(card.get("image") or "")):
+                    warnings.append(f"Cut {cid}: card.image が見つからないためカードを省略しました: {card.get('image')}")
+                    card = None
+                headline = c.get("headline") if isinstance(c.get("headline"), dict) else None
+                caption = (c.get("caption") or "").strip()
+                has_palette = use_pil_overlay and bool(card or headline or caption or c.get("telop_chunks"))
+
+                if (telop_text and use_pil_overlay) or has_overlay or has_palette:
                     cmd = [
                         "ffmpeg", "-y", "-v", "error",
                         "-ss", str(c.get("start_sec", 0.0)), "-t", f"{dur:.4f}", "-i", c["source"],
@@ -517,32 +1040,183 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                     cur_label = "[bg]"
                     next_idx = 1
 
+                    # 浮かせカード（スクショ・実績・購入画面など。実写の上に乗せる補足素材）
+                    if card:
+                        card_png = os.path.join(work, f"card_{cid:02d}.png")
+                        card_info = render_card_png(card, card_png)
+                        card_box = card_info
+                        if card_info.get("ring_color_replaced"):
+                            warnings.append(f"Cut {cid}: 丸囲みの色 {card['ring'].get('color')} は使えないため黄色にしました")
+                        lay = _Layers(cmd, fc_parts, cur_label, next_idx, dur)
+                        lay.animated(card_png, str(card.get("anim", "pop")), os.path.join(work, f"card_{cid:02d}"),
+                                     start=float(card.get("start", 0.0)), anim_out=str(card.get("anim_out", "none")))
+                        cur_label, next_idx = lay.cur, lay.idx
+                        used.append(f"card:{card.get('anim', 'pop')}")
+                        telop_checks.append({"cut": cid, "card": card_info})
+
                     # 編集用エフェクト・透過GIF/PNGオーバーレイ（実写ベース映像の上に乗せる用途のみ許可）
                     if has_overlay:
                         ov_ext = os.path.splitext(overlay_path)[1].lower()
+                        ov_anim = str(c.get("overlay_anim") or plan.get("overlay_anim") or "none").strip().lower()
                         if ov_ext == ".gif":
                             cmd += ["-ignore_loop", "0", "-t", f"{dur:.4f}", "-i", overlay_path]
+                            fc_parts.append(f"{cur_label}[{next_idx}:v]overlay={ov_x}:{ov_y}:shortest=1[ov{next_idx}]")
                         elif ov_ext in {".png", ".webp"}:
                             cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", overlay_path]
+                            if ov_anim == "pop_up":
+                                fc_parts.append(
+                                    f"[{next_idx}:v]format=rgba,"
+                                    f"scale=w='trunc(iw*(1+0.10*pow(max(0,1-t/0.16),2))/2)*2':h='-2':eval=frame,"
+                                    f"fade=t=in:st=0:d=0.10:alpha=1[ovsrc{next_idx}]"
+                                )
+                                fc_parts.append(
+                                    f"{cur_label}[ovsrc{next_idx}]overlay=x='{ov_x}-(w-overlay_w)/2':y='{ov_y}+38*pow(max(0,1-t/0.18),2)':eval=frame:shortest=1[ov{next_idx}]"
+                                )
+                            else:
+                                fc_parts.append(f"{cur_label}[{next_idx}:v]overlay={ov_x}:{ov_y}:shortest=1[ov{next_idx}]")
                         else:
                             cmd += ["-stream_loop", "-1", "-t", f"{dur:.4f}", "-i", overlay_path]
-                        fc_parts.append(f"{cur_label}[{next_idx}:v]overlay={ov_x}:{ov_y}:shortest=1[ov{next_idx}]")
+                            fc_parts.append(f"{cur_label}[{next_idx}:v]overlay={ov_x}:{ov_y}:shortest=1[ov{next_idx}]")
                         cur_label = f"[ov{next_idx}]"
                         next_idx += 1
 
-                    if telop_text and use_pil_overlay:
+                    # 上部見出しブロック：同じ見出しが続く間は静止、変わったカットだけ入りの演出
+                    if headline and use_pil_overlay:
+                        hl_png = os.path.join(work, f"headline_{cid:02d}.png")
+                        hl_font, hl_idx = resolve_font(
+                            [{"font_path": plan.get("headline_font_path"), "font_index": plan.get("headline_font_index", 0),
+                              "font_family": plan.get("headline_font_family")}],
+                            (font_path, 0) if not plan.get("font_path") else base_font, warnings, f"Cut {cid} 見出し")
+                        hl_info = render_headline_png(headline, hl_font, hl_png, font_index=hl_idx)
+                        hl_key = json.dumps(headline, ensure_ascii=False, sort_keys=True)
+                        hl_anim = "none" if hl_key == prev_headline_key else str(headline.get("anim", "glint"))
+                        prev_headline_key = hl_key
+                        lay = _Layers(cmd, fc_parts, cur_label, next_idx, dur)
+                        lay.animated(hl_png, hl_anim, os.path.join(work, f"headline_{cid:02d}"))
+                        cur_label, next_idx = lay.cur, lay.idx
+                        used.append(f"headline:{hl_anim}")
+                        telop_checks.append({"cut": cid, "headline": hl_info})
+                    elif not headline:
+                        prev_headline_key = None
+
+                    # 文節送り字幕：1カットの中で2〜8文字ずつ話に合わせて切り替える（顔出し・語り型の小テロップ）
+                    chunks = [ch for ch in (c.get("telop_chunks") or []) if (ch.get("text") if isinstance(ch, dict) else str(ch)).strip()]
+                    if chunks and use_pil_overlay:
+                        norm = [ch if isinstance(ch, dict) else {"text": str(ch)} for ch in chunks]
+                        weights = [max(1, len(strip_color_tags(ch["text"]).replace("\n", ""))) for ch in norm]
+                        total_w = float(sum(weights))
+                        t0 = 0.0
+                        lay = _Layers(cmd, fc_parts, cur_label, next_idx, dur)
+                        for k, ch in enumerate(norm):
+                            seg = dur * weights[k] / total_w
+                            st = float(ch.get("start", t0))
+                            en = dur if k == len(norm) - 1 else float(ch.get("end", st + seg))
+                            t0 = en
+                            ch_png = os.path.join(work, f"chunk_{cid:02d}_{k:02d}.png")
+                            ch_style = str(ch.get("style") or c.get("telop_style") or plan.get("telop_style") or "mincho_shadow")
+                            ch_font, ch_idx = resolve_font([ch, c, plan_font_spec], base_font, warnings, f"Cut {cid} chunk {k}",
+                                                           default_family="mincho" if ch_style == "mincho_shadow" else "")
+                            ch_info = render_telop_avoiding_card(
+                                card_box, ch["text"], ch_font, ch_png,
+                                pos_y=ch.get("y", pos_y), font_size=int(ch.get("size", c.get("font_size") or 54)),
+                                fill_rgb=fill_rgb, font_index=ch_idx,
+                                telop_style=ch_style, telop_angle=float(ch.get("angle", 0.0)), line_scales=ch.get("line_scales"),
+                            )
+                            ch_info.pop("line_pngs", None)
+                            telop_checks.append({"cut": cid, "chunk": k, **ch_info})
+                            for bi in ch_info.get("break_issues", []):
+                                warnings.append(f"Cut {cid} chunk {k}: {bi}")
+                            anim = str(ch.get("anim", "none"))
+                            sub = _Layers(lay.cmd, lay.fc, lay.cur, lay.idx, en)
+                            sub.animated(ch_png, anim if anim in PALETTE_TELOP_ANIMS else "none",
+                                         os.path.join(work, f"chunk_{cid:02d}_{k:02d}"), start=st,
+                                         anim_out=str(ch.get("exit", "none")))
+                            lay.cur, lay.idx = sub.cur, sub.idx
+                            used.append(f"chunk:{ch_style}/{anim}")
+                        cur_label, next_idx = lay.cur, lay.idx
+
+                    if telop_text and use_pil_overlay and not chunks:
                         png_path = os.path.join(work, f"telop_{cid:02d}.png")
                         f_sz = int(c.get("font_size") or plan.get("font_size") or 60)
-                        t_info = render_telop_png(telop_text, font_path, png_path, pos_y=pos_y, font_size=f_sz, fill_rgb=fill_rgb)
+                        t_style_pre = str(c.get("telop_style") or plan.get("telop_style") or "gothic_stroke")
+                        t_font, f_idx = resolve_font([c, plan_font_spec], base_font, warnings, f"Cut {cid}",
+                                                     default_family="mincho" if t_style_pre == "mincho_shadow" else "")
+                        t_style = str(c.get("telop_style") or plan.get("telop_style") or "gothic_stroke")
+                        t_angle = float(c.get("telop_angle", plan.get("telop_angle", 0.0)))
+                        t_scales = c.get("line_scales")
+                        t_anim = str(c.get("telop_anim") or plan.get("telop_anim") or "none").strip().lower()
+                        split_prefix = os.path.join(work, f"telop_{cid:02d}") if t_anim == "stagger_pop" else None
+                        t_info = render_telop_avoiding_card(
+                            card_box,
+                            telop_text,
+                            t_font,
+                            png_path,
+                            pos_y=pos_y,
+                            font_size=f_sz,
+                            fill_rgb=fill_rgb,
+                            font_index=f_idx,
+                            telop_style=t_style,
+                            telop_angle=t_angle,
+                            line_scales=t_scales,
+                            split_lines_prefix=split_prefix,
+                        )
+                        line_pngs = t_info.pop("line_pngs", [])
                         telop_checks.append({"cut": cid, **t_info})
                         if not t_info["above_y1500"]:
                             warnings.append(f"Cut {cid}: テロップ下端 y={t_info['y_end']} が y1500 を超えています")
                         for bi in t_info.get("break_issues", []):
                             warnings.append(f"Cut {cid}: {bi}")
-                        cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", png_path]
-                        fc_parts.append(f"{cur_label}[{next_idx}:v]overlay=0:0:shortest=1[vout]")
-                        cur_label = "[vout]"
-                    elif telop_text and has_drawtext:
+
+                        used.append(f"telop:{t_style}/{t_anim}")
+                        t_exit = str(c.get("telop_exit") or "none").strip().lower()
+                        if t_anim in PALETTE_TELOP_ANIMS or t_exit != "none":
+                            lay = _Layers(cmd, fc_parts, cur_label, next_idx, dur)
+                            lay.animated(png_path, t_anim if t_anim in PALETTE_TELOP_ANIMS else "none",
+                                         os.path.join(work, f"telop_{cid:02d}"), start=float(c.get("telop_start", 0.0)), anim_out=t_exit)
+                            cur_label, next_idx = lay.cur, lay.idx
+                        elif t_anim == "stagger_pop" and len(line_pngs) >= 2:
+                            stagger_ratio = float(c.get("stagger_ratio", 0.36))
+                            for l_i, l_png in enumerate(line_pngs):
+                                st_t = 0.0 if l_i == 0 else min(max(0.22, dur * stagger_ratio * l_i), max(0.25, dur - 0.35))
+                                cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", l_png]
+                                t_rel = f"max(0,t-{st_t:.3f})"
+                                fc_parts.append(
+                                    f"[{next_idx}:v]format=rgba,"
+                                    f"scale=w='trunc(iw*(1+0.18*pow(max(0,1-{t_rel}/0.14),2))/2)*2':h='-2':eval=frame,"
+                                    f"fade=t=in:st={st_t:.3f}:d=0.07:alpha=1[tl{next_idx}]"
+                                )
+                                out_lbl = "[vout]" if l_i == len(line_pngs) - 1 else f"[vt{next_idx}]"
+                                fc_parts.append(
+                                    f"{cur_label}[tl{next_idx}]overlay=x='(W-w)/2':y='(H-h)/2':eval=frame:enable='gte(t,{st_t:.3f})':shortest=1{out_lbl}"
+                                )
+                                cur_label = out_lbl
+                                next_idx += 1
+                        elif t_anim in {"punch", "stagger_pop"}:
+                            cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", png_path]
+                            fc_parts.append(
+                                f"[{next_idx}:v]format=rgba,"
+                                f"scale=w='trunc(iw*(1+0.20*pow(max(0,1-t/0.14),2))/2)*2':h='-2':eval=frame,"
+                                f"fade=t=in:st=0:d=0.07:alpha=1[tl{next_idx}]"
+                            )
+                            fc_parts.append(
+                                f"{cur_label}[tl{next_idx}]overlay=x='(W-w)/2':y='(H-h)/2':eval=frame:shortest=1[vout]"
+                            )
+                            cur_label = "[vout]"
+                            next_idx += 1
+                        elif t_anim == "slide_up":
+                            cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", png_path]
+                            fc_parts.append(f"[{next_idx}:v]format=rgba,fade=t=in:st=0:d=0.09:alpha=1[tl{next_idx}]")
+                            fc_parts.append(
+                                f"{cur_label}[tl{next_idx}]overlay=x=0:y='28*pow(max(0,1-t/0.16),2)':eval=frame:shortest=1[vout]"
+                            )
+                            cur_label = "[vout]"
+                            next_idx += 1
+                        else:
+                            cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", png_path]
+                            fc_parts.append(f"{cur_label}[{next_idx}:v]overlay=0:0:shortest=1[vout]")
+                            cur_label = "[vout]"
+                            next_idx += 1
+                    elif telop_text and has_drawtext and not use_pil_overlay:
                         txt_file = os.path.join(work, f"telop_{cid:02d}.txt")
                         with open(txt_file, "w", encoding="utf-8") as tf:
                             tf.write(telop_text)
@@ -553,6 +1227,18 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                             f"shadowx=3:shadowy=3:line_spacing=12:x=(w-text_w)/2:y={drawtext_y}[vout]"
                         )
                         cur_label = "[vout]"
+
+                    # 下部の小さなナレーション字幕（見出しレイアウトで本文を全文見せたい時）
+                    if caption and use_pil_overlay:
+                        cap_png = os.path.join(work, f"caption_{cid:02d}.png")
+                        cap_info = render_caption_png(caption, font_path, cap_png, y=int(c.get("caption_y", plan.get("caption_y", 1290))),
+                                                      size=int(c.get("caption_size", plan.get("caption_size", 38))))
+                        for iss in cap_info["issues"]:
+                            warnings.append(f"Cut {cid}: {iss}")
+                        lay = _Layers(cmd, fc_parts, cur_label, next_idx, dur)
+                        lay.static(cap_png)
+                        cur_label, next_idx = lay.cur, lay.idx
+                        used.append("caption")
 
                     cmd += ["-filter_complex", ";".join(fc_parts), "-map", cur_label, "-t", f"{dur:.4f}", "-an", *v_enc, clip_out]
                 else:
@@ -573,6 +1259,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                     ]
 
                 run(cmd)
+                palette_log.append({"cut": cid, "used": used})
                 cf.write(f"file '{clip_out}'\n")
                 af.write(f"file '{meta['wav']}'\n")
 
@@ -634,6 +1321,20 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                 ]
             )
 
+        # 演出の偏り検査（参考動画の丸写しや、1つの演出の使い回しを機械的に見つける）
+        from collections import Counter
+        usage = Counter(u for row in palette_log for u in row["used"])
+        telop_kinds = [u for row in palette_log for u in row["used"] if u.startswith("telop:")]
+        if len(telop_kinds) >= 5:
+            top_kind, top_n = Counter(telop_kinds).most_common(1)[0]
+            if top_n / len(telop_kinds) >= 0.8 and not top_kind.endswith("/none"):
+                warnings.append(f"演出の偏り: {top_kind} がテロップの{top_n}/{len(telop_kinds)}カットで使われています。強調カットだけに絞ってください")
+        if usage.get("bg_focus", 0) > 2:
+            warnings.append(f"背景フォーカスが{usage['bg_focus']}カットあります（1本2か所まで）")
+        punchy = sum(n for k, n in usage.items() if k in {"camera:punch_in", "cut_in:zoom_blur", "cut_in:whip"})
+        if len(cuts) >= 4 and punchy > max(3, len(cuts) // 2):
+            warnings.append(f"寄り・ブラーの切り替えが{punchy}か所あり多すぎます（強調語に絞る）")
+
         final_dur = ffprobe_duration(out_main)
         rows = max(3, int((final_dur + 4) // 5) + 1)
         contact_png = os.path.join(out_dir, f"{title}_contact_sheet.png")
@@ -660,6 +1361,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             "loudness_main": loud_main,
             "loudness_nar_only": loud_nar,
             "sfx_count": len(sfx_entries),
+            "palette_usage": dict(usage),
+            "palette_by_cut": palette_log,
             "warnings": warnings,
             "notes": "HLG書き出しの場合、コンタクトシートPNGはSDR表示のため実物より明るく見えることがあります。" if color_mode == "hlg" else "",
         }

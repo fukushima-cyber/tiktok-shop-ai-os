@@ -52,4 +52,25 @@ else
 fi
 
 echo ""
+echo "=== 3b. 日本語明朝フォント検出（演出パレットの明朝テロップ用・任意） ==="
+MINCHO_FOUND=""
+for candidate in \
+  "/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc" \
+  "/usr/share/fonts/noto-cjk/NotoSerifCJK-Bold.ttc" \
+  "/usr/share/fonts/truetype/noto/NotoSerifCJK-Bold.ttc" \
+  "/usr/share/fonts/opentype/noto/NotoSerifJP-Bold.otf" \
+  "/Library/Fonts/NotoSerifJP-Bold.otf" \
+  "/System/Library/Fonts/ヒラギノ明朝 ProN.ttc"; do
+  if [ -f "$candidate" ]; then
+    MINCHO_FOUND="$candidate"
+    break
+  fi
+done
+if [ -n "$MINCHO_FOUND" ]; then
+  echo "[OK] 明朝フォント: $MINCHO_FOUND"
+else
+  echo "[INFO] 明朝フォント未検出。\"font_family\":\"mincho\" はゴシックで描かれます（Linuxなら fonts-noto-cjk を入れると明朝になります）"
+fi
+
+echo ""
 echo "=== 環境チェック完了 ==="

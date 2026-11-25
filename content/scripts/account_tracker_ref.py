@@ -185,6 +185,7 @@ def write_report(state: dict, report_path: str, lp: dict | None = None) -> None:
         "|---|---|---|---|---:|---:|---:|---:|---|---|",
     ]
 
+    editing_recent: list[str] = []
     for p in posts:
         plays = int(p.get("play_count") or 0)
         likes = int(p.get("digg_count") or 0)
@@ -197,6 +198,8 @@ def write_report(state: dict, report_path: str, lp: dict | None = None) -> None:
         orders_str = str(orders) if orders is not None else "未確認"
         status, action = judge_3stage(p, now_ts)
 
+        if p.get("editing"):
+            editing_recent.append(f"{p['editing']}（{pat}）")
         if pat != "未記録":
             used_recent.append(pat)
             if "撤退" in status:
@@ -231,6 +234,7 @@ def write_report(state: dict, report_path: str, lp: dict | None = None) -> None:
         f"- **勝ち型（横展開候補）**：{', '.join(state['winning_patterns']) or 'まだなし'}",
         f"- **撤退済み型（二度と使わない）**：{', '.join(state['retired_patterns']) or 'まだなし'}",
         f"- **直近使用型（新規企画では避ける）**：{', '.join(used_recent[:5]) or '未記録'}",
+        f"- **直近の演出（同じ商品の次の動画は、レイアウトの型か強調の演出を1つ以上替える）**：{' ／ '.join(editing_recent[:3]) or '未記録'}",
         f"- **ローカル検証済み型（`local_patterns.json`）**：{', '.join(verified_local) or 'まだなし'}",
         f"- **OS本体への還元候補（根拠2本以上）**：{', '.join(promo_ready) or 'なし'}",
         "",
@@ -289,6 +293,7 @@ def main() -> None:
     p_ann.add_argument("--genre")
     p_ann.add_argument("--hypothesis")
     p_ann.add_argument("--changed")
+    p_ann.add_argument("--editing", help="演出の記録（例: '見出し型 / glint,price,card'。render_video.py の inspect.json palette_usage から要約）")
     p_ann.add_argument("--channel", choices=["organic", "ad"])
     p_ann.add_argument("--orders", type=int)
     p_ann.add_argument("--plays", type=int)
@@ -366,7 +371,7 @@ def main() -> None:
 
     elif args.cmd == "annotate":
         post = state["posts"].setdefault(args.video_id, {"video_id": args.video_id, "title": "(手動登録)"})
-        for field in ("pattern", "genre", "hypothesis", "changed", "channel", "orders"):
+        for field in ("pattern", "genre", "hypothesis", "changed", "channel", "orders", "editing"):
             val = getattr(args, field, None)
             if val is not None:
                 post[field] = val

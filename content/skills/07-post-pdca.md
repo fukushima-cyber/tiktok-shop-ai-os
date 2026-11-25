@@ -31,7 +31,7 @@
 4. **固定コメント／想定質問への返信テンプレ**：購入前の不安（持ち・使い方・肌質等）に事実ベースで返す案。
 5. **台帳登録コマンド（投稿直後にAIが実行）**：
    ```bash
-   python3 account_tracker_ref.py annotate --state ./account_state.json --video-id <動画ID> --pattern "Pxx x Sxx" --hypothesis "<仮説>" --changed "<変えた1項目>" --channel organic
+   python3 account_tracker_ref.py annotate --state ./account_state.json --video-id <動画ID> --pattern "Pxx x Sxx" --hypothesis "<仮説>" --changed "<変えた1項目>" --editing "<レイアウトの型 / 主な演出>" --channel organic
    ```
 
 ---
