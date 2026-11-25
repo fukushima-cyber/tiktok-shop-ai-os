@@ -311,14 +311,18 @@ def _draw_telop_line(
         return
     if telop_style == "mincho_shadow":
         # 柔らかい多層ドロップシャドウ＋繊細な暗め縁取り（SAKIYOMI系モダン明朝スタイル）
+        # 明るい商品・肌の上でも読めるよう、広めの柔らかい影＋締まった近接影＋やや太めの暗い縁を重ねる
         shadow_layer = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
         sdraw = ImageDraw.Draw(shadow_layer)
-        sdraw.text((x + 4, y + 6), plain_ln, font=font, fill=(0, 0, 0, 210), stroke_width=3, stroke_fill=(0, 0, 0, 190))
-        shadow_layer = shadow_layer.filter(ImageFilter.GaussianBlur(radius=9))
-        canvas.alpha_composite(shadow_layer)
+        soft_sw = max(4, int(round(stroke_w * 0.6)))
+        sdraw.text((x + 3, y + 5), plain_ln, font=font, fill=(0, 0, 0, 230), stroke_width=soft_sw, stroke_fill=(0, 0, 0, 210))
+        canvas.alpha_composite(shadow_layer.filter(ImageFilter.GaussianBlur(radius=max(6, stroke_w))))
+        tight = Image.new("RGBA", canvas.size, (0, 0, 0, 0))
+        ImageDraw.Draw(tight).text((x + 2, y + 3), plain_ln, font=font, fill=(0, 0, 0, 200), stroke_width=2, stroke_fill=(0, 0, 0, 180))
+        canvas.alpha_composite(tight.filter(ImageFilter.GaussianBlur(radius=2)))
 
         draw = ImageDraw.Draw(canvas)
-        thin_sw = max(2, int(round(stroke_w * 0.28)))
+        thin_sw = max(3, int(round(stroke_w * 0.38)))
         if not has_tags:
             draw.text((x, y), plain_ln, font=font, fill=(*fill_rgb, 255), stroke_width=thin_sw, stroke_fill=(16, 18, 22, 235))
         else:
