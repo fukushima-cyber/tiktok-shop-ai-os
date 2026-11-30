@@ -76,6 +76,7 @@ const DOCS = [
   { id: 'script-ffmpeg', group: '自動化スクリプト', title: 'edit_pipeline_ref.sh（Drive/RED収集・自動検品・カット）', path: 'scripts/edit_pipeline_ref.sh', badge: 'Bash', raw: '```bash\n' + readContent('scripts/edit_pipeline_ref.sh') + '\n```' },
   { id: 'script-tracker', group: '自動化スクリプト', title: 'account_tracker_ref.py（自アカウント自動集計・48h PDCA）', path: 'scripts/account_tracker_ref.py', badge: 'Python', raw: '```python\n' + readContent('scripts/account_tracker_ref.py') + '\n```' },
   { id: 'script-telop', group: '自動化スクリプト', title: 'telop（縦型テロップスタイル集・動画ごとに1スタイル）', path: 'scripts/telop/README.md', badge: 'Python', raw: readContent('scripts/telop/README.md') },
+  { id: 'script-cat-arrow', group: '自動化スクリプト', title: 'cat_arrow（左下の猫矢印GIF・動画ごとに1種）', path: 'scripts/cat_arrow/README.md', badge: 'GIF', raw: readContent('scripts/cat_arrow/README.md') },
 ];
 
 const patternsData = JSON.parse(readContent('data/patterns.json'));

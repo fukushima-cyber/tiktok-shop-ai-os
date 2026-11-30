@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "character": "猫矢印",
+  "canvas": {
+    "width": 640,
+    "height": 1138
+  },
+  "frame_duration_ms": 100,
+  "frame_count": 120,
+  "loop": 0,
+  "placement": {
+    "scale": [
+      742,
+      1318
+    ],
+    "overlay_xy": [
+      -244,
+      845
+    ],
+    "notes": "Same placement as 猫矢印.gif in render_v7d.py. Sits bottom-left, pointing toward the shop-button area. May overlap the product image but must not cover the price."
+  },
+  "source": {
+    "name": "猫矢印.gif",
+    "local_copy": "01_original.gif",
+    "drive_folder_id": "1AYT7k-TjXdtdRuFtV-oKXiEJ5emTsNXF",
+    "drive_file_id": "1oNmy-7ADeS0jJEkGJhsIFM09ocTc-I5o"
+  },
+  "drive_folder_notes": {
+    "other_character_gifs": [
+      {
+        "name": "ノーマル矢印.gif",
+        "id": "1_ilZ0768yDvFIyyxva54oQAApfc6Sm1J",
+        "note": "Red downward arrow, same 640x1138 canvas. Not a cat, so it is not included in this pack."
+      }
+    ],
+    "subfolders": [
+      "フォント",
+      "フリー素材"
+    ],
+    "not_used": "フリー素材 contains stock MP4s only. No other cat/character GIFs were in this folder. 愛猫.zip elsewhere on Drive looks like personal photos and was not used."
+  },
+  "picker": "pick_cat.py",
+  "variants": [
+    {
+      "id": "original",
+      "file": "01_original.gif",
+      "title": "オリジナル",
+      "description": "もともとの茶トラ。やわらかく左右に揺れる",
+      "motion": "original sway",
+      "recolor": null,
+      "source_copy": true
+    },
+    {
+      "id": "silver",
+      "file": "02_silver.gif",
+      "title": "シルバー",
+      "description": "シルバーのサバトラ風。動きはオリジナルと同じ",
+      "motion": "original sway",
+      "recolor": "silver"
+    },
+    {
+      "id": "cream",
+      "file": "03_cream.gif",
+      "title": "クリーム",
+      "description": "クリームがかった薄い毛色。動きはオリジナルと同じ",
+      "motion": "original sway",
+      "recolor": "cream"
+    },
+    {
+      "id": "chocolate",
+      "file": "04_chocolate.gif",
+      "title": "チョコレート",
+      "description": "少し赤みのあるチョコ／さび色。動きはオリジナルと同じ",
+      "motion": "original sway",
+      "recolor": "chocolate"
+    },
+    {
+      "id": "bob",
+      "file": "05_bob.gif",
+      "title": "ボビング",
+      "description": "もともとの毛色で、大きめに上下へ跳ねる",
+      "motion": "exaggerated vertical bob",
+      "recolor": null
+    },
+    {
+      "id": "wiggle",
+      "file": "06_wiggle.gif",
+      "title": "ウィグル",
+      "description": "もともとの毛色で、左右に首を振るように揺れる",
+      "motion": "rotation wiggle",
+      "recolor": null
+    },
+    {
+      "id": "point_right",
+      "file": "07_point_right.gif",
+      "title": "右下指し",
+      "description": "黄色の手が右下（ショップボタン側）を指すように少し傾く",
+      "motion": "each hand tilted down-right around its wrist, plus a gentle bob",
+      "recolor": null
+    },
+    {
+      "id": "hands_tap",
+      "file": "08_hands_tap.gif",
+      "title": "トントン",
+      "description": "黄色の手が左右交互にトントンと下を指す",
+      "motion": "alternating hand taps",
+      "recolor": null
+    }
+  ]
+}

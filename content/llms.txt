@@ -52,6 +52,7 @@
 ### 縦型ショート動画の編集ルール
 - TikTok・リール・ショート・広告（1080×1920）: `./skills/vertical-video-edit.md`
 - テロップの見た目は動画ごとに `./scripts/telop/` のスタイル集から1つ選ぶ（基本32種＋追加27種。気に入った例は黄色→オレンジの `kyouchou_yellow`）
+- 左下の猫矢印は `./scripts/cat_arrow/` から動画ごとに1つ。640×1138 を 742×1318 に拡大し、`x=-244, y=845`（見える高さ約285px、下端 y1650 前後、値段にはかぶせない）
 
 ### 型インデックス（全ジャンル対応）
 - 全ジャンル汎用24型（`G01〜G24`）＋ 6ジャンル別ルール ＋ 美容実測21型 × 台本20型: `./index/patterns.md`
@@ -69,6 +70,8 @@
   - レンダラー: `./scripts/telop/base/telop.py`
   - 選定: `./scripts/telop/extra/pick_style.py`
   - フォント取得（公式 google/fonts。TTF はリポジトリに同梱しない）: `./scripts/telop/fetch_fonts.py`
+- 左下の猫矢印オーバーレイ（8種のアニメGIF。動画ごとに `pick_cat.py` で1つ）: `./scripts/cat_arrow/README.md`
+  - 選定: `./scripts/cat_arrow/pick_cat.py`
 
 ### 記入用テンプレート（任意）
 - Good / Bad 対照ペア学習台帳テンプレート: `./templates/exemplars-template.md`

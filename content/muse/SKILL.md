@@ -79,3 +79,4 @@ metadata:
 8. 投稿準備・48h振り返り：`skills/07-post-pdca.md` ＋ `scripts/account_tracker_ref.py`
 9. 縦型ショート動画の編集ルール（TikTok・リール・ショート・広告 / 1080×1920）：`skills/vertical-video-edit.md`
 10. 縦型テロップのスタイル選定と透過PNG：`scripts/telop/README.md`（`pick_style.py` で動画ごとに1スタイル、`telop.py` で描画。初回は `fetch_fonts.py`）
+11. 左下の猫矢印GIF：`scripts/cat_arrow/README.md`（`pick_cat.py` で動画ごとに1つ。742×1318、`x=-244, y=845`。値段にはかぶせない）
