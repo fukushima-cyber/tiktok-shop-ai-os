@@ -49,6 +49,9 @@
 - 06 素材準備・編集・機械検査（確認ゲートC）: `./skills/06-editing.md`
 - 07 投稿準備・アカウント集計 & 48h PDCA: `./skills/07-post-pdca.md`
 
+### 縦型ショート動画の編集ルール
+- TikTok・リール・ショート・広告（1080×1920）: `./skills/vertical-video-edit.md`
+
 ### 型インデックス（全ジャンル対応）
 - 全ジャンル汎用24型（`G01〜G24`）＋ 6ジャンル別ルール ＋ 美容実測21型 × 台本20型: `./index/patterns.md`
 - 個別台本型の詳細（必要な型のみ参照）: `./patterns/S01.md` 〜 `./patterns/S20.md`

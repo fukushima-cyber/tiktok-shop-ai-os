@@ -18,6 +18,7 @@ npm run serve
 - `content/llms.txt` : AIが最初に読む唯一の入口（自律起動プロトコル＋ルーター）
 - `content/core/00-os-principles.md` : 全工程共通の定数OS＆編集標準プリセット
 - `content/skills/01〜07.md` : 工程別の7 Skill
+- `content/skills/vertical-video-edit.md` : TikTok・リール・ショート・広告の縦型（1080×1920）編集ルール
 - `content/index/patterns.md` : 企画21型×台本20型×カームセブン固有型の1枚軽量インデックス
 - `content/patterns/S01〜S20.md` : 個別台本型の詳細
 - `content/cases/` : 実例リファレンス（練り香水・美容液のリサーチ/お手本台本/素材管理の見本）
