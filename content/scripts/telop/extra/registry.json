@@ -1,0 +1,1404 @@
+{
+ "version": 1,
+ "original_pack": "../base",
+ "extra_pack": ".",
+ "renderer": "../base/telop.py",
+ "favorite": "kyouchou_yellow",
+ "default_size_large": 101,
+ "band": {
+  "y0": 560,
+  "y1": 1000,
+  "centre": 800
+ },
+ "max_width": 932,
+ "pool": "curated = favorite + new styles with pool=true",
+ "styles": [
+  {
+   "id": "kyouchou_yellow",
+   "name": "強調_黄オレンジ",
+   "pack": "original",
+   "pack_path": "../base/styles.json",
+   "pool": true,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF46A"
+     ],
+     [
+      0.5,
+      "#FFC21A"
+     ],
+     [
+      1.0,
+      "#FF8400"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3B1800",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "Approved favorite for TYMO shop videos.",
+   "capcut": false,
+   "sources": [],
+   "use": "一番言いたいポイント・特集タイトルの強調"
+  },
+  {
+   "id": "dela_kiiro",
+   "name": "デラ_黄オレンジ",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Dela Gothic One",
+   "font": "DelaGothicOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF46A"
+     ],
+     [
+      0.5,
+      "#FFC21A"
+     ],
+     [
+      1.0,
+      "#FF8400"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3B1800",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show yellow→orange gradient, dark+white double outline (same spirit as 強調_黄オレンジ, Dela Gothic One)",
+   "capcut": false,
+   "sources": [],
+   "use": "極太のフック・一番言いたいポイント"
+  },
+  {
+   "id": "rockn_ao",
+   "name": "ロックン_青",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "RocknRoll One",
+   "font": "RocknRollOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#A8E8FF"
+     ],
+     [
+      0.5,
+      "#3E9BFF"
+     ],
+     [
+      1.0,
+      "#1747D8"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#081650",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show light→deep blue gradient, dark+white double outline",
+   "capcut": false,
+   "sources": [],
+   "use": "場面転換・クールな説明・信頼感"
+  },
+  {
+   "id": "reggae_pink",
+   "name": "レゲエ_ピンク",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Reggae One",
+   "font": "ReggaeOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFD0F0"
+     ],
+     [
+      0.5,
+      "#FF52BC"
+     ],
+     [
+      1.0,
+      "#C4007A"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#5A0038",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF2EA6",
+     "radius": 14,
+     "strength": 1.3
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show pink fill with white stroke and soft pink outer glow",
+   "capcut": false,
+   "sources": [],
+   "use": "かわいい・美容・ときめきの強調"
+  },
+  {
+   "id": "zen_midori",
+   "name": "禅丸_緑光",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Zen Maru Gothic Black",
+   "font": "ZenMaruGothic-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#E0FFD8"
+     ],
+     [
+      0.55,
+      "#6BF06B"
+     ],
+     [
+      1.0,
+      "#1EBE48"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0A380A",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#2BFF6A",
+     "radius": 12,
+     "strength": 1.2
+    },
+    {
+     "color": "#00C040",
+     "radius": 20,
+     "strength": 0.5
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show green gradient with neon-green outer glow",
+   "capcut": false,
+   "sources": [],
+   "use": "成功・おすすめ・爽やかな決め台詞"
+  },
+  {
+   "id": "mplus1p_aka",
+   "name": "エムプラス_赤",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "M PLUS 1p Black",
+   "font": "MPLUS1p-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FF8080"
+     ],
+     [
+      0.5,
+      "#FF1A1A"
+     ],
+     [
+      1.0,
+      "#BE0000"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3A0000",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show red pop, dark+white double outline, heavy gothic",
+   "capcut": false,
+   "sources": [],
+   "use": "注意・急いで・強く推す一言"
+  },
+  {
+   "id": "yusei_murasaki",
+   "name": "遊星_紫ネオン",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Yusei Magic",
+   "font": "YuseiMagic-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F3E2FF"
+     ],
+     [
+      0.5,
+      "#B26CFF"
+     ],
+     [
+      1.0,
+      "#7428EE"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#2A0850",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [
+    {
+     "color": "#B13BFF",
+     "radius": 12,
+     "strength": 1.3
+    },
+    {
+     "color": "#7A00FF",
+     "radius": 20,
+     "strength": 0.55
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show purple neon glow",
+   "capcut": false,
+   "sources": [],
+   "use": "ちょっと特別・神秘・結果発表"
+  },
+  {
+   "id": "potta_honoo",
+   "name": "ポッタ_炎",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Potta One",
+   "font": "PottaOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF58A"
+     ],
+     [
+      0.3,
+      "#FFC000"
+     ],
+     [
+      0.65,
+      "#FF5A00"
+     ],
+     [
+      1.0,
+      "#CF0E00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#4A0600",
+     "width": 6
+    },
+    {
+     "color": "#FFD24A",
+     "width": 2
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF6A00",
+     "radius": 12,
+     "strength": 1.6
+    },
+    {
+     "color": "#FF2000",
+     "radius": 28,
+     "strength": 0.85
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show fire/orange glow",
+   "capcut": false,
+   "sources": [],
+   "use": "熱い・盛り上がり・限定感"
+  },
+  {
+   "id": "kaisei_kin",
+   "name": "解星_金",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Kaisei Decol Bold",
+   "font": "KaiseiDecol-Bold.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF7CF"
+     ],
+     [
+      0.32,
+      "#F2D27A"
+     ],
+     [
+      0.52,
+      "#B1802A"
+     ],
+     [
+      0.72,
+      "#FFE7A0"
+     ],
+     [
+      1.0,
+      "#A06C18"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1A0F02",
+     "width": 6
+    },
+    {
+     "color": "#7A4E10",
+     "width": 2
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FFC94A",
+     "radius": 10,
+     "strength": 0.45
+    }
+   ],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      4
+     ],
+     "blur": 6,
+     "color": "#000000AA"
+    }
+   ],
+   "inspiration": "variety-show gold/beige luxury serif",
+   "capcut": false,
+   "sources": [],
+   "use": "高級・ご褒美・上質な印象"
+  },
+  {
+   "id": "yusei_shirofude",
+   "name": "遊星_白筆",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Yusei Magic",
+   "font": "YuseiMagic-Regular.ttf",
+   "size": 96,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#000000",
+     "width": 5
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      3,
+      5
+     ],
+     "blur": 3,
+     "color": "#000000B0"
+    }
+   ],
+   "inspiration": "variety-show plain white brush-ish hand lettering with a dark outline so it stays readable on light product cards",
+   "capcut": false,
+   "sources": [],
+   "use": "気合・本音・シンプルな一言"
+  },
+  {
+   "id": "mochi_kurofuchi",
+   "name": "もちポップ_黒縁",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Mochiy Pop One",
+   "font": "MochiyPopOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF9A8"
+     ],
+     [
+      0.45,
+      "#FFE000"
+     ],
+     [
+      1.0,
+      "#FFAE00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1A1200",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      7
+     ],
+     "blur": 0,
+     "color": "#1A1200",
+     "steps": 6
+    }
+   ],
+   "inspiration": "variety-show heavy black-outlined pop (hard shadow)",
+   "capcut": false,
+   "sources": [],
+   "use": "ポップな強調・親しみやすい見出し"
+  },
+  {
+   "id": "rampart_lemon",
+   "name": "ランパート_レモン",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Rampart One",
+   "font": "RampartOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFFDE8"
+     ],
+     [
+      0.5,
+      "#FFE44A"
+     ],
+     [
+      1.0,
+      "#FFC400"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#2E1E00",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show heavy block pop, lemon yellow, double outline",
+   "capcut": false,
+   "sources": [],
+   "use": "めちゃくちゃ目立つ短いフック"
+  },
+  {
+   "id": "reggae_lime",
+   "name": "レゲエ_黄緑",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Reggae One",
+   "font": "ReggaeOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F4FF96"
+     ],
+     [
+      0.5,
+      "#ABE63C"
+     ],
+     [
+      1.0,
+      "#58BC18"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1B4504",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show yellow-green gradient, dark+white double outline",
+   "capcut": false,
+   "sources": [],
+   "use": "おすすめ・安心・ナチュラルな推し"
+  },
+  {
+   "id": "dela_cyan",
+   "name": "デラ_氷青",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Dela Gothic One",
+   "font": "DelaGothicOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#EEFEFF"
+     ],
+     [
+      0.6,
+      "#86E5FF"
+     ],
+     [
+      1.0,
+      "#2CC2EE"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0D3A68",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#5FE0FF",
+     "radius": 14,
+     "strength": 1.15
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show icy aqua with soft blue outer glow",
+   "capcut": false,
+   "sources": [],
+   "use": "涼しげ・テック・クリーンな印象"
+  },
+  {
+   "id": "zen_berry",
+   "name": "禅丸_ベリー",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Zen Maru Gothic Black",
+   "font": "ZenMaruGothic-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F8D0FF"
+     ],
+     [
+      0.5,
+      "#D24AFF"
+     ],
+     [
+      1.0,
+      "#8A00B8"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3A0050",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#D24AFF",
+     "radius": 12,
+     "strength": 1.1
+    }
+   ],
+   "shadow": [],
+   "inspiration": "variety-show berry purple, white stroke, soft glow",
+   "capcut": false,
+   "sources": [],
+   "use": "女性向け・美容・リッチなかわいさ"
+  },
+  {
+   "id": "potta_sunset",
+   "name": "ポッタ_夕焼け",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Potta One",
+   "font": "PottaOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFE0C4"
+     ],
+     [
+      0.5,
+      "#FF7A5A"
+     ],
+     [
+      1.0,
+      "#E83040"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#4A1008",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show sunset rose/coral, not the same yellow as the favorite",
+   "capcut": false,
+   "sources": [],
+   "use": "やさしく目立つCTA・夕方っぽい暖かさ"
+  },
+  {
+   "id": "rockn_gin",
+   "name": "ロックン_銀",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "RocknRoll One",
+   "font": "RocknRollOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFFFFF"
+     ],
+     [
+      0.42,
+      "#D2D2D2"
+     ],
+     [
+      0.52,
+      "#7E7E7E"
+     ],
+     [
+      0.78,
+      "#C9C9C9"
+     ],
+     [
+      1.0,
+      "#F4F4F4"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#151515",
+     "width": 6
+    },
+    {
+     "color": "#F0F0F0",
+     "width": 4
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "variety-show silver/chrome luxury, not gold",
+   "capcut": false,
+   "sources": [],
+   "use": "しっかりめ・特番感・落ち着いた強調"
+  },
+  {
+   "id": "capcut_shirokuro",
+   "name": "キャプカット_白黒縁",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "M PLUS 1p Black",
+   "font": "MPLUS1p-Black.ttf",
+   "size": 96,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#000000",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      2,
+      3
+     ],
+     "blur": 2,
+     "color": "#00000099"
+    }
+   ],
+   "inspiration": "CapCut default look: white fill + thick black outline (白文字＋黒縁). M PLUS 1p Black as a free stand-in for the paid 新ゴ Pro Heavy used in past CapCut projects.",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/05/capcut_telop/",
+    "https://www.blue-moon.jp/capcut-telop-how-to-add/",
+    "https://studio.monoist.work/entry/add-texts-at-capcut"
+   ],
+   "use": "どの背景でも読む字幕・基本の話し言葉"
+  },
+  {
+   "id": "capcut_kiiro",
+   "name": "キャプカット_黄強調",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "M PLUS 1p Black",
+   "font": "MPLUS1p-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF9A8"
+     ],
+     [
+      0.45,
+      "#FFE000"
+     ],
+     [
+      1.0,
+      "#FFAE00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1A1200",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      4
+     ],
+     "blur": 2,
+     "color": "#000000AA"
+    }
+   ],
+   "inspiration": "CapCut/TikTok 'most readable' mobile look: vivid yellow bold type with a strong black outline.",
+   "capcut": true,
+   "sources": [
+    "https://www.capcut.com/ja-jp/resource/caption-style",
+    "https://www.blue-moon.jp/capcut-telop-how-to-add/"
+   ],
+   "use": "スマホで一番読ませたい強調字幕"
+  },
+  {
+   "id": "capcut_pinkfuchi",
+   "name": "キャプカット_白ピンク縁",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Zen Maru Gothic Black",
+   "font": "ZenMaruGothic-Black.ttf",
+   "size": 96,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#FF4FA8",
+     "width": 8
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF8AD0",
+     "radius": 10,
+     "strength": 0.8
+    }
+   ],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      3
+     ],
+     "blur": 3,
+     "color": "#00000066"
+    }
+   ],
+   "inspiration": "CapCut cute-telop tip: white fill + pink outline (白文字＋ピンク縁).",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/"
+   ],
+   "use": "かわいい字幕・美容系のひと言"
+  },
+  {
+   "id": "zabuton_kuro",
+   "name": "座布団_黒帯",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "M PLUS 1p Black",
+   "font": "MPLUS1p-Black.ttf",
+   "size": 96,
+   "fill": "#FFFFFF",
+   "strokes": [],
+   "glow": [],
+   "shadow": [],
+   "inspiration": "CapCut 座布団テロップ / テキスト背景: white text on a rounded black band.",
+   "capcut": true,
+   "sources": [
+    "https://oiuy.net/archives/49538",
+    "https://studio.monoist.work/entry/add-texts-at-capcut",
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/"
+   ],
+   "use": "複雑な画面でも読ませる帯つき字幕"
+  },
+  {
+   "id": "zabuton_pastel",
+   "name": "座布団_ピンク帯",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Zen Maru Gothic Black",
+   "font": "ZenMaruGothic-Black.ttf",
+   "size": 96,
+   "fill": "#4A2040",
+   "strokes": [],
+   "glow": [],
+   "shadow": [],
+   "inspiration": "CapCut cute background-box tip: dark text on a pastel pink rounded band, beauty/vlog feel.",
+   "capcut": true,
+   "sources": [
+    "https://oiuy.net/archives/49538",
+    "https://studio.monoist.work/entry/add-texts-at-capcut",
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/",
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/"
+   ],
+   "use": "美容・Vlog向けのやさしい帯つき字幕"
+  },
+  {
+   "id": "hachi_momo",
+   "name": "はち丸_桃色",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Hachi Maru Pop",
+   "font": "HachiMaruPop-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFEAF5"
+     ],
+     [
+      0.55,
+      "#FFB0D8"
+     ],
+     [
+      1.0,
+      "#FF6AB0"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#8A2048",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF8AD0",
+     "radius": 12,
+     "strength": 0.9
+    }
+   ],
+   "shadow": [],
+   "inspiration": "CapCut 丸文字・ゆるふわ系 (blogs often name ZEN丸ゴシック / cute rounded). Hachi Maru Pop with peach-pink.",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/",
+    "https://goodfreefonts.com/6768/"
+   ],
+   "use": "ゆるふわ・美容・親しみやすい見出し"
+  },
+  {
+   "id": "kiwi_mint",
+   "name": "キウイ_ミント",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Kiwi Maru Medium",
+   "font": "KiwiMaru-Medium.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#E8FFF6"
+     ],
+     [
+      0.55,
+      "#7EF0C8"
+     ],
+     [
+      1.0,
+      "#1DBA88"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0A4A38",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "CapCut rounded-gothic / soft vlog palette, mint green, Kiwi Maru.",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/",
+    "https://goodfreefonts.com/6768/"
+   ],
+   "use": "やさしく清潔感のある丸文字"
+  },
+  {
+   "id": "kosugi_sora",
+   "name": "こすぎ_空色",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Kosugi Maru",
+   "font": "KosugiMaru-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#C6F2FF"
+     ],
+     [
+      1.0,
+      "#55C2FF"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0A3A68",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      6
+     ],
+     "blur": 0,
+     "color": "#1C66CC"
+    },
+    {
+     "offset": [
+      0,
+      9
+     ],
+     "blur": 7,
+     "color": "#00000066"
+    }
+   ],
+   "inspiration": "CapCut rounded gothic (Kosugi Maru) with sky-blue pop outline, close to variety ポップ_空色.",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/",
+    "https://goodfreefonts.com/6768/"
+   ],
+   "use": "やわらかい丸ゴシックの説明・CTA"
+  },
+  {
+   "id": "mochi_pastel",
+   "name": "もちポップ_パステル",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Mochiy Pop One",
+   "font": "MochiyPopOne-Regular.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF6E8"
+     ],
+     [
+      0.5,
+      "#FFD0A8"
+     ],
+     [
+      1.0,
+      "#FF9A7A"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#8A4030",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FFC8A0",
+     "radius": 12,
+     "strength": 0.8
+    }
+   ],
+   "shadow": [],
+   "inspiration": "CapCut ポップ・バラエティ系 / cute rounded pop (Mochiy Pop One is a free stand-in for paid/Pro cute display faces).",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/10/capcut_cutetelop/",
+    "https://goodfreefonts.com/6768/"
+   ],
+   "use": "弾むようなかわいい強調"
+  },
+  {
+   "id": "mplus_metal",
+   "name": "メタル_黄赤",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "Rounded Mplus 1c Black",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF8A0"
+     ],
+     [
+      0.35,
+      "#FFD000"
+     ],
+     [
+      0.65,
+      "#FF6A00"
+     ],
+     [
+      1.0,
+      "#E01010"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3A0A00",
+     "width": 4
+    },
+    {
+     "color": "#FFE89A",
+     "width": 3
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ],
+   "inspiration": "Look inspired by the recurring CapCut text effect 'ART JP METAL M8 BRIGHT YELLOW RED BOLD' in past projects: yellow→red metal gradient, bright highlight stroke. Original effect/assets were not copied.",
+   "capcut": true,
+   "sources": [
+    "https://www.capcut.com/ja-jp/resource/gradient-text"
+   ],
+   "use": "金属っぽい黄〜赤の太字強調"
+  },
+  {
+   "id": "aka_shirofuchi",
+   "name": "強調_赤白縁",
+   "pack": "extra",
+   "pack_path": "styles.json",
+   "pool": true,
+   "font_name": "M PLUS 1p Black",
+   "font": "MPLUS1p-Black.ttf",
+   "size": 96,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FF6A6A"
+     ],
+     [
+      0.5,
+      "#EC1D1D"
+     ],
+     [
+      1.0,
+      "#B40014"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      4
+     ],
+     "blur": 4,
+     "color": "#00000099"
+    }
+   ],
+   "inspiration": "CapCut emphasis-word look from past projects: red fill around #EC1D1D with a white outline.",
+   "capcut": true,
+   "sources": [
+    "https://chiripoteto.com/2026/03/05/capcut_telop/",
+    "https://www.blue-moon.jp/capcut-telop-how-to-add/",
+    "https://studio.monoist.work/entry/add-texts-at-capcut"
+   ],
+   "use": "キーワードだけ赤で目立たせる"
+  }
+ ]
+}

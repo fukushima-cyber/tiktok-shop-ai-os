@@ -1,0 +1,22 @@
+name: Telop smoke
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  render-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependencies
+        run: python -m pip install -r content/scripts/telop/requirements.txt
+      - name: Fetch fonts from google/fonts
+        run: python3 content/scripts/telop/fetch_fonts.py
+      - name: Render a sample telop
+        run: python3 content/scripts/telop/smoke_render.py --out-dir "${{ runner.temp }}/telop"

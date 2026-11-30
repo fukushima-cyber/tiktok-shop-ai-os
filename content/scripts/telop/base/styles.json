@@ -1,0 +1,1456 @@
+{
+ "version": 1,
+ "units": "px（size 基準。--size 変更時はフチ・影・グローも比例拡縮）",
+ "fill_format": "'#RRGGBB(AA)' または {type:linear, stops:[[0-1位置, 色],...]}（各行の上→下）",
+ "strokes_order": "outer→inner（width は各フチの太さ）",
+ "styles": [
+  {
+   "id": "kyouchou_yellow",
+   "name": "強調_黄オレンジ",
+   "use": "一番言いたいポイント・特集タイトルの強調",
+   "sample": "2時間特集！",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF46A"
+     ],
+     [
+      0.5,
+      "#FFC21A"
+     ],
+     [
+      1.0,
+      "#FF8400"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3B1800",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "tenkai_blue",
+   "name": "展開_青",
+   "use": "まさかの展開・場面転換・冷静な驚き",
+   "sample": "まさかの展開",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#A8E8FF"
+     ],
+     [
+      0.5,
+      "#3E9BFF"
+     ],
+     [
+      1.0,
+      "#1747D8"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#081650",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "kyoufu_purple",
+   "name": "恐怖_紫",
+   "use": "恐怖・不穏・心霊系の見出し",
+   "sample": "恐怖の映像",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#EAD2FF"
+     ],
+     [
+      0.45,
+      "#A55CFF"
+     ],
+     [
+      1.0,
+      "#5410C2"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1A0535",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [
+    {
+     "color": "#7A2CFF",
+     "radius": 14,
+     "strength": 1.1
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "comment_green",
+   "name": "コメント_緑",
+   "use": "小さめの補足・ワイプ横のひと言",
+   "sample": "ガチで比較",
+   "font": "MPLUSRounded1c-ExtraBold.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c ExtraBold",
+   "size": 56,
+   "letter_spacing": -1,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#C8FFA8"
+     ],
+     [
+      1.0,
+      "#3ACD34"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0A380A",
+     "width": 3
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 5
+    }
+   ],
+   "glow": [],
+   "shadow": []
+  },
+  {
+   "id": "teiban_red",
+   "name": "定番_赤オレンジ",
+   "use": "番組ロゴ風の定番見出し・タイトルコール",
+   "sample": "定番バラエティ",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FF7272"
+     ],
+     [
+      0.55,
+      "#E5001A"
+     ],
+     [
+      1.0,
+      "#A3000E"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3A0A00",
+     "width": 3
+    },
+    {
+     "color": "#FF9500",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "neon_blue",
+   "name": "ネオン_青",
+   "use": "夜・クール・テック系の演出",
+   "sample": "動画編集",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F2FDFF"
+     ],
+     [
+      1.0,
+      "#9EDCFF"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1238FF",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 3
+    }
+   ],
+   "glow": [
+    {
+     "color": "#2A6BFF",
+     "radius": 10,
+     "strength": 1.6
+    },
+    {
+     "color": "#00B4FF",
+     "radius": 30,
+     "strength": 0.9
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "kekka_purple",
+   "name": "結果_紫グロー",
+   "use": "結果発表・意味深な間・ミステリアス",
+   "sample": "最終結果は…",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F3E2FF"
+     ],
+     [
+      0.5,
+      "#B26CFF"
+     ],
+     [
+      1.0,
+      "#7428EE"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 7
+    }
+   ],
+   "glow": [
+    {
+     "color": "#B13BFF",
+     "radius": 12,
+     "strength": 1.6
+    },
+    {
+     "color": "#7A00FF",
+     "radius": 30,
+     "strength": 0.8
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "katsuyaku_orange",
+   "name": "活躍_白オレンジ",
+   "use": "大活躍・元気・ポジティブな盛り上げ",
+   "sample": "大活躍！",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFC26B"
+     ],
+     [
+      0.5,
+      "#FF8A00"
+     ],
+     [
+      1.0,
+      "#FF6A00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FF7A00",
+     "width": 9
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 9
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      6
+     ],
+     "blur": 6,
+     "color": "#00000077"
+    }
+   ]
+  },
+  {
+   "id": "entame_silver",
+   "name": "エンタメ_銀",
+   "use": "豪華・特番感（金ほど派手にしたくない時）",
+   "sample": "エンタメ大特集",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFFFFF"
+     ],
+     [
+      0.42,
+      "#D2D2D2"
+     ],
+     [
+      0.52,
+      "#7E7E7E"
+     ],
+     [
+      0.78,
+      "#C9C9C9"
+     ],
+     [
+      1.0,
+      "#F4F4F4"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#F0F0F0",
+     "width": 4
+    },
+    {
+     "color": "#151515",
+     "width": 7
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "nazo_pink",
+   "name": "謎_ピンク",
+   "use": "かわいい・恋愛・謎めいた人物紹介",
+   "sample": "謎のふたり",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFC2EC"
+     ],
+     [
+      0.5,
+      "#FF52BC"
+     ],
+     [
+      1.0,
+      "#DB0F88"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 7
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF2EA6",
+     "radius": 14,
+     "strength": 1.5
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "honoo",
+   "name": "炎",
+   "use": "熱い勝負・白熱・闘志",
+   "sample": "熱い試合を",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF58A"
+     ],
+     [
+      0.3,
+      "#FFC000"
+     ],
+     [
+      0.65,
+      "#FF5A00"
+     ],
+     [
+      1.0,
+      "#CF0E00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#4A0600",
+     "width": 6
+    },
+    {
+     "color": "#FFD24A",
+     "width": 2
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF6A00",
+     "radius": 12,
+     "strength": 1.7
+    },
+    {
+     "color": "#FF2000",
+     "radius": 30,
+     "strength": 0.9
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "kowai_lavender",
+   "name": "怖い_薄紫",
+   "use": "じわっと怖い・ゾッとする一言",
+   "sample": "怖い表現",
+   "font": "NotoSansJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Sans CJK JP Bold",
+   "size": 96,
+   "letter_spacing": -1,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#EBDDFF"
+     ],
+     [
+      1.0,
+      "#9A6AE8"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#22093F",
+     "width": 6
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 2
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      8
+     ],
+     "blur": 14,
+     "color": "#4B0082CC"
+    }
+   ],
+   "font_weight": 700
+  },
+  {
+   "id": "toshidensetsu_navy",
+   "name": "都市伝説_紺",
+   "use": "都市伝説・ナレーション見出し・知的な謎",
+   "sample": "都市伝説",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#86B8FF"
+     ],
+     [
+      0.55,
+      "#2556E8"
+     ],
+     [
+      1.0,
+      "#0F2A96"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#08103C",
+     "width": 6
+    },
+    {
+     "color": "#7FAEFF",
+     "width": 3
+    }
+   ],
+   "glow": [
+    {
+     "color": "#1E50FF",
+     "radius": 18,
+     "strength": 1.2
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "kaisetsu_yamabuki",
+   "name": "解説_山吹",
+   "use": "YouTube解説・ポイント提示・数字強調",
+   "sample": "YouTube解説",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFE766"
+     ],
+     [
+      0.55,
+      "#FFAA00"
+     ],
+     [
+      1.0,
+      "#E86E00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#4A2200",
+     "width": 7
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 0,
+     "color": "#2A1200CC"
+    }
+   ]
+  },
+  {
+   "id": "momo_pink",
+   "name": "桃色_ふんわり",
+   "use": "ほっこり・癒やし・かわいい空気",
+   "sample": "桃色の世界",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFEAF5"
+     ],
+     [
+      1.0,
+      "#FFA6D6"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FF73BE",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF8AD0",
+     "radius": 16,
+     "strength": 1.1
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "comment_white",
+   "name": "コメント_白緑",
+   "use": "汎用の小コメント・出演者の発言",
+   "sample": "よく使う文字",
+   "font": "MPLUSRounded1c-ExtraBold.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c ExtraBold",
+   "size": 56,
+   "letter_spacing": -1,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#043512",
+     "width": 2
+    },
+    {
+     "color": "#16A548",
+     "width": 5
+    }
+   ],
+   "glow": [],
+   "shadow": []
+  },
+  {
+   "id": "kandou_green",
+   "name": "感動_緑光",
+   "use": "感動・至福・成功の瞬間",
+   "sample": "至福の瞬間",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#E0FFD8"
+     ],
+     [
+      0.55,
+      "#6BF06B"
+     ],
+     [
+      1.0,
+      "#1EBE48"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 7
+    }
+   ],
+   "glow": [
+    {
+     "color": "#2BFF6A",
+     "radius": 14,
+     "strength": 1.4
+    },
+    {
+     "color": "#00C040",
+     "radius": 34,
+     "strength": 0.7
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "koukyuu_gold",
+   "name": "高級_金",
+   "use": "高級・贅沢・グルメの決め台詞",
+   "sample": "贅沢なひととき",
+   "font": "NotoSerifJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Serif CJK JP Bold",
+   "size": 96,
+   "letter_spacing": 0,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF7CF"
+     ],
+     [
+      0.32,
+      "#F2D27A"
+     ],
+     [
+      0.52,
+      "#B1802A"
+     ],
+     [
+      0.72,
+      "#FFE7A0"
+     ],
+     [
+      1.0,
+      "#A06C18"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1A0F02",
+     "width": 6
+    },
+    {
+     "color": "#7A4E10",
+     "width": 2
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FFC94A",
+     "radius": 10,
+     "strength": 0.45
+    }
+   ],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      4
+     ],
+     "blur": 6,
+     "color": "#000000AA"
+    }
+   ],
+   "font_weight": 700
+  },
+  {
+   "id": "kiai_white",
+   "name": "気合_白黒明朝",
+   "use": "気合・決意・シリアスな一言",
+   "sample": "気合十分",
+   "font": "BIZUDPMincho-Bold.ttf",
+   "font_index": 0,
+   "font_name": "BIZ UDPMincho Bold",
+   "size": 96,
+   "letter_spacing": 2,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#000000",
+     "width": 6
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      4,
+      5
+     ],
+     "blur": 3,
+     "color": "#000000B0"
+    }
+   ]
+  },
+  {
+   "id": "sawayaka_aqua",
+   "name": "爽やか_水色",
+   "use": "爽やか・夏・リフレッシュ",
+   "sample": "リフレッシュ",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#EEFEFF"
+     ],
+     [
+      0.6,
+      "#86E5FF"
+     ],
+     [
+      1.0,
+      "#2CC2EE"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0D78A8",
+     "width": 3
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 7
+    }
+   ],
+   "glow": [
+    {
+     "color": "#5FE0FF",
+     "radius": 14,
+     "strength": 1.1
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "manten_yellow",
+   "name": "満点_黄",
+   "use": "ドーン！と決まる結論・点数・ランキング",
+   "sample": "これは100点",
+   "font": "NotoSansJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Sans CJK JP Bold",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFF9A8"
+     ],
+     [
+      0.45,
+      "#FFE000"
+     ],
+     [
+      1.0,
+      "#FFAE00"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#2E1E00",
+     "width": 6
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FFC400",
+     "radius": 14,
+     "strength": 0.6
+    }
+   ],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      8
+     ],
+     "blur": 0,
+     "color": "#2E1E00",
+     "steps": 8
+    }
+   ],
+   "font_weight": 700
+  },
+  {
+   "id": "zetsubou_purple",
+   "name": "絶望_紫明朝",
+   "use": "絶望・ガーン・シリアスな落ち",
+   "sample": "絶望的な状況",
+   "font": "NotoSerifJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Serif CJK JP Bold",
+   "size": 96,
+   "letter_spacing": 0,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#CFB0FF"
+     ],
+     [
+      0.6,
+      "#7B3FE0"
+     ],
+     [
+      1.0,
+      "#45178F"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 6
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      6
+     ],
+     "blur": 10,
+     "color": "#000000B0"
+    }
+   ],
+   "font_weight": 700
+  },
+  {
+   "id": "teiban_yellowgreen",
+   "name": "定番_黄緑",
+   "use": "定番・安心感・おすすめ紹介",
+   "sample": "これぞ定番",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#F4FF96"
+     ],
+     [
+      0.5,
+      "#ABE63C"
+     ],
+     [
+      1.0,
+      "#58BC18"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#1B4504",
+     "width": 4
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 7
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "comment_pink",
+   "name": "コメント_ピンク",
+   "use": "小さめのかわいいツッコミ・心の声",
+   "sample": "心の声",
+   "font": "MPLUSRounded1c-ExtraBold.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c ExtraBold",
+   "size": 56,
+   "letter_spacing": -1,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FF9CF2"
+     ],
+     [
+      1.0,
+      "#DE26CE"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 5
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      2
+     ],
+     "blur": 3,
+     "color": "#00000099"
+    }
+   ]
+  },
+  {
+   "id": "moeagaru",
+   "name": "燃え上がり_赤橙",
+   "use": "テンション最高潮・激アツ・怒り",
+   "sample": "燃え上がった",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFD84A"
+     ],
+     [
+      0.45,
+      "#FF5A00"
+     ],
+     [
+      1.0,
+      "#D80000"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#2A0000",
+     "width": 6
+    }
+   ],
+   "glow": [
+    {
+     "color": "#FF3C00",
+     "radius": 8,
+     "strength": 2.0
+    },
+    {
+     "color": "#FF8A00",
+     "radius": 26,
+     "strength": 1.0
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "bangumi_cream",
+   "name": "番組風_クリーム",
+   "use": "テレビ番組のサブタイトル・落ち着いた見出し",
+   "sample": "テレビ番組風",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFFCEA"
+     ],
+     [
+      0.55,
+      "#F7E1A2"
+     ],
+     [
+      1.0,
+      "#E0B260"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 3
+    },
+    {
+     "color": "#3A2410",
+     "width": 6
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "pop_sky",
+   "name": "ポップ_空色",
+   "use": "ポップ・明るい・子ども向けの楽しさ",
+   "sample": "ポップな雰囲気",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#C6F2FF"
+     ],
+     [
+      1.0,
+      "#55C2FF"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#FFFFFF",
+     "width": 10
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      7
+     ],
+     "blur": 0,
+     "color": "#1C66CC"
+    },
+    {
+     "offset": [
+      0,
+      10
+     ],
+     "blur": 8,
+     "color": "#00000066"
+    }
+   ]
+  },
+  {
+   "id": "tsukkomi_white",
+   "name": "ツッコミ_白黒",
+   "use": "ツッコミ・ボソッとひと言・汎用字幕",
+   "sample": "いやいや！",
+   "font": "NotoSansJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Sans CJK JP Bold",
+   "size": 72,
+   "letter_spacing": 0,
+   "fill": "#FFFFFF",
+   "strokes": [
+    {
+     "color": "#000000",
+     "width": 5
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      3,
+      3
+     ],
+     "blur": 2,
+     "color": "#00000099"
+    }
+   ],
+   "font_weight": 700
+  },
+  {
+   "id": "kire_red",
+   "name": "キレ_赤",
+   "use": "怒り・キレ芸・警告",
+   "sample": "キレ始めて…",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FF8080"
+     ],
+     [
+      0.5,
+      "#FF1A1A"
+     ],
+     [
+      1.0,
+      "#BE0000"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#3A0000",
+     "width": 4
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      0,
+      5
+     ],
+     "blur": 6,
+     "color": "#00000088"
+    }
+   ]
+  },
+  {
+   "id": "nanisore_green",
+   "name": "何それ_緑丸",
+   "use": "驚き・ハテナ・ゆるいリアクション",
+   "sample": "何それ！？",
+   "font": "MPLUSRounded1c-Black.ttf",
+   "font_index": 0,
+   "font_name": "Rounded Mplus 1c Black",
+   "size": 96,
+   "letter_spacing": -2,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#CFFF85"
+     ],
+     [
+      0.5,
+      "#4CD83A"
+     ],
+     [
+      1.0,
+      "#1BA428"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#0A380A",
+     "width": 5
+    },
+    {
+     "color": "#FFFFFF",
+     "width": 8
+    }
+   ],
+   "glow": [
+    {
+     "color": "#3BFF5A",
+     "radius": 12,
+     "strength": 0.5
+    }
+   ],
+   "shadow": []
+  },
+  {
+   "id": "game_dot",
+   "name": "ゲーム_ドット",
+   "use": "ゲーム実況・レトロ・ステータス表示",
+   "sample": "レベルアップ",
+   "font": "DotGothic16-Regular.ttf",
+   "font_index": 0,
+   "font_name": "DotGothic16",
+   "size": 96,
+   "letter_spacing": 0,
+   "fill": {
+    "type": "linear",
+    "stops": [
+     [
+      0.0,
+      "#FFFFFF"
+     ],
+     [
+      1.0,
+      "#BDEBFF"
+     ]
+    ]
+   },
+   "strokes": [
+    {
+     "color": "#000000",
+     "width": 3
+    },
+    {
+     "color": "#2A3FD0",
+     "width": 6
+    }
+   ],
+   "glow": [],
+   "shadow": [
+    {
+     "offset": [
+      5,
+      5
+     ],
+     "blur": 0,
+     "color": "#000000"
+    }
+   ]
+  },
+  {
+   "id": "narration_box",
+   "name": "ナレーション_黒帯",
+   "use": "ナレーション・説明文・長めの字幕",
+   "sample": "ナレーション",
+   "font": "NotoSansJP[wght].ttf",
+   "font_index": 0,
+   "font_name": "Noto Sans CJK JP Bold",
+   "size": 60,
+   "letter_spacing": 1,
+   "fill": "#FFFFFF",
+   "strokes": [],
+   "glow": [],
+   "shadow": [],
+   "box": {
+    "color": "#000000B8",
+    "pad": [
+     26,
+     12
+    ],
+    "radius": 10
+   },
+   "font_weight": 700
+  }
+ ],
+ "font_files": "ファイル名のみ。telop.py が content/scripts/telop/fonts/ から解決する（python3 content/scripts/telop/fetch_fonts.py）。"
+}

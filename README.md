@@ -25,3 +25,4 @@ npm run serve
 - `content/templates/` : 別商材・上書き設定用の任意テンプレート
 - `content/scripts/edit_pipeline_ref.sh` : Google Drive/RED素材収集・自動検品・カット・寄せ・テロップ・1.2x・音量検査コマンド集
 - `content/scripts/account_tracker_ref.py` : 自アカウントの公開投稿自動集計・24h/48hスナップ・3段階PDCA台帳スクリプト
+- `content/scripts/telop/` : 縦型動画の日本語テロップスタイル集（基本32＋追加27。`pick_style.py` で動画ごとに1スタイル。フォントは `fetch_fonts.py`）

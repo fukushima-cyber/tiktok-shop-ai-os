@@ -51,6 +51,7 @@
 
 ### 縦型ショート動画の編集ルール
 - TikTok・リール・ショート・広告（1080×1920）: `./skills/vertical-video-edit.md`
+- テロップの見た目は動画ごとに `./scripts/telop/` のスタイル集から1つ選ぶ（基本32種＋追加27種。気に入った例は黄色→オレンジの `kyouchou_yellow`）
 
 ### 型インデックス（全ジャンル対応）
 - 全ジャンル汎用24型（`G01〜G24`）＋ 6ジャンル別ルール ＋ 美容実測21型 × 台本20型: `./index/patterns.md`
@@ -64,6 +65,10 @@
 - JSON入力の動画レンダリングスクリプト（Pillow透過PNG・GIFオーバーレイ・Whisper音声照合・フック3案一括対応）: `./scripts/render_video.py`
 - 素材検品・編集リファレンスコマンド集: `./scripts/edit_pipeline_ref.sh`
 - アカウント集計・48h PDCA記録スクリプト: `./scripts/account_tracker_ref.py`
+- 縦型テロップスタイル集（基本32種＋追加27種。動画ごとに `pick_style.py` で1スタイル、`telop.py` で透過PNG）: `./scripts/telop/README.md`
+  - レンダラー: `./scripts/telop/base/telop.py`
+  - 選定: `./scripts/telop/extra/pick_style.py`
+  - フォント取得（公式 google/fonts。TTF はリポジトリに同梱しない）: `./scripts/telop/fetch_fonts.py`
 
 ### 記入用テンプレート（任意）
 - Good / Bad 対照ペア学習台帳テンプレート: `./templates/exemplars-template.md`
