@@ -57,6 +57,7 @@ const DOCS = [
   { id: 'skill-05', group: '7つのSkill', title: 'Skill 05：独立レビュー基準（即FAILゲート）', path: 'skills/05-red-team.md', badge: 'ゲートB', raw: readContent('skills/05-red-team.md') },
   { id: 'skill-06', group: '7つのSkill', title: 'Skill 06：自動動画編集 & 機械検査', path: 'skills/06-editing.md', badge: 'ゲートC', raw: readContent('skills/06-editing.md') },
   { id: 'skill-07', group: '7つのSkill', title: 'Skill 07：投稿パッケージ & 48h PDCA', path: 'skills/07-post-pdca.md', badge: '運用', raw: readContent('skills/07-post-pdca.md') },
+  { id: 'skill-vertical-video-edit', group: '編集ルール', title: '縦型ショート動画 編集ルール（1080×1920）', path: 'skills/vertical-video-edit.md', badge: '縦型', raw: readContent('skills/vertical-video-edit.md') },
   { id: 'case-senseware', group: '実例リファレンス（見本）', title: '実例1：センスウェア（お手本台本・素材管理）', path: 'cases/senseware.md', badge: '見本', raw: readContent('cases/senseware.md') },
   { id: 'case-calm7', group: '実例リファレンス（見本）', title: '実例2：カームセブン（266本リサーチ・主語一致）', path: 'cases/calm7.md', badge: '見本', raw: readContent('cases/calm7.md') },
   { id: 'tpl-exemplars', group: '任意上書きテンプレ', title: 'Good/Bad 対照ペア学習台帳テンプレ（exemplars.md）', path: 'templates/exemplars-template.md', badge: '学習', raw: readContent('templates/exemplars-template.md') },
