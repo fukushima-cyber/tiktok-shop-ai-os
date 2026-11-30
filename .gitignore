@@ -4,3 +4,5 @@ dist/
 workspace/
 .venv/
 __pycache__/
+content/scripts/telop/fonts/
+content/scripts/telop/_smoke/

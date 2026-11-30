@@ -25,3 +25,5 @@ npm run serve
 - `content/templates/` : 別商材・上書き設定用の任意テンプレート
 - `content/scripts/edit_pipeline_ref.sh` : Google Drive/RED素材収集・自動検品・カット・寄せ・テロップ・1.2x・音量検査コマンド集
 - `content/scripts/account_tracker_ref.py` : 自アカウントの公開投稿自動集計・24h/48hスナップ・3段階PDCA台帳スクリプト
+- `content/scripts/telop/` : 縦型動画の日本語テロップスタイル集（基本32＋追加27。`pick_style.py` で動画ごとに1スタイル。フォントは `fetch_fonts.py`）
+- `content/scripts/cat_arrow/` : 縦動画の左下猫矢印GIF（8種。`pick_cat.py` で動画ごとに1つ。742×1318、`x=-244`、`y=845`）

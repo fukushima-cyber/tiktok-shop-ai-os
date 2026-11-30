@@ -1,0 +1,60 @@
+name: Telop and cat-arrow smoke
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  render-sample:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install renderer dependencies
+        run: python -m pip install -r content/scripts/telop/requirements.txt
+      - name: Fetch fonts from google/fonts
+        run: python3 content/scripts/telop/fetch_fonts.py
+      - name: Render a sample telop
+        run: python3 content/scripts/telop/smoke_render.py --out-dir "${{ runner.temp }}/telop"
+
+  cat-arrow:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install pillow
+      - name: Pick a cat arrow and check the GIF
+        run: |
+          python3 content/scripts/cat_arrow/pick_cat.py --list
+          a=$(python3 content/scripts/cat_arrow/pick_cat.py --seed 02)
+          b=$(python3 content/scripts/cat_arrow/pick_cat.py --seed 02)
+          test "$a" = "$b"
+          test -f "$a"
+          python3 content/scripts/cat_arrow/pick_cat.py --id silver
+          python3 - << 'PY'
+          import sys
+          sys.path.insert(0, "content/scripts/cat_arrow")
+          import pick_cat
+          from PIL import Image
+          chosen = pick_cat.pick(seed="02")
+          im = Image.open(chosen["path"])
+          n = 0
+          while True:
+              n += 1
+              try:
+                  im.seek(n)
+              except EOFError:
+                  break
+          if im.size != (640, 1138) or n != 120:
+              raise SystemExit(f"unexpected gif {chosen['path']} {im.size} frames={n}")
+          print("ok", chosen["id"], im.size, n)
+          PY
