@@ -46,23 +46,25 @@ fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), expandedLlms, 'utf8');
 
 // Collect all docs for embedding into the zero-dependency SPA portal
 const DOCS = [
-  { id: 'llms', group: 'AI入口', title: 'llms.txt（ドキュメント目次・制作ガイド）', path: 'llms.txt', badge: 'AI入口', raw: expandedLlms },
+  { id: 'llms', group: 'AI入口', title: 'llms.txt（ドキュメント目次）', path: 'llms.txt', badge: 'AI入口', raw: expandedLlms },
   { id: 'muse-skill', group: 'AI入口', title: 'muse/SKILL.md（エージェント運用設定ガイド）', path: 'muse/SKILL.md', badge: 'Muse用', raw: readContent('muse/SKILL.md') },
-  { id: 'core-00', group: '定数OS・共有素材', title: '00 定数OS・伸びる原理8つ・標準プリセット', path: 'core/00-os-principles.md', badge: '必読', raw: readContent('core/00-os-principles.md') },
+  { id: 'core-00', group: '定数OS・共有素材', title: '00 共通ルール・良い台本の定義・伸びる原理8つ', path: 'core/00-os-principles.md', badge: '必読', raw: readContent('core/00-os-principles.md') },
+  { id: 'winning-db-guide', group: '定数OS・共有素材', title: '実測100本×A/B10組 勝ち動画DB & 6大ブループリント', path: 'index/winning-db-guide.md', badge: '実測DB', raw: readContent('index/winning-db-guide.md') },
   { id: 'case-assets', group: '定数OS・共有素材', title: '標準の共有素材置き場（Google Drive：TTSオートフロー）', path: 'cases/assets-index.md', badge: 'Drive', raw: readContent('cases/assets-index.md') },
   { id: 'skill-01', group: '7つのSkill', title: 'Skill 01：商材リサーチ & 実素材インベントリ', path: 'skills/01-onboarding.md', badge: '導入', raw: readContent('skills/01-onboarding.md') },
-  { id: 'skill-02', group: '7つのSkill', title: 'Skill 02：企画発散 & 選別（素材フィルター）', path: 'skills/02-planning.md', badge: 'ゲートA', raw: readContent('skills/02-planning.md') },
-  { id: 'skill-03', group: '7つのSkill', title: 'Skill 03：話の骨格 & 1.5秒ビートシート', path: 'skills/03-beat-sheet.md', badge: '構成', raw: readContent('skills/03-beat-sheet.md') },
-  { id: 'skill-04', group: '7つのSkill', title: 'Skill 04：TikTok口語台本 & 改行・TTS最適化', path: 'skills/04-script-tts.md', badge: '台本', raw: readContent('skills/04-script-tts.md') },
-  { id: 'skill-05', group: '7つのSkill', title: 'Skill 05：独立レビュー基準（即FAILゲート）', path: 'skills/05-red-team.md', badge: 'ゲートB', raw: readContent('skills/05-red-team.md') },
+  { id: 'skill-02', group: '7つのSkill', title: 'Skill 02：企画（需要・場面・型）& 選別', path: 'skills/02-planning.md', badge: 'ゲートA', raw: readContent('skills/02-planning.md') },
+  { id: 'skill-03', group: '7つのSkill', title: 'Skill 03：設計（カート追加の直前の気持ちから逆算）', path: 'skills/03-beat-sheet.md', badge: '構成', raw: readContent('skills/03-beat-sheet.md') },
+  { id: 'skill-04', group: '7つのSkill', title: 'Skill 04：執筆（口語の通し原稿 → テロップ）', path: 'skills/04-script-tts.md', badge: '台本', raw: readContent('skills/04-script-tts.md') },
+  { id: 'skill-05', group: '7つのSkill', title: 'Skill 05：独立レビュー', path: 'skills/05-red-team.md', badge: 'ゲートB', raw: readContent('skills/05-red-team.md') },
   { id: 'skill-06', group: '7つのSkill', title: 'Skill 06：自動動画編集 & 機械検査', path: 'skills/06-editing.md', badge: 'ゲートC', raw: readContent('skills/06-editing.md') },
   { id: 'skill-07', group: '7つのSkill', title: 'Skill 07：投稿パッケージ & 48h PDCA', path: 'skills/07-post-pdca.md', badge: '運用', raw: readContent('skills/07-post-pdca.md') },
   { id: 'case-senseware', group: '実例リファレンス（見本）', title: '実例1：センスウェア（お手本台本・素材管理）', path: 'cases/senseware.md', badge: '見本', raw: readContent('cases/senseware.md') },
   { id: 'case-calm7', group: '実例リファレンス（見本）', title: '実例2：カームセブン（266本リサーチ・主語一致）', path: 'cases/calm7.md', badge: '見本', raw: readContent('cases/calm7.md') },
-  { id: 'tpl-exemplars', group: '任意上書きテンプレ', title: 'Good/Bad 対照ペア学習台帳テンプレ（exemplars.md）', path: 'templates/exemplars-template.md', badge: '学習', raw: readContent('templates/exemplars-template.md') },
+  { id: 'tpl-exemplars', group: '任意上書きテンプレ', title: 'Good/Bad 対照ペアの見本と台帳（exemplars.md）', path: 'templates/exemplars-template.md', badge: '学習', raw: readContent('templates/exemplars-template.md') },
   { id: 'tpl-account', group: '任意上書きテンプレ', title: 'アカウント上書きテンプレ（任意）', path: 'templates/account-template.md', badge: '任意', raw: readContent('templates/account-template.md') },
   { id: 'tpl-product', group: '任意上書きテンプレ', title: '別商材用・案件ルールテンプレ', path: 'templates/product-template.md', badge: 'コピー用', raw: readContent('templates/product-template.md') },
   { id: 'tpl-assets', group: '任意上書きテンプレ', title: '独自素材用・素材一覧テンプレ', path: 'templates/assets-template.md', badge: 'コピー用', raw: readContent('templates/assets-template.md') },
+  { id: 'script-sheet-db', group: '自動化スクリプト', title: 'sheet_db.py（ライブスプシDB検索・BP選定・plan.json雛形＆事前監査）', path: 'scripts/sheet_db.py', badge: 'Python', raw: '```python\n' + readContent('scripts/sheet_db.py') + '\n```' },
   { id: 'script-preflight', group: '自動化スクリプト', title: 'preflight_muse.sh（環境診断・日本語フォント確認）', path: 'scripts/preflight_muse.sh', badge: 'Bash', raw: '```bash\n' + readContent('scripts/preflight_muse.sh') + '\n```' },
   { id: 'script-frame-sheet', group: '自動化スクリプト', title: 'frame_sheet.py（0.5秒精密フレームシート & 参考動画構造抽出）', path: 'scripts/frame_sheet.py', badge: 'Python', raw: '```python\n' + readContent('scripts/frame_sheet.py') + '\n```' },
   { id: 'script-broll', group: '自動化スクリプト', title: 'broll_hunter.py（実写B-roll収集・検品・高精細セールバッジ/吹き出し生成）', path: 'scripts/broll_hunter.py', badge: 'Python', raw: '```python\n' + readContent('scripts/broll_hunter.py') + '\n```' },
@@ -314,7 +316,7 @@ const html = `<!doctype html>
       <div class="hero-card">
         <h1>どの商材でも、この1行をMuse / GrokBotに貼るだけで動き出します</h1>
         <p class="hero-lead">
-          サイト側での入力や設定は不要です。扱う商材もアカウントも自由で、AIが <code>/llms.txt</code> を読んで <strong>自アカウント自動集計 → 商材・競合リサーチ → 企画発散 → 1.5秒ビートシート → 口語台本＆独立審査 → Drive/RED素材収集・カット編集 → 48h自動PDCA</strong> まで一貫して回します。
+          サイト側での入力や設定は不要です。扱う商材もアカウントも自由で、AIが <code>/llms.txt</code> を読んで <strong>自アカウント自動集計 → 商材・競合リサーチ → 企画 → 設計 → 執筆＆独立レビュー → Drive/RED素材収集・カット編集 → 48h自動PDCA</strong> まで一貫して回します。
         </p>
 
         <div class="copy-box">
@@ -338,7 +340,7 @@ const html = `<!doctype html>
           <div class="h-step">
             <div class="h-step-num">STEP 2</div>
             <div class="h-step-title">AIが調査・制作・編集・集計を自律実行</div>
-            <p class="h-step-desc">過去投稿集計、競合リサーチ、企画5〜8案発散、口語台本＆独立審査、Drive/RED素材からのカット編集・48h集計までAIが自動で回します。</p>
+            <p class="h-step-desc">過去投稿集計、競合リサーチ、企画5〜8案の発散、設計、執筆と独立レビュー、Drive/RED素材からのカット編集・48h集計までAIが自動で回します。</p>
           </div>
           <div class="h-step">
             <div class="h-step-num">STEP 3</div>
@@ -350,46 +352,10 @@ const html = `<!doctype html>
 
       <div class="section-card">
         <h2>AIが自動で辿る7つのSkill（クリックで中身を確認）</h2>
-        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・Nanami声・1.2倍速・-14LUFS・効果音固定7種・テロップ中央固定）が自動適用されます。</p>
+        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・Nanami声・1.2倍速・-14LUFS・効果音固定7種）が自動適用されます。</p>
         <div class="flow-strip" id="flowStrip"></div>
       </div>
 
-      <div class="section-card" style="margin-top:20px;">
-        <h2>実運用フィードバック反映済みの確定ルール（最新）</h2>
-        <p class="section-sub">実動画の書き出し確認とTikTok Shop実測データから反映した固定基準です。AIは <code>llms.txt</code> と各Skillから自動で参照します。</p>
-        <div class="human-steps" style="margin-top:14px;padding-top:14px;">
-          <div class="h-step">
-            <div class="h-step-num">EDIT RULE 01</div>
-            <div class="h-step-title">テロップ中央固定・句読点ゼロ・読点位置改行</div>
-            <p class="h-step-desc">全カット画面ど真ん中（<code>center</code>）固定。テロップに「、」「。」は入れず、句読点を打つ自然な区切り位置で1行10文字以内・最大2行に改行します。</p>
-          </div>
-          <div class="h-step">
-            <div class="h-step-num">EDIT RULE 02</div>
-            <div class="h-step-title">左下白矢印の正確な位置 &amp; 高精細セールバッジ</div>
-            <p class="h-step-desc">矢印はTikTok Shop商品リンク直上（<code>x=80〜380, y=1130〜1410</code>）に配置してUI被りを防止。バッジは2倍解像度グラデーション版（通常SALE／ブラックフライデー対応）を使用します。</p>
-          </div>
-          <div class="h-step">
-            <div class="h-step-num">VOICE RULE 03</div>
-            <div class="h-step-title">Neural TTSのカタコト防止（自然漢字入力）</div>
-            <p class="h-step-desc">Nanami音声にはスペースなしの自然な漢字かな混じり文を渡し、誤読する語（<code>今トクトク→いまトクトク</code> 等）だけピンポイント置換＋Whisper照合します。</p>
-          </div>
-          <div class="h-step">
-            <div class="h-step-num">PLAN RULE 04</div>
-            <div class="h-step-title">フォーマット分離＋全型ベネフィット必須</div>
-            <p class="h-step-desc">複数案は同じ解説構成の言い換えを禁止し、15秒速報・28秒逆転後悔・36秒まとめ買い実演などフォーマットとベネフィット軸の両方を別物にします（固定25秒上限なし）。</p>
-          </div>
-          <div class="h-step">
-            <div class="h-step-num">SALE RULE 05</div>
-            <div class="h-step-title">トクトクSALE・ブラックフライデー実測勝ち型</div>
-            <p class="h-step-desc">実測11本（最大739万再生・23〜75秒）に基づき、美容系で空いている食品・家電・日用品の勝ち型（買い時まとめ買い／後悔逆転／速報価格確認）を輸入します。</p>
-          </div>
-          <div class="h-step">
-            <div class="h-step-num">ASSET RULE 06</div>
-            <div class="h-step-title">実写B-roll×自社素材ハイブリッド</div>
-            <p class="h-step-desc">ベース映像は実写のみ（AI動画・静止画スライド禁止）。Mixkit/Pexels/RED実写B-rollと自社素材を組み合わせ、編集オーバーレイ（矢印・バッジ・吹き出し）で視認性を上げます。</p>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- VIEW 2: DOCS & SKILLS -->
@@ -604,9 +570,9 @@ const html = `<!doctype html>
     const flowSteps = [
       { id: 'skill-01', num: '01', name: '自律リサーチ・案件設計', tag: '' },
       { id: 'skill-02', num: '02', name: '企画発散・選別', tag: 'ゲートA' },
-      { id: 'skill-03', num: '03', name: '1.5秒ビートシート', tag: '' },
-      { id: 'skill-04', num: '04', name: '口語台本・TTS', tag: '' },
-      { id: 'skill-05', num: '05', name: '独立レッドチーム審査', tag: 'ゲートB' },
+      { id: 'skill-03', num: '03', name: '設計（感情の逆算）', tag: '' },
+      { id: 'skill-04', num: '04', name: '執筆（通し原稿）', tag: '' },
+      { id: 'skill-05', num: '05', name: '独立レビュー', tag: 'ゲートB' },
       { id: 'skill-06', num: '06', name: '素材収集・カット編集', tag: 'ゲートC' },
       { id: 'skill-07', num: '07', name: '自動集計・48h PDCA', tag: '' },
     ];

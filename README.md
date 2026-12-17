@@ -3,7 +3,7 @@
 Muse / GrokBot / Claude / ChatGPT などのAIエージェントに、**URLを1行貼るだけで** TikTok Shopアフィリエイトの企画・台本・編集・48h PDCAまで一貫して任せるための運用OSサイトです。
 
 ## 使い方（人間がやることは1行貼るだけ）
-AIに次の1文を貼るだけで、自律起動プロトコルに沿って自動で進行します。
+AIに次の1文を貼るだけで、目次から各工程のページを読んで進行します。
 ```text
 https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt を読んで、このOSどおりに進めてください。
 ```
@@ -15,8 +15,8 @@ npm run serve
 ```
 
 ## ディレクトリ構成
-- `content/llms.txt` : AIが最初に読む唯一の入口（自律起動プロトコル＋ルーター）
-- `content/core/00-os-principles.md` : 全工程共通の定数OS＆編集標準プリセット
+- `content/llms.txt` : AIが最初に読む入口（目次。制作ルールは各ページにある）
+- `content/core/00-os-principles.md` : 全工程共通のルール（良い台本の定義・伸びる原理・標準設定）
 - `content/skills/01〜07.md` : 工程別の7 Skill
 - `content/index/patterns.md` : 企画21型×台本20型×カームセブン固有型の1枚軽量インデックス
 - `content/patterns/S01〜S20.md` : 個別台本型の詳細

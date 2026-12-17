@@ -1,73 +1,55 @@
 # TikTok Shop アフィリエイト制作ガイド（llms.txt）
 
-> TikTok Shop向けショート動画の商材リサーチ、企画、構成、口語台本、品質確認、編集、48時間振り返り（PDCA）の最新仕様と工程別マニュアルをまとめたリファレンスです。
-> 制作時は、実行する工程に対応する下記ドキュメントの最新版を参照して進めます。
+> TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、レビュー、編集、48時間振り返り（PDCA）の工程別マニュアルの目次です。
+> このファイルに制作ルールは書いていません。**各工程に入る前に、その工程のページを必ず読んでから進めます。**
 
-## 制作フローと各工程の必須基準
+## 最初に確認すること
+- 依頼時に未指定なら、「商材名（またはURL）」と「運用アカウント（任意）」を確認します。
+- 最初に共通ルール `./core/00-os-principles.md` を読みます。全工程の判断基準である「良い台本の定義」と、禁止事項・確認ゲート・標準設定がここにあります。
 
-1. **基本ルール・共有素材の確認**：共通ガイド（`./core/00-os-principles.md`）と共有Google Drive素材案内（`./cases/assets-index.md`）を確認します。
-2. **商材・競合リサーチと実素材インベントリ（工程01：`./skills/01-onboarding.md`）**：
-   - 成分ではなく **使っている人の人物像・口コミ・口コミに現れているベネフィット・需要（何と比べて、何を払ってこの商品を選ぶか）** を最優先で調べ、最低限の公式情報・薬機法/景表法のNG境界・公開TikTokの勝ち型と飽和型・買い手の「買わない理由」5選と合わせて整理します（「セールの時に買う」「家族に頼まれて買う」はタイミングや経緯であり需要と分けます）。
-   - 編集段階まで先送りせず、この段階で共有Drive「TTSオートフロー」の `素材一覧_全商品.md` と対象商材フォルダの実映像を確認し、`brief/research_brief.md` と `brief/asset_inventory.md`（顔有無・肌BA有無・手元の特徴・0.0秒に使える動きの強いカットTOP3）を作成します。
-3. **素材適性フィルター・企画発散・選定（工程02 / 確認ゲートA：`./skills/02-planning.md`）**：
-   - `brief/research_brief.md` と `brief/asset_inventory.md` を入力とし、発散前に物理制約（顔出し不可・肌BAなし等）に合わない型を除外します。
-   - 機能や成分の説明止まりやベネフィットの羅列を避け、**需要（比較対象と払う対価）を骨組みに、通常尺（20秒〜）は生活ベネフィット2場面以上、超短尺速報（10〜15秒）・無言シズル型でも核心ベネフィット最低1点** を設計したうえで5〜8案を発散します。複数本を出すときは同じ解説構成の言い換えを避け、**フォーマット（尺・語り口・感情構造）と需要・ベネフィット軸の両方を別物** にします。
-   - **トクトクSALE／ブラックフライデー期** は、実測11本（最大739万再生・23〜75秒）で伸びている家電・食品・日用品の勝ち型（「やっっと買い時きた」まとめ買い／「買って後悔した→もっと早く出会えばよかった」逆転後悔／ブラックフライデー速報・価格確認など）を美容・他ジャンルへ輸入して活用します。
-4. **話の骨格・ビートシート・口語台本・品質確認（工程03〜05 / 確認ゲートB：`./skills/03-beat-sheet.md` / `./skills/04-script-tts.md` / `./skills/05-red-team.md`）**：
-   - 開封や塗布の手順をそのまま言葉にする「映像の実況中継」を避け、先に自然な連続音読稿を固めます（固定の25秒上限は設けず、15秒速報〜40秒前後まで型と内容に合わせる）。
-   - 映像は撮影順（箱→瓶→キャップ等）に縛られず、話の要点に対する視覚証拠として並べ替え、**0.0秒には動きと質感のあるカット** を配置します（箱だけの静止画は冒頭に使わない）。
-   - テロップは **画面ど真ん中（`telop_y="center"`）固定・句読点（、。）なし・句読点を打つ自然な区切り位置で `\n` 改行（単純1行10文字以内・最大2行）・`{{yellow:...}}` / `{{pink:...}}` の部分色強調** を徹底し、締めの左下白矢印は TikTok Shop 商品リンク直上（`x=80〜380, y=1130〜1410`）へラスト2カット（約4〜6秒）連続配置します。
-   - **Neural TTS（Nanami等）のカタコト防止**：読み上げ原稿は **スペースなしの自然な漢字かな混じり文** を渡し、実際に誤読する語（`SALE→セール`、`今トクトク→いまトクトク`、`KINUI→キヌユイ` 等）だけピンポイント置換します（全文ひらがな＋スペース区切りは禁止）。
-   - 独立レビュー基準（工程05：映像実況3カット以上NG／ベネフィットゼロNG／0秒静止画NG／`（対象のときだけ）` 等の仮カッコ残存NG／顔出し制約違反NG）をすべて満たしてから依頼者の確認を受けます。
-5. **素材準備・編集・品質確認（工程06 / 確認ゲートC：`./skills/06-editing.md`）**：
-   - 実写素材と高精細オーバーレイ（`broll_hunter.py make-overlay --kind badge --subtext sale|bf` の2倍解像度セールバッジ、`--kind review --footer` の注記付き高評価レビュー傾向・公式実績カード、左下白矢印GIF等）を使って `render_video.py --verify-whisper` で編集し、**TikTok後入れ用無音マスター（`*_silent_for_tiktok.mp4`）**・効果音あり・ナレのみの3本とコンタクトシート・音量計測結果を提示します。
-6. **投稿準備・48時間振り返り（工程07：`./skills/07-post-pdca.md`）**：
-   - キャプション案や記録用データを作成し、投稿48時間後の数値をもとに次回の改善方針を決めます。
+## 制作の流れ（この順に、該当ページを読んで進める）
 
-### 共通の前提
-- 商材と運用アカウントは利用者ごとに自由です。依頼時に未指定の情報があれば、最初に「商材名（またはURL）」と「運用アカウント（任意）」を確認してから進めます。
-- ベース映像には実写素材（自社素材・公開実写素材）のみを使用し、AI動画生成や静止画スライドでの代用は行いません。実写映像の上に乗せる編集エフェクトやGIFオーバーレイ（左下白矢印・吹き出し等）の作成は可能です。
-- 確認できない数値・価格・セール対象可否・特典終了日・効能の断定は台本本文に入れず、「未確認事項」欄に分けます。
-- 投稿・広告出稿・ファイル削除や共有変更などの外部操作は、依頼者の明示的な承認後に行います。
+| 順 | 工程 | ページ | 確認ゲート |
+|---|---|---|---|
+| 1 | 商材リサーチ（使っている人・口コミ・ベネフィット・需要）と実素材の確認 | `./skills/01-onboarding.md` | |
+| 2 | 企画（需要・場面・型を決める）と選別 | `./skills/02-planning.md` | A：企画の選定 |
+| 3 | 設計（カートに追加する直前の気持ちから逆算する） | `./skills/03-beat-sheet.md` | |
+| 4 | 執筆（口語の通し原稿 → テロップ） | `./skills/04-script-tts.md` | |
+| 5 | 独立レビュー | `./skills/05-red-team.md` | B：台本の承認 |
+| 6 | 素材準備・編集・機械検査 | `./skills/06-editing.md` | C：完成動画の確認 |
+| 7 | 投稿準備・アカウント集計・48h PDCA | `./skills/07-post-pdca.md` | |
 
 ---
 
 ## ドキュメント一覧
 
-### 基本ガイド・共有素材
-- 共通ルール・伸びる原理8つ・3段階評価軸・標準編集設定: `./core/00-os-principles.md`
+### 共通ルール・共有素材
+- 共通ルール・良い台本の定義・伸びる原理8つ・評価軸・標準設定: `./core/00-os-principles.md`
 - 共有素材置き場案内（Google Drive「TTSオートフロー」・全商品一覧）: `./cases/assets-index.md`
   - 共有フォルダ: `https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`
   - 全商品素材一覧（直DL）: `https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`
 
-### 工程別マニュアル（01〜07）
-- 01 商材リサーチ & 実素材インベントリ作成: `./skills/01-onboarding.md`
-- 02 企画・インサイト発散 & 選別（確認ゲートA）: `./skills/02-planning.md`
-- 03 話の骨格 & 1.5秒ビートシート設計: `./skills/03-beat-sheet.md`
-- 04 TikTok口語台本 & 読み上げ・改行最適化: `./skills/04-script-tts.md`
-- 05 独立レビュー基準（確認ゲートB）: `./skills/05-red-team.md`
-- 06 素材準備・編集・機械検査（確認ゲートC）: `./skills/06-editing.md`
-- 07 投稿準備・アカウント集計 & 48h PDCA: `./skills/07-post-pdca.md`
-
-### 型インデックス（全ジャンル対応）
+### 型インデックス・実測勝ち動画DB
+- **実測100本×A/B10組 勝ち動画DB ＆ 6大ブループリント（`BP01〜BP06`）＋ライブスプシ参照ガイド**: `./index/winning-db-guide.md`
+  - 毎日自動更新スプレッドシート（実視聴DB `gid=201` / 勝ち型DB `gid=202` / 直近1ヶ月 `gid=102`）:
+    - `https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201`
+    - `https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102`
+  - 内蔵ブループリントJSON / 100本実視聴スナップショット: `./data/winning_blueprints.json` `./data/winning_videos_100.json`
 - 全ジャンル汎用24型（`G01〜G24`）＋ 6ジャンル別ルール ＋ 美容実測21型 × 台本20型: `./index/patterns.md`
 - 個別台本型の詳細（必要な型のみ参照）: `./patterns/S01.md` 〜 `./patterns/S20.md`
 
-### 参考スクリプト・環境ガイド
-- エージェント向け運用ガイド（Muse等の設定例）: `./muse/SKILL.md`
-- 環境確認スクリプト（ffmpeg・日本語フォント等のチェック）: `./scripts/preflight_muse.sh`
-- 0.5秒精密フレームシート生成 & 参考動画構造抽出スクリプト: `./scripts/frame_sheet.py`
-- 外部実写B-roll収集・9:16検品 & 編集オーバーレイ生成スクリプト（Mixkit / Pexels / RED対応）: `./scripts/broll_hunter.py`
-- JSON入力の動画レンダリングスクリプト（Pillow透過PNG・GIFオーバーレイ・演出パレット〈上部見出し・文節送り字幕・流し/ワイプ/光沢テロップ・価格グラデ・浮かせカード・寄り/ブラー・背景フォーカス〉・Whisper音声照合・フック3案一括対応）: `./scripts/render_video.py`
-- 素材検品・編集リファレンスコマンド集: `./scripts/edit_pipeline_ref.sh`
-- アカウント集計・48h PDCA記録スクリプト: `./scripts/account_tracker_ref.py`
+### スクリプト・環境
+- エージェント向け環境設定（Muse等）: `./muse/SKILL.md`
+- **スプシDB検索・ブループリント選定・`plan.json` 雛形生成＆事前監査**: `./scripts/sheet_db.py`
+- 環境確認: `./scripts/preflight_muse.sh`
+- 0.5秒フレームシート生成・参考動画の構造抽出: `./scripts/frame_sheet.py`
+- 実写B-roll収集・検品・オーバーレイ生成: `./scripts/broll_hunter.py`
+- 動画レンダリング（`plan.json` 入力）: `./scripts/render_video.py`
+- 素材検品・編集コマンド集: `./scripts/edit_pipeline_ref.sh`
+- アカウント集計・48h PDCA記録: `./scripts/account_tracker_ref.py`
 
-### 記入用テンプレート（任意）
-- Good / Bad 対照ペア学習台帳テンプレート: `./templates/exemplars-template.md`
-- 案件ルールテンプレート: `./templates/product-template.md`
-- アカウント設定テンプレート（標準設定から変更したい項目のみ）: `./templates/account-template.md`
-- 素材一覧テンプレート: `./templates/assets-template.md`
-
-### 実例リファレンス（書き方・リサーチ粒度の参考）
-- 実例1：練り香水（お手本台本・香り識別表の例）: `./cases/senseware.md`
-- 実例2：美容液（競合調査・素材実見・生活ベネフィット企画の例）: `./cases/calm7.md`
+### テンプレート・実例
+- Good / Bad 対照ペアの見本と台帳の書式: `./templates/exemplars-template.md`
+- 案件ルール／アカウント設定／素材一覧のテンプレート: `./templates/product-template.md` `./templates/account-template.md` `./templates/assets-template.md`
+- 実例1：練り香水: `./cases/senseware.md`
+- 実例2：美容液: `./cases/calm7.md`

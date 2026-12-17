@@ -1,37 +1,30 @@
 ---
 name: tiktok-shop-os
-description: TikTok Shop向けショート動画の商材リサーチ、実素材インベントリ、企画発散、話の骨格・1.5秒ビートシート、口語台本、品質レビュー、動画編集、投稿後の48h振り返りを一貫して進めるための運用ガイド。
+description: TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、独立レビュー、動画編集、投稿後の48h振り返りを一貫して進めるための環境設定と参照先。制作ルールは公開ページを読む。
 compatibility: Meta Muse / GrokBot / Claude / Codex. Python 3.10+, ffmpeg recommended.
 metadata:
-  version: "2.8"
+  version: "4.0"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
+  live_db_sheet: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit"
+  live_db_watched_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"
+  live_db_blueprints_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=202"
+  live_db_csv_1m: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102"
 ---
 
 # TikTok Shop 制作運用ガイド（エージェント設定リファレンス）
 
-ユーザーがローカル環境やカスタムスキルとしてこの制作フローを運用する際の推奨設定、最新仕様の参照方針、品質基準をまとめています。
+ユーザーがローカル環境やカスタムスキルとしてこの制作フローを運用する際の推奨設定と、制作ルールの参照先をまとめています。
 
 ---
 
 ## 1. 最新仕様の参照方針（ローカル設定と制作基準の分離）
 
 - **ローカル設定（環境固有の情報）**：共有Drive設定、ナレ音声（Nanami）、1.2倍速、-14 LUFS、日本語フォントパスなど環境設定のみローカルに保持します。
-- **制作基準・各工程マニュアル（常に公開版の最新を参照）**：新しい商材の企画・台本制作を始める際は、ローカルの古い要約だけに頼らず、`https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt` および実行する工程ページ（`skills/01〜07.md`）の最新版を確認して進めます。これにより、依頼者が商材名だけを伝えても最新の品質基準で一貫して制作できます。
+- **制作ルール（常に公開版を読む）**：このファイルに制作ルールは書いていません。制作を始める時は `https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt` を開き、共通ルール（`core/00-os-principles.md`）と、これから行う工程のページ（`skills/01〜07`）を必ず読んでから進めます。ローカルに残った古い要約で作業しません。
 
 ---
 
-## 2. 全工程で外さない制作基準（コア要約）
-
-1. **工程01（口コミ起点のリサーチ・需要整理＋実素材インベントリ）**：成分ではなく **使っている人の人物像・口コミ原文・口コミ根拠のベネフィット・需要（何と比べて、何を払って選ぶか）** を最優先で調べ（「セールの時に買う」「家族に頼まれて買う」はタイミング・経緯として需要から分ける）、公式情報・NG境界・競合動画の勝ち型/飽和型・買わない理由5選に加え、共有Drive「TTSオートフロー」の `素材一覧_全商品.md` と対象商材フォルダの実映像を確認し、`brief/research_brief.md` と `brief/asset_inventory.md` に整理してから工程02へ進みます。
-2. **工程02（素材適性フィルター＋需要骨格＋フォーマット分離＋ベネフィット必須）**：発散前に `asset_inventory.md` の物理制約で成立しない型を除外し、**需要（比較対象と払う対価）を骨組みに、通常尺（20秒〜）は口コミ根拠の生活ベネフィット最低2場面、超短尺速報（10〜15秒）・無言シズル型でも核心ベネフィット最低1点** を設計します。複数案を作るときは特徴の言い換えにせず、**フォーマット（尺・語り口・感情構造）と需要・ベネフィット軸の両方** を別物にします。トクトクSALE・ブラックフライデー期は家電・食品・日用品の実測勝ち型（まとめ買い／後悔逆転／速報価格確認）を輸入します。
-3. **工程03〜06（映像実況禁止・4つの編集ルール・TTSカタコト防止・高精細バッジ）**：
-   - 画面を見れば分かる動作説明を言葉でなぞる **映像の実況中継を行わず**、画＝視覚の証拠、言葉＝買い手の本音とベネフィットに分担します（固定25秒上限なし）。
-   - テロップは **画面ど真ん中（`telop_y="center"`）固定・句読点（、。）なし・句読点を打つ自然な区切り位置で `\n` 改行（単純1行10文字以内・最大2行）・`{{yellow:...}}` / `{{pink:...}}` の部分色強調** を徹底し、締めの左下白矢印は TikTok Shop 商品リンク直上（`x=80〜380, y=1130〜1410`）へラスト2カット（約4〜6秒）連続配置します。セールバッジ（`--kind badge --subtext sale|bf`）や注記付きレビュー傾向カード（`--kind review --footer`）は `broll_hunter.py` の2倍解像度版を使用し、TikTokアプリ内で声・BGMを後入れする運用にも対応する **`*_silent_for_tiktok.mp4` 無音マスター** を標準出力します。
-   - **Neural TTS（Nanami等）へはスペースなしの自然な漢字かな混じり文** を渡し、誤読語（`今トクトク→いまトクトク`、`SALE→セール` 等）だけピンポイント置換してカタコトを防ぎ、`render_video.py --verify-whisper` で全カット照合します。`（対象のときだけ）` のような仮カッコ書きやト書きを本文に残しません。
-
----
-
-## 3. 推奨する初期設定（ユーザーの依頼に応じて構成）
+## 2. 推奨する初期設定（ユーザーの依頼に応じて構成）
 
 1. **作業フォルダ構成（任意の作業ディレクトリ配下）**：
    - `brief/`（`research_brief.md`・`asset_inventory.md`）、`assets/`（素材一時保存）、`sfx/`（効果音）、`work/`（中間ファイル・0.5秒フレームシート）、`output/`（完成mp4・コンタクトシート）、`ledger/`（アカウント実績・ローカル型記録・`exemplars.md` Good/Bad対照ペア）
@@ -48,12 +41,10 @@ metadata:
 
 ---
 
-## 4. 運用上の注意点と代替手段
+## 3. 運用上の注意点と代替手段
 
-### ベース映像の素材ポリシー
-- **ベース映像は実写のみ**：AI動画生成、AI画像生成のスライド動画化、単色背景や仮画面での実写カット代用は行いません。
-- **編集エフェクト・GIFオーバーレイは可**：実写ベース映像の上に乗せる左下白矢印の動くGIF、コメント吹き出し、控えめな強調演出の作成・合成は可能です（赤矢印連打・白フラッシュ・色加工・左右反転は不可）。
-- **実写素材が不足する場合**：①共有Google Drive内の別実写カット・別区間 → ②公開実写フリー素材（Pexels / Mixkit）→ ③編集を止めて依頼者へ不足カットの追加を相談します。
+### 実写素材が足りない時
+素材の決まりは `core/00-os-principles.md` の基本方針4のとおりです。足りない時は、①共有Google Drive内の別カット・別区間 → ②実写フリー素材（Pexels / Mixkit）→ ③編集を止めて依頼者へ追加を相談、の順で対応します。
 
 ### 外部サイト・ツール制限時の代替手順
 
@@ -67,13 +58,13 @@ metadata:
 
 ---
 
-## 5. 各工程の参照先（ベースURL：`https://fukushima-cyber.github.io/tiktok-shop-ai-os/`）
+## 4. 各工程の参照先（ベースURL：`https://fukushima-cyber.github.io/tiktok-shop-ai-os/`）
 
-1. 共通ガイド：`core/00-os-principles.md` ＋ 共有素材案内：`cases/assets-index.md`
-2. 商材リサーチ & 実素材インベントリ：`skills/01-onboarding.md`
+1. 共通ガイド：`core/00-os-principles.md` ＋ 実測勝ち動画DB＆6大ブループリント：`index/winning-db-guide.md` ＋ 共有素材案内：`cases/assets-index.md`
+2. 商材リサーチ & 実素材インベントリ：`skills/01-onboarding.md` ＋ ライブDB検索：`scripts/sheet_db.py query`
 3. 企画発散・選別（ゲートA）：`skills/02-planning.md` ＋ 型インデックス：`index/patterns.md`
-4. 話の骨格 & 1.5秒ビートシート：`skills/03-beat-sheet.md`
-5. 口語台本・読み上げ・改行：`skills/04-script-tts.md`
+4. 設計（カートに追加する直前の気持ちから逆算）：`skills/03-beat-sheet.md`
+5. 執筆（口語の通し原稿 → テロップ）：`skills/04-script-tts.md` ＋ 見本：`templates/exemplars-template.md`
 6. 独立レビュー（ゲートB）：`skills/05-red-team.md`
-7. 素材検品・編集・検査（ゲートC）：`skills/06-editing.md` ＋ `scripts/render_video.py`
+7. 素材検品・編集・事前監査・検査（ゲートC）：`skills/06-editing.md` ＋ `scripts/sheet_db.py scaffold-plan / audit-plan` ＋ `scripts/render_video.py`
 8. 投稿準備・48h振り返り：`skills/07-post-pdca.md` ＋ `scripts/account_tracker_ref.py`

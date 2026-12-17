@@ -1,0 +1,265 @@
+{
+  "schema_version": "1.0",
+  "updated_at": "2026-12-17",
+  "evidence_basis": {
+    "watched_videos_total": 100,
+    "valid_beauty_videos": 98,
+    "unique_accounts": 65,
+    "ab_same_account_pairs": 10,
+    "live_spreadsheet_id": "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE",
+    "live_csv_urls": {
+      "month1": "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102",
+      "month3": "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=103"
+    }
+  },
+  "empirical_benchmarks": {
+    "traffic_lanes": {
+      "gmv": {
+        "label": "GMV広告濃厚（ROI適合・売れるCR）",
+        "n": 36,
+        "median_views": 1548838,
+        "median_vpd": 102390,
+        "median_like_rate_pct": 0.12,
+        "median_duration_sec": 26.5,
+        "median_shot_sec": 1.14,
+        "median_cuts_per_10s": 8.24,
+        "key_traits": [
+          "価格・セール訴求率 65.4%（Org比 +33.8pt）",
+          "高速カット(≤1.35s) 57.1%（Org比 +30.8pt）",
+          "冒頭の強い呼びかけ・速報トーン 24.7%（Org比 +24.7pt）",
+          "購入不安の先回り解消 15.4%（Org比 +10.1pt）",
+          "左下カート誘導 91.3%"
+        ]
+      },
+      "organic": {
+        "label": "オーガニック（自力伸び＋高ER）",
+        "n": 20,
+        "median_views": 499729,
+        "median_vpd": 52108,
+        "median_like_rate_pct": 0.91,
+        "median_duration_sec": 30.0,
+        "median_shot_sec": 1.61,
+        "median_cuts_per_10s": 3.79,
+        "key_traits": [
+          "歌・替え歌・メロディ活用 47.4%（GMV比 +30.7pt）",
+          "掛け合い・身内・体験ストーリー 28.9%",
+          "冒頭0-3秒の悩み部位/髪/肌の接写 42.1%",
+          "発話率 0.49（会話・実体験トーン）"
+        ]
+      },
+      "hybrid_stalled": {
+        "label": "ハイブリッド停滞（中途半端な量産カタログ型）",
+        "n": 42,
+        "median_views": 16544,
+        "median_vpd": 3681,
+        "median_like_rate_pct": 0.2,
+        "median_duration_sec": 22.0,
+        "median_shot_sec": 1.47,
+        "warning": "価格訴求(75.7%)や手元実演(70.0%)を並べているのに、冒頭フック・ストーリー・高速テンポが欠けるとROIを超えず停滞する"
+      }
+    },
+    "product_reveal_u_curve": {
+      "immediate_0_3s": { "n": 59, "median_vpd": 34017, "verdict": "strong_for_known_or_gmv" },
+      "early_3_8s": { "n": 7, "median_vpd": 6043, "verdict": "death_valley_avoid" },
+      "mid_8_16s": { "n": 11, "median_vpd": 18519, "verdict": "moderate" },
+      "late_16s_plus": { "n": 16, "median_vpd": 43311, "verdict": "strong_for_emerging_or_story" }
+    },
+    "brand_tiers": {
+      "known": { "n": 27, "median_vpd": 78202, "median_shot_sec": 1.14, "price_offer_rate": 80.0, "objection_rate": 20.0 },
+      "emerging": { "n": 71, "median_vpd": 8822, "median_shot_sec": 1.53, "ba_rate": 30.7, "story_rate": 20.3 }
+    }
+  },
+  "audiovisual_rules": [
+    {
+      "id": "AV01",
+      "title": "冒頭2秒の次（2〜5秒）で必ず「量・手元・使い方」へ進める",
+      "evidence": "@52retzsv8yp No.13 vs No.591（103.3倍差）：マスクを下ろす冒頭2秒は酷似しているが、No.13は2.1秒で手のひらへ液を出す実演へ移り、No.591は5.6秒まで顔アップを続けた。",
+      "production_rule": "Cut 1と同じ画・同じ対象を引っ張らず、Cut 2（2秒前後）で必ず中身・量・塗布など「次に見たい動作」へ切り替える。"
+    },
+    {
+      "id": "AV02",
+      "title": "声の速度を手の速度に合わせ、動作の終点で言葉を切る",
+      "evidence": "@jun_styleup No.15 vs No.512（82.6倍差）、@toiepiep No.138（27.9倍差）：一筆書きや手首塗布の動きに合わせて発話を伸縮させ、手が止まる瞬間に言葉を区切っている。",
+      "production_rule": "画面の動きとナレーションの拍を一致させる。実演の途中は動きを見せ、動作完了の直後に結論ワードを置く。"
+    },
+    {
+      "id": "AV03",
+      "title": "会話・リアクション系は「一拍の間」を残し、本人の最初の反応を潰さない",
+      "evidence": "@ryusei44274 No.6 vs No.259（35.1倍差）、@miyabichan27 No.127 vs No.534（17.6倍差）：伸びた動画は最初の発話を焦らず、写真を送る前や装着直後に一拍の間と本人の素の反応を残している。",
+      "production_rule": "体験の転機や驚きカットの頭に別の大声ナレを被せない。詰めすぎず視聴者が追体験する余白を作る。"
+    },
+    {
+      "id": "AV04",
+      "title": "質感・変化の主役カットは縦9:16画面を広く使って一往復見せる",
+      "evidence": "@remi...chan No.25 vs No.740/749（66.1倍差）：髪が縦いっぱいに広がる一往復を主役にしたNo.25が、横長帯付きNo.740や価格連呼No.749を圧倒。上位25%の横長画角は0%。",
+      "production_rule": "横長・黒帯は絶対禁止。ツヤ・とろみ・伸び・髪の流れなど核の視覚証拠は画面占有率を最大にして一往復見せる。"
+    },
+    {
+      "id": "AV05",
+      "title": "購入前に迷う「選択対象（色・サイズ・操作部・同梱品）」を接写する",
+      "evidence": "@jun_styleup No.15（腕で4色比較）、@medulla_shop No.624（充電口・色選択）、@remi...chan No.749（同梱品）：購入直前の不安を口頭説明ではなく接写で見せている。",
+      "production_rule": "買う直前に迷うポイント（色味・質感・大きさ・同梱物・使い方）を言葉で説明せず1カット接写で出す。"
+    },
+    {
+      "id": "AV06",
+      "title": "「商品を見せる時刻」と「購入を促す（CTA）時刻」を別々に設計する",
+      "evidence": "100本U字カーブ（0-3s即出し 3.4万/日、3-8s死の谷 0.6万/日、16s以降 4.3万/日）＋ @toiepiep No.138 vs @ryusei44274 No.6。",
+      "production_rule": "商品の初登場は0〜3秒即出しか12〜16秒以降の種明かしのどちらかに振り切り、3〜8秒の中途半端出しを避ける。CTAはラスト2カットに集中する。"
+    }
+  ],
+  "instant_kill_ngs": [
+    {
+      "id": "NG01",
+      "title": "冒頭2秒だけ似せて2〜5秒の静止・顔/箱引き伸ばしを見落とす",
+      "check_hint": "Cut 1とCut 2で同一素材・同一画角が続いていないか、2〜5秒に動き/実演が入っているか"
+    },
+    {
+      "id": "NG02",
+      "title": "効果音でカットを切っても説明している部位・操作部が映っていない",
+      "check_hint": "効果音を置くカットでは必ず前カットと違う視覚証拠（装着位置→操作部→肌接触等）へ進める"
+    },
+    {
+      "id": "NG03",
+      "title": "本人の最初の反応を別の大声や過剰SEで覆い潰す",
+      "check_hint": "リアクション・本音カットではSEを重ねすぎず、語りの温度を保つ"
+    },
+    {
+      "id": "NG04",
+      "title": "手元実演＋SE＋価格だけを並べる「フックなき量産カタログ動画」",
+      "check_hint": "上位25%と下位25%の差分で、実演のみ(-22.5pt)・SEのみ(-19.8pt)・価格のみ(-10.3pt)は単体で負ける"
+    },
+    {
+      "id": "NG05",
+      "title": "横長画角・黒帯、または3〜8秒の死の谷での商品初出",
+      "check_hint": "縦1080x1920フル画面徹底。商品初出は0-3s即出しか12s以降の種明かしに統一"
+    }
+  ],
+  "blueprints": [
+    {
+      "id": "BP01",
+      "name": "GMV指名・価格速報＆即実演型",
+      "target_lane": "gmv",
+      "brand_tier": "known",
+      "requires_face": false,
+      "compatible_os_patterns": ["G09", "G21", "G23", "S06", "S18"],
+      "product_reveal_window_sec": [0, 3],
+      "target_duration_sec": [18, 28],
+      "target_shot_sec": [1.0, 1.5],
+      "recommended_layout": "center",
+      "when_to_use": "すでに認知がある定番・話題ブランド（指名検索がある商材）や大型公式セール期に、GMV広告のROIを最速で取りに行くとき。顔出し不要。",
+      "example_video_nos": [101, 2, 9, 12, 17],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-2.0", "role": "冒頭即出しフック（強い結論/買い時＋動きある使用カット）", "visual": "商品を使う瞬間の最強動きカット（箱だけの静止NG）", "palette": "mincho_shadow / streak / punch_in", "sfx": "drum-japanese2" },
+        { "beat": "B2", "sec": "2.0-5.0", "role": "即・視覚証明（AV01：2秒目で手元の実演・変化へ）", "visual": "塗布・挟む・泡立て・ツヤ等のアップ実演", "palette": "normal", "sfx": "none" },
+        { "beat": "B3", "sec": "5.0-11.0", "role": "場面ベネフィット1点（比べていた相手→使ったあと）", "visual": "日常場面B-roll → 使用後の質感・仕上がりアップ", "palette": "whip", "sfx": "whip-gesture1" },
+        { "beat": "B4", "sec": "11.0-16.0", "role": "購入不安の先回り解消＋選択接写（AV05）", "visual": "サイズ・色比較・ベタつかなさ・公式表記等の接写", "palette": "card or grad_cyan", "sfx": "kira1" },
+        { "beat": "B5", "sec": "16.0-22.0", "role": "確定セール価格提示（事実のみ）", "visual": "公式価格/特典カード＋本体正面", "palette": "price / pop", "sfx": "drum-japanese-kaka1" },
+        { "beat": "B6", "sec": "22.0-26.0", "role": "左下CTA（ラスト2カット連続白矢印）", "visual": "商品正面キープ＋左下白矢印（y=1130-1410）", "palette": "arrow_overlay", "sfx": "punch-swing1" }
+      ]
+    },
+    {
+      "id": "BP02",
+      "name": "無名・冒頭質感接写→2秒手元実演型",
+      "target_lane": "gmv",
+      "brand_tier": "emerging",
+      "requires_face": false,
+      "compatible_os_patterns": ["G01", "G03", "G04", "P04", "S02", "S03"],
+      "product_reveal_window_sec": [12, 22],
+      "target_duration_sec": [17, 26],
+      "target_shot_sec": [1.0, 1.4],
+      "recommended_layout": "headline",
+      "when_to_use": "無名・新興商材で顔出しなし・手元素材中心のとき。アストラA/B 103.3倍差（No.13 vs 591）の核心である「冒頭2秒→即・量と塗布実演」を顔なし実写へ最適化した主力型。",
+      "example_video_nos": [13, 346, 88, 138],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-2.0", "role": "違和感・質感フック（商品名はまだ隠す）", "visual": "液が落ちる・糸を引く・ツヤが走る最強接写（0.0秒から動きあり）", "palette": "headline + punch_in", "sfx": "drum-japanese2" },
+        { "beat": "B2", "sec": "2.0-4.5", "role": "即・量と塗布動作（AV01厳守：2秒で手元実演へ移す）", "visual": "手の甲/指先に適量を出して伸ばすアップ（AV02：動きと声同期）", "palette": "headline steady", "sfx": "none" },
+        { "beat": "B3", "sec": "4.5-10.0", "role": "日常ストレスの対比（前のやり方→今のラクさ）", "visual": "生活B-roll（朝支度/洗面台等）＋馴染んだ後の肌/髪質感", "palette": "bg_focus (悩み1か所のみ)", "sfx": "whip-gesture1" },
+        { "beat": "B4", "sec": "10.0-15.0", "role": "迷いの先回り解消（ベタつき/香り/手間）", "visual": "伸ばし終わり・手元の軽さ・選択ポイント接写（AV05）", "palette": "headline color change", "sfx": "none" },
+        { "beat": "B5", "sec": "15.0-20.0", "role": "ここで初めて商品正体出し（死の谷3-8s回避）", "visual": "ボトル/ラベル鮮明カット＋必要時のみ確定価格", "palette": "kira + pop", "sfx": "kira1" },
+        { "beat": "B6", "sec": "20.0-24.0", "role": "左下CTA（場所を指すだけ・ラスト2カット連続矢印）", "visual": "箱＋ボトル同時カット＋左下白矢印", "palette": "arrow_overlay", "sfx": "punch-swing1" }
+      ]
+    },
+    {
+      "id": "BP03",
+      "name": "無名・日常体験ストーリー→終盤種明かし型",
+      "target_lane": "both",
+      "brand_tier": "emerging",
+      "requires_face": false,
+      "compatible_os_patterns": ["G05", "G06", "G13", "G14", "S04", "S09"],
+      "product_reveal_window_sec": [14, 24],
+      "target_duration_sec": [24, 36],
+      "target_shot_sec": [1.3, 1.9],
+      "recommended_layout": "chunks",
+      "when_to_use": "無名・新興商材で値下げ幅が小さい通常期。U字カーブ最強の「終盤商品出し（中央値4.3万/日）」と上位25%最大の勝ち変数「体験ストーリー（+31.0pt）」を組み合わせ、顔なし一人称で完走とCVを両立する。",
+      "example_video_nos": [10, 15, 7, 138],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-2.2", "role": "事件・後悔・違和感の一言（語り手本人の体験）", "visual": "日常の生活B-roll（朝・鏡前・スマホ等）動きあり", "palette": "chunks / mincho_shadow", "sfx": "drum-japanese2" },
+        { "beat": "B2", "sec": "2.2-6.5", "role": "比べていた相手でのストレス場面（1場面に絞る）", "visual": "既存品/放置時の困り場面B-roll（bg_focus可）", "palette": "bg_focus", "sfx": "none" },
+        { "beat": "B3", "sec": "6.5-12.5", "role": "転機と最初の半信半疑→使った瞬間の変化", "visual": "自社実演カット（塗布・なじみ・伸びをAV02で声と同期）", "palette": "whip", "sfx": "whip-gesture1" },
+        { "beat": "B4", "sec": "12.5-17.5", "role": "日常が変わった具体場面（1つだけ）", "visual": "朝メイク前/外出前など変化後の生活カット＋質感アップ", "palette": "normal", "sfx": "none" },
+        { "beat": "B5", "sec": "17.5-23.0", "role": "終盤種明かし（ここで初めて商品名＋ラベル正面）", "visual": "商品ラベル鮮明カット＋購入前チェックポイント接写（AV05）", "palette": "grad_cyan / glint", "sfx": "kira1" },
+        { "beat": "B6", "sec": "23.0-28.0", "role": "後回しにする理由を消して左下CTA", "visual": "商品＋箱キープ＋確定セール情報（あれば）＋左下白矢印", "palette": "price + arrow_overlay", "sfx": "punch-swing1" }
+      ]
+    },
+    {
+      "id": "BP04",
+      "name": "オーガニック全面質感・リズム一往復型",
+      "target_lane": "organic",
+      "brand_tier": "emerging",
+      "requires_face": false,
+      "compatible_os_patterns": ["G01", "G04", "P04", "S02"],
+      "product_reveal_window_sec": [10, 16],
+      "target_duration_sec": [12, 20],
+      "target_shot_sec": [1.5, 2.3],
+      "recommended_layout": "center",
+      "when_to_use": "ヘアケアのツヤ・オイルのとろみ・発色など「言葉より画の破壊力」が圧倒的に強い商材で、オーガニックの完走・ループ・保存を取りに行くとき（アストラA/B 66.1倍差 No.25 vs 749）。",
+      "example_video_nos": [25, 82, 55],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-2.5", "role": "画面いっぱいの質感一往復（売り込みゼロ）", "visual": "髪・液・ツヤが縦9:16いっぱいに動く最強カット（AV04）", "palette": "minimal text", "sfx": "none" },
+        { "beat": "B2", "sec": "2.5-8.5", "role": "リズムに合わせた質感・使用の反復見せ", "visual": "別角度の質感アップ→塗布/ブラッシングの一往復", "palette": "center clean", "sfx": "none" },
+        { "beat": "B3", "sec": "8.5-12.5", "role": "一言だけの体験実感（説明しない）", "visual": "仕上がりアップ（光が走る瞬間）", "palette": "mincho_shadow", "sfx": "kira1" },
+        { "beat": "B4", "sec": "12.5-16.0", "role": "商品提示＋左下矢印のみ（静かに締める）", "visual": "ボトル正面＋左下白矢印（無音マスターでTikTok音源後入れ推奨）", "palette": "arrow_overlay", "sfx": "none" }
+      ]
+    },
+    {
+      "id": "BP05",
+      "name": "対人掛け合い・身内リアクション→種明かし型",
+      "target_lane": "organic",
+      "brand_tier": "emerging",
+      "requires_face": true,
+      "compatible_os_patterns": ["G17", "G20", "P21", "S10", "S11", "S16"],
+      "product_reveal_window_sec": [18, 35],
+      "target_duration_sec": [32, 50],
+      "target_shot_sec": [1.8, 2.5],
+      "recommended_layout": "chunks",
+      "when_to_use": "顔出しまたは2人の掛け合い素材が撮れる案件向け。100本統計の最強勝ち変数（+31.0pt）かつアストラA/B 35.1倍差（No.6 vs 259）。顔なし案件では自動除外。",
+      "example_video_nos": [1, 6, 65],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-4.0", "role": "日常の覗き見・身内サプライズ導入（最初の発話を焦らない：AV03）", "visual": "扉越し・日常の自然体（商品色はゼロ）", "palette": "chunks", "sfx": "none" },
+        { "beat": "B2", "sec": "4.0-14.0", "role": "相手の悩みと変化のリアクション（一拍の間を残す）", "visual": "スマホ写真や鏡を見せる直前に一拍置き、相手の反応を録る", "palette": "chunks", "sfx": "none" },
+        { "beat": "B3", "sec": "14.0-26.0", "role": "聞き手からの質問で商品正体出し＆不安解消", "visual": "「何使ったの？」「しみない？」の質問返しで容器と中身を見せる", "palette": "center", "sfx": "kira1" },
+        { "beat": "B4", "sec": "26.0-38.0", "role": "第三者証明の驚き→ラスト3秒は商品と左下矢印のみ", "visual": "変化確認→商品単体＋左下白矢印", "palette": "arrow_overlay", "sfx": "punch-swing1" }
+      ]
+    },
+    {
+      "id": "BP06",
+      "name": "本音リアクション・不安先回り実演型",
+      "target_lane": "gmv",
+      "brand_tier": "emerging",
+      "requires_face": true,
+      "compatible_os_patterns": ["G02", "G07", "G08", "S05", "S12"],
+      "product_reveal_window_sec": [0, 3],
+      "target_duration_sec": [22, 34],
+      "target_shot_sec": [1.4, 2.3],
+      "recommended_layout": "center",
+      "when_to_use": "美顔器・EMS・装着系など「痛い？本当に使える？」の購入障壁が高い商材（顔・装着実演素材あり時）。アストラA/B 17.6倍差（No.127 vs 534）。",
+      "example_video_nos": [127, 15, 22],
+      "beats": [
+        { "beat": "B1", "sec": "0.0-2.5", "role": "装着・使用直後のインパクト＋本人の素の反応を一息残す（AV03）", "visual": "機器装着の正面寄り（大声ナレで本人の声を覆わない）", "palette": "punch_in", "sfx": "drum-japanese2" },
+        { "beat": "B2", "sec": "2.5-10.0", "role": "痛み・違和感・慣れの本音レビュー（不安を先回り）", "visual": "装着位置→操作部→肌接触の順に画を進める（NG02厳守）", "palette": "normal", "sfx": "whip-gesture1" },
+        { "beat": "B3", "sec": "10.0-18.0", "role": "使い方のリアルな変化＋選択接写（AV05）", "visual": "モード切替・色・同梱品の接写", "palette": "card", "sfx": "kira1" },
+        { "beat": "B4", "sec": "18.0-26.0", "role": "雑談を足さず購入先で潔く締める", "visual": "「同じやつリンク貼っとく」＋左下白矢印（ラスト2カット）", "palette": "arrow_overlay", "sfx": "punch-swing1" }
+      ]
+    }
+  ]
+}

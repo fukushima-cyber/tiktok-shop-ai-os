@@ -94,7 +94,7 @@ def judge_3stage(post: dict, now_ts: float) -> tuple[str, str]:
 
     if hook_ok and (body_ok or cv_ok):
         if orders == 0:
-            return ("④ CV導線不足", "冒頭・中盤固定。商品パートの情景化・理由重ね・CTAを改修")
+            return ("④ CV導線不足", "冒頭・中盤固定。商品パートの場面・最後の一押し・CTAを改修")
         return ("① 勝ち型（横展開）", "同型で1変数だけ変えて横展開＋Spark Ads候補")
     if (not hook_ok) and (body_ok or cv_ok):
         return ("② フック不足", "型・中盤・商品パート固定。冒頭0〜2秒だけ差し替え")
