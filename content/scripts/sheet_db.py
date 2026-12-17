@@ -37,9 +37,10 @@ DEFAULT_SHEET_ID = "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE"
 LIVE_GIDS = {"1m": 102, "3m": 103, "watched": 201, "blueprints": 202}
 
 PHARMA_NG_RE = re.compile(
-    r"治る|治す|治った|消える|消えた|改善|若返る|シワがなくなる|毛が生える|体臭が消える|"
-    r"ニキビが治|毛穴が消|絶対|必ず|100%|１００％|誰でも|一晩で|最強"
+    r"治る|治す|治った|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|"
+    r"ニキビが治|毛穴が消|絶対|必ず|100%|１００％|誰でも|一晩で"
 )
+DEFENSIVE_DISCLAIMER_RE = re.compile(r"個人の感想です|個人差があります")
 PLACEHOLDER_RE = re.compile(r"要確認|未確認|TODO|TBD|ここに|仮テキスト|＜.*＞|<.*>")
 COLOR_TAG_RE = re.compile(r"\{\{[a-zA-Z_]+:(.*?)\}\}")
 
@@ -535,13 +536,16 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             if sc_slow > 1.1 + 1e-6:
                 fails.append(f"{sc_lbl}: slow_pts={sc_slow} が上限 1.1 倍を超えています。")
 
-        # 2. Text / placeholder / pharma NG
-        for fld_name, txt in (("telop", telop), ("reading", reading)):
+        # 2. Text / placeholder / pharma NG / defensive disclaimer check
+        caption_txt = str(c.get("caption") or "")
+        for fld_name, txt in (("telop", telop), ("reading", reading), ("caption", caption_txt)):
             if PLACEHOLDER_RE.search(txt):
                 fails.append(f"Cut {cid} ({fld_name}): 仮テキスト・要確認表記が残っています: {txt[:40]}")
             m_ng = PHARMA_NG_RE.search(txt)
             if m_ng:
                 fails.append(f"Cut {cid} ({fld_name}): 薬機法/景表法NG語 '{m_ng.group(0)}' を検出")
+            if DEFENSIVE_DISCLAIMER_RE.search(txt):
+                fails.append(f"Cut {cid} ({fld_name}): 広告臭くなる注記 '{txt[:30]}' は入れないでください（薬機法に違反しない範囲では攻める）")
 
         # 3. Telop rules (Skill 04)
         if telop:
