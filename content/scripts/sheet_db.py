@@ -505,30 +505,35 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     max_cut_sec = float(args.max_cut_sec)
     t_cursor = 0.0
     est_durs: list[float] = []
+    est_visual_durs: list[float] = []
     first_product_t: float | None = None
     sfx_count = 0
     bg_focus_count = 0
 
     for i, c in enumerate(cuts):
         cid = c.get("id", i + 1)
-        src = str(c.get("source") or "")
+        raw_clips = c.get("clips")
+        sub_clips = list(raw_clips) if isinstance(raw_clips, list) and raw_clips else [c]
+        src = str(sub_clips[0].get("source") or "")
         telop = str(c.get("telop") or "")
         reading = str(c.get("reading") or "")
-        zoom = float(c.get("zoom", 1.0))
-        slow = float(c.get("slow_pts", 1.0))
 
-        # 1. Footage & technical constraints
-        if not src or "REAL_CLIP_" in src:
-            fails.append(f"Cut {cid}: 実写素材パスが未設定（または仮プレースホルダー）です: '{src}'")
-        elif Path(src).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
-            fails.append(f"Cut {cid}: 静止画ファイルがベース映像に指定されています（実写動画のみ許可）: {src}")
-        elif not args.allow_missing_files and not os.path.isfile(src):
-            warns.append(f"Cut {cid}: 素材ファイルがローカルに存在しません: {src}")
-
-        if zoom > 2.0 + 1e-6:
-            fails.append(f"Cut {cid}: zoom={zoom} が上限 2.0 倍を超えています。")
-        if slow > 1.1 + 1e-6:
-            fails.append(f"Cut {cid}: slow_pts={slow} が上限 1.1 倍を超えています。")
+        # 1. Footage & technical constraints (supports multi-clip editing via clips[])
+        for s_idx, sc in enumerate(sub_clips, start=1):
+            sc_lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
+            sc_src = str(sc.get("source") or "")
+            sc_zoom = float(sc.get("zoom", c.get("zoom", 1.0)))
+            sc_slow = float(sc.get("slow_pts", c.get("slow_pts", 1.0)))
+            if not sc_src or "REAL_CLIP_" in sc_src:
+                fails.append(f"{sc_lbl}: 実写素材パスが未設定（または仮プレースホルダー）です: '{sc_src}'")
+            elif Path(sc_src).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
+                fails.append(f"{sc_lbl}: 静止画ファイルがベース映像に指定されています（実写動画のみ許可）: {sc_src}")
+            elif not args.allow_missing_files and not os.path.isfile(sc_src):
+                warns.append(f"{sc_lbl}: 素材ファイルがローカルに存在しません: {sc_src}")
+            if sc_zoom > 2.0 + 1e-6:
+                fails.append(f"{sc_lbl}: zoom={sc_zoom} が上限 2.0 倍を超えています。")
+            if sc_slow > 1.1 + 1e-6:
+                fails.append(f"{sc_lbl}: slow_pts={sc_slow} が上限 1.1 倍を超えています。")
 
         # 2. Text / placeholder / pharma NG
         for fld_name, txt in (("telop", telop), ("reading", reading)):
@@ -551,30 +556,38 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
                 if vlen > 10.5:
                     warns.append(f"Cut {cid}: テロップ1行が10字超（約{vlen:.1f}字）: '{ln}'")
 
-        # 4. Duration estimate & strict 1.5s/cut tempo check
+        # 4. Duration estimate & Editing rule: visual clip <= 1.5s (without chopping natural speech!)
         read_clean = re.sub(r"[、。！？!?\s　]", "", reading or telop)
         est_d = max(0.55, round(len(read_clean) / max(1.0, chars_per_sec) + 0.12, 2))
         est_durs.append(est_d)
-        if est_d > max_cut_sec + 0.05:
-            fails.append(
-                f"Cut {cid}: 推定尺 {est_d}s（{len(read_clean)}字）が上限 {max_cut_sec}s を超えています。"
-                "飽き防止のため文を削らず、文節で別カット・別画に分割してください（目安1カット5〜9字）"
-            )
+        weights = [max(0.05, float(sc.get("weight", 1.0))) for sc in sub_clips]
+        w_sum = sum(weights)
+        for s_idx, w in enumerate(weights, start=1):
+            sc_est = round(est_d * w / w_sum, 2)
+            est_visual_durs.append(sc_est)
+            sc_lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
+            if sc_est > max_cut_sec + 0.05:
+                fails.append(
+                    f"{sc_lbl}: 映像クリップ推定尺 {sc_est}s が編集上限 {max_cut_sec}s を超えています。"
+                    "台本（reading）は削らず、編集側で clips[] を2枚以上に分けて1.5秒以内に画を切り替えてください"
+                )
 
         # 5. AV01 (Cut 1 -> Cut 2 progression) & NG02 (SFX without visual change)
-        if i == 1:
-            prev = cuts[0]
-            if src and src == str(prev.get("source") or "") and abs(float(c.get("start_sec", 0)) - float(prev.get("start_sec", 0))) < 0.5:
-                warns.append("AV01/NG01: Cut 1 と Cut 2 が同一素材・同一位置です。2秒前後で必ず手元・量・実演カットへ切り替えてください（103.3倍差の決定因）。")
+        if i == 1 and len(cuts[0].get("clips") or []) <= 1:
+            prev_clips = cuts[0].get("clips") or [cuts[0]]
+            prev_last = prev_clips[-1]
+            if src and src == str(prev_last.get("source") or "") and abs(float(sub_clips[0].get("start_sec", 0)) - float(prev_last.get("start_sec", 0))) < 0.5:
+                warns.append("AV01/NG01: 冒頭と次の映像クリップが同一素材・同一位置です。2秒前後で必ず手元・量・実演カットへ切り替えてください（103.3倍差の決定因）。")
 
         if c.get("sfx_path") or (c.get("sfx_recommended") and c.get("sfx_recommended") != "none"):
             sfx_count += 1
             if i > 0:
-                prev = cuts[i - 1]
-                if src and src == str(prev.get("source") or "") and abs(float(c.get("start_sec", 0)) - float(prev.get("start_sec", 0))) < 0.3:
-                    warns.append(f"NG02 (Cut {cid}): 効果音を鳴らしていますが前カットと同じ画・同じ開始位置です。効果音ごとに視覚情報を1段進めてください。")
+                prev_clips = cuts[i - 1].get("clips") or [cuts[i - 1]]
+                prev_last = prev_clips[-1]
+                if src and src == str(prev_last.get("source") or "") and abs(float(sub_clips[0].get("start_sec", 0)) - float(prev_last.get("start_sec", 0))) < 0.3:
+                    warns.append(f"NG02 (Cut {cid}): 効果音を鳴らしていますが直前の映像クリップと同じ画・同じ開始位置です。効果音ごとに視覚情報を1段進めてください。")
 
-        if c.get("bg_focus"):
+        if c.get("bg_focus") or any(sc.get("bg_focus") for sc in sub_clips):
             bg_focus_count += 1
 
         # 6. Product reveal timing (U-curve death valley check)
@@ -583,13 +596,16 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
 
         t_cursor += est_d
 
-    avg_cut = round(sum(est_durs) / len(est_durs), 2) if est_durs else 0.0
+    avg_visual = round(sum(est_visual_durs) / len(est_visual_durs), 2) if est_visual_durs else 0.0
+    max_visual = max(est_visual_durs, default=0.0)
     total_sec = round(t_cursor, 1)
 
-    if avg_cut > max_cut_sec:
-        fails.append(f"平均カット超過: 平均カット推定 {avg_cut}s（上限 {max_cut_sec}s / GMV売れるCR中央値は 1.14s）")
+    if avg_visual > max_cut_sec:
+        fails.append(f"平均映像カット超過: 平均 {avg_visual}s（上限 {max_cut_sec}s / GMV売れるCR中央値は 1.14s）")
     else:
-        passes.append(f"テンポ基準OK: 平均カット推定 {avg_cut}s ／ 最大 {max(est_durs, default=0.0)}s ／ 推定総尺 {total_sec}s（{len(cuts)}カット）")
+        passes.append(
+            f"編集テンポ基準OK: 映像カット {len(est_visual_durs)}枚（平均 {avg_visual}s ／ 最大 {max_visual}s）｜発話ブロック {len(cuts)}件 ｜ 推定総尺 {total_sec}s"
+        )
 
     if bg_focus_count > 2:
         fails.append(f"bg_focus が {bg_focus_count} か所あります（上限2か所）")
@@ -610,7 +626,9 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         "plan": str(plan_path),
         "verdict": verdict,
         "estimated_total_sec": total_sec,
-        "estimated_avg_cut_sec": avg_cut,
+        "estimated_avg_visual_clip_sec": avg_visual,
+        "estimated_max_visual_clip_sec": max_visual,
+        "visual_clip_count": len(est_visual_durs),
         "cut_count": len(cuts),
         "sfx_count": sfx_count,
         "first_product_sec": first_product_t,
@@ -623,7 +641,7 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         print(json.dumps(report, ensure_ascii=False, indent=2))
     else:
         print(f"# plan.json 事前監査レポート：[{verdict}]")
-        print(f"- 対象: {plan_path} ｜ カット数: {len(cuts)} ｜ 推定総尺: {total_sec}s ｜ 平均カット: {avg_cut}s")
+        print(f"- 対象: {plan_path} ｜ 発話ブロック: {len(cuts)} ｜ 映像カット: {len(est_visual_durs)}枚 ｜ 推定総尺: {total_sec}s ｜ 平均映像カット: {avg_visual}s（最大 {max_visual}s）")
         if fails:
             print("\n## ❌ FAIL（レンダリング前に修正必須）")
             for x in fails:

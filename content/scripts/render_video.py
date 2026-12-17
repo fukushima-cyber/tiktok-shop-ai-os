@@ -910,16 +910,31 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         cut_metas = []
         total_pre_speed = 0.0
         for c in cuts:
-            validate_real_video_source(str(c.get("source") or ""), c["id"])
-            zoom = float(c.get("zoom", 1.0))
-            slow = float(c.get("slow_pts", 1.0))
-            if zoom > 2.0 + 1e-6:
-                raise ValueError(f"Cut {c['id']}: zoom={zoom} は上限 2.0 倍を超えています。")
-            if slow > 1.1 + 1e-6:
-                raise ValueError(f"Cut {c['id']}: slow_pts={slow} は上限 1.1 倍を超えています。")
+            raw_clips = c.get("clips")
+            sub_clips = list(raw_clips) if isinstance(raw_clips, list) and raw_clips else [c]
+            for s_i, sc in enumerate(sub_clips, start=1):
+                validate_real_video_source(str(sc.get("source") or ""), f"{c['id']}.{s_i}" if len(sub_clips) > 1 else c["id"])
+                z_sc = float(sc.get("zoom", c.get("zoom", 1.0)))
+                sl_sc = float(sc.get("slow_pts", c.get("slow_pts", 1.0)))
+                if z_sc > 2.0 + 1e-6:
+                    raise ValueError(f"Cut {c['id']} clip {s_i}: zoom={z_sc} は上限 2.0 倍を超えています。")
+                if sl_sc > 1.1 + 1e-6:
+                    raise ValueError(f"Cut {c['id']} clip {s_i}: slow_pts={sl_sc} は上限 1.1 倍を超えています。")
             wav = ensure_cut_audio(c, voice, work)
             dur = ffprobe_duration(wav)
-            cut_metas.append({"cut": c, "wav": wav, "dur": dur, "start_timeline": total_pre_speed})
+            weights = [max(0.05, float(sc.get("weight", 1.0))) for sc in sub_clips]
+            w_sum = sum(weights)
+            sub_durs = [dur * w / w_sum for w in weights]
+            if sub_durs:
+                sub_durs[-1] = max(0.1, dur - sum(sub_durs[:-1]))
+            cut_metas.append({
+                "cut": c,
+                "wav": wav,
+                "dur": dur,
+                "start_timeline": total_pre_speed,
+                "sub_clips": sub_clips,
+                "sub_durs": sub_durs,
+            })
             total_pre_speed += dur
 
         est_final_sec = total_pre_speed / speed
@@ -942,76 +957,78 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         palette_log: list[dict] = []
         prev_headline_key = None
 
+        def build_sub_vf(sc: dict, parent_c: dict, sc_dur: float, is_first: bool, used_list: list[str]) -> list[str]:
+            z_v = float(sc.get("zoom", parent_c.get("zoom", 1.0)))
+            sl_v = float(sc.get("slow_pts", parent_c.get("slow_pts", 1.0)))
+            sw_v = int(1080 * z_v // 2) * 2
+            sh_v = int(1920 * z_v // 2) * 2
+            vf = [
+                f"setpts={sl_v}*PTS",
+                "fps=30",
+                f"scale={sw_v}:{sh_v}:force_original_aspect_ratio=increase",
+                "crop=1080:1920",
+                "setsar=1",
+            ]
+            cm_v = str(sc.get("camera_motion") if "camera_motion" in sc else (parent_c.get("camera_motion") if is_first else "none") or plan.get("camera_motion") or "none").strip().lower()
+            if cm_v != "none" and sc_dur > 0.25:
+                d_safe = max(0.3, sc_dur)
+                if cm_v == "punch_in":
+                    z_expr = f"1+0.16*(1-pow(max(0,1-t/0.22),3))+0.05*min(1,t/{d_safe:.3f})"
+                elif cm_v == "snap_out":
+                    z_expr = f"1+0.04*(1-min(1,t/{d_safe:.3f}))+0.16*pow(max(0,1-t/0.20),3)"
+                elif cm_v == "push_in":
+                    z_expr = f"1+0.12*min(1,t/{d_safe:.3f})"
+                elif cm_v == "pull_out":
+                    z_expr = f"1.13-0.12*min(1,t/{d_safe:.3f})"
+                else:
+                    z_expr = ""
+                if z_expr:
+                    vf += [
+                        f"scale=w='trunc(1080*({z_expr})/2)*2':h='trunc(1920*({z_expr})/2)*2':eval=frame",
+                        "crop=1080:1920:'(iw-1080)/2':'(ih-1920)/2'",
+                    ]
+                    used_list.append(f"camera:{cm_v}")
+
+            bg_f = sc.get("bg_focus") if "bg_focus" in sc else parent_c.get("bg_focus")
+            if bg_f:
+                dim_v = float(sc.get("bg_focus_dim", parent_c.get("bg_focus_dim", 0.36)))
+                vf += ["gblur=sigma=16", f"drawbox=x=0:y=0:w=iw:h=ih:color=black@{dim_v:.2f}:t=fill"]
+                if "bg_focus" not in used_list:
+                    used_list.append("bg_focus")
+
+            ci_v = str(sc.get("cut_in") if "cut_in" in sc else (parent_c.get("cut_in") if is_first else "none") or "none").strip().lower()
+            if ci_v == "zoom_blur":
+                vf.append("gblur=sigma=11:enable='lt(t,0.067)'")
+                used_list.append("cut_in:zoom_blur")
+            elif ci_v == "whip":
+                vf.append("gblur=sigma=34:sigmaV=0.6:enable='lt(t,0.067)'")
+                used_list.append("cut_in:whip")
+
+            src_hlg = bool(sc.get("source_is_hlg", parent_c.get("source_is_hlg", False)))
+            if color_mode == "hlg" and not src_hlg:
+                vf += [
+                    "zscale=tin=bt709:pin=bt709:min=bt709:rin=limited:t=linear:p=bt2020",
+                    "format=gbrpf32le",
+                    "colorchannelmixer=rr=2.0:gg=2.0:bb=2.0",
+                    "zscale=tin=linear:t=arib-std-b67:m=bt2020nc:r=limited",
+                    "setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc:range=tv",
+                ]
+            return vf
+
         with open(clip_list_file, "w", encoding="utf-8") as cf, open(audio_list_file, "w", encoding="utf-8") as af:
             for meta in cut_metas:
                 c = meta["cut"]
                 cid = c["id"]
                 dur = meta["dur"]
-                zoom = float(c.get("zoom", 1.0))
-                slow = float(c.get("slow_pts", 1.0))
-                sw = int(1080 * zoom // 2) * 2
-                sh = int(1920 * zoom // 2) * 2
+                sub_clips = meta["sub_clips"]
+                sub_durs = meta["sub_durs"]
                 raw_telop_y = c.get("telop_y", "center")
                 pos_y: int | str = "center" if raw_telop_y in (None, "", "center") else int(raw_telop_y)
                 drawtext_y = "(h-text_h)/2" if pos_y == "center" else str(pos_y)
                 telop_text = (c.get("telop") or "").strip()
                 used: list[str] = []
 
-                base_vf = [
-                    f"setpts={slow}*PTS",
-                    "fps=30",
-                    f"scale={sw}:{sh}:force_original_aspect_ratio=increase",
-                    "crop=1080:1920",
-                ]
-                cam_motion = str(c.get("camera_motion") or plan.get("camera_motion") or "none").strip().lower()
-                if cam_motion != "none" and dur > 0.25:
-                    d_safe = max(0.3, dur)
-                    if cam_motion == "punch_in":
-                        # 冒頭0.22秒でスッと1.16倍へパンチイン＋緩やかに1.21倍へ寄る
-                        z_expr = f"1+0.16*(1-pow(max(0,1-t/0.22),3))+0.05*min(1,t/{d_safe:.3f})"
-                    elif cam_motion == "snap_out":
-                        # 冒頭0.20秒で1.20倍→1.04倍へキレよく引き、1.00へ落ち着く
-                        z_expr = f"1+0.04*(1-min(1,t/{d_safe:.3f}))+0.16*pow(max(0,1-t/0.20),3)"
-                    elif cam_motion == "push_in":
-                        # カット全体で滑らかに1.00→1.12倍へ寄る
-                        z_expr = f"1+0.12*min(1,t/{d_safe:.3f})"
-                    elif cam_motion == "pull_out":
-                        # カット全体で滑らかに1.13→1.01倍へ引く
-                        z_expr = f"1.13-0.12*min(1,t/{d_safe:.3f})"
-                    else:
-                        z_expr = ""
-                    if z_expr:
-                        base_vf += [
-                            f"scale=w='trunc(1080*({z_expr})/2)*2':h='trunc(1920*({z_expr})/2)*2':eval=frame",
-                            "crop=1080:1920:'(iw-1080)/2':'(ih-1920)/2'",
-                        ]
-
-                # 背景フォーカス：悩み・感情の山でテロップだけを立たせる（商品の見せ場には使わない）
-                if c.get("bg_focus"):
-                    base_vf += [
-                        "gblur=sigma=16",
-                        f"drawbox=x=0:y=0:w=iw:h=ih:color=black@{float(c.get('bg_focus_dim', 0.36)):.2f}:t=fill",
-                    ]
-                    used.append("bg_focus")
-                # カット頭のブラー：zoom_blur＝寄りの瞬間の全体ぼかし、whip＝横流しのつなぎ
-                cut_in = str(c.get("cut_in") or "none").strip().lower()
-                if cut_in == "zoom_blur":
-                    base_vf.append("gblur=sigma=11:enable='lt(t,0.067)'")
-                elif cut_in == "whip":
-                    base_vf.append("gblur=sigma=34:sigmaV=0.6:enable='lt(t,0.067)'")
-                if cut_in != "none":
-                    used.append(f"cut_in:{cut_in}")
-                if cam_motion != "none":
-                    used.append(f"camera:{cam_motion}")
-
-                if color_mode == "hlg" and not c.get("source_is_hlg", False):
-                    base_vf += [
-                        "zscale=tin=bt709:pin=bt709:min=bt709:rin=limited:t=linear:p=bt2020",
-                        "format=gbrpf32le",
-                        "colorchannelmixer=rr=2.0:gg=2.0:bb=2.0",
-                        "zscale=tin=linear:t=arib-std-b67:m=bt2020nc:r=limited",
-                        "setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc:range=tv",
-                    ]
+                base_vf = build_sub_vf(sub_clips[0], c, sub_durs[0], True, used) if len(sub_clips) == 1 else []
 
                 clip_out = os.path.join(work, f"cut_{cid:02d}.mp4")
                 v_enc = (
@@ -1035,14 +1052,24 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                 caption = (c.get("caption") or "").strip()
                 has_palette = use_pil_overlay and bool(card or headline or caption or c.get("telop_chunks"))
 
-                if (telop_text and use_pil_overlay) or has_overlay or has_palette:
-                    cmd = [
-                        "ffmpeg", "-y", "-v", "error",
-                        "-ss", str(c.get("start_sec", 0.0)), "-t", f"{dur:.4f}", "-i", c["source"],
-                    ]
-                    fc_parts = [f"[0:v]{','.join(base_vf)}[bg]"]
+                if (telop_text and use_pil_overlay) or has_overlay or has_palette or len(sub_clips) > 1:
+                    cmd = ["ffmpeg", "-y", "-v", "error"]
+                    fc_parts: list[str] = []
+                    if len(sub_clips) == 1:
+                        cmd += ["-ss", str(sub_clips[0].get("start_sec", 0.0)), "-t", f"{dur:.4f}", "-i", sub_clips[0]["source"]]
+                        fc_parts.append(f"[0:v]{','.join(base_vf)}[bg]")
+                        next_idx = 1
+                    else:
+                        sc_labels: list[str] = []
+                        for s_k, (sc, s_dur) in enumerate(zip(sub_clips, sub_durs)):
+                            cmd += ["-ss", str(sc.get("start_sec", 0.0)), "-t", f"{s_dur:.4f}", "-i", sc["source"]]
+                            sc_vf = build_sub_vf(sc, c, s_dur, s_k == 0, used)
+                            fmt_fix = "" if color_mode == "hlg" else ",format=yuv420p"
+                            fc_parts.append(f"[{s_k}:v]{','.join(sc_vf)}{fmt_fix},trim=duration={s_dur:.4f},setpts=PTS-STARTPTS[sc{s_k}]")
+                            sc_labels.append(f"[sc{s_k}]")
+                        fc_parts.append(f"{''.join(sc_labels)}concat=n={len(sub_clips)}:v=1:a=0,setpts=PTS-STARTPTS[bg]")
+                        next_idx = len(sub_clips)
                     cur_label = "[bg]"
-                    next_idx = 1
 
                     # 浮かせカード（スクショ・実績・購入画面など。実写の上に乗せる補足素材）
                     if card:
@@ -1340,14 +1367,19 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             warnings.append(f"寄り・ブラーの切り替えが{punchy}か所あり多すぎます（強調語に絞る）")
 
         max_cut_limit = float(plan.get("max_cut_sec", 1.5))
-        cut_durations_final = [{"cut": m["cut"]["id"], "sec": round(m["dur"] / speed, 2)} for m in cut_metas]
-        for oc in cut_durations_final:
-            if oc["sec"] > max_cut_limit + 0.05:
-                warnings.append(
-                    f"Cut {oc['cut']}: 倍速後尺 {oc['sec']}s が上限 {max_cut_limit}s を超えています（1カット1.5秒以内へ文節分割してください）"
-                )
-        avg_cut_final = round(sum(x["sec"] for x in cut_durations_final) / len(cut_durations_final), 2) if cut_durations_final else 0.0
-        max_cut_final = max((x["sec"] for x in cut_durations_final), default=0.0)
+        visual_clips_final: list[dict] = []
+        for m in cut_metas:
+            cid_m = m["cut"]["id"]
+            for s_idx, s_dur in enumerate(m["sub_durs"], start=1):
+                sec_final = round(s_dur / speed, 2)
+                lbl = f"{cid_m}.{s_idx}" if len(m["sub_durs"]) > 1 else str(cid_m)
+                visual_clips_final.append({"clip": lbl, "sec": sec_final})
+                if sec_final > max_cut_limit + 0.05:
+                    warnings.append(
+                        f"Clip {lbl}: 映像カット尺 {sec_final}s が編集上限 {max_cut_limit}s を超えています（台本は削らず clips[] を追加して画を切り替えてください）"
+                    )
+        avg_visual_sec = round(sum(x["sec"] for x in visual_clips_final) / len(visual_clips_final), 2) if visual_clips_final else 0.0
+        max_visual_sec = max((x["sec"] for x in visual_clips_final), default=0.0)
 
         final_dur = ffprobe_duration(out_main)
         rows = max(3, int((final_dur + 4) // 5) + 1)
@@ -1364,9 +1396,10 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             "font_used": font_path,
             "speed": speed,
             "final_duration_sec": round(final_dur, 2),
-            "avg_cut_sec": avg_cut_final,
-            "max_cut_sec": max_cut_final,
-            "cut_durations_sec": cut_durations_final,
+            "visual_clip_count": len(visual_clips_final),
+            "avg_visual_clip_sec": avg_visual_sec,
+            "max_visual_clip_sec": max_visual_sec,
+            "visual_clips_sec": visual_clips_final,
             "outputs": {
                 "main_sfx_mp4": out_main,
                 "nar_only_mp4": out_nar,
