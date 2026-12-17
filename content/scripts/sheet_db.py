@@ -41,6 +41,7 @@ PHARMA_NG_RE = re.compile(
     r"ニキビが治|毛穴が消|絶対|必ず|100%|１００％|誰でも|一晩で"
 )
 DEFENSIVE_DISCLAIMER_RE = re.compile(r"個人の感想です|個人差があります")
+THIRD_PERSON_REVIEW_RE = re.compile(r"口コミ[でがは]|評判[でのが]|という声|って声|らしいです|みんな使って")
 PLACEHOLDER_RE = re.compile(r"要確認|未確認|TODO|TBD|ここに|仮テキスト|＜.*＞|<.*>")
 COLOR_TAG_RE = re.compile(r"\{\{[a-zA-Z_]+:(.*?)\}\}")
 
@@ -376,24 +377,24 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
     sfx_dir = args.sfx_dir or "./sfx"
     cuts = []
     for idx, bt in enumerate(bp["beats"], start=1):
-        src = assets[(idx - 1) % len(assets)] if assets else f"./assets/REAL_CLIP_{idx:02d}.mp4"
+        src1 = assets[(idx * 2 - 2) % len(assets)] if assets else f"./assets/REAL_CLIP_{idx:02d}_A.mp4"
+        src2 = assets[(idx * 2 - 1) % len(assets)] if assets else f"./assets/REAL_CLIP_{idx:02d}_B.mp4"
+        clip1: dict[str, Any] = {"source": src1, "start_sec": 0.0, "weight": 1.0}
+        clip2: dict[str, Any] = {"source": src2, "start_sec": 2.0, "weight": 1.0}
+        pal = bt.get("palette", "")
+        if "punch_in" in pal:
+            clip1["camera_motion"] = "punch_in"
         cut: dict[str, Any] = {
             "id": idx,
             "beat": bt["beat"],
             "role_guide": bt["role"],
             "visual_guide": bt["visual"],
             "target_sec": bt["sec"],
-            "source": src,
-            "start_sec": 0.0,
-            "zoom": 1.0,
-            "slow_pts": 1.0,
+            "clips": [clip1, clip2],
             "telop": f"ここに{bt['beat']}テロップ\n1行10字以内で記入",
             "reading": f"ここに{bt['beat']}の自然な話し言葉の読み上げ原稿を記入してください。",
             "telop_y": "center" if bp["recommended_layout"] != "headline" else 1280,
         }
-        pal = bt.get("palette", "")
-        if "punch_in" in pal:
-            cut["camera_motion"] = "punch_in"
         if "whip" in pal:
             cut["cut_in"] = "whip"
         if "bg_focus" in pal:
@@ -417,7 +418,7 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
             cand = os.path.join(sfx_dir, f"{sfx_name}.mp3")
             cut["sfx_path"] = cand if os.path.isfile(cand) else ""
             cut["sfx_recommended"] = sfx_name
-            cut["sfx_gain_db"] = -5.0
+            cut["sfx_gain_db"] = -9.0
 
         if "arrow_overlay" in pal:
             cut["overlay_note"] = "左下白矢印オーバーレイ（x=80-380, y=1130-1410、ラスト2カット連続表示）"
@@ -432,14 +433,20 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
             "brand_tier": bp["brand_tier"],
             "product_reveal_window_sec": bp["product_reveal_window_sec"],
             "target_shot_sec": bp["target_shot_sec"],
+            "editing_rules": [
+                "台本(reading)は自然な話し言葉で書き、1.5秒制限のためにぶつ切りにしない",
+                "1.5秒以内の画の切替は編集側(clips[])で2〜3枚の実写クリップを並べて実現する",
+                "※個人の感想です は入れない（薬機法に違反しない範囲では保守的にならず攻める）",
+            ],
             "audiovisual_checklist": [f"{r['id']}: {r['title']}" for r in bp_db["audiovisual_rules"]],
         },
         "title": args.title,
         "voice": "ja-JP-NanamiNeural",
         "speed": 1.2,
+        "max_cut_sec": 1.5,
         "color_mode": args.color_mode,
-        "font_size": 60,
-        "telop_style": "gothic_stroke",
+        "font_size": 58,
+        "telop_style": "mincho_shadow" if bp["recommended_layout"] == "chunks" else "gothic_stroke",
         "export_silent": True,
         "cuts": cuts,
         "hook_variants": [
@@ -536,9 +543,16 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             if sc_slow > 1.1 + 1e-6:
                 fails.append(f"{sc_lbl}: slow_pts={sc_slow} が上限 1.1 倍を超えています。")
 
-        # 2. Text / placeholder / pharma NG / defensive disclaimer check
+        # 2. Text / placeholder / pharma NG / defensive disclaimer / third-person check
         caption_txt = str(c.get("caption") or "")
-        for fld_name, txt in (("telop", telop), ("reading", reading), ("caption", caption_txt)):
+        chunks = c.get("telop_chunks") if isinstance(c.get("telop_chunks"), list) else []
+        text_targets: list[tuple[str, str]] = [("telop", telop), ("reading", reading), ("caption", caption_txt)]
+        for ch_i, ch in enumerate(chunks, start=1):
+            text_targets.append((f"chunk{ch_i}", str(ch.get("text") or "")))
+
+        for fld_name, txt in text_targets:
+            if not txt:
+                continue
             if PLACEHOLDER_RE.search(txt):
                 fails.append(f"Cut {cid} ({fld_name}): 仮テキスト・要確認表記が残っています: {txt[:40]}")
             m_ng = PHARMA_NG_RE.search(txt)
@@ -546,19 +560,26 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
                 fails.append(f"Cut {cid} ({fld_name}): 薬機法/景表法NG語 '{m_ng.group(0)}' を検出")
             if DEFENSIVE_DISCLAIMER_RE.search(txt):
                 fails.append(f"Cut {cid} ({fld_name}): 広告臭くなる注記 '{txt[:30]}' は入れないでください（薬機法に違反しない範囲では攻める）")
+            if fld_name == "reading" and THIRD_PERSON_REVIEW_RE.search(txt):
+                warns.append(f"Cut {cid} (reading): 第三者レビュー調の表現を検出。語り手本人の一人称体験として言い換えてください: '{txt[:40]}'")
 
-        # 3. Telop rules (Skill 04)
-        if telop:
-            clean_t = COLOR_TAG_RE.sub(r"\1", telop)
+        # 3. Telop rules (Skill 04) — checks both telop and telop_chunks
+        telop_items = [(f"Cut {cid}", telop)] if telop else []
+        for ch_i, ch in enumerate(chunks, start=1):
+            telop_items.append((f"Cut {cid} chunk {ch_i}", str(ch.get("text") or "")))
+        for t_lbl, t_txt in telop_items:
+            if not t_txt:
+                continue
+            clean_t = COLOR_TAG_RE.sub(r"\1", t_txt)
             if "、" in clean_t or "。" in clean_t:
-                fails.append(f"Cut {cid}: テロップに句読点（、。）が残っています: {clean_t}")
+                fails.append(f"{t_lbl}: テロップに句読点（、。）が残っています: {clean_t}")
             t_lines = [ln for ln in clean_t.splitlines() if ln.strip()]
             if len(t_lines) > 2:
-                fails.append(f"Cut {cid}: テロップが {len(t_lines)} 行あります（最大2行）")
+                fails.append(f"{t_lbl}: テロップが {len(t_lines)} 行あります（最大2行）")
             for ln in t_lines:
                 vlen = visual_len_jp(ln)
                 if vlen > 10.5:
-                    warns.append(f"Cut {cid}: テロップ1行が10字超（約{vlen:.1f}字）: '{ln}'")
+                    warns.append(f"{t_lbl}: テロップ1行が10字超（約{vlen:.1f}字）: '{ln}'")
 
         # 4. Duration estimate & Editing rule: visual clip <= 1.5s (without chopping natural speech!)
         read_clean = re.sub(r"[、。！？!?\s　]", "", reading or telop)

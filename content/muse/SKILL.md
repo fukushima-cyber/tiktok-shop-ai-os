@@ -3,12 +3,13 @@ name: tiktok-shop-os
 description: TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、独立レビュー、動画編集、投稿後の48h振り返りを一貫して進めるための環境設定と参照先。制作ルールは公開ページを読む。
 compatibility: Meta Muse / GrokBot / Claude / Codex. Python 3.10+, ffmpeg recommended.
 metadata:
-  version: "4.0"
+  version: "4.1"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   live_db_sheet: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit"
   live_db_watched_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"
   live_db_blueprints_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=202"
   live_db_csv_1m: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102"
+  golden_plan_example: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/cases/golden-plan-example.md"
 ---
 
 # TikTok Shop 制作運用ガイド（エージェント設定リファレンス）
@@ -66,6 +67,6 @@ metadata:
 4. 設計（カートに追加する直前の気持ちから逆算）：`skills/03-beat-sheet.md`
 5. 執筆（口語の通し原稿 → テロップ）：`skills/04-script-tts.md` ＋ 見本：`templates/exemplars-template.md`
 6. 独立レビュー（ゲートB）：`skills/05-red-team.md`
-7. 素材検品・編集・事前監査・検査（ゲートC）：`skills/06-editing.md` ＋ `scripts/sheet_db.py scaffold-plan / audit-plan` ＋ `scripts/render_video.py`
+7. 素材検品・編集・事前監査・検査（ゲートC）：`skills/06-editing.md` ＋ 完成見本：`cases/golden-plan-example.md` ＋ `scripts/sheet_db.py scaffold-plan / audit-plan` ＋ `scripts/render_video.py`（`clips[]` マルチクリップで1.5秒以内切替）
 8. 投稿準備・48h振り返り：`skills/07-post-pdca.md` ＋ `scripts/account_tracker_ref.py`
 9. 縦型ショート動画の編集ルール（TikTok・リール・ショート・広告 / 1080×1920）：`skills/vertical-video-edit.md`

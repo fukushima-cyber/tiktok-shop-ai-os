@@ -59,6 +59,7 @@ const DOCS = [
   { id: 'skill-06', group: '7つのSkill', title: 'Skill 06：自動動画編集 & 機械検査', path: 'skills/06-editing.md', badge: 'ゲートC', raw: readContent('skills/06-editing.md') },
   { id: 'skill-07', group: '7つのSkill', title: 'Skill 07：投稿パッケージ & 48h PDCA', path: 'skills/07-post-pdca.md', badge: '運用', raw: readContent('skills/07-post-pdca.md') },
   { id: 'skill-vertical-video-edit', group: '編集ルール', title: '縦型ショート動画 編集ルール（1080×1920）', path: 'skills/vertical-video-edit.md', badge: '縦型', raw: readContent('skills/vertical-video-edit.md') },
+  { id: 'case-golden-plan', group: '実例リファレンス（見本）', title: '完成見本：モデル非依存 plan.json（自然12発話×27カット）', path: 'cases/golden-plan-example.md', badge: '完成見本', raw: readContent('cases/golden-plan-example.md') },
   { id: 'case-senseware', group: '実例リファレンス（見本）', title: '実例1：センスウェア（お手本台本・素材管理）', path: 'cases/senseware.md', badge: '見本', raw: readContent('cases/senseware.md') },
   { id: 'case-calm7', group: '実例リファレンス（見本）', title: '実例2：カームセブン（266本リサーチ・主語一致）', path: 'cases/calm7.md', badge: '見本', raw: readContent('cases/calm7.md') },
   { id: 'tpl-exemplars', group: '任意上書きテンプレ', title: 'Good/Bad 対照ペアの見本と台帳（exemplars.md）', path: 'templates/exemplars-template.md', badge: '学習', raw: readContent('templates/exemplars-template.md') },
@@ -200,6 +201,21 @@ const html = `<!doctype html>
     .h-step-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
     .h-step-desc { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.55; }
 
+    /* 4 Mechanical Gates (Model-Independent Quality) */
+    .gate-grid {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+    }
+    .gate-card {
+      border: 1px solid var(--border); background: var(--bg); border-radius: var(--radius);
+      padding: 14px; cursor: pointer; transition: border-color 0.12s, background 0.12s;
+    }
+    .gate-card:hover { border-color: var(--accent); background: var(--accent-soft); }
+    .gate-badge { font-family: var(--mono); font-size: 11px; font-weight: 700; color: var(--ok); margin-bottom: 4px; }
+    .gate-title { font-size: 13.5px; font-weight: 700; margin-bottom: 5px; line-height: 1.35; }
+    .gate-desc { font-size: 12.5px; color: var(--text-muted); margin: 0; line-height: 1.5; }
+    @media (max-width: 900px) { .gate-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .gate-grid { grid-template-columns: 1fr; } }
+
     /* Flow strip */
     .section-card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -315,9 +331,9 @@ const html = `<!doctype html>
     <!-- VIEW 1: MINIMAL 1-CLICK START -->
     <section id="view-home" class="view active">
       <div class="hero-card">
-        <h1>どの商材でも、この1行をMuse / GrokBotに貼るだけで動き出します</h1>
+        <h1>どのAIモデルでも、同じ精度で売れる台本・構成・動画を出せる運用OS（v4.1）</h1>
         <p class="hero-lead">
-          サイト側での入力や設定は不要です。扱う商材もアカウントも自由で、AIが <code>/llms.txt</code> を読んで <strong>自アカウント自動集計 → 商材・競合リサーチ → 企画 → 設計 → 執筆＆独立レビュー → Drive/RED素材収集・カット編集 → 48h自動PDCA</strong> まで一貫して回します。
+          Muse / GrokBot / Claude / Codex / Gemini にこの1行を貼るだけです。<strong>毎日自動更新されるライブスプシDB（実視聴DB＋日次収集）</strong>と、<strong>4つの機械ゲート（DB検索 → 完成見本＆雛形 → 事前自動監査 → 1.5秒以内マルチクリップ編集）</strong>で、モデルの違いによるブレを潰します。
         </p>
 
         <div class="copy-box">
@@ -330,30 +346,58 @@ const html = `<!doctype html>
           <button class="btn btn-sm" id="quickWithProduct">商材・アカウント・Driveを添えて開始</button>
           <button class="btn btn-sm" id="quickRoutine">毎日定時の自動集計・PDCAルーティン文</button>
           <button class="btn btn-sm" id="quickUrlOnly">URLだけコピー</button>
+          <a class="btn btn-sm" href="https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit" target="_blank" rel="noopener">ライブスプシDBを開く</a>
         </div>
 
         <div class="human-steps">
           <div class="h-step">
             <div class="h-step-num">STEP 1</div>
-            <div class="h-step-title">AIに1行貼って商材・アカウントを渡す</div>
+            <div class="h-step-title">AIに1行貼って商材を渡す</div>
             <p class="h-step-desc">上の文をMuse / GrokBotに送り、商品名（またはURL）・自分の <code>@handle</code>・素材Drive URLを伝えるだけ。</p>
           </div>
           <div class="h-step">
             <div class="h-step-num">STEP 2</div>
-            <div class="h-step-title">AIが調査・制作・編集・集計を自律実行</div>
-            <p class="h-step-desc">過去投稿集計、競合リサーチ、企画5〜8案の発散、設計、執筆と独立レビュー、Drive/RED素材からのカット編集・48h集計までAIが自動で回します。</p>
+            <div class="h-step-title">DB検索→台本→機械監査→編集を自律実行</div>
+            <p class="h-step-desc">ライブスプシDBから勝ちブループリントを引き、自然な台本と <code>clips[]</code> 1.5秒以内編集の <code>plan.json</code> を作成。<code>audit-plan</code> を通してから書き出します。</p>
           </div>
           <div class="h-step">
             <div class="h-step-num">STEP 3</div>
             <div class="h-step-title">人間は「選ぶ・OK・注文数共有」だけ</div>
-            <p class="h-step-desc">ゲートA（企画）・B（台本）・C（動画）の確認と、非公開の注文数だけ必要に応じて伝えればPDCAが回り続けます。</p>
+            <p class="h-step-desc">ゲートA（企画）・B（台本）・C（動画＋検査ログ）を確認するだけ。<code>※個人の感想です</code> は入れず、薬機法違反だけ外して攻めます。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-card" style="margin-bottom:20px;">
+        <h2>モデルに依存せず精度を固定する4つの機械ゲート（クリックで詳細）</h2>
+        <p class="section-sub">プロンプト任せで品質が落ちないよう、型選定・構成・注記/薬機法・1.5秒カット切替をすべてスクリプトと実測見本で機械固定しています。</p>
+        <div class="gate-grid">
+          <div class="gate-card" onclick="switchView('docs');selectDoc('winning-db-guide');">
+            <div class="gate-badge">GATE 1 / DB直結</div>
+            <div class="gate-title">ライブスプシDB＋6大ブループリント</div>
+            <p class="gate-desc">実視聴DB（gid=201）と毎日収集（gid=102）を認証なしで検索。GMV売れるCRとオーガニックを混ぜずに最適型（BP01〜BP06）を自動選定。</p>
+          </div>
+          <div class="gate-card" onclick="switchView('docs');selectDoc('case-golden-plan');">
+            <div class="gate-badge">GATE 2 / 完成見本</div>
+            <div class="gate-title">実測PASS済み <code>plan.json</code> 見本</div>
+            <p class="gate-desc">自然12発話×27映像カット（平均0.97s・最大1.17s・注記なし）の完成JSONをFew-Shot基準として固定。</p>
+          </div>
+          <div class="gate-card" onclick="switchView('docs');selectDoc('script-sheet-db');">
+            <div class="gate-badge">GATE 3 / 事前監査</div>
+            <div class="gate-title"><code>sheet_db.py audit-plan</code></div>
+            <p class="gate-desc">レンダリング前に3〜8秒の死の谷・1.5秒超クリップ・<code>※個人の感想です</code>・薬機法NG・第三者紹介・テロップ破綻を0/1で自動ブロック。</p>
+          </div>
+          <div class="gate-card" onclick="switchView('docs');selectDoc('script-render');">
+            <div class="gate-badge">GATE 4 / 編集エンジン</div>
+            <div class="gate-title"><code>clips[]</code> 1.5秒以内マルチクリップ編集</div>
+            <p class="gate-desc">台本を細切れにせず、自然な1文の裏で映像だけ1.5秒以内に自動切替。書き出し後に全クリップ尺と音量を実測検査。</p>
           </div>
         </div>
       </div>
 
       <div class="section-card">
         <h2>AIが自動で辿る7つのSkill（クリックで中身を確認）</h2>
-        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・Nanami声・1.2倍速・-14LUFS・効果音固定7種）が自動適用されます。</p>
+        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・Nanami声・1.2倍速・映像1.5秒以内切替・注記なし・-14LUFS・効果音固定7種）が自動適用されます。</p>
         <div class="flow-strip" id="flowStrip"></div>
       </div>
 
@@ -551,7 +595,7 @@ const html = `<!doctype html>
 
     // 1-line AI commands
     const llmsPublicUrl = PUBLIC_BASE + '/llms.txt';
-    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、この手順に沿ってTikTok Shop動画の制作を進めてください。';
+    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、4つの機械ゲート（sheet_db.py query → golden-plan-example.md → audit-plan PASS → render_video.py clips[] 1.5秒以内編集）に沿ってTikTok Shop動画の制作を進めてください。';
     document.getElementById('oneLineCommand').textContent = defaultCmd;
     document.getElementById('openLlmsLink').href = RUNTIME_BASE + '/llms.txt';
     document.getElementById('mainCopyBtn').onclick = () => copyText(defaultCmd, 'AIに渡す1文をコピーしました');

@@ -3,9 +3,14 @@
 > TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、レビュー、編集、48時間振り返り（PDCA）の工程別マニュアルの目次です。
 > このファイルに制作ルールは書いていません。**各工程に入る前に、その工程のページを必ず読んでから進めます。**
 
-## 最初に確認すること
+## 最初に確認すること（モデル非依存の4つの機械ゲート）
 - 依頼時に未指定なら、「商材名（またはURL）」と「運用アカウント（任意）」を確認します。
-- 最初に共通ルール `./core/00-os-principles.md` を読みます。全工程の判断基準である「良い台本の定義」と、禁止事項・確認ゲート・標準設定がここにあります。
+- 最初に共通ルール `./core/00-os-principles.md` と実測勝ち動画DBガイド `./index/winning-db-guide.md` を読みます。
+- **モデルに依存せず精度を固定するための必須4ゲート**（どのモデルでも省略しない）：
+  1. **入口DB検索**：`python3 ./scripts/sheet_db.py query` でライブスプシDB（実視聴DB `gid=201` ＋日次収集 `gid=102`）から推奨ブループリント（`BP01〜BP06`）と実在の勝ち動画TOP5を引く。
+  2. **雛形＋完成見本の参照**：`python3 ./scripts/sheet_db.py scaffold-plan` と `./cases/golden-plan-example.md` の構造（自然な発話 `reading` × 編集側 `clips[]` で映像のみ1.5秒以内切替）をベースに `plan.json` を組む。
+  3. **レンダリング前自動監査**：`python3 ./scripts/sheet_db.py audit-plan --plan ./plan.json --product-name "<商品名>" --max-cut-sec 1.5` で `PASS`（FAIL 0件）になるまで直す（`※個人の感想です`・薬機法NG・3〜8秒死の谷・1.5秒超の単一映像クリップを機械ブロック）。
+  4. **実測書き出し検査**：`./scripts/render_video.py` で書き出し、`inspect.json` の `max_visual_clip_sec <= 1.5`・`warnings: []`・`break_issues: []` を確認して提出する。
 
 ## 制作の流れ（この順に、該当ページを読んで進める）
 
@@ -52,6 +57,7 @@
 - アカウント集計・48h PDCA記録: `./scripts/account_tracker_ref.py`
 
 ### テンプレート・実例
+- **モデル非依存 `plan.json` ゴールデンサンプル（自然12発話×27映像カット・実測PASS済）**: `./cases/golden-plan-example.md`
 - Good / Bad 対照ペアの見本と台帳の書式: `./templates/exemplars-template.md`
 - 案件ルール／アカウント設定／素材一覧のテンプレート: `./templates/product-template.md` `./templates/account-template.md` `./templates/assets-template.md`
 - 実例1：練り香水: `./cases/senseware.md`
