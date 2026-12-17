@@ -29,9 +29,14 @@
 2. **ハッシュタグ（4〜6個）**：商品名＋悩みジャンル＋`#TikTokショップ` `#PR`。
 3. **サムネイル用フレーム提案**：何の話か一目で伝わる秒数と位置。
 4. **固定コメント／想定質問への返信テンプレ**：購入前の不安（持ち・使い方・肌質等）に事実ベースで返す案。
-5. **台帳登録コマンド（投稿直後にAIが実行）**：
+5. **台帳登録コマンド（動画制作完了時に `sheet_db.py register-plan`、投稿直後に `annotate` をAIが実行）**：
    ```bash
-   python3 account_tracker_ref.py annotate --state ./account_state.json --video-id <動画ID> --pattern "Pxx x Sxx" --hypothesis "<仮説>" --changed "<変えた1項目>" --editing "<レイアウトの型 / 主な演出>" --channel organic
+   # 動画書き出し直後（未投稿段階でも既出アングル追跡のため自動記録）
+   python3 ./scripts/sheet_db.py register-plan --plan ./plan.json --product "<商材名>" --category "<カテゴリ>" --state ./ledger/account_state.json
+
+   # TikTok投稿直後、または48h後・広告配信後の実測・注文数/GMV ROI反映
+   python3 ./scripts/account_tracker_ref.py annotate --state ./ledger/account_state.json --report ./ledger/account_report.md --patterns ./ledger/local_patterns.json --video-id <動画ID> --product "<商材名>" --blueprint "BP02" --angle "A1_visual_shock" --pattern "G04xS02" --genre "<カテゴリ>" --hypothesis "<仮説>" --changed "<変えた1項目>" --editing "<レイアウト / 主な演出>" --channel organic --orders 2
+   # ※GMV広告配信の場合は --channel ad --orders <件数> --gmv-roi ok|ng を渡すと次回 next-brief が勝ちCR横展開か撤退かを自動判定する
    ```
 
 ---
@@ -54,9 +59,13 @@ python3 account_tracker_ref.py sync --handle @your_account --state ./account_sta
 | **④ CV導線不足** | 再生 ≥ 1,000 かつ いいね/保存良好 だが 注文 0 | 共感止まりで今買う理由が弱い | **冒頭・中盤固定**。商品パートの場面・最後の一押し・CTA・固定コメを改修 |
 | **⑤ 全面未達（撤退）** | 再生 < 1,000 かつ いいね率 < 0.5% かつ 保存率 < 0.15% かつ 注文 0 | 型×商材が噛み合っていない | **この型は撤退（二度と出さない）**。Skill 02へ戻り別系統の型へ |
 
-※広告配信（Spark Ads）は有機判定から分離し、注文数・保存率ベースで別枠評価する。
+※広告配信（GMV Max / Spark Ads）は有機ER判定から分離し、`--channel ad --orders <件数> --gmv-roi ok|ng` によって **`① GMV勝ちCR（ROI適合→中盤固定でフック3本横展開）` / `④ GMV_CV導線不足` / `⑤ GMV撤退`** を自動判定する。
 
-### 次回企画（Skill 02）への自動引き継ぎ & ローカル勝ち型の自動成長
+### 次回企画（Skill 02）への自動引き継ぎ（`sheet_db.py next-brief` 直結）
+- `account_tracker_ref.py sync` / `annotate` で実測を更新したあと、次回制作で `python3 ./scripts/sheet_db.py next-brief --product "<商材名>" --category "<カテゴリ>" --state ./ledger/account_state.json --patterns ./ledger/local_patterns.json` を実行すると、人間の手を介さずに次の処方箋が自動決定されます：
+  - **②③④（部分課題）のとき → `FIX_1VAR`**：型を変えず、ボトルネックの1変数（冒頭のみ／中盤の証明ラグ・一拍無音のみ／終盤の選択接写・不安解消のみ）だけを改修。
+  - **①（有機勝ち型／GMV勝ちCR）のとき → `SCALE_WINNER`**：当たった中盤〜CTAを固定して冒頭フックだけ横展開（7割）＋摩耗予防の新規柱テスト（3割）。
+  - **⑤（撤退）または初回・計測待ちのとき → `EXPLORE_NEW`**：撤退済み型を永久除外し、計測待ちと被らない独立構造で探索。
 - `account_tracker_ref.py sync` / `annotate` を実行すると、48h判定で **「① 勝ち型」になった型は自動的に `local_patterns.json` 内で `verified` へ昇格** し、実績本数・最高再生・注文数が蓄積されます。
 - 次回の Skill 02 では、OS本体の汎用24型に加えてこの `local_patterns.json` を自動で読み込むため、**自分のジャンルを使うほどMuse自身が特化・進化** します。
 - 根拠2本以上（48h勝ち型×2本以上）が溜まったら、次を実行して公開OS本体へ還元できる提案リストを出力します（本体への反映は汚染防止のため管理者の承認制）。

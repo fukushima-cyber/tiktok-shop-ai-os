@@ -3,7 +3,7 @@ name: tiktok-shop-os
 description: TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、独立レビュー、動画編集、投稿後の48h振り返りを一貫して進めるための環境設定と参照先。制作ルールは公開ページを読む。
 compatibility: Meta Muse / GrokBot / Claude / Codex. Python 3.10+, ffmpeg recommended.
 metadata:
-  version: "4.1"
+  version: "4.3"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   live_db_sheet: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit"
   live_db_watched_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"
@@ -66,11 +66,11 @@ metadata:
 ## 4. 各工程の参照先（ベースURL：`https://fukushima-cyber.github.io/tiktok-shop-ai-os/`）
 
 1. 共通ガイド：`core/00-os-principles.md` ＋ 実測勝ち動画DB＆6大ブループリント：`index/winning-db-guide.md` ＋ 共有素材案内：`cases/assets-index.md`
-2. 商材リサーチ & 実素材インベントリ：`skills/01-onboarding.md` ＋ ライブDB検索：`scripts/sheet_db.py query`
-3. 企画発散・選別（ゲートA）：`skills/02-planning.md` ＋ 型インデックス：`index/patterns.md`
+2. 商材リサーチ & 実素材インベントリ：`skills/01-onboarding.md` ＋ 実測PDCA＆異業種対応ブリーフ：`scripts/sheet_db.py next-brief`（一覧検索：`query`）
+3. 企画発散・選別（ゲートA）：`skills/02-planning.md`（`FIX_1VAR` / `SCALE_WINNER` / `EXPLORE_NEW` 自動分岐） ＋ 型インデックス：`index/patterns.md`
 4. 設計（カートに追加する直前の気持ちから逆算）：`skills/03-beat-sheet.md`
 5. 執筆（口語の通し原稿 → テロップ）：`skills/04-script-tts.md` ＋ 見本：`templates/exemplars-template.md`
 6. 独立レビュー（ゲートB）：`skills/05-red-team.md`
-7. 素材検品・編集・事前監査・検査（ゲートC）：`skills/06-editing.md` ＋ 完成見本：`cases/golden-plan-example.md` ＋ `scripts/sheet_db.py scaffold-plan / audit-plan` ＋ `scripts/render_video.py`（`clips[]` マルチクリップで1.5秒以内切替）
-8. 投稿準備・48h振り返り：`skills/07-post-pdca.md` ＋ `scripts/account_tracker_ref.py`
+7. 素材検品・編集・事前監査・台帳登録（ゲートC）：`skills/06-editing.md` ＋ 完成見本：`cases/golden-plan-example.md` ＋ `scripts/sheet_db.py scaffold-plan / audit-plan / register-plan` ＋ `scripts/render_video.py`（`clips[]` マルチクリップで1.5秒以内切替）
+8. 投稿準備・48h＆GMV実測PDCA：`skills/07-post-pdca.md` ＋ `scripts/account_tracker_ref.py`（次回の `sheet_db.py next-brief` へ自動還流）
 9. 縦型ショート動画の編集ルール（TikTok・リール・ショート・広告 / 1080×1920）：`skills/vertical-video-edit.md`

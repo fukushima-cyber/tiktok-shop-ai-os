@@ -1,22 +1,34 @@
 #!/usr/bin/env python3
 """
-TikTok Shop AI OS: Live Spreadsheet DB Query, Blueprint Recommender,
+TikTok Shop AI OS: Live Spreadsheet DB Query, Cross-Genre Structure Matcher,
+Closed-Loop 48h PDCA Decision Brain (`next-brief`), Plan Ledger (`register-plan`),
 plan.json Scaffolder & Pre-Render Empirical Auditor.
 
 Zero external dependencies (Python 3.9+ stdlib only) so Muse / Grok / Claude /
 Codex / Antigravity can run it in any sandbox.
 
 Usage:
+  # 1) 実測PDCA＋未登録ジャンル自動対応の次回企画ブリーフ生成（推奨メイン入口）
+  python3 sheet_db.py next-brief --product "カームセブン" --category "スキンケア" --goal gmv --no-face --state ./ledger/account_state.json
+  python3 sheet_db.py next-brief --product "マグネット充電ケーブル" --category "ガジェット" --proof-type action_ease --goal gmv --no-face --state ./ledger/account_state.json
+
+  # 2) ライブDB検索（同カテゴリ0件時は自動で異業種構造移植 Mode B へフォールバック）
   python3 sheet_db.py query --category スキンケア --brand-tier emerging --goal gmv --no-face
+
+  # 3) 6大ブループリント詳細
   python3 sheet_db.py blueprints [--id BP02]
-  python3 sheet_db.py scaffold-plan --blueprint BP02 --title calm7_test --assets-dir ./assets --out ./plan.json
-  python3 sheet_db.py audit-plan --plan ./plan.json --goal gmv [--product-name カームセブン]
+
+  # 4) plan.json 雛形生成 ＆ 事前監査 ＆ 台帳への自動登録
+  python3 sheet_db.py scaffold-plan --blueprint BP02 --product "カームセブン" --angle A1_visual_shock --title calm7_test --assets-dir ./assets --out ./plan.json
+  python3 sheet_db.py audit-plan --plan ./plan.json --goal gmv --product-name "カームセブン" --state ./ledger/account_state.json
+  python3 sheet_db.py register-plan --plan ./plan.json --product "カームセブン" --category "スキンケア" --state ./ledger/account_state.json
 """
 
 from __future__ import annotations
 
 import argparse
 import csv
+import datetime as dt
 import io
 import json
 import os
@@ -35,6 +47,7 @@ VIDEOS_100_PATH = DATA_DIR / "winning_videos_100.json"
 
 DEFAULT_SHEET_ID = "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE"
 LIVE_GIDS = {"1m": 102, "3m": 103, "watched": 201, "blueprints": 202}
+JST = dt.timezone(dt.timedelta(hours=9))
 
 PHARMA_NG_RE = re.compile(
     r"治る|治す|治った|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|"
@@ -45,10 +58,113 @@ THIRD_PERSON_REVIEW_RE = re.compile(r"口コミ[でがは]|評判[でのが]|と
 PLACEHOLDER_RE = re.compile(r"要確認|未確認|TODO|TBD|ここに|仮テキスト|＜.*＞|<.*>")
 COLOR_TAG_RE = re.compile(r"\{\{[a-zA-Z_]+:(.*?)\}\}")
 
+PROOF_TYPES: dict[str, dict[str, str]] = {
+    "visual_change": {
+        "label": "変化可視型",
+        "desc": "汚れ落ち・ツヤ・シワ伸び・整頓など、使用前後の見た目変化が一目で伝わる商材（掃除・補修・衣類ケア・美容等）",
+    },
+    "action_ease": {
+        "label": "動作時短・ストレス解消型",
+        "desc": "1動作でラクになる・絡まない・すぐ開く・片手で終わる商材（キッチン用品・ガジェット・収納・便利グッズ等）",
+    },
+    "sensory_detail": {
+        "label": "五感・質感没入型",
+        "desc": "音・食感・とろみ・手触り・発色・香りなど五感の気持ちよさで惹きつける商材（食品・アパレル・香り・スキンケア等）",
+    },
+    "comparison_test": {
+        "label": "比較・耐久実証型",
+        "desc": "従来品との同時比較・容量・防水・耐久テストで納得させる商材（日用品・小型家電・バッグ・ツール等）",
+    },
+    "story_pain": {
+        "label": "日常痛み・体験ストーリー型",
+        "desc": "日常のイライラや他人の一言、失敗からの乗り換え体験で共感を作る商材（全ジャンル対応）",
+    },
+}
 
-def load_json(path: Path) -> dict[str, Any]:
+UNIVERSAL_ANGLES: list[dict[str, Any]] = [
+    {
+        "id": "A1_visual_shock",
+        "name": "違和感・質感インパクト→2秒即実演",
+        "proof_types": ["sensory_detail", "visual_change", "action_ease"],
+        "bp_no_face": "BP02",
+        "bp_with_face": "BP02",
+        "os_patterns": ["G01", "G03", "G04", "S02"],
+        "universal_mechanism": "0.0〜1.8秒で見た目・動きの強い接写と短い疑問を置き、2.0秒前後で必ず『使う量・動かす手元』へ切り替える（AV01/AV07）。商品名は12〜16秒以降まで伏せて離脱を防ぐ。",
+        "cue_re": r"接写|粒|液|一筆|ツヤ|マスクを下げ|光",
+    },
+    {
+        "id": "A2_regret_switch",
+        "name": "失敗・後悔からの乗り換え本音",
+        "proof_types": ["story_pain", "action_ease", "visual_change"],
+        "bp_no_face": "BP03",
+        "bp_with_face": "BP06",
+        "os_patterns": ["G05", "G13", "G14", "S04", "S09"],
+        "universal_mechanism": "冒頭1.5秒で『もっと早く変えればよかった／前のやり方で損してた』と過去の不便を1場面だけ出し、6秒前後からこの商品の実演で解決を見せ、終盤で商品名を種明かしする。",
+        "cue_re": r"早く買|後悔|今まで|やめて|二度と|損",
+    },
+    {
+        "id": "A3_compare_pause",
+        "name": "従来品との同時比較・実験の一拍無音",
+        "proof_types": ["comparison_test", "action_ease", "sensory_detail", "visual_change"],
+        "bp_no_face": "BP02",
+        "bp_with_face": "BP06",
+        "os_patterns": ["G09", "G10", "G04", "S03"],
+        "universal_mechanism": "冒頭1.3〜2.0秒以内に主張と同じ条件の比較・テスト画面へ入り（AV07）、一番差が出る決定瞬間だけ説明声を1拍切って画の証拠を見せ、直後に短い本音反応を置く（AV08）。",
+        "cue_re": r"比較|4色|二層|色移り|倍|実験|左右",
+    },
+    {
+        "id": "A4_story_late_reveal",
+        "name": "日常ストレス事件→終盤種明かしストーリー",
+        "proof_types": ["story_pain", "sensory_detail", "action_ease"],
+        "bp_no_face": "BP03",
+        "bp_with_face": "BP05",
+        "os_patterns": ["G13", "G16", "G20", "S09", "S11"],
+        "universal_mechanism": "冒頭は商品色をゼロにして日常の具体的な困り場面や予定前の焦りから入り、変化した生活場面を見せてから16秒以降に初めて商品を登場させる（U字カーブ最上位ゾーン）。",
+        "cue_re": r"面接|朝|夜|外出|鏡|スマホ|日常|ストーリー",
+    },
+    {
+        "id": "A5_reverse_filter",
+        "name": "逆絞り込み・弱点/疑問先出し本音",
+        "proof_types": ["story_pain", "comparison_test", "visual_change"],
+        "bp_no_face": "BP03",
+        "bp_with_face": "BP06",
+        "os_patterns": ["G06", "G07", "G08", "S05", "S08"],
+        "universal_mechanism": "冒頭で『〇〇に困っていない人は見ないで』『最初は正直どうかなと思った』と対象を絞るか懸念を先出しし、購入前に迷うサイズ・端子・中身を1カット接写（AV05）で潰す。",
+        "cue_re": r"見ないで|正直|最初は|ゾワッと|痛い|しみ",
+    },
+    {
+        "id": "A6_interpersonal",
+        "name": "第三者の一言・身内リアクション起点",
+        "proof_types": ["story_pain", "visual_change", "sensory_detail"],
+        "bp_no_face": "BP03",
+        "bp_with_face": "BP05",
+        "os_patterns": ["G17", "G18", "S10", "S16"],
+        "universal_mechanism": "家族・友人・職場でのリアルな一言や『それどこの？』を起点にする。顔出しありなら反応前に一拍の間を残し（AV03）、顔出しなしなら言われた場面の手元再現B-rollから入る。",
+        "cue_re": r"妹|旦那|彼氏|友達|扉越し|何使ったの|聞かれ",
+    },
+    {
+        "id": "A7_offer_flash",
+        "name": "買い時・複数展開0.5秒連続切替＆即証明",
+        "proof_types": ["comparison_test", "action_ease", "sensory_detail", "visual_change"],
+        "bp_no_face": "BP01",
+        "bp_with_face": "BP01",
+        "os_patterns": ["G21", "G23", "S06", "S18"],
+        "universal_mechanism": "認知がある商材・公式セール期・複数カラー/大容量展開向け。0〜4秒で0.5〜1.0秒刻みの連続開封/色切替（AV09）＋即使用画を出し、用途を見せてから確定価格と左下CTAへ繋ぐ（NG06回避）。",
+        "cue_re": r"連続開封|3本セット|限定|オフ|OFF|セール|バグ価格",
+    },
+]
+
+
+def load_json(path: Path, default: dict[str, Any] | None = None) -> dict[str, Any]:
+    if not path.is_file():
+        return dict(default) if default is not None else {}
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def save_json(path: Path, obj: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def parse_num(val: Any) -> float:
@@ -61,9 +177,98 @@ def parse_num(val: Any) -> float:
         return 0.0
 
 
+def infer_proof_type(category: str, product: str, explicit: str = "auto") -> str:
+    if explicit and explicit in PROOF_TYPES:
+        return explicit
+    blob = f"{category} {product}".lower()
+    if re.search(r"キッチン|ガジェット|充電|ケーブル|収納|ホルダー|スタンド|時短|便利|家電|ツール|ハサミ|カッター", blob):
+        return "action_ease"
+    if re.search(r"掃除|洗剤|洗濯|汚れ|シミ|カビ|補修|クリーナー|ホワイトニング|毛穴|くせ毛", blob):
+        return "visual_change"
+    if re.search(r"食品|グルメ|お菓子|スイーツ|飲料|コーヒー|お茶|香り|香水|コスメ|リップ|スキンケア|美容液|アパレル|服|タオル|寝具", blob):
+        return "sensory_detail"
+    if re.search(r"バッグ|財布|ケース|防水|耐久|バッテリー|比較|日用品|傘", blob):
+        return "comparison_test"
+    return "story_pain"
+
+
+def abstract_structure_note(v: dict[str, Any]) -> str:
+    """美容固有の単語に依存しない『秒割り・テンポ・証明構造』の骨格要約を返す（異業種移植用）"""
+    dur = v.get("duration_sec") or "-"
+    shot = f"{v['shot_med_sec']}s" if v.get("shot_med_sec") else "1.2s前後"
+    pt = v.get("prod_timing") or "終盤または冒頭"
+    vr = v.get("voice_ratio")
+    voice_desc = f"発話率{vr}" if vr is not None else "発話＋BGM併用"
+    lane = v.get("traffic_class") or v.get("traffic_group") or ""
+    return (
+        f"総尺{dur}s ／ 1カット中央値{shot} ／ 商品初出:{pt} ／ {voice_desc} ／ {lane}。"
+        "0〜2秒で視覚変化または疑問を提示し、直後の2〜5秒で『実際に動かす・使う手元証拠』へ進め、ラスト2カットで左下リンクへ誘導する骨格。"
+    )
+
+
+def bigram_jaccard(a: str, b: str) -> float:
+    ca = re.sub(r"[\s、。！？!?\n]", "", a or "")
+    cb = re.sub(r"[\s、。！？!?\n]", "", b or "")
+    if len(ca) < 4 or len(cb) < 4:
+        return 0.0
+    sa = {ca[i : i + 2] for i in range(len(ca) - 1)}
+    sb = {cb[i : i + 2] for i in range(len(cb) - 1)}
+    if not sa or not sb:
+        return 0.0
+    return len(sa & sb) / len(sa | sb)
+
+
+def evaluate_post_pdca(post: dict[str, Any], now_ts: float) -> tuple[str, str, str]:
+    """
+    Returns (code, label, action) for unified Organic 48h + GMV Ad ROI evaluation.
+    codes: WIN, FIX_HOOK, FIX_BODY, FIX_CV, RETIRE, IN_FLIGHT
+    """
+    created = float(post.get("created_at_ts") or 0)
+    age_h = (now_ts - created) / 3600.0 if created else 0.0
+    channel = post.get("channel") or ("ad" if post.get("is_ad") else "organic")
+    plays = int(post.get("play_count") or 0)
+    likes = int(post.get("digg_count") or 0)
+    saves = int(post.get("collect_count") or 0)
+    orders = post.get("orders")
+    gmv_roi = (post.get("gmv_roi") or "").strip().lower()
+    manual_eval = bool(post.get("manual_evaluated"))
+
+    if channel == "ad":
+        if gmv_roi == "ok" or (orders is not None and orders > 0 and gmv_roi != "ng"):
+            return ("WIN", "① GMV勝ちCR（ROI適合）", "中盤〜CTA構造を固定し、冒頭0〜3秒フックだけ変えて横展開")
+        if gmv_roi == "ng":
+            if plays >= 3000 and (orders is None or orders == 0):
+                return ("FIX_CV", "④ GMV_CV導線不足", "冒頭・中盤固定。選択接写(AV05)・不安解消・商品初出時刻の1変数だけ改修")
+            return ("RETIRE", "⑤ GMV撤退（ROI未達）", "この型×アングルは撤退。未検証の別アングルへピボット")
+        return ("IN_FLIGHT", "広告計測中（注文・ROI未確定）", "配信後に orders と gmv_roi(ok/ng) を記録")
+
+    if post.get("status") == "draft" and plays == 0 and orders is None:
+        return ("IN_FLIGHT", "制作済（投稿・48h計測待ち）", "48h実測後に判定")
+    if created and age_h < 48.0 and not manual_eval:
+        return ("IN_FLIGHT", f"計測中（経過{age_h:.1f}h）", "48h到達後に判定")
+    if not created and plays == 0 and orders is None:
+        return ("IN_FLIGHT", "計測中（未同期）", "48h実測後に判定")
+
+    lr = (likes / plays * 100.0) if plays > 0 else 0.0
+    sr = (saves / plays * 100.0) if plays > 0 else 0.0
+    hook_ok = plays >= 1000
+    body_ok = (lr >= 0.5) or (sr >= 0.15)
+    cv_ok = orders is not None and orders > 0
+
+    if hook_ok and (body_ok or cv_ok):
+        if orders == 0:
+            return ("FIX_CV", "④ CV導線不足", "冒頭・中盤は当たっているので固定。商品パートの選択接写(AV05)・不安解消・CTAだけ1変数改修")
+        return ("WIN", "① 勝ち型（横展開）", "中盤の実演構造を固定し、冒頭フック1変数違いで横展開＋GMV配信候補")
+    if (not hook_ok) and (body_ok or cv_ok):
+        return ("FIX_HOOK", "② フック不足", "中身とCV力は合格。中盤〜CTAを完全固定し、冒頭0〜3秒の画と一言だけ差し替え")
+    if hook_ok and (not body_ok) and (not cv_ok):
+        return ("FIX_BODY", "③ 中盤・訴求不足", "冒頭フックは合格なので固定。主張→映像証明ラグ(AV07)・比較の一拍無音(AV08)・1.5秒カット切替だけ改修")
+    return ("RETIRE", "⑤ 全面未達（撤退）", "この型×アングルは撤退（再提案禁止）。別系統のアングルへ転換")
+
+
 def fetch_live_sheet_csv(sheet_id: str, gid: int, timeout: int = 12) -> list[dict[str, str]]:
     url = f"https://docs.google.com/spreadsheets/d/{sheet_id}/export?format=csv&gid={gid}"
-    req = urllib.request.Request(url, headers={"User-Agent": "tiktok-shop-ai-os/4.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "tiktok-shop-ai-os/4.3"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         raw = resp.read().decode("utf-8-sig", errors="replace")
     reader = csv.DictReader(io.StringIO(raw))
@@ -98,6 +303,7 @@ def normalize_watched_row(row: dict[str, str]) -> dict[str, Any] | None:
         "like_rate_pct": parse_num(row.get("いいね率(%)")),
         "duration_sec": parse_num(row.get("尺(秒)")),
         "shot_med_sec": parse_num(row.get("ショット中央値(秒)")) or None,
+        "voice_ratio": parse_num(row.get("発話率")),
         "prod_timing": (row.get("商品初出タイミング") or "").strip(),
         "hook_text": (row.get("0-3秒フック") or "").strip(),
         "observation": (row.get("実動画観察メモ") or "").strip(),
@@ -116,6 +322,8 @@ def normalize_live_row(row: dict[str, str]) -> dict[str, Any] | None:
     likes = int(parse_num(row.get("いいね数")))
     lr = round(likes / views * 100.0, 3) if views > 0 else parse_num(row.get("ER(%)"))
     traffic_raw = (row.get("配信判定(GMV/自然)") or "").strip()
+    if "非美容" in traffic_raw:
+        return None
     if "GMV" in traffic_raw or (views >= 50_000 and lr < 0.25):
         t_grp = "gmv"
         t_lbl = "GMV広告濃厚"
@@ -146,6 +354,122 @@ def normalize_live_row(row: dict[str, str]) -> dict[str, Any] | None:
     }
 
 
+def load_reference_pool(sheet_id: str, window: str, offline: bool) -> tuple[list[dict[str, Any]], str]:
+    v100_db = load_json(VIDEOS_100_PATH)
+    live_status_parts: list[str] = []
+    watched_live_rows: list[dict[str, Any]] = []
+    live_rows: list[dict[str, Any]] = []
+
+    if not offline:
+        try:
+            raw_w = fetch_live_sheet_csv(sheet_id, LIVE_GIDS["watched"])
+            for rr in raw_w:
+                norm = normalize_watched_row(rr)
+                if norm:
+                    watched_live_rows.append(norm)
+            if watched_live_rows:
+                live_status_parts.append(f"実視聴DB live (gid=201, {len(watched_live_rows)}本)")
+        except (urllib.error.URLError, TimeoutError, OSError):
+            pass
+
+        gid = LIVE_GIDS.get(window, 102)
+        try:
+            raw_rows = fetch_live_sheet_csv(sheet_id, gid)
+            for rr in raw_rows:
+                norm = normalize_live_row(rr)
+                if norm:
+                    live_rows.append(norm)
+            if live_rows:
+                live_status_parts.append(f"日次収集 live (gid={gid}, {len(live_rows)}本)")
+        except (urllib.error.URLError, TimeoutError, OSError) as exc:
+            live_status_parts.append(f"live fallback ({exc})")
+
+    live_status = " + ".join(live_status_parts) if live_status_parts else f"offline内蔵DB ({len(v100_db.get('videos', []))}本)"
+
+    # Merge local feature flags into watched_live_rows by id/no so structural scoring always has rich booleans
+    local_by_id = {str(v.get("id")): v for v in v100_db.get("videos", []) if v.get("id")}
+    pool: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    for wv in watched_live_rows:
+        loc = local_by_id.get(str(wv.get("id")))
+        if loc and "features" in loc:
+            wv["features"] = loc["features"]
+        if wv["url"] not in seen_urls:
+            pool.append(wv)
+            seen_urls.add(wv["url"])
+    for v in v100_db.get("videos", []):
+        u = v.get("url") or ""
+        if u and u in seen_urls:
+            continue
+        item = dict(v)
+        item["source"] = "watched_100"
+        pool.append(item)
+        if u:
+            seen_urls.add(u)
+    for lv in live_rows:
+        if lv["url"] not in seen_urls:
+            pool.append(lv)
+            seen_urls.add(lv["url"])
+    return pool, live_status
+
+
+def dedup_by_handle(videos: list[dict[str, Any]], limit: int, max_per_handle: int = 1, exclude_nos: set[int] | None = None) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    counts: dict[str, int] = {}
+    used_urls: set[str] = set()
+    excl = exclude_nos or set()
+    for v in videos:
+        no_val = v.get("no")
+        if no_val is not None and int(no_val) in excl:
+            continue
+        u = v.get("url") or str(no_val)
+        if u in used_urls:
+            continue
+        h = (v.get("handle") or "").lower()
+        if h and max_per_handle > 0 and counts.get(h, 0) >= max_per_handle:
+            continue
+        out.append(v)
+        used_urls.add(u)
+        if h:
+            counts[h] = counts.get(h, 0) + 1
+        if len(out) >= limit:
+            break
+    return out
+
+
+def score_video_for_angle(v: dict[str, Any], angle: dict[str, Any], cat_q: str, goal: str, direct_domain: bool) -> float:
+    is_watched = v.get("source") in {"watched_live_sheet", "watched_100"}
+    vpd = float(v.get("views_per_day") or 0.0)
+    base = min(45.0, vpd / 5000.0) + (20.0 if is_watched else 0.0)
+    blob = f"{v.get('hook_text','')} {v.get('observation','')} {v.get('hypothesis','')} {v.get('caption','')}"
+    if re.search(angle["cue_re"], blob, re.IGNORECASE):
+        base += 75.0
+    if float(v.get("voice_ratio") or 0.0) >= 0.20:
+        base += 15.0
+    feats = v.get("features") or {}
+    aid = angle["id"]
+    if aid == "A1_visual_shock" and (feats.get("f_closeup_hook") or feats.get("f_demo_usage")):
+        base += 20.0
+    elif aid == "A2_regret_switch" and (feats.get("f_strong_hook_verbal") or feats.get("f_problem_visual")):
+        base += 20.0
+    elif aid == "A3_compare_pause" and (feats.get("f_ba_compare") or feats.get("f_demo_usage")):
+        base += 22.0
+    elif aid == "A4_story_late_reveal" and ("終盤" in str(v.get("prod_timing", "")) or feats.get("f_dialogue_or_story")):
+        base += 25.0
+    elif aid == "A5_reverse_filter" and (feats.get("f_objection_handled") or feats.get("f_problem_visual")):
+        base += 20.0
+    elif aid == "A6_interpersonal" and feats.get("f_dialogue_or_story"):
+        base += 30.0
+    elif aid == "A7_offer_flash" and (feats.get("f_price_offer") or feats.get("f_fast_pacing")):
+        base += 25.0
+
+    if goal in ("gmv", "organic") and v.get("traffic_group") == goal:
+        base += 18.0
+    if direct_domain and cat_q and cat_q in (v.get("category") or "").lower():
+        base += 12.0
+    return base
+
+
 def score_blueprint(bp: dict[str, Any], brand_tier: str, goal: str, no_face: bool) -> int:
     if no_face and bp.get("requires_face"):
         return -100
@@ -168,9 +492,8 @@ def score_blueprint(bp: dict[str, Any], brand_tier: str, goal: str, no_face: boo
 
 def cmd_query(args: argparse.Namespace) -> int:
     bp_db = load_json(BLUEPRINTS_PATH)
-    v100_db = load_json(VIDEOS_100_PATH)
+    pool, live_status = load_reference_pool(args.sheet_id, args.window, args.offline)
 
-    # 1. Rank blueprints
     scored_bps = []
     for bp in bp_db["blueprints"]:
         sc = score_blueprint(bp, args.brand_tier, args.goal, args.no_face)
@@ -179,90 +502,43 @@ def cmd_query(args: argparse.Namespace) -> int:
     scored_bps.sort(key=lambda x: -x[0])
     top_bps = [bp for _, bp in scored_bps[:3]]
 
-    # 2. Fetch live watched DB (gid=201, grows as Astra adds more!) + daily live sheet (gid=102/103)
-    live_status_parts: list[str] = []
-    watched_live_rows: list[dict[str, Any]] = []
-    live_rows: list[dict[str, Any]] = []
-    if not args.offline:
-        try:
-            raw_w = fetch_live_sheet_csv(args.sheet_id, LIVE_GIDS["watched"])
-            for rr in raw_w:
-                norm = normalize_watched_row(rr)
-                if norm:
-                    watched_live_rows.append(norm)
-            if watched_live_rows:
-                live_status_parts.append(f"実視聴DB live (gid=201, {len(watched_live_rows)}本)")
-        except (urllib.error.URLError, TimeoutError, OSError):
-            pass
-
-        gid = LIVE_GIDS.get(args.window, 102)
-        try:
-            raw_rows = fetch_live_sheet_csv(args.sheet_id, gid)
-            for rr in raw_rows:
-                norm = normalize_live_row(rr)
-                if norm:
-                    live_rows.append(norm)
-            live_status_parts.append(f"日次収集 live (gid={gid}, {len(live_rows)}本)")
-        except (urllib.error.URLError, TimeoutError, OSError) as exc:
-            live_status_parts.append(f"live fallback ({exc})")
-    live_status = " + ".join(live_status_parts) if live_status_parts else "offline local snapshot"
-
-    # Combine live watched DB (gid=201) -> local watched snapshot -> live daily sheet
-    pool: list[dict[str, Any]] = []
-    seen_urls: set[str] = set()
-    for wv in watched_live_rows:
-        if wv["url"] not in seen_urls:
-            pool.append(wv)
-            seen_urls.add(wv["url"])
-    for v in v100_db.get("videos", []):
-        u = v.get("url") or ""
-        if u and u in seen_urls:
-            continue
-        item = dict(v)
-        item["source"] = "watched_100"
-        pool.append(item)
-        if u:
-            seen_urls.add(u)
-    for lv in live_rows:
-        if lv["url"] not in seen_urls:
-            pool.append(lv)
-            seen_urls.add(lv["url"])
-
-    # Filter pool
     cat_q = (args.category or "").strip().lower()
     kw_q = (args.keyword or "").strip().lower()
-    filtered = []
-    for v in pool:
-        if cat_q and cat_q not in (v.get("category") or "").lower():
-            continue
-        if args.goal in ("gmv", "organic") and v.get("traffic_group") != args.goal:
-            continue
-        if args.brand_tier == "known" and v.get("brand_tier") not in (None, "既知・指名商材"):
-            continue
-        if args.brand_tier == "emerging" and v.get("brand_tier") not in (None, "無名・新興商材"):
-            continue
-        if kw_q:
-            blob = " ".join(str(v.get(k) or "") for k in ("caption", "hook_text", "observation", "category", "handle")).lower()
-            if kw_q not in blob:
-                continue
-        filtered.append(v)
 
-    # Sort: watched (live gid=201 or local 100) with rich observation prioritized alongside top velocity
+    def match_pool(ignore_category: bool) -> list[dict[str, Any]]:
+        out = []
+        for v in pool:
+            if not ignore_category and cat_q and cat_q not in (v.get("category") or "").lower():
+                continue
+            if args.goal in ("gmv", "organic") and v.get("traffic_group") != args.goal:
+                continue
+            if args.brand_tier == "known" and v.get("brand_tier") not in (None, "既知・指名商材"):
+                continue
+            if args.brand_tier == "emerging" and v.get("brand_tier") not in (None, "無名・新興商材"):
+                continue
+            if kw_q and not ignore_category:
+                blob = " ".join(str(v.get(k) or "") for k in ("caption", "hook_text", "observation", "category", "handle")).lower()
+                if kw_q not in blob:
+                    continue
+            out.append(v)
+        return out
+
+    filtered = match_pool(ignore_category=False)
+    cross_genre_mode = False
+    proof_type = infer_proof_type(args.category, args.keyword, getattr(args, "proof_type", "auto"))
+    if not filtered and (cat_q or kw_q):
+        cross_genre_mode = True
+        filtered = match_pool(ignore_category=True)
+
     watched_sources = {"watched_live_sheet", "watched_100"}
-    filtered.sort(key=lambda x: (1 if x.get("source") in watched_sources else 0, float(x.get("views_per_day") or 0)), reverse=True)
-    top_videos = sorted(filtered, key=lambda x: -float(x.get("views_per_day") or 0))[: args.limit]
-    watched_top = [x for x in filtered if x.get("source") in watched_sources]
-    watched_top.sort(key=lambda x: -float(x.get("views_per_day") or 0))
-    # Ensure at least half are deeply watched videos when available
-    merged_top: list[dict[str, Any]] = []
-    used_u: set[str] = set()
-    for x in watched_top[: max(3, args.limit // 2)] + top_videos:
-        u = x.get("url") or str(x.get("no"))
-        if u not in used_u:
-            merged_top.append(x)
-            used_u.add(u)
-        if len(merged_top) >= args.limit:
-            break
+    watched_sorted = sorted(
+        [x for x in filtered if x.get("source") in watched_sources],
+        key=lambda x: -float(x.get("views_per_day") or 0),
+    )
+    all_sorted = sorted(filtered, key=lambda x: -float(x.get("views_per_day") or 0))
+    max_per_h = int(getattr(args, "max_per_handle", 1))
+    picked_watched = dedup_by_handle(watched_sorted, max(3, args.limit // 2 + 1), max_per_handle=max_per_h)
+    merged_top = dedup_by_handle(picked_watched + all_sorted, args.limit, max_per_handle=max_per_h)
 
     result = {
         "query": {
@@ -272,6 +548,8 @@ def cmd_query(args: argparse.Namespace) -> int:
             "no_face": args.no_face,
             "keyword": args.keyword,
             "window": args.window,
+            "mode": "Mode_B_cross_genre_structure" if cross_genre_mode else "Mode_A_direct_domain",
+            "inferred_proof_type": proof_type,
         },
         "data_source_status": live_status,
         "matched_count": len(filtered),
@@ -298,7 +576,17 @@ def cmd_query(args: argparse.Namespace) -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
 
-    print(f"# スプシDB＋実測100本 検索結果（{live_status} / 一致 {len(filtered)}件）\n")
+    mode_banner = (
+        f"Mode B：異業種・DB未登録ジャンル構造移植（物理タイプ: `{proof_type}` / {PROOF_TYPES[proof_type]['label']}）"
+        if cross_genre_mode
+        else "Mode A：同領域DB直接参照（同一アカウント重複排除済）"
+    )
+    print(f"# スプシDB検索結果（{live_status} / {mode_banner}）\n")
+    if cross_genre_mode:
+        print("> **【重要：異業種構造移植ガードレール】**")
+        print("> 対象カテゴリは現在の実視聴DBに未登録のため、**物理構造が近い実測勝ち動画から『秒割り・証明タイミング・間・カット密度』の骨格のみ**を抽出しました。")
+        print("> **参照動画の商材ワード（美容・肌・髪など）は一切台本に混ぜず**、悩み・比較相手・言葉は必ず `research_brief.md` の対象商材一次口コミ100%で埋めてください。\n")
+
     print("## 推奨勝ちブループリント TOP3")
     for idx, b in enumerate(top_bps, 1):
         pr = b["product_reveal_window_sec"]
@@ -307,7 +595,7 @@ def cmd_query(args: argparse.Namespace) -> int:
         print(f"   - 適性: {b['when_to_use']}")
         print(f"   - 対応OS型: {', '.join(b['compatible_os_patterns'])}")
 
-    print(f"\n## 実在の勝ち参考動画 TOP{len(merged_top)}")
+    print(f"\n## 参考にする実測勝ち構造 TOP{len(merged_top)}（1アカウント最大{max_per_h}本）")
     for idx, v in enumerate(merged_top, 1):
         src_tag = f"実視聴No.{v['no']}" if v.get("no") else "ライブスプシ"
         shot_s = f"{v['shot_med_sec']}s" if v.get("shot_med_sec") else "-"
@@ -316,17 +604,323 @@ def cmd_query(args: argparse.Namespace) -> int:
             f"(**{int(v.get('views_per_day') or 0):,}/日**, LR {v.get('like_rate_pct')}%) | "
             f"{v.get('traffic_class')} | 尺{v.get('duration_sec')}s / ショット{shot_s}"
         )
-        if v.get("hook_text"):
-            print(f"   - 冒頭フック: {v['hook_text'][:120]}")
-        if v.get("observation"):
-            print(f"   - 実動画観察: {v['observation'][:160]}")
+        if cross_genre_mode:
+            print(f"   - 抽象移植する骨格: {abstract_structure_note(v)}")
+        else:
+            if v.get("hook_text"):
+                print(f"   - 冒頭フック: {v['hook_text'][:120]}")
+            if v.get("observation"):
+                print(f"   - 実動画観察: {v['observation'][:160]}")
         if v.get("hypothesis"):
             print(f"   - 転用ルール: {v['hypothesis'][:140]}")
         print(f"   - URL: {v.get('url')}")
 
-    print("\n## 絶対に外さない視聴覚ルール（アストラA/B10組）")
+    print("\n## 全ジャンル共通の視聴覚ルール（アストラA/B13組）")
     for r in bp_db["audiovisual_rules"]:
         print(f"- **{r['id']}**: {r['title']} — {r['production_rule']}")
+    return 0
+
+
+def cmd_next_brief(args: argparse.Namespace) -> int:
+    """
+    Closed-loop Empirical PDCA + Cross-Genre Decision Brain.
+    Inspects past posts for `--product` in `--state`, decides whether to:
+      - FIX_1VAR (1-variable bottleneck repair when hook/body/CV partially succeeded)
+      - SCALE_WINNER (keep proven body & scale hooks 70% + explore 1 new pillar 30%)
+      - EXPLORE_NEW (initial multi-angle test or pivot away from retired flops)
+    """
+    bp_db = load_json(BLUEPRINTS_PATH)
+    bp_by_id = {b["id"]: b for b in bp_db["blueprints"]}
+    pool, live_status = load_reference_pool(args.sheet_id, args.window, args.offline)
+    watched_pool = [v for v in pool if v.get("source") in {"watched_live_sheet", "watched_100"}]
+
+    state_path = Path(args.state)
+    patterns_path = Path(args.patterns)
+    state = load_json(state_path, {"handle": "", "posts": {}, "retired_patterns": [], "winning_patterns": []})
+    local_pats = load_json(patterns_path, {"patterns": {}})
+
+    prod_q = args.product.strip()
+    cat_q = (args.category or "").strip().lower()
+    proof_type = infer_proof_type(args.category, prod_q, args.proof_type)
+    direct_matches = [v for v in watched_pool if cat_q and cat_q in (v.get("category") or "").lower()]
+    direct_domain = len(direct_matches) > 0
+
+    now_ts = dt.datetime.now(tz=JST).timestamp()
+    prod_posts: list[dict[str, Any]] = []
+    for vid, p in (state.get("posts") or {}).items():
+        p_prod = str(p.get("product") or p.get("title") or "")
+        if prod_q.lower() in p_prod.lower():
+            code, lbl, act = evaluate_post_pdca(p, now_ts)
+            entry = dict(p)
+            entry["video_id"] = vid
+            entry["_pdca_code"] = code
+            entry["_pdca_label"] = lbl
+            entry["_pdca_action"] = act
+            prod_posts.append(entry)
+    prod_posts.sort(key=lambda x: float(x.get("created_at_ts") or 0), reverse=True)
+
+    winners = [p for p in prod_posts if p["_pdca_code"] == "WIN"]
+    bottlenecks = [p for p in prod_posts if p["_pdca_code"] in {"FIX_HOOK", "FIX_BODY", "FIX_CV"}]
+    retired_posts = [p for p in prod_posts if p["_pdca_code"] == "RETIRE"]
+    in_flight = [p for p in prod_posts if p["_pdca_code"] == "IN_FLIGHT"]
+
+    retired_angles = {str(p.get("angle")) for p in retired_posts if p.get("angle")}
+    retired_patterns = set(state.get("retired_patterns") or []) | {str(p.get("pattern")) for p in retired_posts if p.get("pattern")}
+    used_angles = {str(p.get("angle")) for p in prod_posts if p.get("angle")}
+    used_ref_nos = {int(p["ref_no"]) for p in prod_posts if p.get("ref_no") is not None and str(p.get("ref_no")).isdigit()}
+
+    # Matching verified/candidate local patterns for this genre
+    genre_local_verified = []
+    genre_local_candidates = []
+    for pid, info in (local_pats.get("patterns") or {}).items():
+        g = str(info.get("genre") or "").lower()
+        if not cat_q or cat_q in g or g in cat_q:
+            if info.get("status") == "verified":
+                genre_local_verified.append(info)
+            elif info.get("status") != "retired":
+                genre_local_candidates.append(info)
+
+    def pick_ref_for_angle(angle: dict[str, Any], exclude_nos: set[int], used_handles: set[str]) -> dict[str, Any] | None:
+        scored = sorted(
+            watched_pool,
+            key=lambda v: -score_video_for_angle(v, angle, cat_q, args.goal, direct_domain),
+        )
+        for v in scored:
+            no_val = int(v["no"]) if v.get("no") is not None else -1
+            h = (v.get("handle") or "").lower()
+            if no_val in exclude_nos or (h and h in used_handles):
+                continue
+            return v
+        return scored[0] if scored else None
+
+    # Determine PDCA mode:
+    # 1. If latest evaluated post is a partial bottleneck (FIX_HOOK / FIX_BODY / FIX_CV) and no newer winner superseded that exact angle -> FIX_1VAR
+    # 2. Else if winners exist -> SCALE_WINNER (70% winner hook scaling + 30% new angle exploration)
+    # 3. Else -> EXPLORE_NEW (initial test or post-retire pivot)
+    evaluated_posts = [p for p in prod_posts if p["_pdca_code"] != "IN_FLIGHT"]
+    latest_eval = evaluated_posts[0] if evaluated_posts else None
+
+    recommendations: list[dict[str, Any]] = []
+    pdca_mode = "EXPLORE_NEW"
+    pdca_reason = ""
+
+    if latest_eval and latest_eval["_pdca_code"] in {"FIX_HOOK", "FIX_BODY", "FIX_CV"}:
+        pdca_mode = "FIX_1VAR"
+        b_code = latest_eval["_pdca_code"]
+        base_bp = str(latest_eval.get("blueprint") or ("BP02" if args.no_face else "BP06"))
+        base_angle = str(latest_eval.get("angle") or "A1_visual_shock")
+        plays = int(latest_eval.get("play_count") or 0)
+        likes = int(latest_eval.get("digg_count") or 0)
+        lr = round(likes / plays * 100.0, 2) if plays else 0.0
+        orders = latest_eval.get("orders")
+        pdca_reason = (
+            f"直近実測（ID:`{latest_eval['video_id']}` / 再生:{plays:,} / ER:{lr}% / 注文:{orders if orders is not None else '未確認'}）が "
+            f"**{latest_eval['_pdca_label']}** のため、型や全体を毎回作り直さず **ボトルネック1変数だけ** を改修します。"
+        )
+
+        if b_code == "FIX_HOOK":
+            used_h: set[str] = set()
+            excl_n = set(used_ref_nos)
+            hook_angles = [a for a in UNIVERSAL_ANGLES if a["id"] != base_angle and a["id"] not in retired_angles][:3]
+            for idx, ang in enumerate(hook_angles, 1):
+                ref_v = pick_ref_for_angle(ang, excl_n, used_h)
+                if ref_v and ref_v.get("no"):
+                    excl_n.add(int(ref_v["no"]))
+                    used_h.add((ref_v.get("handle") or "").lower())
+                recommendations.append({
+                    "slot": f"改修案{idx}（冒頭0〜3秒のみ差替）",
+                    "action_type": "FIX_HOOK_ONLY",
+                    "blueprint_id": base_bp,
+                    "angle_id": ang["id"],
+                    "angle_name": ang["name"],
+                    "lock_instruction": f"前回（`{latest_eval['video_id']}`）の中盤実演〜商品パート〜左下CTAはそのまま固定する（中身は既にER {lr}%で合格）。",
+                    "change_1var": f"Cut 1（0〜3秒）の入り方だけを『{ang['name']}』へ差し替える。{ang['universal_mechanism']}",
+                    "reference_video": ref_v,
+                })
+        elif b_code == "FIX_BODY":
+            ref_v = pick_ref_for_angle(UNIVERSAL_ANGLES[2], used_ref_nos, set())
+            recommendations.append({
+                "slot": "改修案1（中盤の証明ラグ＆1.5秒カット改修）",
+                "action_type": "FIX_BODY_ONLY",
+                "blueprint_id": base_bp,
+                "angle_id": base_angle,
+                "angle_name": "冒頭固定 × 中盤視覚証明・一拍無音改修",
+                "lock_instruction": f"前回（`{latest_eval['video_id']}`）の冒頭0〜3秒フックは再生{plays:,}回で止まっているので完全固定する。",
+                "change_1var": "①主張から1.3〜2.0秒以内に同部位の証拠画を出す（AV07）、②一番見せたい比較・変化の瞬間だけ声を1拍切る（AV08）、③全発話に clips[] を2〜3枚当てて映像切替を1.5秒以内にする。",
+                "reference_video": ref_v,
+            })
+        else:  # FIX_CV
+            ref_v = pick_ref_for_angle(UNIVERSAL_ANGLES[4], used_ref_nos, set())
+            recommendations.append({
+                "slot": "改修案1（終盤の選択接写＆不安先回り改修）",
+                "action_type": "FIX_CV_ONLY",
+                "blueprint_id": base_bp,
+                "angle_id": base_angle,
+                "angle_name": "冒頭・中盤固定 × 購入直前の迷い解消改修",
+                "lock_instruction": f"前回（`{latest_eval['video_id']}`）の冒頭〜中盤（再生{plays:,}・反応合格）は完全固定する。",
+                "change_1var": "終盤（B4〜B6）のみ改修：①買う直前に迷う対象（色・サイズ・容量・操作部・同梱物）を1カット接写（AV05）、②低評価口コミ由来の買わない理由を1文だけ先回り解消、③商品初出が3〜8秒の死の谷なら14秒以降へ移しラスト2カットに左下白矢印を置く。",
+                "reference_video": ref_v,
+            })
+
+    elif winners:
+        pdca_mode = "SCALE_WINNER"
+        best_w = sorted(winners, key=lambda x: (int(x.get("orders") or 0), int(x.get("play_count") or 0)), reverse=True)[0]
+        win_bp = str(best_w.get("blueprint") or ("BP02" if args.no_face else "BP05"))
+        win_angle = str(best_w.get("angle") or "A1_visual_shock")
+        pdca_reason = (
+            f"実測で勝ち型（ID:`{best_w['video_id']}` / {best_w['_pdca_label']} / 再生:{int(best_w.get('play_count') or 0):,} / "
+            f"注文:{best_w.get('orders') if best_w.get('orders') is not None else '適合'}）が確認されています。"
+            "勝ち筋を捨てて毎回別物に散らすのではなく、**7割は勝ち構造の中盤固定×冒頭フック横展開、3割（1本）だけ次世代の未検証アングル探索**に配分します。"
+        )
+        used_h = set()
+        excl_n = set(used_ref_nos)
+        hook_candidates = [a for a in UNIVERSAL_ANGLES if a["id"] != win_angle and a["id"] not in retired_angles]
+        for idx, ang in enumerate(hook_candidates[:2], 1):
+            ref_v = pick_ref_for_angle(ang, excl_n, used_h)
+            if ref_v and ref_v.get("no"):
+                excl_n.add(int(ref_v["no"]))
+                used_h.add((ref_v.get("handle") or "").lower())
+            recommendations.append({
+                "slot": f"主力横展開{idx}（勝ち型の中盤固定 × 新規フック）",
+                "action_type": "SCALE_WINNER_HOOK",
+                "blueprint_id": win_bp,
+                "angle_id": ang["id"],
+                "angle_name": f"勝ち構造({win_bp}) × 冒頭『{ang['name']}』",
+                "lock_instruction": f"勝ち動画 `{best_w['video_id']}` の中盤実演〜商品種明かし〜CTAの秒割りを維持する。",
+                "change_1var": f"冒頭0〜3秒のフックのみ『{ang['name']}』に変えてリーチ層を広げる。{ang['universal_mechanism']}",
+                "reference_video": ref_v,
+            })
+        # Add 1 exploration candidate
+        unexplored = [a for a in UNIVERSAL_ANGLES if a["id"] not in used_angles and a["id"] not in retired_angles]
+        exp_ang = unexplored[0] if unexplored else hook_candidates[-1]
+        exp_bp = exp_ang["bp_no_face"] if args.no_face else exp_ang["bp_with_face"]
+        ref_v = pick_ref_for_angle(exp_ang, excl_n, used_h)
+        recommendations.append({
+            "slot": "副案3（摩耗予防の新規柱テスト）",
+            "action_type": "EXPLORE_SECOND_PILLAR",
+            "blueprint_id": exp_bp,
+            "angle_id": exp_ang["id"],
+            "angle_name": exp_ang["name"],
+            "lock_instruction": "既存勝ち型とは別の需要・場面で第2の勝ち柱をテストする。",
+            "change_1var": exp_ang["universal_mechanism"],
+            "reference_video": ref_v,
+        })
+
+    else:
+        pdca_mode = "EXPLORE_NEW"
+        if retired_posts:
+            pdca_reason = (
+                f"過去{len(retired_posts)}本が撤退判定（除外アングル: {', '.join(sorted(retired_angles)) or '記録なし'}）のため、"
+                "撤退済みと計測待ちの切り口を除外し、物理タイプに合う未検証の別構造3軸で探索します。"
+            )
+        elif in_flight:
+            pdca_reason = (
+                f"現在 {len(in_flight)}本が制作済・48h計測待ち（既出アングル: {', '.join(sorted(used_angles)) or '記録なし'}）です。"
+                "実測が出る前の初期テスト同士が同じ台本に被らないよう、既出アングルと参照アカウントを除外して別構造を割り当てます。"
+            )
+        else:
+            pdca_reason = "この商材の初回制作です。同じような優等生台本に収束しないよう、物理タイプに合う互いに独立した3つの勝ち構造で初期テストを組んで48h実測にかけます。"
+
+        # Rank angles: matching proof_type first, non-retired, non-used first
+        ranked_angles = sorted(
+            [a for a in UNIVERSAL_ANGLES if a["id"] not in retired_angles],
+            key=lambda a: (
+                0 if a["id"] not in used_angles else 1,
+                0 if proof_type in a["proof_types"] else 1,
+                0 if (args.brand_tier == "known" and a["id"] == "A7_offer_flash") else (1 if a["id"] == "A7_offer_flash" and args.brand_tier == "emerging" else 0),
+            ),
+        )
+        if not ranked_angles:
+            ranked_angles = list(UNIVERSAL_ANGLES)
+
+        used_h = set()
+        excl_n = set(used_ref_nos)
+        for idx, ang in enumerate(ranked_angles[: args.count], 1):
+            bp_id = ang["bp_no_face"] if args.no_face else ang["bp_with_face"]
+            if args.brand_tier == "known" and idx == 1:
+                bp_id = "BP01"
+            ref_v = pick_ref_for_angle(ang, excl_n, used_h)
+            if ref_v and ref_v.get("no"):
+                excl_n.add(int(ref_v["no"]))
+                used_h.add((ref_v.get("handle") or "").lower())
+            bp_obj = bp_by_id.get(bp_id, bp_db["blueprints"][0])
+            recommendations.append({
+                "slot": f"初期テスト候補{idx}",
+                "action_type": "EXPLORE_DISTINCT_ANGLE",
+                "blueprint_id": bp_id,
+                "blueprint_name": bp_obj["name"],
+                "angle_id": ang["id"],
+                "angle_name": ang["name"],
+                "os_patterns": ang["os_patterns"],
+                "lock_instruction": "1案＝1人物像×1需要×1場面に絞り、他候補と言い回し違いにしない。",
+                "change_1var": ang["universal_mechanism"],
+                "reference_video": ref_v,
+            })
+
+    payload = {
+        "product": prod_q,
+        "category": args.category,
+        "domain_mode": "Mode_A_direct_domain" if direct_domain else "Mode_B_cross_genre_structure",
+        "proof_type": proof_type,
+        "proof_type_label": PROOF_TYPES[proof_type]["label"],
+        "pdca_mode": pdca_mode,
+        "pdca_reason": pdca_reason,
+        "history_counts": {
+            "total": len(prod_posts),
+            "winners": len(winners),
+            "bottlenecks": len(bottlenecks),
+            "retired": len(retired_posts),
+            "in_flight": len(in_flight),
+        },
+        "retired_angles": sorted(retired_angles),
+        "retired_patterns": sorted(retired_patterns),
+        "local_verified_patterns": genre_local_verified,
+        "local_candidate_patterns": genre_local_candidates,
+        "recommendations": recommendations,
+    }
+
+    if args.json:
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
+
+    domain_str = (
+        "Mode A：同領域DB直接参照"
+        if direct_domain
+        else f"Mode B：異業種・DB未登録ジャンル構造移植（物理タイプ `{proof_type}`：{PROOF_TYPES[proof_type]['label']}）"
+    )
+    print(f"# 次回制作PDCAブリーフ：【{prod_q}】（{domain_str}）")
+    print(f"- データソース: {live_status}")
+    print(f"- **PDCA自動判定**: **`{pdca_mode}`**（過去履歴 {len(prod_posts)}件：勝ち{len(winners)} / 部分課題{len(bottlenecks)} / 撤退{len(retired_posts)} / 計測待ち{len(in_flight)}）")
+    print(f"- **判定根拠**: {pdca_reason}")
+    if retired_angles or retired_patterns:
+        print(f"- **再提案禁止（撤退済）**: アングル={', '.join(sorted(retired_angles)) or 'なし'} ／ 型={', '.join(sorted(retired_patterns)) or 'なし'}")
+    if genre_local_verified:
+        vp_str = ", ".join(f"`{p['id']}`({p['name']}: 最高{int(p.get('best_plays') or 0):,}再生)" for p in genre_local_verified)
+        print(f"- **自アカウント検証済のローカル勝ち型（最優先で併用可）**: {vp_str}")
+
+    if not direct_domain:
+        print("\n> **【異業種構造移植ルール（ちんぷんかんぷん防止）】**")
+        print("> この商材は美容DB外のジャンルです。下の参考動画からは **『秒割り・証明ラグ(1.3〜2.0秒)・一拍の間・1.5秒カット密度』の物理構造だけ** を借りてください。")
+        print("> **美容の単語・悩み・例文は1語たりとも混ぜず**、台本の中身は必ず `brief/research_brief.md` で調べたこの商材自身の一次口コミと使用場面100%で書いてください。")
+
+    print("\n## 今回作成・提示するべき処方箋")
+    for rec in recommendations:
+        print(f"\n### {rec['slot']}：`{rec['blueprint_id']}` × `{rec['angle_id']}`（{rec['angle_name']}）")
+        print(f"- **固定する要素**: {rec['lock_instruction']}")
+        print(f"- **今回の設計・1変数**: {rec['change_1var']}")
+        rv = rec.get("reference_video")
+        if rv:
+            tag = f"実視聴No.{rv['no']}" if rv.get("no") else "ライブDB"
+            print(f"- **構造の転用元**: [{tag}] @{rv.get('handle')}（{int(rv.get('views_per_day') or 0):,}/日・{rv.get('traffic_class')}・尺{rv.get('duration_sec')}s・ショット{rv.get('shot_med_sec') or '-'}s）")
+            if direct_domain:
+                if rv.get("hook_text"):
+                    print(f"  - 元動画の0-3秒: {rv['hook_text'][:120]}")
+                if rv.get("hypothesis"):
+                    print(f"  - 転用ルール: {rv['hypothesis'][:140]}")
+            else:
+                print(f"  - 移植する物理タイムライン: {abstract_structure_note(rv)}")
+    print("\n---")
+    print("👉 制作完了時は `python3 sheet_db.py register-plan --plan <plan.json> --product \"" + prod_q + "\" --state " + str(state_path) + "` で台帳へ登録し、48h後に実測値（再生・いいね・保存・注文/ROI）を更新してください。")
     return 0
 
 
@@ -427,8 +1021,13 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
 
     plan = {
         "_meta": {
+            "product": args.product,
             "blueprint_id": bp["id"],
             "blueprint_name": bp["name"],
+            "angle_id": args.angle,
+            "reference_no": args.ref_no,
+            "pdca_mode": args.pdca_mode,
+            "hypothesis": args.hypothesis,
             "target_lane": bp["target_lane"],
             "brand_tier": bp["brand_tier"],
             "product_reveal_window_sec": bp["product_reveal_window_sec"],
@@ -475,10 +1074,58 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
     }
 
     out_path = Path(args.out)
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Generated plan.json scaffold: {out_path} (blueprint={bp['id']}, cuts={len(cuts)}, assets_found={len(assets)})")
+    save_json(out_path, plan)
+    print(f"Generated plan.json scaffold: {out_path} (blueprint={bp['id']}, angle={args.angle or '-'}, cuts={len(cuts)}, assets_found={len(assets)})")
     print("Next: 実素材と台本を埋めたら `python3 sheet_db.py audit-plan --plan " + str(out_path) + "` で事前監査してください。")
+    return 0
+
+
+def cmd_register_plan(args: argparse.Namespace) -> int:
+    plan_path = Path(args.plan)
+    if not plan_path.is_file():
+        print(f"Error: plan file not found: {plan_path}", file=sys.stderr)
+        return 1
+    plan = load_json(plan_path)
+    meta = plan.get("_meta") or {}
+    cuts = plan.get("cuts") or []
+    first_hook = str((cuts[0].get("reading") or cuts[0].get("telop") or "") if cuts else "").replace("\n", " ").strip()
+
+    state_path = Path(args.state)
+    now = dt.datetime.now(tz=JST)
+    now_str = now.strftime("%Y-%m-%d %H:%M JST")
+    state = load_json(state_path, {"handle": "", "updated_at_jst": now_str, "posts": {}, "retired_patterns": [], "winning_patterns": []})
+
+    vid = args.video_id or f"plan:{plan.get('title') or plan_path.stem}"
+    prod = args.product or meta.get("product") or plan.get("title") or plan_path.stem
+    bp_id = args.blueprint or meta.get("blueprint_id") or ""
+    ang_id = args.angle or meta.get("angle_id") or ""
+    ref_no = args.ref_no if args.ref_no is not None else meta.get("reference_no")
+    pat = args.pattern or (f"{bp_id}x{ang_id}".strip("x") if (bp_id or ang_id) else "未設定")
+    lane = meta.get("target_lane") or "gmv"
+
+    prev = (state.get("posts") or {}).get(vid, {})
+    state.setdefault("posts", {})[vid] = {
+        **prev,
+        "video_id": vid,
+        "product": prod,
+        "title": plan.get("title") or prod,
+        "genre": args.category or prev.get("genre") or "",
+        "blueprint": bp_id,
+        "angle": ang_id,
+        "ref_no": ref_no,
+        "pattern": pat,
+        "hook_text": first_hook[:160],
+        "hypothesis": args.hypothesis or meta.get("hypothesis") or prev.get("hypothesis") or "",
+        "changed": meta.get("pdca_mode") or prev.get("changed") or "新規/構造テスト",
+        "channel": "ad" if lane == "gmv" and args.channel == "auto" else ( prev.get("channel") or ("organic" if args.channel == "auto" else args.channel) ),
+        "plan_path": str(plan_path),
+        "status": prev.get("status") or "draft",
+        "created_at_ts": prev.get("created_at_ts") or int(now.timestamp()),
+        "created_at_jst": prev.get("created_at_jst") or now.isoformat(),
+    }
+    state["updated_at_jst"] = now_str
+    save_json(state_path, state)
+    print(f"Registered plan '{vid}' (product={prod}, blueprint={bp_id}, angle={ang_id}) -> {state_path}")
     return 0
 
 
@@ -496,10 +1143,10 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         print(f"Error: plan file not found: {plan_path}", file=sys.stderr)
         return 1
     plan = load_json(plan_path)
+    meta = plan.get("_meta") or {}
     cuts = plan.get("cuts") or []
     speed = float(plan.get("speed", 1.2))
-    goal = args.goal or (plan.get("_meta") or {}).get("target_lane") or "gmv"
-    prod_kw = (args.product_name or "").strip()
+    prod_kw = (args.product_name or meta.get("product") or "").strip()
 
     fails: list[str] = []
     warns: list[str] = []
@@ -508,7 +1155,6 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     if not cuts:
         fails.append("cuts が空です。")
 
-    # Estimate cut durations at final speed (calibrated to edge-tts Nanami at 1.2x: ~6.8 chars/sec + 0.12s cadence)
     chars_per_sec = 6.8 * (speed / 1.2)
     max_cut_sec = float(args.max_cut_sec)
     t_cursor = 0.0
@@ -526,7 +1172,6 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         telop = str(c.get("telop") or "")
         reading = str(c.get("reading") or "")
 
-        # 1. Footage & technical constraints (supports multi-clip editing via clips[])
         for s_idx, sc in enumerate(sub_clips, start=1):
             sc_lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
             sc_src = str(sc.get("source") or "")
@@ -543,7 +1188,6 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             if sc_slow > 1.1 + 1e-6:
                 fails.append(f"{sc_lbl}: slow_pts={sc_slow} が上限 1.1 倍を超えています。")
 
-        # 2. Text / placeholder / pharma NG / defensive disclaimer / third-person check
         caption_txt = str(c.get("caption") or "")
         chunks = c.get("telop_chunks") if isinstance(c.get("telop_chunks"), list) else []
         text_targets: list[tuple[str, str]] = [("telop", telop), ("reading", reading), ("caption", caption_txt)]
@@ -563,7 +1207,6 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             if fld_name == "reading" and THIRD_PERSON_REVIEW_RE.search(txt):
                 warns.append(f"Cut {cid} (reading): 第三者レビュー調の表現を検出。語り手本人の一人称体験として言い換えてください: '{txt[:40]}'")
 
-        # 3. Telop rules (Skill 04) — checks both telop and telop_chunks
         telop_items = [(f"Cut {cid}", telop)] if telop else []
         for ch_i, ch in enumerate(chunks, start=1):
             telop_items.append((f"Cut {cid} chunk {ch_i}", str(ch.get("text") or "")))
@@ -581,28 +1224,26 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
                 if vlen > 10.5:
                     warns.append(f"{t_lbl}: テロップ1行が10字超（約{vlen:.1f}字）: '{ln}'")
 
-        # 4. Duration estimate & Editing rule: visual clip <= 1.5s (without chopping natural speech!)
         read_clean = re.sub(r"[、。！？!?\s　]", "", reading or telop)
         est_d = max(0.55, round(len(read_clean) / max(1.0, chars_per_sec) + 0.12, 2))
         est_durs.append(est_d)
         weights = [max(0.05, float(sc.get("weight", 1.0))) for sc in sub_clips]
         w_sum = sum(weights)
-        for s_idx, w in enumerate(weights, start=1):
+        for w in weights:
             sc_est = round(est_d * w / w_sum, 2)
             est_visual_durs.append(sc_est)
-            sc_lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
+            sc_lbl = f"Cut {cid}"
             if sc_est > max_cut_sec + 0.05:
                 fails.append(
                     f"{sc_lbl}: 映像クリップ推定尺 {sc_est}s が編集上限 {max_cut_sec}s を超えています。"
                     "台本（reading）は削らず、編集側で clips[] を2枚以上に分けて1.5秒以内に画を切り替えてください"
                 )
 
-        # 5. AV01 (Cut 1 -> Cut 2 progression) & NG02 (SFX without visual change)
         if i == 1 and len(cuts[0].get("clips") or []) <= 1:
             prev_clips = cuts[0].get("clips") or [cuts[0]]
             prev_last = prev_clips[-1]
             if src and src == str(prev_last.get("source") or "") and abs(float(sub_clips[0].get("start_sec", 0)) - float(prev_last.get("start_sec", 0))) < 0.5:
-                warns.append("AV01/NG01: 冒頭と次の映像クリップが同一素材・同一位置です。2秒前後で必ず手元・量・実演カットへ切り替えてください（103.3倍差の決定因）。")
+                warns.append("AV01/NG01: 冒頭と次の映像クリップが同一素材・同一位置です。2秒前後で必ず手元・量・実演カットへ切り替えてください。")
 
         if c.get("sfx_path") or (c.get("sfx_recommended") and c.get("sfx_recommended") != "none"):
             sfx_count += 1
@@ -615,7 +1256,6 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         if c.get("bg_focus") or any(sc.get("bg_focus") for sc in sub_clips):
             bg_focus_count += 1
 
-        # 6. Product reveal timing (U-curve death valley check)
         if first_product_t is None and prod_kw and (prod_kw in reading or prod_kw in telop):
             first_product_t = round(t_cursor, 2)
 
@@ -640,11 +1280,32 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     if first_product_t is not None:
         if 3.0 < first_product_t < 8.5:
             warns.append(
-                f"AV06/U字カーブ警告: 商品名 '{prod_kw}' の初出が推定 {first_product_t}s（3〜8秒の死の谷：中央値6,043/日）に入っています。"
+                f"AV06/U字カーブ警告: 商品名 '{prod_kw}' の初出が推定 {first_product_t}s（3〜8秒の中途半端出しゾーン）に入っています。"
                 "0〜3秒即出しか12秒以降の種明かしへ寄せることを推奨します。"
             )
         else:
-            passes.append(f"商品初出タイミングOK: 推定 {first_product_t}s（3〜8秒の死の谷を回避）")
+            passes.append(f"商品初出タイミングOK: 推定 {first_product_t}s")
+
+    # 7. PDCA ledger check (retired pattern block & duplicate hook warning)
+    state_file = Path(args.state) if args.state else None
+    if state_file and state_file.is_file() and cuts:
+        state_obj = load_json(state_file)
+        now_ts = dt.datetime.now(tz=JST).timestamp()
+        cur_hook = str(cuts[0].get("reading") or cuts[0].get("telop") or "")
+        cur_angle = str(meta.get("angle_id") or "")
+        cur_pdca_mode = str(meta.get("pdca_mode") or "")
+        for vid, p in (state_obj.get("posts") or {}).items():
+            p_prod = str(p.get("product") or p.get("title") or "")
+            if prod_kw and prod_kw.lower() not in p_prod.lower():
+                continue
+            code, _, _ = evaluate_post_pdca(p, now_ts)
+            if code == "RETIRE" and cur_angle and cur_angle == str(p.get("angle") or ""):
+                fails.append(f"PDCA撤退違反: アングル '{cur_angle}' は過去動画 `{vid}` で撤退判定済みです。`sheet_db.py next-brief` で別アングルを選んでください。")
+            prev_hook = str(p.get("hook_text") or "")
+            sim = bigram_jaccard(cur_hook, prev_hook)
+            if sim >= 0.60 and cur_pdca_mode not in {"FIX_BODY", "FIX_CV"}:
+                warns.append(f"冒頭フック重複警告: 過去動画 `{vid}` の冒頭と類似度 {int(sim*100)}% です（中盤/CV改修モード以外では冒頭フックを変えてください）。")
+        passes.append(f"PDCA台帳照合完了: {state_file}")
 
     verdict = "FAIL" if fails else ("WARN" if warns else "PASS")
     report = {
@@ -672,7 +1333,7 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             for x in fails:
                 print(f"- {x}")
         if warns:
-            print("\n## ⚠️ WARNING（実測100本・アストラA/B基準からの改善推奨）")
+            print("\n## ⚠️ WARNING（実測202本・アストラA/B・PDCA台帳からの改善推奨）")
             for x in warns:
                 print(f"- {x}")
         if passes:
@@ -683,42 +1344,80 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="TikTok Shop AI OS: Spreadsheet DB & plan.json bridge")
+    p = argparse.ArgumentParser(description="TikTok Shop AI OS: Empirical DB, Cross-Genre Matcher & Closed-Loop PDCA Engine")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    pq = sub.add_parser("query", help="Query live spreadsheet DB + 100-video empirical snapshot")
-    pq.add_argument("--category", default="", help="サブカテゴリ部分一致（例: スキンケア / ヘアケア / メイク / 美容家電）")
-    pq.add_argument("--brand-tier", choices=["known", "emerging", "any"], default="emerging", help="既知・指名商材(known) / 無名・新興(emerging)")
-    pq.add_argument("--goal", choices=["gmv", "organic", "both", "any"], default="gmv", help="狙う配信レーン")
-    pq.add_argument("--no-face", action="store_true", help="顔出し不可（標準プリセット）でフィルタ")
-    pq.add_argument("--keyword", default="", help="キャプション・観察のフリーワード絞込")
-    pq.add_argument("--window", choices=["1m", "3m"], default="1m", help="ライブスプシ参照タブ")
-    pq.add_argument("--limit", type=int, default=5, help="表示する参考動画数")
+    pn = sub.add_parser("next-brief", help="Decide next video prescription from 48h empirical PDCA + live/cross-genre DB")
+    pn.add_argument("--product", required=True, help="商材名（例: カームセブン / マグネット充電ケーブル）")
+    pn.add_argument("--category", default="", help="カテゴリ名（DB未登録のキッチン・ガジェット・食品等も可）")
+    pn.add_argument("--proof-type", choices=["auto", *PROOF_TYPES.keys()], default="auto", help="商品の魅力が伝わる物理タイプ（autoで自動推定）")
+    pn.add_argument("--brand-tier", choices=["known", "emerging", "any"], default="emerging")
+    pn.add_argument("--goal", choices=["gmv", "organic", "both", "any"], default="gmv")
+    pn.add_argument("--no-face", action="store_true")
+    pn.add_argument("--count", type=int, default=3, help="EXPLORE_NEW 時に出す構造候補数（デフォルト3）")
+    pn.add_argument("--state", default="./ledger/account_state.json", help="自アカウント・商材PDCA台帳パス")
+    pn.add_argument("--patterns", default="./ledger/local_patterns.json", help="ローカル学習済み型ファイルパス")
+    pn.add_argument("--window", choices=["1m", "3m"], default="1m")
+    pn.add_argument("--sheet-id", default=DEFAULT_SHEET_ID)
+    pn.add_argument("--offline", action="store_true")
+    pn.add_argument("--json", action="store_true")
+    pn.set_defaults(func=cmd_next_brief)
+
+    pq = sub.add_parser("query", help="Query live spreadsheet DB + 202-video empirical snapshot (with Mode B cross-genre fallback)")
+    pq.add_argument("--category", default="", help="サブカテゴリ部分一致（DB未登録カテゴリなら自動で異業種構造移植 Mode B に切替）")
+    pq.add_argument("--proof-type", choices=["auto", *PROOF_TYPES.keys()], default="auto")
+    pq.add_argument("--brand-tier", choices=["known", "emerging", "any"], default="emerging")
+    pq.add_argument("--goal", choices=["gmv", "organic", "both", "any"], default="gmv")
+    pq.add_argument("--no-face", action="store_true")
+    pq.add_argument("--keyword", default="")
+    pq.add_argument("--window", choices=["1m", "3m"], default="1m")
+    pq.add_argument("--limit", type=int, default=5)
+    pq.add_argument("--max-per-handle", type=int, default=1, help="同一アカウントの最大表示本数（デフォルト1）")
     pq.add_argument("--sheet-id", default=DEFAULT_SHEET_ID)
-    pq.add_argument("--offline", action="store_true", help="ライブスプシ取得をスキップし内蔵100本DBのみ使用")
+    pq.add_argument("--offline", action="store_true")
     pq.add_argument("--json", action="store_true")
     pq.set_defaults(func=cmd_query)
 
     pb = sub.add_parser("blueprints", help="Show 6 empirical winning blueprints (BP01-BP06)")
-    pb.add_argument("--id", default="", help="ブループリントID（例: BP02）")
+    pb.add_argument("--id", default="")
     pb.add_argument("--json", action="store_true")
     pb.set_defaults(func=cmd_blueprints)
 
     ps = sub.add_parser("scaffold-plan", help="Generate render_video.py plan.json scaffold from a blueprint")
     ps.add_argument("--blueprint", required=True, help="BP01〜BP06")
+    ps.add_argument("--product", default="", help="商材名（PDCA台帳連携用）")
+    ps.add_argument("--angle", default="", help="採用アングルID（A1_visual_shock〜A7_offer_flash）")
+    ps.add_argument("--ref-no", type=int, default=None, help="構造転用元の実視聴動画No")
+    ps.add_argument("--pdca-mode", default="", help="EXPLORE_NEW / FIX_HOOK / FIX_BODY / FIX_CV / SCALE_WINNER")
+    ps.add_argument("--hypothesis", default="", help="この動画で検証する1行仮説")
     ps.add_argument("--title", default="tiktok_video_01")
-    ps.add_argument("--assets-dir", default="", help="手持ち実写素材フォルダ（自動割当）")
+    ps.add_argument("--assets-dir", default="")
     ps.add_argument("--sfx-dir", default="./sfx")
     ps.add_argument("--color-mode", choices=["sdr", "hlg"], default="sdr")
-    ps.add_argument("--out", required=True, help="出力先 plan.json パス")
+    ps.add_argument("--out", required=True)
     ps.set_defaults(func=cmd_scaffold_plan)
 
-    pa = sub.add_parser("audit-plan", help="Audit plan.json against 100-video stats & Astra A/B rules before render")
+    pr = sub.add_parser("register-plan", help="Register a created plan.json into ledger/account_state.json for closed-loop PDCA")
+    pr.add_argument("--plan", required=True)
+    pr.add_argument("--product", default="")
+    pr.add_argument("--category", default="")
+    pr.add_argument("--video-id", default="", help="TikTok投稿済みの場合は動画ID（未投稿時は plan:<title> で自動採番）")
+    pr.add_argument("--blueprint", default="")
+    pr.add_argument("--angle", default="")
+    pr.add_argument("--ref-no", type=int, default=None)
+    pr.add_argument("--pattern", default="")
+    pr.add_argument("--hypothesis", default="")
+    pr.add_argument("--channel", choices=["auto", "organic", "ad"], default="auto")
+    pr.add_argument("--state", default="./ledger/account_state.json")
+    pr.set_defaults(func=cmd_register_plan)
+
+    pa = sub.add_parser("audit-plan", help="Audit plan.json against 202-video stats, Astra A/B rules & PDCA ledger before render")
     pa.add_argument("--plan", required=True)
     pa.add_argument("--goal", choices=["gmv", "organic", "both", ""], default="")
-    pa.add_argument("--product-name", default="", help="商品名（初出タイミングの死の谷3-8秒検査に使用）")
-    pa.add_argument("--max-cut-sec", type=float, default=1.5, help="1カットあたりの上限秒数（デフォルト1.5秒）")
-    pa.add_argument("--allow-missing-files", action="store_true", help="素材ファイル未配置でもパス存在警告を抑制")
+    pa.add_argument("--product-name", default="")
+    pa.add_argument("--state", default="", help="PDCA台帳パス（指定すると撤退型再使用や冒頭重複を自動検知）")
+    pa.add_argument("--max-cut-sec", type=float, default=1.5)
+    pa.add_argument("--allow-missing-files", action="store_true")
     pa.add_argument("--json", action="store_true")
     pa.set_defaults(func=cmd_audit_plan)
     return p

@@ -125,6 +125,7 @@
 - [ ] 音量 `-14 LUFS` 付近／ピーク `≤ -1dBFS`／割れサンプル 0
 - [ ] 商品パートが動きっぱなし・白フラッシュなし・赤い矢印なし
 - [ ] 納品物が揃っている：本線mp4（効果音あり）・ナレのみmp4・無音マスターmp4・コンタクトシート・`inspect.json`
+- [ ] PDCA台帳へ自動登録済み：`python3 ./scripts/sheet_db.py register-plan --plan <plan.json> --product "<商材名>" --category "<カテゴリ>" --state ./ledger/account_state.json` を実行済み（次回 `next-brief` が既出構成と実測PDCAを自動追跡するため必須）
 - [ ] 投稿・送信・公開はしていない
 
 ※修正指示が来たときは **指示された箇所だけ直し、指示のない箇所（とくに冒頭）は勝手に変えない** こと。

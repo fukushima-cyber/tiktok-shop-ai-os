@@ -67,24 +67,35 @@ def fetch_public_posts(handle: str, count: int = 30) -> list[dict]:
 
 
 def judge_3stage(post: dict, now_ts: float) -> tuple[str, str]:
-    """3段階評価軸（00-os-principles.md 準拠）"""
+    """3段階評価軸＋GMV広告ROI判定（00-os-principles.md 準拠）"""
     created = post.get("created_at_ts") or 0
     age_h = (now_ts - created) / 3600.0 if created else 0.0
     channel = post.get("channel") or ("ad" if post.get("is_ad") else "organic")
-
-    if channel == "ad":
-        orders = post.get("orders")
-        return ("広告配信（別枠評価）", f"注文:{orders if orders is not None else '未確認'} / 有機判定には使わない")
-
-    if created and age_h < 48.0:
-        return (f"計測中（経過{age_h:.1f}h）", "48時間到達後に最終判定")
-    if not created and post.get("play_count", 0) == 0:
-        return ("計測中（投稿前/未同期）", "投稿後48時間で最終判定")
-
     plays = int(post.get("play_count") or 0)
     likes = int(post.get("digg_count") or 0)
     saves = int(post.get("collect_count") or 0)
     orders = post.get("orders")
+    gmv_roi = (post.get("gmv_roi") or "").strip().lower()
+    manual_eval = bool(post.get("manual_evaluated"))
+
+    if channel == "ad":
+        if gmv_roi == "ok" or (orders is not None and orders > 0 and gmv_roi != "ng"):
+            return ("① GMV勝ちCR（ROI適合・横展開）", "中盤〜CTA固定で冒頭0〜3秒フックを3パターン横展開")
+        if gmv_roi == "ng":
+            if plays >= 3000 and (orders is None or orders == 0):
+                return ("④ GMV_CV導線不足", "再生は回るが注文未達。選択接写(AV05)・不安解消・商品初出時刻を1変数改修")
+            return ("⑤ GMV撤退（ROI未達）", "この型×切り口は撤退。別系統のBP・アングルへ転換")
+        if plays == 0 and orders is None:
+            return ("計測中（投稿前/広告配信前）", "広告配信後に注文数と --gmv-roi ok|ng を記録")
+        return ("広告計測中（ROI未入力）", f"再生:{plays:,} / 注文:{orders if orders is not None else '未確認'}（--gmv-roi ok|ng で確定）")
+
+    if post.get("status") == "draft" and plays == 0 and orders is None:
+        return ("制作済（投稿・48h計測待ち）", "投稿48時間後に実測値を反映して判定")
+    if created and age_h < 48.0 and not manual_eval:
+        return (f"計測中（経過{age_h:.1f}h）", "48時間到達後に最終判定")
+    if not created and plays == 0 and orders is None:
+        return ("計測中（投稿前/未同期）", "投稿後48時間で最終判定")
+
     like_rate = (likes / plays * 100.0) if plays > 0 else 0.0
     save_rate = (saves / plays * 100.0) if plays > 0 else 0.0
 
@@ -94,13 +105,13 @@ def judge_3stage(post: dict, now_ts: float) -> tuple[str, str]:
 
     if hook_ok and (body_ok or cv_ok):
         if orders == 0:
-            return ("④ CV導線不足", "冒頭・中盤固定。商品パートの場面・最後の一押し・CTAを改修")
-        return ("① 勝ち型（横展開）", "同型で1変数だけ変えて横展開＋Spark Ads候補")
+            return ("④ CV導線不足", "冒頭・中盤固定。商品パートの選択接写(AV05)・不安解消・CTAを1変数改修")
+        return ("① 勝ち型（横展開）", "同型の中盤構造を固定し、1変数（冒頭フック等）だけ変えて横展開＋GMV/Spark候補")
     if (not hook_ok) and (body_ok or cv_ok):
-        return ("② フック不足", "型・中盤・商品パート固定。冒頭0〜2秒だけ差し替え")
+        return ("② フック不足", "型・中盤・商品パート固定。冒頭0〜2秒の画と一言だけ差し替え")
     if hook_ok and (not body_ok) and (not cv_ok):
-        return ("③ 中盤・訴求不足", "冒頭固定。中盤テンポ(1.5sカット)・絵と主語・認識転換を改修")
-    return ("⑤ 全面未達（撤退）", "この型は撤退。Skill 02で別系統の型へ変更")
+        return ("③ 中盤・訴求不足", "冒頭固定。主張→映像証明ラグ(AV07)・一拍無音(AV08)・1.5sカットを改修")
+    return ("⑤ 全面未達（撤退）", "この型は撤退。Skill 02で未検証の別系統の型へ変更")
 
 
 def load_json(path: str, default: dict) -> dict:
@@ -146,7 +157,7 @@ def promote_local_patterns(state: dict, patterns_path: str, now_str: str) -> dic
         if post.get("genre") and entry.get("genre") == "未指定":
             entry["genre"] = post["genre"]
 
-        if "勝ち型" in status:
+        if "勝ち" in status:
             if vid not in entry["verified_videos"]:
                 entry["verified_videos"].append(vid)
                 entry["total_orders"] = int(entry.get("total_orders") or 0) + int(post.get("orders") or 0)
@@ -204,7 +215,7 @@ def write_report(state: dict, report_path: str, lp: dict | None = None) -> None:
             used_recent.append(pat)
             if "撤退" in status:
                 retired.add(pat)
-            elif "勝ち型" in status:
+            elif "勝ち" in status:
                 winning.add(pat)
         if ("48時間" not in status) and ("投稿前" not in status) and (orders is None):
             need_orders.append(f"`{p['video_id']}` ({p['title'][:24]})")
@@ -289,16 +300,23 @@ def main() -> None:
     p_ann.add_argument("--report", default="./account_report.md")
     p_ann.add_argument("--patterns", default="./local_patterns.json")
     p_ann.add_argument("--video-id", required=True)
+    p_ann.add_argument("--product", help="商材名（商材別PDCAの紐づけに使用）")
+    p_ann.add_argument("--blueprint", help="採用ブループリントID（BP01〜BP06）")
+    p_ann.add_argument("--angle", help="採用アングルID（A1〜A7）")
+    p_ann.add_argument("--ref-no", type=int, help="転用元の実視聴動画No")
+    p_ann.add_argument("--hook-text", help="冒頭0〜3秒の台詞・テロップ")
     p_ann.add_argument("--pattern")
     p_ann.add_argument("--genre")
     p_ann.add_argument("--hypothesis")
     p_ann.add_argument("--changed")
     p_ann.add_argument("--editing", help="演出の記録（例: '見出し型 / glint,price,card'。render_video.py の inspect.json palette_usage から要約）")
     p_ann.add_argument("--channel", choices=["organic", "ad"])
+    p_ann.add_argument("--gmv-roi", choices=["ok", "ng", "pending"], help="広告配信時のROI合否（ok=勝ちCR昇格 / ng=改修または撤退）")
     p_ann.add_argument("--orders", type=int)
     p_ann.add_argument("--plays", type=int)
     p_ann.add_argument("--likes", type=int)
     p_ann.add_argument("--saves", type=int)
+    p_ann.add_argument("--force-48h", action="store_true", help="手動入力値で即時に48h判定を確定させる")
 
     p_learn = sub.add_parser("learn-pattern", help="Save a newly researched genre pattern into local_patterns.json")
     p_learn.add_argument("--patterns", default="./local_patterns.json")
@@ -370,17 +388,20 @@ def main() -> None:
         print(f"Synced {len(fetched)} posts for @{clean} -> {args.report}")
 
     elif args.cmd == "annotate":
-        post = state["posts"].setdefault(args.video_id, {"video_id": args.video_id, "title": "(手動登録)"})
-        for field in ("pattern", "genre", "hypothesis", "changed", "channel", "orders", "editing"):
+        post = state["posts"].setdefault(args.video_id, {"video_id": args.video_id, "title": args.product or "(手動登録)"})
+        for field in ("product", "blueprint", "angle", "ref_no", "hook_text", "pattern", "genre", "hypothesis", "changed", "channel", "gmv_roi", "orders", "editing"):
             val = getattr(args, field, None)
             if val is not None:
                 post[field] = val
         if args.plays is not None:
             post["play_count"] = args.plays
+            post["status"] = "posted"
         if args.likes is not None:
             post["digg_count"] = args.likes
         if args.saves is not None:
             post["collect_count"] = args.saves
+        if args.force_48h or (args.plays is not None and not post.get("created_at_ts")):
+            post["manual_evaluated"] = True
         state["updated_at_jst"] = now_str
         lp = promote_local_patterns(state, args.patterns, now_str)
         write_report(state, args.report, lp)
