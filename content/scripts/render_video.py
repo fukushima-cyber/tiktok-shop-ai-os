@@ -1339,6 +1339,16 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         if len(cuts) >= 4 and punchy > max(3, len(cuts) // 2):
             warnings.append(f"寄り・ブラーの切り替えが{punchy}か所あり多すぎます（強調語に絞る）")
 
+        max_cut_limit = float(plan.get("max_cut_sec", 1.5))
+        cut_durations_final = [{"cut": m["cut"]["id"], "sec": round(m["dur"] / speed, 2)} for m in cut_metas]
+        for oc in cut_durations_final:
+            if oc["sec"] > max_cut_limit + 0.05:
+                warnings.append(
+                    f"Cut {oc['cut']}: 倍速後尺 {oc['sec']}s が上限 {max_cut_limit}s を超えています（1カット1.5秒以内へ文節分割してください）"
+                )
+        avg_cut_final = round(sum(x["sec"] for x in cut_durations_final) / len(cut_durations_final), 2) if cut_durations_final else 0.0
+        max_cut_final = max((x["sec"] for x in cut_durations_final), default=0.0)
+
         final_dur = ffprobe_duration(out_main)
         rows = max(3, int((final_dur + 4) // 5) + 1)
         contact_png = os.path.join(out_dir, f"{title}_contact_sheet.png")
@@ -1354,6 +1364,9 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             "font_used": font_path,
             "speed": speed,
             "final_duration_sec": round(final_dur, 2),
+            "avg_cut_sec": avg_cut_final,
+            "max_cut_sec": max_cut_final,
+            "cut_durations_sec": cut_durations_final,
             "outputs": {
                 "main_sfx_mp4": out_main,
                 "nar_only_mp4": out_nar,

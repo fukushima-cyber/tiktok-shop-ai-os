@@ -500,8 +500,9 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     if not cuts:
         fails.append("cuts が空です。")
 
-    # Estimate cut durations at final speed (approx 7 JP chars/sec at 1.2x)
-    chars_per_sec = 7.0 * (speed / 1.2)
+    # Estimate cut durations at final speed (calibrated to edge-tts Nanami at 1.2x: ~6.8 chars/sec + 0.12s cadence)
+    chars_per_sec = 6.8 * (speed / 1.2)
+    max_cut_sec = float(args.max_cut_sec)
     t_cursor = 0.0
     est_durs: list[float] = []
     first_product_t: float | None = None
@@ -550,14 +551,15 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
                 if vlen > 10.5:
                     warns.append(f"Cut {cid}: テロップ1行が10字超（約{vlen:.1f}字）: '{ln}'")
 
-        # 4. Duration estimate & tempo check
+        # 4. Duration estimate & strict 1.5s/cut tempo check
         read_clean = re.sub(r"[、。！？!?\s　]", "", reading or telop)
-        est_d = max(0.8, round(len(read_clean) / max(1.0, chars_per_sec), 2))
+        est_d = max(0.55, round(len(read_clean) / max(1.0, chars_per_sec) + 0.12, 2))
         est_durs.append(est_d)
-        if i == 0 and est_d > 2.5:
-            warns.append(f"Cut {cid} (冒頭): 推定尺 {est_d}s が長めです（推奨 1.0〜2.2s）")
-        if est_d > 3.2:
-            warns.append(f"Cut {cid}: 推定尺 {est_d}s が3秒超です。カットを分割してください")
+        if est_d > max_cut_sec + 0.05:
+            fails.append(
+                f"Cut {cid}: 推定尺 {est_d}s（{len(read_clean)}字）が上限 {max_cut_sec}s を超えています。"
+                "飽き防止のため文を削らず、文節で別カット・別画に分割してください（目安1カット5〜9字）"
+            )
 
         # 5. AV01 (Cut 1 -> Cut 2 progression) & NG02 (SFX without visual change)
         if i == 1:
@@ -584,10 +586,10 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     avg_cut = round(sum(est_durs) / len(est_durs), 2) if est_durs else 0.0
     total_sec = round(t_cursor, 1)
 
-    if goal == "gmv" and avg_cut > 2.0:
-        warns.append(f"GMVテンポ警告: 平均カット推定 {avg_cut}s（GMV売れるCR中央値は 1.14s、推奨 1.1〜1.8s）")
+    if avg_cut > max_cut_sec:
+        fails.append(f"平均カット超過: 平均カット推定 {avg_cut}s（上限 {max_cut_sec}s / GMV売れるCR中央値は 1.14s）")
     else:
-        passes.append(f"テンポ目安OK: 平均カット推定 {avg_cut}s ／ 推定総尺 {total_sec}s（{len(cuts)}カット）")
+        passes.append(f"テンポ基準OK: 平均カット推定 {avg_cut}s ／ 最大 {max(est_durs, default=0.0)}s ／ 推定総尺 {total_sec}s（{len(cuts)}カット）")
 
     if bg_focus_count > 2:
         fails.append(f"bg_focus が {bg_focus_count} か所あります（上限2か所）")
@@ -672,6 +674,7 @@ def build_parser() -> argparse.ArgumentParser:
     pa.add_argument("--plan", required=True)
     pa.add_argument("--goal", choices=["gmv", "organic", "both", ""], default="")
     pa.add_argument("--product-name", default="", help="商品名（初出タイミングの死の谷3-8秒検査に使用）")
+    pa.add_argument("--max-cut-sec", type=float, default=1.5, help="1カットあたりの上限秒数（デフォルト1.5秒）")
     pa.add_argument("--allow-missing-files", action="store_true", help="素材ファイル未配置でもパス存在警告を抑制")
     pa.add_argument("--json", action="store_true")
     pa.set_defaults(func=cmd_audit_plan)
