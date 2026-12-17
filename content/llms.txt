@@ -29,6 +29,9 @@
   - 共有フォルダ: `https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`
   - 全商品素材一覧（直DL）: `https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`
 
+### 縦型ショート動画の編集ルール
+- TikTok・リール・ショート・広告（1080×1920）: `./skills/vertical-video-edit.md`
+
 ### 型インデックス・実測勝ち動画DB
 - **実測100本×A/B10組 勝ち動画DB ＆ 6大ブループリント（`BP01〜BP06`）＋ライブスプシ参照ガイド**: `./index/winning-db-guide.md`
   - 毎日自動更新スプレッドシート（実視聴DB `gid=201` / 勝ち型DB `gid=202` / 直近1ヶ月 `gid=102`）:
