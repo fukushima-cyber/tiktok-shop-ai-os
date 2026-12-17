@@ -3,23 +3,29 @@
 TikTok Shop AI運用OS：外部実写B-roll収集・検品 & 編集オーバーレイ生成ツール
 
 自社撮影素材だけで全カットが単調になるのを防ぐため、前半の生活・悩み・共感パート用の
-実写B-roll（Mixkit / Pexels / Pixabay / 公開RED）を収集・フレーム検品し、
+実写B-roll（Pinterest / 公開RED / Mixkit / Pexels）を収集・フレーム検品し、
 必要に応じてコメント吹き出しやバッジ等の編集オーバーレイPNG/GIFを生成します。
 
 使い方:
-  # 1. Mixkit からキー不要で生活B-rollを検索（商用無料・透かしなし）
+  # 1. Pinterest 動画ピンURLを動画取得＋9:16フレーム検品シート自動生成
+  python3 broll_hunter.py fetch-pinterest --url "https://www.pinterest.com/pin/..." --out-dir ./assets/pinterest --sheet-dir ./work/broll_sheets
+
+  # 2. Pinterest 動画探索用の検索URL・公開候補取得
+  python3 broll_hunter.py search-pinterest --query "aesthetic morning skincare routine" --limit 10
+
+  # 3. Mixkit からキー不要で生活B-rollを検索（商用無料・透かしなし）
   python3 broll_hunter.py search-mixkit --query "cosmetics" --limit 15
 
-  # 2. Pexels API から縦9:16専用検索（環境変数 PEXELS_API_KEY が必要）
+  # 4. Pexels API から縦9:16専用検索（環境変数 PEXELS_API_KEY が必要）
   python3 broll_hunter.py search-pexels --query "skincare hand" --limit 10
 
-  # 3. 公開RED（小紅書）投稿URLを yt-dlp で取得＋フレーム検品シート自動生成
+  # 5. 公開RED（小紅書）投稿URLを yt-dlp で取得＋フレーム検品シート自動生成
   python3 broll_hunter.py fetch-red --url "https://www.xiaohongshu.com/explore/..." --out-dir ./assets/red
 
-  # 4. 選んだMP4 URLをダウンロード＋1秒刻み検品シート生成
+  # 6. 選んだMP4 URLをダウンロード＋1秒刻み検品シート生成
   python3 broll_hunter.py download --url "https://assets.mixkit.co/..." --out ./assets/broll/clip.mp4 --sheet ./work/clip_sheet.png
 
-  # 5. 編集オーバーレイ生成（コメント吹き出しPNG / 左上バッジPNG）
+  # 7. 編集オーバーレイ生成（コメント吹き出しPNG / 左上バッジPNG）
   python3 broll_hunter.py make-overlay --kind comment --text "美容液って結局何本使えばいいの？" --out ./work/comment_q.png
 """
 
@@ -217,6 +223,115 @@ def download_mp4(url: str, out_path: str, sheet_path: str = "") -> dict:
     out = {"downloaded": os.path.abspath(out_path), **info}
     if sheet_path:
         out["inspect_sheet_png"] = make_inspect_sheet(out_path, sheet_path)
+    return out
+
+
+def search_pinterest(query: str, limit: int = 10) -> dict:
+    """Pinterest公開動画ピン検索URLの生成＋公開HTMLから取得可能なピン候補の抽出（ログイン壁突破は行わない）"""
+    q = query.strip()
+    search_url = f"https://www.pinterest.com/search/videos/?q={urllib.parse.quote(q)}"
+    pins: list[str] = []
+    seen: set[str] = set()
+    try:
+        r = subprocess.run(
+            ["curl", "-fsSL", "-L", "-A", "Mozilla/5.0", search_url],
+            text=True,
+            capture_output=True,
+            timeout=12,
+        )
+        if r.returncode == 0 and r.stdout:
+            for m in re.finditer(r"https?://(?:www\.)?pinterest\.[a-z.]+/pin/(\d+)/?", r.stdout):
+                pu = f"https://www.pinterest.com/pin/{m.group(1)}/"
+                if pu not in seen:
+                    seen.add(pu)
+                    pins.append(pu)
+                    if len(pins) >= limit:
+                        break
+    except Exception:
+        pass
+    return {
+        "source": "pinterest",
+        "query": q,
+        "search_url": search_url,
+        "found_pin_urls": pins,
+        "note": (
+            "取得できたピンURLは `fetch-pinterest --url <URL>` でMP4取得＋9:16検品できます。"
+            if pins
+            else "Pinterest検索はJS/ログイン依存のため自動抽出できない場合があります。search_url を開いて良さそうな動画ピンURLを1〜3本貼ってもらうか、商用無料 Mixkit / Pexels へ切り替えてください。"
+        ),
+        "rights_notice": "Pinterest動画は第三者投稿のため、GMV広告配信や権利厳格案件では構成/撮影見本として参照し、本番素材は自社撮影＋Mixkit/Pexelsを優先してください。",
+    }
+
+
+def fetch_pinterest(url: str, out_dir: str, sheet_dir: str = "") -> dict:
+    """Pinterest動画ピンURL（pinterest.com/pin/... または pin.it/...）をMP4取得＋9:16検品シート生成"""
+    os.makedirs(out_dir, exist_ok=True)
+    downloaded_path = ""
+    err_msg = ""
+
+    # 1. Try yt-dlp first (native Pinterest video extractor)
+    if shutil.which("yt-dlp"):
+        tpl = os.path.join(out_dir, "pin_%(id)s.%(ext)s")
+        before = set(os.listdir(out_dir))
+        res = subprocess.run(
+            ["yt-dlp", "--no-playlist", "-f", "mp4/bestvideo+bestaudio/best", "--merge-output-format", "mp4", "-o", tpl, url],
+            text=True,
+            capture_output=True,
+        )
+        if res.returncode == 0:
+            after = [os.path.join(out_dir, f) for f in os.listdir(out_dir) if f.endswith(".mp4") and f not in before]
+            if not after:
+                after = sorted(
+                    [os.path.join(out_dir, f) for f in os.listdir(out_dir) if f.endswith(".mp4") and f.startswith("pin_")],
+                    key=os.path.getmtime,
+                    reverse=True,
+                )
+            if after:
+                downloaded_path = after[0]
+        else:
+            err_msg = (res.stderr or res.stdout).strip()[-400:]
+
+    # 2. Fallback: extract public v1.pinimg.com mp4 URL from unauthenticated pin page
+    if not downloaded_path:
+        try:
+            r = subprocess.run(
+                ["curl", "-fsSL", "-L", "-A", "Mozilla/5.0", url],
+                text=True,
+                capture_output=True,
+                timeout=15,
+            )
+            if r.returncode == 0 and r.stdout:
+                mp4_urls = re.findall(r"https://v\d*\.pinimg\.com/videos/[^\s\"'<>\\]+\.mp4", r.stdout)
+                if mp4_urls:
+                    best_mp4 = sorted(set(mp4_urls), key=lambda u: ("720p" in u or "1080" in u, len(u)), reverse=True)[0]
+                    pid_m = re.search(r"/pin/(\d+)", url)
+                    fname = f"pin_{pid_m.group(1) if pid_m else 'video'}.mp4"
+                    out_fp = os.path.join(out_dir, fname)
+                    subprocess.run(["curl", "-fsSL", "-L", best_mp4, "-o", out_fp], check=True)
+                    downloaded_path = out_fp
+        except Exception as exc:
+            err_msg = f"{err_msg} / fallback: {exc}".strip(" /")
+
+    if not downloaded_path or not os.path.isfile(downloaded_path):
+        return {
+            "status": "no_video_or_blocked",
+            "url": url,
+            "error": err_msg or "動画ストリームが見つかりませんでした（静止画ピンまたはアクセス制限の可能性）。",
+            "fallback": "静止画ピンは使用不可です。別の動画ピンURLを渡すか、Mixkit / Pexels、または手持ち素材の別タイムコードへ切り替えてください。",
+        }
+
+    info = ffprobe_info(downloaded_path)
+    out = {
+        "status": "ok",
+        "source": "pinterest",
+        "downloaded": os.path.abspath(downloaded_path),
+        **info,
+        "rights_notice": "9:16検品シートで顔・他社ロゴ・文字・静止感がないか確認し、広告配信案件での権利可否も確認してください。",
+    }
+    if sheet_dir:
+        os.makedirs(sheet_dir, exist_ok=True)
+        base = os.path.splitext(os.path.basename(downloaded_path))[0]
+        out["inspect_sheet_png"] = make_inspect_sheet(downloaded_path, os.path.join(sheet_dir, f"{base}_9x16_inspect.png"))
     return out
 
 
@@ -458,6 +573,15 @@ def main() -> None:
     p_dl.add_argument("--out", required=True)
     p_dl.add_argument("--sheet", default="")
 
+    p_pin_s = sub.add_parser("search-pinterest")
+    p_pin_s.add_argument("--query", required=True)
+    p_pin_s.add_argument("--limit", type=int, default=10)
+
+    p_pin_f = sub.add_parser("fetch-pinterest")
+    p_pin_f.add_argument("--url", required=True)
+    p_pin_f.add_argument("--out-dir", required=True)
+    p_pin_f.add_argument("--sheet-dir", default="")
+
     p_red = sub.add_parser("fetch-red")
     p_red.add_argument("--url", required=True)
     p_red.add_argument("--out-dir", required=True)
@@ -477,6 +601,10 @@ def main() -> None:
         print(json.dumps(search_pexels(args.query, args.limit, args.orientation), ensure_ascii=False, indent=2))
     elif args.cmd == "download":
         print(json.dumps(download_mp4(args.url, args.out, args.sheet), ensure_ascii=False, indent=2))
+    elif args.cmd == "search-pinterest":
+        print(json.dumps(search_pinterest(args.query, args.limit), ensure_ascii=False, indent=2))
+    elif args.cmd == "fetch-pinterest":
+        print(json.dumps(fetch_pinterest(args.url, args.out_dir, args.sheet_dir), ensure_ascii=False, indent=2))
     elif args.cmd == "fetch-red":
         print(json.dumps(fetch_red(args.url, args.out_dir, args.sheet_dir), ensure_ascii=False, indent=2))
     elif args.cmd == "make-overlay":

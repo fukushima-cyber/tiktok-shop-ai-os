@@ -17,11 +17,17 @@
 - **標準の共有素材置き場（最初に確認）**：まず共有Google Drive「TTSオートフロー」の `素材一覧_全商品.md`（`https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`）を確認し、該当商材のフォルダと `動画素材共通` からファイルID直DL（`download_gdrive_file`）で取得する。
 - **ユーザー自身のDriveを使う場合**：Museの **Google Drive Connector** が接続済みなら、コネクタ経由でフォルダ名・ファイル名から直接取得・完成mp4書き戻しを行う。未接続なら共有フォルダURLを `gdown --folder`（`download_gdrive_folder`）で取得する。ログイン必須で開けない場合は推測せず止まって共有設定の変更を依頼する。
 
-### 2. 外部実写 B-roll（RED・Mixkit・Pexels）の自動収集＆9:16クロップ検品
+### 2. 外部実写 B-roll（Pinterest・RED・Mixkit・Pexels）の自動収集＆9:16クロップ検品
 - 商品アップ・塗布・ラベルは必ず自社素材を使う。一方で、**前半の悩み・日常・生活場面（洗面台・コスメの山・朝支度・夜スマホ・旅行準備など）は、自社素材だけで単調にせず `./scripts/broll_hunter.py` で外部実写 B-roll を積極的に集めて組み合わせる**。
+  - **Pinterest 動画ピン（縦9:16の美容・生活ムードB-rollに最適）**：
+    - 探索URL・公開候補取得：`python3 broll_hunter.py search-pinterest --query "aesthetic morning skincare routine" --limit 10`（ログイン壁が出る場合は出力された `search_url` を依頼者へ渡し、良さそうな動画ピンURLを1〜3本貼ってもらう）。
+    - 動画取得＋9:16検品：`python3 broll_hunter.py fetch-pinterest --url "<PIN_URL>" --out-dir ./assets/pinterest --sheet-dir ./work/broll_sheets` でMP4取得し、9:16検品シートで **①動きのある実写動画か（静止画ピン不可）②顔なし制約に合うか③他社ロゴ・文字・透かしが2.0倍以内の寄せで完全に画面外へ出せるか** を目視確認する。
+    - **権利運用の線引き**：Pinterest動画は第三者投稿のため、**GMV Max / Spark Ads 等の広告配信案件や権利厳格案件では「構図・撮影の見本」として参照し、本番素材には自社撮影＋商用無料 Mixkit / Pexels を優先**する。
   - **Mixkit（キー不要・商用無料・透かしゼロ）**：`python3 broll_hunter.py search-mixkit --query "cosmetics"` で検索 → `download --sheet` で9:16切り出し後の検品シートを生成し、顔なし・違和感なし（手元・物・空間カット優先）を目視選定する。
   - **Pexels（無料APIキー設定時）**：`python3 broll_hunter.py search-pexels --query "skincare hand" --orientation portrait` で縦9:16実写を直接検索する。
-  - **RED（小紅書）公開投稿**：公開URLがある場合、`python3 broll_hunter.py fetch-red --url "<URL>" --out-dir ./assets/red --sheet-dir ./work` で取得し、9:16検品シートで **2.0倍以内の寄せで透かし・中国語・顔を完全に画面外へ出せるカットのみ** 採用する（アクセス制限・ログイン壁が出た場合は無理にアクセスせず、Drive既存RED素材または Mixkit / Pexels へ切り替える）。
+  - **RED（小紅書）公開投稿**：公開URLがある場合、`python3 broll_hunter.py fetch-red --url "<URL>" --out-dir ./assets/red --sheet-dir ./work` で取得し、9:16検品シートで **2.0倍以内の寄せで透かし・中国語・顔を完全に画面外へ出せるカットのみ** 採用する（アクセス制限・ログイン壁が出た場合は無理にアクセスせず、Drive既存RED素材または Pinterest / Mixkit / Pexels へ切り替える）。
+- **素材が足りない時の依頼＆代替案（止まって丸投げしない）**：
+  - 編集に必要な自社カットやB-rollが不足しているときは、①欲しいカット名・秒数・スマホ1台での撮り方を具体提示しつつ、②「撮影・URL共有が無理な時の代替案（A：Mixkit/Pexels/Pinterestへ差し替え／B：手持ち素材の別秒数・寄せ切替で1.5秒ルール維持／C：手持ちだけで成立する構成へ縮小）」を必ず同時に提案する。
   - **編集オーバーレイ生成**：コメント返信型・セールバッジ・高評価レビュー傾向カードには `broll_hunter.py make-overlay` を使い、`render_video.py` の `overlay_path` で合成できる。
     - セールバッジ：`--kind badge --subtext sale|bf`（2倍解像度グラデ＋影付き）
     - 公式実績・高評価レビュー傾向・価格実例カード：`--kind review --subtext "REVIEW|高評価レビュー傾向（使用感）" --text "行1\n行2"`（他媒体名の無断引用・合成カギ括弧・根拠なき星5表記を避ける。**`※個人の感想です` は入れない**）
