@@ -80,6 +80,27 @@ BROCHURE_ADDON_RE = re.compile(
 )
 DUAL_SCENE_MORNING_RE = re.compile(r"朝.{0,8}(メイク|支度)|メイク前")
 DUAL_SCENE_NIGHT_ADDON_RE = re.compile(r"(無臭|香り).{0,14}夜|夜にも|朝も夜も|朝晩どっちも")
+PAST_COMPLAINT_RE = re.compile(r"(前使ってた|前のは|前のやつ|前の美容液|前のアイテム|今までは|使う前は).{0,28}(ペタ|ベタ|乾く|待っ|焦っ|重く|嫌|ダメ|無理|絡ま|面倒)")
+VALID_CLIP_ROLES = {"broll", "demo", "label", "pack"}
+
+
+def default_roles_for_beat(bp_id: str, beat_idx: int, total_beats: int) -> tuple[str, str]:
+    """各ビートに推奨される2枚のサブクリップ役割タグ（アルファベット仮当ての代わりに役割だけを指示する）"""
+    if beat_idx == total_beats:
+        return ("pack", "pack")
+    if beat_idx == total_beats - 1:
+        return ("label", "pack")
+    if bp_id.upper() in {"BP01", "BP06"} and beat_idx == 1:
+        return ("label", "demo")
+    if bp_id.upper() in {"BP03", "BP05"} and beat_idx == 1:
+        return ("broll", "demo")
+    if beat_idx == 1:
+        return ("demo", "broll")
+    if beat_idx == 2:
+        return ("broll", "broll")
+    if beat_idx == 3:
+        return ("demo", "demo")
+    return ("broll", "demo")
 
 PROOF_TYPES: dict[str, dict[str, str]] = {
     "visual_change": {
@@ -994,11 +1015,12 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
     assets = discover_video_assets(args.assets_dir)
     sfx_dir = args.sfx_dir or "./sfx"
     cuts = []
+    total_beats = len(bp["beats"])
     for idx, bt in enumerate(bp["beats"], start=1):
-        src1 = assets[(idx * 2 - 2) % len(assets)] if assets else f"./assets/REAL_CLIP_{idx:02d}_A.mp4"
-        src2 = assets[(idx * 2 - 1) % len(assets)] if assets else f"./assets/REAL_CLIP_{idx:02d}_B.mp4"
-        clip1: dict[str, Any] = {"source": src1, "start_sec": 0.0, "weight": 1.0}
-        clip2: dict[str, Any] = {"source": src2, "start_sec": 2.0, "weight": 1.0}
+        r1, r2 = default_roles_for_beat(bp["id"], idx, total_beats)
+        # 重要：実素材の中身を frame_sheet.py で確認せずにアルファベット順で仮当てする事故を防ぐため、source は明示プレースホルダーにする
+        clip1: dict[str, Any] = {"source": f"ASSIGN_{r1.upper()}_CLIP_{idx:02d}_A.mp4", "start_sec": 0.0, "weight": 1.0, "role": r1}
+        clip2: dict[str, Any] = {"source": f"ASSIGN_{r2.upper()}_CLIP_{idx:02d}_B.mp4", "start_sec": 3.5, "weight": 1.0, "role": r2}
         pal = bt.get("palette", "")
         if "punch_in" in pal:
             clip1["camera_motion"] = "punch_in"
@@ -1040,7 +1062,8 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
             cut["sfx_gain_db"] = -9.0
 
         if "arrow_overlay" in pal:
-            cut["overlay_note"] = "左下白矢印オーバーレイ（x=80-380, y=1130-1410、ラスト2カット連続表示）"
+            cut["cta_arrow"] = True
+            cut["overlay_note"] = "内蔵の左下白矢印（cta_arrow: true で x=44, y=1240→矢先y≈1415 に自動描画。ラスト2カット連続表示推奨）"
 
         cuts.append(cut)
 
@@ -1057,9 +1080,18 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
             "brand_tier": bp["brand_tier"],
             "product_reveal_window_sec": bp["product_reveal_window_sec"],
             "target_shot_sec": bp["target_shot_sec"],
+            "discovered_assets_inspect_first": assets[:30],
+            "clip_role_definitions": {
+                "broll": "生活・悩み風景の実写B-roll（洗面台・鏡前・デスク等。商品物撮りと同じ背景フォルダは不可）",
+                "demo": "実際に塗る・使う・動かす手元/質感の実演（種明かし前はラベル正面を見せない区間を選ぶ）",
+                "label": "商品名ラベル・本体正面をはっきり見せる種明かしカット（終盤出し型では種明かし秒まで使用禁止）",
+                "pack": "箱＋本体・置き撮りなどの締めCTAカット",
+            },
             "editing_rules": [
+                "必ず frame_sheet.py または素材一覧で何秒目に何が映っているか確認してから clips[].source と start_sec と role を埋める（アルファベット順の機械割り当て厳禁）",
                 "台本(reading)は自然な話し言葉で書き、1.5秒制限のためにぶつ切りにしない",
-                "1.5秒以内の画の切替は編集側(clips[])で2〜3枚の実写クリップを並べて実現する",
+                "1.5秒以内の画の切替は編集側(clips[])で2〜3枚の実写クリップを並べて実現し、同一ファイルの近い秒数(2.8秒未満)を連続させない",
+                "前半パートに生活B-roll(role='broll')を必ず2クリップ以上混ぜ、全編同じ物撮り背景にしない",
                 "※個人の感想です は入れない（薬機法に違反しない範囲では保守的にならず攻める）",
             ],
             "audiovisual_checklist": [f"{r['id']}: {r['title']}" for r in bp_db["audiovisual_rules"]],
@@ -1069,7 +1101,7 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
         "speed": 1.2,
         "max_cut_sec": 1.5,
         "color_mode": args.color_mode,
-        "font_size": 58,
+        "font_size": 68,
         "telop_style": "mincho_shadow" if bp["recommended_layout"] == "chunks" else "gothic_stroke",
         "export_silent": True,
         "cuts": cuts,
@@ -1200,14 +1232,20 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         for s_idx, sc in enumerate(sub_clips, start=1):
             sc_lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
             sc_src = str(sc.get("source") or "")
+            sc_role = str(sc.get("role") or c.get("role") or "").strip().lower()
             sc_zoom = float(sc.get("zoom", c.get("zoom", 1.0)))
             sc_slow = float(sc.get("slow_pts", c.get("slow_pts", 1.0)))
-            if not sc_src or "REAL_CLIP_" in sc_src:
-                fails.append(f"{sc_lbl}: 実写素材パスが未設定（または仮プレースホルダー）です: '{sc_src}'")
+            if not sc_src or "REAL_CLIP_" in sc_src or "ASSIGN_" in sc_src:
+                fails.append(f"{sc_lbl}: 実写素材パスが未設定（仮プレースホルダー '{sc_src}'）です。frame_sheet.py で中身を確認して割り当ててください")
             elif Path(sc_src).suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}:
                 fails.append(f"{sc_lbl}: 静止画ファイルがベース映像に指定されています（実写動画のみ許可）: {sc_src}")
             elif not args.allow_missing_files and not os.path.isfile(sc_src):
                 warns.append(f"{sc_lbl}: 素材ファイルがローカルに存在しません: {sc_src}")
+            if sc_role not in VALID_CLIP_ROLES:
+                fails.append(
+                    f"{sc_lbl}: クリップに有効な role タグ（{sorted(VALID_CLIP_ROLES)} のいずれか）がありません（現在: '{sc_role or '未設定'}'）。"
+                    "映像と台詞のズレ・ネタバレ防止のため各クリップに broll / demo / label / pack を明記してください"
+                )
             if sc_zoom > 2.0 + 1e-6:
                 fails.append(f"{sc_lbl}: zoom={sc_zoom} が上限 2.0 倍を超えています。")
             if sc_slow > 1.1 + 1e-6:
@@ -1325,6 +1363,108 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
             "全体構成（1本＝1場面・1ベネフィット違反 / EX-03）: 『朝のメイク・支度場面』と『夜のケア・無臭などの別場面』が1本に混在しています。"
             "朝か夜のどちらか1場面だけに絞り、もう一方は別動画の企画に分けてください"
         )
+
+    # 6b. Role-vs-Beat Semantic Alignment, Premature Reveal, B-roll Mix & Adjacent Fake-Cut Checks
+    flat_clips: list[dict[str, Any]] = []
+    t_walk = 0.0
+    for i, c in enumerate(cuts):
+        cid = c.get("id", i + 1)
+        raw_clips = c.get("clips")
+        sub_clips = list(raw_clips) if isinstance(raw_clips, list) and raw_clips else [c]
+        est_d = est_durs[i] if i < len(est_durs) else 1.5
+        weights = [max(0.05, float(sc.get("weight", 1.0))) for sc in sub_clips]
+        w_sum = sum(weights)
+        reading_txt = str(c.get("reading") or "")
+        is_past_complaint = bool(PAST_COMPLAINT_RE.search(reading_txt))
+        for s_idx, (sc, w) in enumerate(zip(sub_clips, weights), start=1):
+            sc_dur = round(est_d * w / w_sum, 2)
+            sc_role = str(sc.get("role") or c.get("role") or "").strip().lower()
+            sc_src = str(sc.get("source") or "")
+            sc_start = float(sc.get("start_sec", c.get("start_sec", 0.0)))
+            sc_zoom = float(sc.get("zoom", c.get("zoom", 1.0)))
+            flat_clips.append({
+                "lbl": f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}",
+                "cut_idx": i,
+                "cid": cid,
+                "t_start": round(t_walk, 2),
+                "dur": sc_dur,
+                "role": sc_role,
+                "src": sc_src,
+                "start_sec": sc_start,
+                "zoom": sc_zoom,
+                "is_past_complaint": is_past_complaint,
+            })
+            t_walk += sc_dur
+
+    reveal_win = meta.get("product_reveal_window_sec")
+    late_reveal_sec = float(reveal_win[0]) if isinstance(reveal_win, list) and len(reveal_win) >= 1 else (first_product_t or 0.0)
+    if first_product_t is not None and first_product_t >= 10.0:
+        late_reveal_sec = max(late_reveal_sec, first_product_t)
+
+    if late_reveal_sec >= 10.0:
+        min_label_t = max(8.5, late_reveal_sec - 3.0)
+        for fc in flat_clips:
+            if fc["t_start"] < min_label_t and fc["role"] in {"label", "pack"}:
+                fails.append(
+                    f"{fc['lbl']} (t={fc['t_start']}s): 商品種明かし（{late_reveal_sec:.1f}s以降）より前の前半で role='{fc['role']}' が使われており冒頭ネタバレになります。"
+                    "前半は role='demo'（ラベル正面でない手元・質感）と role='broll'（生活風景）のみで構成してください"
+                )
+
+    for fc in flat_clips:
+        if fc["is_past_complaint"] and fc["role"] in {"demo", "label", "pack"} and str(meta.get("angle_id") or "") != "A3_compare_pause":
+            fails.append(
+                f"{fc['lbl']}: 過去の別商品の不満を語っているカットに自社商品の '{fc['role']}' 映像が当たっており映像と台詞が逆転しています。"
+                "過去の不満パートには生活・悩み風景の role='broll'（必要なら bg_focus: true）を当て、自社実演 demo は褒めパートに温存してください"
+            )
+
+    # Mid-body positive benefit cuts must actually show 'demo' (application/usage), not just holding a closed bottle
+    mid_end_t = late_reveal_sec if late_reveal_sec >= 10.0 else max(10.0, total_sec * 0.72)
+    mid_positive_demos = [fc for fc in flat_clips if 3.0 <= fc["t_start"] <= mid_end_t and not fc["is_past_complaint"] and fc["role"] == "demo"]
+    if len(cuts) >= 4 and len(mid_positive_demos) == 0:
+        fails.append(
+            "中盤の実演抜け: 商品の良さ・使用感を語る中盤パートに role='demo'（実際に塗る・使う・動かす映像）が1枚もありません（閉じた容器の持ち替えだけはNG）。"
+        )
+
+    # Lifestyle B-roll mix check
+    if not bool(meta.get("allow_no_broll")) and len(cuts) >= 4:
+        broll_clips = [fc for fc in flat_clips if fc["role"] == "broll"]
+        prod_dirs = {
+            str(Path(fc["src"]).parent)
+            for fc in flat_clips
+            if fc["role"] in {"label", "pack"} and fc["src"] and "ASSIGN_" not in fc["src"]
+        }
+        if len(broll_clips) < 2:
+            fails.append(
+                f"生活B-roll不足: role='broll' が {len(broll_clips)} 枚しかありません（最低2枚必須）。"
+                "全編同じ物撮り背景だと単調になるため、broll_hunter.py（Mixkit/Pexels/Pinterest）や共通素材から日常風景B-rollを混ぜてください"
+            )
+        for bc in broll_clips:
+            b_src = bc["src"]
+            if b_src and str(Path(b_src).parent) in prod_dirs and not re.search(r"broll|mixkit|pexels|pinterest|scene|life", Path(b_src).name, re.I):
+                fails.append(
+                    f"{bc['lbl']}: role='broll' に商品物撮りと同じフォルダの素材（{b_src}）が指定されています。別ロケーションの生活B-roll素材を指定してください"
+                )
+
+    if flat_clips and flat_clips[-1]["role"] == "broll":
+        fails.append(f"{flat_clips[-1]['lbl']}: ラストCTAの最終クリップが role='broll' です。最後は商品・箱を見せる role='pack' または 'label' で締めてください")
+
+    # Adjacent same-file near-timestamp check (prevents 2.57s visually-unbroken fake cuts)
+    for k in range(len(flat_clips) - 1):
+        a, b = flat_clips[k], flat_clips[k + 1]
+        if a["src"] and a["src"] == b["src"] and "ASSIGN_" not in a["src"]:
+            if abs(b["start_sec"] - a["start_sec"]) < 2.8 and abs(b["zoom"] - a["zoom"]) < 0.22:
+                fails.append(
+                    f"{a['lbl']} → {b['lbl']}: 同一ファイル（{Path(a['src']).name}）の近い秒数（{a['start_sec']}s → {b['start_sec']}s）がズーム差なしで連続しており、"
+                    "見かけ上カットが切り替わらず1.5秒ルールを破ります。間に別素材を挟むか start_sec を3秒以上離すか zoom 差を0.25以上つけてください"
+                )
+
+    # Legacy arrow y=1130 check
+    for c in cuts:
+        ov_p = str(c.get("overlay_path") or "")
+        if "arrow" in ov_p.lower() and int(c.get("overlay_y", 1230)) < 1190 and not c.get("cta_arrow"):
+            warns.append(
+                f"Cut {c.get('id')}: 矢印 overlay_y={c.get('overlay_y')} は高すぎて商品中央に刺さります。`\"cta_arrow\": true` を使うか overlay_y=1230 にしてください"
+            )
 
     if avg_visual > max_cut_sec:
         fails.append(f"平均映像カット超過: 平均 {avg_visual}s（上限 {max_cut_sec}s / GMV売れるCR中央値は 1.14s）")

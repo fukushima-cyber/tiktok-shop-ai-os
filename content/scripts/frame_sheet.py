@@ -19,8 +19,19 @@ import json
 import math
 import os
 import subprocess
+import sys
 import tempfile
 from PIL import Image, ImageDraw, ImageFont
+
+for _extra_bin in (
+    os.path.dirname(sys.executable),
+    os.path.expanduser("~/.local/share/reason/desktop/ffmpeg/9.1"),
+    os.path.expanduser("~/.local/share/reason/desktop/ffprobe/9.1"),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+):
+    if os.path.isdir(_extra_bin) and _extra_bin not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = f"{_extra_bin}:{os.environ.get('PATH', '')}"
 
 
 def ffprobe_duration(path: str) -> float:

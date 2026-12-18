@@ -331,9 +331,9 @@ const html = `<!doctype html>
     <!-- VIEW 1: MINIMAL 1-CLICK START -->
     <section id="view-home" class="view active">
       <div class="hero-card">
-        <h1>どのAIモデルでも、同じ精度で売れる台本・構成・動画を出せる運用OS（v4.1）</h1>
+        <h1>どのAIモデルでも、同じ精度で売れる台本・構成・動画を出せる運用OS（v4.5）</h1>
         <p class="hero-lead">
-          Muse / GrokBot / Claude / Codex / Gemini にこの1行を貼るだけです。<strong>毎日自動更新されるライブスプシDB（実視聴DB＋日次収集）</strong>と、<strong>4つの機械ゲート（DB検索 → 完成見本＆雛形 → 事前自動監査 → 1.5秒以内マルチクリップ編集）</strong>で、モデルの違いによるブレを潰します。
+          Muse / GrokBot / Claude / Codex / Gemini にこの1行を貼るだけです。<strong>毎日自動更新されるライブスプシDB（実視聴252本＋日次収集＋異業種構造移植）</strong>と、<strong>4つの機械ゲート（next-brief → roleタグ付き完成見本 → audit-plan → 1.5秒マルチクリップ編集＆書き出し後自己検品）</strong>で、人間がFBしなくても初回から高品質に揃えます。
         </p>
 
         <div class="copy-box">
@@ -373,24 +373,24 @@ const html = `<!doctype html>
         <p class="section-sub">プロンプト任せで品質が落ちないよう、型選定・構成・注記/薬機法・1.5秒カット切替をすべてスクリプトと実測見本で機械固定しています。</p>
         <div class="gate-grid">
           <div class="gate-card" onclick="switchView('docs');selectDoc('winning-db-guide');">
-            <div class="gate-badge">GATE 1 / DB直結</div>
-            <div class="gate-title">ライブスプシDB＋6大ブループリント</div>
-            <p class="gate-desc">実視聴DB（gid=201）と毎日収集（gid=102）を認証なしで検索。GMV売れるCRとオーガニックを混ぜずに最適型（BP01〜BP06）を自動選定。</p>
+            <div class="gate-badge">GATE 1 / DB＋PDCA脳</div>
+            <div class="gate-title"><code>sheet_db.py next-brief</code></div>
+            <p class="gate-desc">実視聴252本（gid=201）と48h/GMV実績から次回構成を自動処方。DB外の異業種商材も5つの物理証明タイプで構造だけ安全に移植。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('case-golden-plan');">
             <div class="gate-badge">GATE 2 / 完成見本</div>
-            <div class="gate-title">実測PASS済み <code>plan.json</code> 見本</div>
-            <p class="gate-desc">自然12発話×27映像カット（平均0.97s・最大1.17s・注記なし）の完成JSONをFew-Shot基準として固定。</p>
+            <div class="gate-title"><code>role</code> タグ付き <code>plan.json</code> 見本</div>
+            <p class="gate-desc">全27クリップに役割（<code>broll / demo / label / pack</code>）と内蔵左下白矢印（<code>cta_arrow: true</code>）を備えた実測PASS見本を固定。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('script-sheet-db');">
-            <div class="gate-badge">GATE 3 / 事前監査</div>
+            <div class="gate-badge">GATE 3 / 事前ハード監査</div>
             <div class="gate-title"><code>sheet_db.py audit-plan</code></div>
-            <p class="gate-desc">レンダリング前に3〜8秒の死の谷・1.5秒超クリップ・<code>※個人の感想です</code>・薬機法NG・第三者紹介・テロップ破綻を0/1で自動ブロック。</p>
+            <p class="gate-desc">パンフ成分読み上げ・1本複数場面・種明かし前のラベルネタバレ・不満パートへの商品当て・B-roll不足・薬機法NGを0/1で自動拒否。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('script-render');">
-            <div class="gate-badge">GATE 4 / 編集エンジン</div>
-            <div class="gate-title"><code>clips[]</code> 1.5秒以内マルチクリップ編集</div>
-            <p class="gate-desc">台本を細切れにせず、自然な1文の裏で映像だけ1.5秒以内に自動切替。書き出し後に全クリップ尺と音量を実測検査。</p>
+            <div class="gate-badge">GATE 4 / 編集＆自己検品</div>
+            <div class="gate-title"><code>render_video.py</code> ＋ 自動自己修正</div>
+            <p class="gate-desc">頻出誤読辞書＋Whisper音声検査＋<code>scdet</code>実測1.85s監視＋コンタクトシート目視検品で、提出前にAI自身が最大3回自動手直し。</p>
           </div>
         </div>
       </div>
@@ -595,7 +595,7 @@ const html = `<!doctype html>
 
     // 1-line AI commands
     const llmsPublicUrl = PUBLIC_BASE + '/llms.txt';
-    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、4つの機械ゲート（sheet_db.py query → golden-plan-example.md → audit-plan PASS → render_video.py clips[] 1.5秒以内編集）に沿ってTikTok Shop動画の制作を進めてください。';
+    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、4つの機械ゲート（sheet_db.py next-brief → frame_sheet.py検品＋roleタグ付きplan.json → audit-plan PASS → render_video.py書き出し＆contact_sheet.png自己検品）に沿ってTikTok Shop動画の制作を進めてください。';
     document.getElementById('oneLineCommand').textContent = defaultCmd;
     document.getElementById('openLlmsLink').href = RUNTIME_BASE + '/llms.txt';
     document.getElementById('mainCopyBtn').onclick = () => copyText(defaultCmd, 'AIに渡す1文をコピーしました');

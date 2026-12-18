@@ -3,7 +3,7 @@ name: tiktok-shop-os
 description: TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、独立レビュー、動画編集、投稿後の48h振り返りを一貫して進めるための環境設定と参照先。制作ルールは公開ページを読む。
 compatibility: Meta Muse / GrokBot / Claude / Codex. Python 3.10+, ffmpeg recommended.
 metadata:
-  version: "4.3"
+  version: "4.5"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   live_db_sheet: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit"
   live_db_watched_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"

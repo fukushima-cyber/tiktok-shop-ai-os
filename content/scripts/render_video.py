@@ -16,10 +16,12 @@ TikTok Shop AI運用OS：Muse.ai / GrokBot 向け JSON駆動 本番動画レン�
 from __future__ import annotations
 import argparse
 import json
+import math
 import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 try:
@@ -27,6 +29,53 @@ try:
     HAS_PIL = True
 except Exception:
     HAS_PIL = False
+
+for _extra_bin in (
+    os.path.dirname(sys.executable),
+    os.path.expanduser("~/.local/share/reason/desktop/ffmpeg/9.1"),
+    os.path.expanduser("~/.local/share/reason/desktop/ffprobe/9.1"),
+    "/opt/homebrew/bin",
+    "/usr/local/bin",
+):
+    if os.path.isdir(_extra_bin) and _extra_bin not in os.environ.get("PATH", ""):
+        os.environ["PATH"] = f"{_extra_bin}:{os.environ.get('PATH', '')}"
+
+TTS_PRONUNCIATION_FIXES: list[tuple[str, str]] = [
+    ("朝の支度", "朝のしたく"),
+    ("身支度", "みじたく"),
+    ("下支度", "したじたく"),
+    ("支度", "したく"),
+    ("KINUI", "キヌユイ"),
+    ("Calm-7", "カームセブン"),
+    ("CALM-7", "カームセブン"),
+    ("一択", "いったく"),
+    ("1本目", "いっぽんめ"),
+    ("2本目", "にほんめ"),
+    ("1滴", "いってき"),
+    ("2滴", "にてき"),
+    ("3滴", "さんてき"),
+    ("1日", "いちにち"),
+    ("今トクトク", "いまトクトク"),
+    ("トクトクSALE", "トクトクセール"),
+    ("SALE", "セール"),
+    ("高見え", "たかみえ"),
+    ("生え際", "はえぎわ"),
+    ("小鼻", "こばな"),
+    ("頬", "ほほ"),
+    ("重ね塗り", "かさねぬり"),
+    ("後回し", "あとまわし"),
+    ("使い心地", "つかいごこち"),
+    ("塗り心地", "ぬりごこち"),
+    ("肌馴染み", "はだなじみ"),
+    ("肌なじみ", "はだなじみ"),
+]
+
+
+def apply_tts_pronunciation_fixes(text: str) -> str:
+    out = text
+    for src, dst in TTS_PRONUNCIATION_FIXES:
+        out = out.replace(src, dst)
+    return out
 
 FONT_CANDIDATES = [
     "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc",
@@ -140,8 +189,8 @@ def ensure_cut_audio(cut: dict, voice: str, work_dir: str) -> str:
         return out_wav
 
     raw_reading = (cut.get("reading") or cut.get("telop") or "").replace("。", "、").replace("\n", "、").strip()
-    # Neural日本語TTSは単語間スペースがあると区切りがブツ切り・カタコト化するため除去する
-    reading = re.sub(r"[ 　]+", "", raw_reading)
+    # Neural日本語TTSは単語間スペースがあると区切りがブツ切り・カタコト化するため除去し、頻出誤読語（支度→したく等）を事前置換する
+    reading = apply_tts_pronunciation_fixes(re.sub(r"[ 　]+", "", raw_reading))
     if not reading:
         raise ValueError(f"Cut {cid}: reading または audio_wav が必要です。")
     if not shutil.which("edge-tts"):
@@ -368,7 +417,7 @@ def render_telop_png(
     img = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
     base_font = ImageFont.truetype(font_path, font_size, index=font_index)
-    base_stroke_w = max(6, int(round(font_size * 0.125)))
+    base_stroke_w = max(8, int(round(font_size * 0.14)))
     line_gap = 18 if telop_style == "mincho_shadow" else 14
 
     has_tags = bool(INLINE_TAG_RE.search(text or ""))
@@ -821,6 +870,60 @@ def measure_ebur128(mp4_path: str) -> dict:
     }
 
 
+def measure_scdet_shots(mp4_path: str, total_dur: float) -> dict:
+    res = subprocess.run(
+        ["ffmpeg", "-i", mp4_path, "-vf", "scdet=threshold=7", "-an", "-f", "null", "-"],
+        text=True,
+        capture_output=True,
+    )
+    cuts = [float(x) for x in re.findall(r"lavfi\.scd\.time:\s*([\d\.]+)", res.stderr)]
+    pts = [0.0] + [c for c in cuts if 0.08 < c < total_dur - 0.08] + [total_dur]
+    intervals = [round(pts[i + 1] - pts[i], 2) for i in range(len(pts) - 1)]
+    over_1_85 = [
+        {"start": round(pts[i], 2), "end": round(pts[i + 1], 2), "sec": intervals[i]}
+        for i in range(len(intervals))
+        if intervals[i] > 1.85
+    ]
+    return {
+        "detected_shot_count": len(intervals),
+        "scdet_max_shot_sec": max(intervals) if intervals else round(total_dur, 2),
+        "shots_over_1_85s": over_1_85,
+    }
+
+
+def render_builtin_cta_arrow_png(out_png: str) -> str:
+    """TikTok Shop左下の商品リンク(y=1430〜1530)の直上(矢先 x≈84, y≈1416)を正確に指す白太矢印PNGを内部生成する"""
+    if not HAS_PIL:
+        return ""
+    S = 2
+    W, H = 190 * S, 190 * S
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    # Diagonal shaft from top-right (152, 28) down-left to head tip (34, 168)
+    pts_poly = [
+        (134 * S, 24 * S),
+        (164 * S, 54 * S),
+        (88 * S, 130 * S),
+        (114 * S, 156 * S),
+        (30 * S, 172 * S),
+        (46 * S, 88 * S),
+        (72 * S, 114 * S),
+    ]
+    sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    ImageDraw.Draw(sh).polygon([(x + 3 * S, y + 5 * S) for x, y in pts_poly], fill=(0, 0, 0, 150))
+    im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(radius=6 * S)))
+
+    d = ImageDraw.Draw(im)
+    d.polygon(pts_poly, fill=(255, 255, 255, 255), outline=(16, 18, 24, 255))
+    # Reinforce crisp dark outline
+    for k in range(len(pts_poly)):
+        p1 = pts_poly[k]
+        p2 = pts_poly[(k + 1) % len(pts_poly)]
+        d.line([p1, p2], fill=(16, 18, 24, 255), width=5 * S)
+    im = im.resize((W // S, H // S), Image.Resampling.LANCZOS)
+    im.save(out_png)
+    return out_png
+
+
 ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
 _PHARMA_NG_RE = re.compile(
@@ -849,6 +952,103 @@ _BROCHURE_ADDON_RE = re.compile(
 )
 _DUAL_SCENE_MORNING_RE = re.compile(r"朝.{0,8}(メイク|支度)|メイク前")
 _DUAL_SCENE_NIGHT_ADDON_RE = re.compile(r"(無臭|香り).{0,14}夜|夜にも|朝も夜も|朝晩どっちも")
+_PAST_COMPLAINT_RE = re.compile(r"(前使ってた|前のは|前のやつ|前の美容液|前のアイテム|今までは|使う前は).{0,28}(ペタ|ベタ|乾く|待っ|焦っ|重く|嫌|ダメ|無理|絡ま|面倒)")
+_VALID_CLIP_ROLES = {"broll", "demo", "label", "pack"}
+
+
+def validate_visual_role_alignment(plan: dict) -> None:
+    """映像の役割タグ（broll/demo/label/pack）と台詞の意味・ネタバレ時刻・B-roll混入・隣接未切替をレンダリング前に強制検査する"""
+    cuts = plan.get("cuts") or []
+    meta = plan.get("_meta") or {}
+    speed = float(plan.get("speed", 1.2))
+    chars_per_sec = 6.8 * (speed / 1.2)
+    prod_kw = str(meta.get("product") or "").strip()
+    errors: list[str] = []
+
+    flat: list[dict] = []
+    t_walk = 0.0
+    first_prod_t: float | None = None
+    for i, c in enumerate(cuts):
+        cid = c.get("id", i + 1)
+        raw_clips = c.get("clips")
+        sub_clips = list(raw_clips) if isinstance(raw_clips, list) and raw_clips else [c]
+        reading = str(c.get("reading") or "")
+        telop = str(c.get("telop") or "")
+        if first_prod_t is None and prod_kw and (prod_kw in reading or prod_kw in telop):
+            first_prod_t = round(t_walk, 2)
+        read_clean = re.sub(r"[、。！？!?\s　]", "", reading or telop)
+        est_d = max(0.55, round(len(read_clean) / max(1.0, chars_per_sec) + 0.12, 2))
+        weights = [max(0.05, float(sc.get("weight", 1.0))) for sc in sub_clips]
+        w_sum = sum(weights)
+        is_past = bool(_PAST_COMPLAINT_RE.search(reading))
+        for s_idx, (sc, w) in enumerate(zip(sub_clips, weights), start=1):
+            lbl = f"Cut {cid}.{s_idx}" if len(sub_clips) > 1 else f"Cut {cid}"
+            role = str(sc.get("role") or c.get("role") or "").strip().lower()
+            src = str(sc.get("source") or "")
+            if role not in _VALID_CLIP_ROLES:
+                errors.append(
+                    f"{lbl}: クリップに role タグ（broll / demo / label / pack）が未設定です（現在: '{role or 'なし'}）。"
+                )
+            sc_dur = round(est_d * w / w_sum, 2)
+            flat.append({
+                "lbl": lbl,
+                "t_start": round(t_walk, 2),
+                "role": role,
+                "src": src,
+                "start_sec": float(sc.get("start_sec", c.get("start_sec", 0.0))),
+                "zoom": float(sc.get("zoom", c.get("zoom", 1.0))),
+                "is_past": is_past,
+            })
+            t_walk += sc_dur
+
+    reveal_win = meta.get("product_reveal_window_sec")
+    late_rev = float(reveal_win[0]) if isinstance(reveal_win, list) and reveal_win else (first_prod_t or 0.0)
+    if first_prod_t is not None and first_prod_t >= 10.0:
+        late_rev = max(late_rev, first_prod_t)
+
+    if late_rev >= 10.0:
+        min_lbl_t = max(8.5, late_rev - 3.0)
+        for fc in flat:
+            if fc["t_start"] < min_lbl_t and fc["role"] in {"label", "pack"}:
+                errors.append(
+                    f"{fc['lbl']} (t={fc['t_start']}s): 商品種明かし（{late_rev:.1f}s以降）より前に role='{fc['role']}' が置かれておりネタバレになります。"
+                )
+
+    for fc in flat:
+        if fc["is_past"] and fc["role"] in {"demo", "label", "pack"} and str(meta.get("angle_id") or "") != "A3_compare_pause":
+            errors.append(
+                f"{fc['lbl']}: 過去の不満を語るカットに自社商品の '{fc['role']}' が当たっています。生活風景の role='broll' を当ててください。"
+            )
+
+    mid_end = late_rev if late_rev >= 10.0 else max(10.0, t_walk * 0.72)
+    mid_demos = [fc for fc in flat if 3.0 <= fc["t_start"] <= mid_end and not fc["is_past"] and fc["role"] == "demo"]
+    if len(cuts) >= 4 and not mid_demos:
+        errors.append("中盤の実演抜け: 商品の良さを語る中盤に role='demo'（塗る・使う実演）が1枚もありません。")
+
+    if not bool(meta.get("allow_no_broll")) and len(cuts) >= 4:
+        brolls = [fc for fc in flat if fc["role"] == "broll"]
+        prod_dirs = {os.path.dirname(os.path.abspath(fc["src"])) for fc in flat if fc["role"] in {"label", "pack"} and fc["src"]}
+        if len(brolls) < 2:
+            errors.append(f"生活B-roll不足: role='broll' が {len(brolls)} 枚です（最低2枚混ぜてください）。")
+        for bc in brolls:
+            if bc["src"] and os.path.dirname(os.path.abspath(bc["src"])) in prod_dirs and not re.search(r"broll|mixkit|pexels|pinterest|scene|life", os.path.basename(bc["src"]), re.I):
+                errors.append(f"{bc['lbl']}: role='broll' に商品物撮りと同じフォルダの素材が指定されています。別ロケーションの生活B-rollを使ってください。")
+
+    if flat and flat[-1]["role"] == "broll":
+        errors.append(f"{flat[-1]['lbl']}: ラストCTAの最終クリップは role='pack' または 'label' にしてください。")
+
+    for k in range(len(flat) - 1):
+        a, b = flat[k], flat[k + 1]
+        if a["src"] and b["src"] and os.path.abspath(a["src"]) == os.path.abspath(b["src"]):
+            if abs(b["start_sec"] - a["start_sec"]) < 2.8 and abs(b["zoom"] - a["zoom"]) < 0.22:
+                errors.append(
+                    f"{a['lbl']} → {b['lbl']}: 同一ファイル（{os.path.basename(a['src'])}）の近い秒数（{a['start_sec']}s→{b['start_sec']}s）が連続し1.5秒切替に見えません。"
+                )
+
+    if errors:
+        raise ValueError(
+            "映像役割・構成ゲート（Visual Role Gate）で不合格のため書き出しを停止しました:\n  - " + "\n  - ".join(errors)
+        )
 
 
 def validate_script_quality(cuts: list[dict]) -> None:
@@ -963,7 +1163,7 @@ def verify_audio_with_whisper(cut_metas: list[dict], model_size: str = "small") 
     return checks, warns
 
 
-def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model: str = "small") -> dict:
+def render(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small") -> dict:
     os.makedirs(out_dir, exist_ok=True)
     speed = float(plan.get("speed", 1.2))
     color_mode = plan.get("color_mode", "sdr").lower()
@@ -977,6 +1177,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         raise ValueError("cuts が空です。")
     if not plan.get("_skip_script_gate"):
         validate_script_quality(cuts)
+    if not plan.get("_skip_role_gate"):
+        validate_visual_role_alignment(plan)
 
     use_pil_overlay = HAS_PIL
     has_drawtext = ffmpeg_has_filter("drawtext")
@@ -1021,11 +1223,16 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         if est_final_sec < 10.0:
             warnings.append(f"完成見込み尺 {est_final_sec:.2f}秒 が10秒未満です")
 
-        do_whisper = bool(verify_whisper or plan.get("verify_whisper", False))
+        do_whisper = bool(verify_whisper and not plan.get("skip_verify_whisper", False))
         whisper_checks = []
         if do_whisper:
             w_model = str(plan.get("whisper_model") or whisper_model or "small")
             whisper_checks, w_warns = verify_audio_with_whisper(cut_metas, model_size=w_model)
+            if w_warns and not plan.get("_allow_whisper_mismatch"):
+                raise ValueError(
+                    "TTS音声の読み間違い検査（Whisper Gate）で不一致を検出したため停止しました。該当箇所の reading をひらがな表記に直して再実行してください:\n  - "
+                    + "\n  - ".join(w_warns)
+                )
             warnings.extend(w_warns)
 
         clip_list_file = os.path.join(work, "clips.txt")
@@ -1038,14 +1245,18 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
 
         def build_sub_vf(sc: dict, parent_c: dict, sc_dur: float, is_first: bool, used_list: list[str]) -> list[str]:
             z_v = float(sc.get("zoom", parent_c.get("zoom", 1.0)))
+            pan_x = max(-1.0, min(1.0, float(sc.get("pan_x", parent_c.get("pan_x", 0.0)))))
+            pan_y = max(-1.0, min(1.0, float(sc.get("pan_y", parent_c.get("pan_y", 0.0)))))
             sl_v = float(sc.get("slow_pts", parent_c.get("slow_pts", 1.0)))
             sw_v = int(1080 * z_v // 2) * 2
             sh_v = int(1920 * z_v // 2) * 2
+            cx_expr = f"(iw-1080)*{(0.5 + 0.5 * pan_x):.4f}"
+            cy_expr = f"(ih-1920)*{(0.5 + 0.5 * pan_y):.4f}"
             vf = [
                 f"setpts={sl_v}*PTS",
                 "fps=30",
                 f"scale={sw_v}:{sh_v}:force_original_aspect_ratio=increase",
-                "crop=1080:1920",
+                f"crop=1080:1920:'{cx_expr}':'{cy_expr}'",
                 "setsar=1",
             ]
             cm_v = str(sc.get("camera_motion") if "camera_motion" in sc else (parent_c.get("camera_motion") if is_first else "none") or plan.get("camera_motion") or "none").strip().lower()
@@ -1092,6 +1303,13 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                     "zscale=tin=linear:t=arib-std-b67:m=bt2020nc:r=limited",
                     "setparams=color_primaries=bt2020:color_trc=arib-std-b67:colorspace=bt2020nc:range=tv",
                 ]
+            elif color_mode != "hlg":
+                # iPhone .mov (yuvj420p/pc) と フリーB-roll .mp4 (yuv420p/tv) を混在 concat -c copy した際の H.264 SPS 不一致・末尾PTSフリーズを防ぐ
+                vf += [
+                    "scale=in_range=auto:out_range=tv",
+                    "format=yuv420p",
+                    "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv",
+                ]
             return vf
 
         with open(clip_list_file, "w", encoding="utf-8") as cf, open(audio_list_file, "w", encoding="utf-8") as af:
@@ -1114,13 +1332,25 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                     ["-c:v", "libx265", "-profile:v", "main10", "-pix_fmt", "yuv420p10le", "-crf", "18", "-tag:v", "hvc1",
                      "-color_primaries", "bt2020", "-color_trc", "arib-std-b67", "-colorspace", "bt2020nc", "-color_range", "tv"]
                     if color_mode == "hlg"
-                    else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"]
+                    else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+                          "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
                 )
 
                 overlay_path = (c.get("overlay_path") or "").strip()
+                use_builtin_arrow = bool(c.get("cta_arrow")) or overlay_path == "builtin:arrow_white_bl"
+                if use_builtin_arrow and use_pil_overlay:
+                    builtin_arrow_png = os.path.join(work, "builtin_cta_arrow.png")
+                    if not os.path.isfile(builtin_arrow_png):
+                        render_builtin_cta_arrow_png(builtin_arrow_png)
+                    overlay_path = builtin_arrow_png
+                    ov_x = int(c.get("overlay_x", 44))
+                    ov_y = int(c.get("overlay_y", 1240))
+                else:
+                    ov_x = int(c.get("overlay_x", 0))
+                    ov_y = int(c.get("overlay_y", 0))
+                    if "arrow" in overlay_path.lower() and 0 < ov_y < 1190:
+                        ov_y = 1235
                 has_overlay = bool(overlay_path and os.path.isfile(overlay_path))
-                ov_x = int(c.get("overlay_x", 0))
-                ov_y = int(c.get("overlay_y", 0))
 
                 card_box = None
                 card = c.get("card") if isinstance(c.get("card"), dict) else None
@@ -1173,7 +1403,11 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                             fc_parts.append(f"{cur_label}[{next_idx}:v]overlay={ov_x}:{ov_y}:shortest=1[ov{next_idx}]")
                         elif ov_ext in {".png", ".webp"}:
                             cmd += ["-loop", "1", "-t", f"{dur:.4f}", "-i", overlay_path]
-                            if ov_anim == "pop_up":
+                            if use_builtin_arrow:
+                                fc_parts.append(
+                                    f"{cur_label}[{next_idx}:v]overlay=x={ov_x}:y='{ov_y}+10*sin(2*PI*t/0.75)':eval=frame:shortest=1[ov{next_idx}]"
+                                )
+                            elif ov_anim == "pop_up":
                                 fc_parts.append(
                                     f"[{next_idx}:v]format=rgba,"
                                     f"scale=w='trunc(iw*(1+0.10*pow(max(0,1-t/0.16),2))/2)*2':h='-2':eval=frame,"
@@ -1228,7 +1462,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                                                            default_family="mincho" if ch_style == "mincho_shadow" else "")
                             ch_info = render_telop_avoiding_card(
                                 card_box, ch["text"], ch_font, ch_png,
-                                pos_y=ch.get("y", pos_y), font_size=int(ch.get("size", c.get("font_size") or 54)),
+                                pos_y=ch.get("y", pos_y), font_size=int(ch.get("size", c.get("font_size") or 62)),
                                 fill_rgb=fill_rgb, font_index=ch_idx,
                                 telop_style=ch_style, telop_angle=float(ch.get("angle", 0.0)), line_scales=ch.get("line_scales"),
                             )
@@ -1247,7 +1481,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
 
                     if telop_text and use_pil_overlay and not chunks:
                         png_path = os.path.join(work, f"telop_{cid:02d}.png")
-                        f_sz = int(c.get("font_size") or plan.get("font_size") or 60)
+                        f_sz = int(c.get("font_size") or plan.get("font_size") or 68)
                         t_style_pre = str(c.get("telop_style") or plan.get("telop_style") or "gothic_stroke")
                         t_font, f_idx = resolve_font([c, plan_font_spec], base_font, warnings, f"Cut {cid}",
                                                      default_family="mincho" if t_style_pre == "mincho_shadow" else "")
@@ -1350,6 +1584,12 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
                         cur_label, next_idx = lay.cur, lay.idx
                         used.append("caption")
 
+                    if color_mode != "hlg":
+                        fc_parts.append(
+                            f"{cur_label}scale=in_range=auto:out_range=tv,format=yuv420p,"
+                            f"setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv[vsdr_out]"
+                        )
+                        cur_label = "[vsdr_out]"
                     cmd += ["-filter_complex", ";".join(fc_parts), "-map", cur_label, "-t", f"{dur:.4f}", "-an", *v_enc, clip_out]
                 else:
                     if telop_text and has_drawtext:
@@ -1411,7 +1651,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             ["-c:v", "libx265", "-profile:v", "main10", "-pix_fmt", "yuv420p10le", "-crf", "18", "-tag:v", "hvc1",
              "-color_primaries", "bt2020", "-color_trc", "arib-std-b67", "-colorspace", "bt2020nc", "-color_range", "tv"]
             if color_mode == "hlg"
-            else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18"]
+            else ["-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18",
+                  "-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709", "-color_range", "tv"]
         )
         for wav_in, mp4_out in [(mixed_wav, out_main), (concat_nar, out_nar)]:
             run(
@@ -1461,12 +1702,18 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         max_visual_sec = max((x["sec"] for x in visual_clips_final), default=0.0)
 
         final_dur = ffprobe_duration(out_main)
-        rows = max(3, int((final_dur + 4) // 5) + 1)
+        est_tiles = max(1, int(final_dur) + 1)
+        rows = max(1, math.ceil(est_tiles / 5))
         contact_png = os.path.join(out_dir, f"{title}_contact_sheet.png")
         run(["ffmpeg", "-y", "-v", "error", "-i", out_main, "-vf", f"fps=1,scale=270:-1,tile=5x{rows}", "-frames:v", "1", contact_png])
 
         loud_main = measure_ebur128(out_main)
         loud_nar = measure_ebur128(out_nar)
+        scdet_info = measure_scdet_shots(out_main, final_dur)
+        for s_ov in scdet_info.get("shots_over_1_85s", []):
+            warnings.append(
+                f"実測視覚カット超過（scdet）: {s_ov['start']}s〜{s_ov['end']}s（{s_ov['sec']}s）で画面が切り替わっていません。別背景クリップを挟んでください"
+            )
 
         report = {
             "title": title,
@@ -1478,6 +1725,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
             "visual_clip_count": len(visual_clips_final),
             "avg_visual_clip_sec": avg_visual_sec,
             "max_visual_clip_sec": max_visual_sec,
+            "scdet_visual_audit": scdet_info,
             "visual_clips_sec": visual_clips_final,
             "outputs": {
                 "main_sfx_mp4": out_main,
@@ -1501,7 +1749,7 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
         return report
 
 
-def render_with_variants(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model: str = "small") -> dict:
+def render_with_variants(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small") -> dict:
     variants = plan.get("hook_variants") or []
     if not variants:
         return render(plan, out_dir, verify_whisper=verify_whisper, whisper_model=whisper_model)
@@ -1540,7 +1788,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="TikTok Shop OS JSON-driven video renderer")
     parser.add_argument("--plan", required=True, help="Path to plan.json")
     parser.add_argument("--out-dir", default="./output", help="Output directory")
-    parser.add_argument("--verify-whisper", action="store_true", help="Verify generated TTS audio against text using faster-whisper")
+    parser.add_argument("--verify-whisper", action="store_true", default=True, help="Verify generated TTS audio against text using faster-whisper (default ON)")
+    parser.add_argument("--no-verify-whisper", action="store_false", dest="verify_whisper", help="Disable faster-whisper audio verification")
     parser.add_argument("--whisper-model", default="small", help="faster-whisper model size (tiny/base/small)")
     args = parser.parse_args()
     with open(args.plan, encoding="utf-8") as f:
