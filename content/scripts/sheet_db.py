@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import hashlib
 import io
 import json
 import os
@@ -44,6 +45,7 @@ CONTENT_DIR = SCRIPT_DIR.parent
 DATA_DIR = CONTENT_DIR / "data"
 BLUEPRINTS_PATH = DATA_DIR / "winning_blueprints.json"
 VIDEOS_100_PATH = DATA_DIR / "winning_videos_100.json"
+STRUCT_INDEX_PATH = DATA_DIR / "structure_index.v1.json"
 
 DEFAULT_SHEET_ID = "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE"
 LIVE_GIDS = {"1m": 102, "3m": 103, "watched": 201, "blueprints": 202}
@@ -278,13 +280,13 @@ def evaluate_post_pdca(post: dict[str, Any], now_ts: float) -> tuple[str, str, s
     manual_eval = bool(post.get("manual_evaluated"))
 
     if channel == "ad":
-        if gmv_roi == "ok" or (orders is not None and orders > 0 and gmv_roi != "ng"):
-            return ("WIN", "① GMV勝ちCR（ROI適合）", "中盤〜CTA構造を固定し、冒頭0〜3秒フックだけ変えて横展開")
+        if gmv_roi == "ok":
+            return ("WIN", "① GMV勝ちCR（ROI適合）", "実演〜CTA構造を固定し、冒頭フックだけ変えて横展開")
         if gmv_roi == "ng":
             if plays >= 3000 and (orders is None or orders == 0):
-                return ("FIX_CV", "④ GMV_CV導線不足", "冒頭・中盤固定。選択接写(AV05)・不安解消・商品初出時刻の1変数だけ改修")
-            return ("RETIRE", "⑤ GMV撤退（ROI未達）", "この型×アングルは撤退。未検証の別アングルへピボット")
-        return ("IN_FLIGHT", "広告計測中（注文・ROI未確定）", "配信後に orders と gmv_roi(ok/ng) を記録")
+                return ("FIX_CV", "④ GMV_CV導線不足", "冒頭・中盤固定。実演の完了確認と購入導線の1変数だけ改修")
+            return ("RETIRE", "⑤ GMV撤退（ROI未達）", "この構成は撤退。未検証の別構造へピボット")
+        return ("INSUFFICIENT_DATA", "広告計測中（ROI未確定）", "注文数のみでは採算判定不可。orders と gmv_roi(ok/ng) を記録")
 
     if post.get("status") == "draft" and plays == 0 and orders is None:
         return ("IN_FLIGHT", "制作済（投稿・48h計測待ち）", "48h実測後に判定")
@@ -549,9 +551,20 @@ def cmd_query(args: argparse.Namespace) -> int:
     cat_q = (args.category or "").strip().lower()
     kw_q = (args.keyword or "").strip().lower()
 
+    struct_by_no: dict[int, dict[str, Any]] = {}
+    if STRUCT_INDEX_PATH.is_file():
+        for sr in (load_json(STRUCT_INDEX_PATH).get("rows") or []):
+            struct_by_no[int(sr["no"])] = sr
+
     def match_pool(ignore_category: bool) -> list[dict[str, Any]]:
         out = []
         for v in pool:
+            v_no = int(v["no"]) if v.get("no") is not None and str(v.get("no")).isdigit() else -1
+            sr = struct_by_no.get(v_no)
+            if args.no_face and sr and not sr.get("tabletop_candidate"):
+                continue
+            if sr and "longitudinal" in (sr.get("observed_dependencies") or []):
+                continue
             if not ignore_category and cat_q and cat_q not in (v.get("category") or "").lower():
                 continue
             if args.goal in ("gmv", "organic") and v.get("traffic_group") != args.goal:
@@ -677,6 +690,17 @@ def cmd_next_brief(args: argparse.Namespace) -> int:
     bp_by_id = {b["id"]: b for b in bp_db["blueprints"]}
     pool, live_status = load_reference_pool(args.sheet_id, args.window, args.offline)
     watched_pool = [v for v in pool if v.get("source") in {"watched_live_sheet", "watched_100"}]
+    struct_by_no: dict[int, dict[str, Any]] = {}
+    if STRUCT_INDEX_PATH.is_file():
+        for sr in (load_json(STRUCT_INDEX_PATH).get("rows") or []):
+            struct_by_no[int(sr["no"])] = sr
+    if args.no_face and struct_by_no:
+        watched_pool = [
+            v for v in watched_pool
+            if v.get("no") is not None
+            and struct_by_no.get(int(v["no"]), {}).get("tabletop_candidate")
+            and "longitudinal" not in (struct_by_no.get(int(v["no"]), {}).get("observed_dependencies") or [])
+        ]
 
     state_path = Path(args.state)
     patterns_path = Path(args.patterns)
@@ -725,10 +749,16 @@ def cmd_next_brief(args: argparse.Namespace) -> int:
                 genre_local_candidates.append(info)
 
     def pick_ref_for_angle(angle: dict[str, Any], exclude_nos: set[int], used_handles: set[str]) -> dict[str, Any] | None:
-        scored = sorted(
-            watched_pool,
-            key=lambda v: -score_video_for_angle(v, angle, cat_q, args.goal, direct_domain),
-        )
+        def _rank_key(v: dict[str, Any]) -> float:
+            sc = score_video_for_angle(v, angle, cat_q, args.goal, direct_domain)
+            v_no = int(v["no"]) if v.get("no") is not None else -1
+            sr = struct_by_no.get(v_no) or {}
+            if prod_q and any(prod_q.lower() in t.lower() or t.lower() in prod_q.lower() for t in (sr.get("product_tags") or [])):
+                sc += 180.0
+            if sr.get("events"):
+                sc += 35.0
+            return -sc
+        scored = sorted(watched_pool, key=_rank_key)
         for v in scored:
             no_val = int(v["no"]) if v.get("no") is not None else -1
             h = (v.get("handle") or "").lower()
@@ -958,13 +988,17 @@ def cmd_next_brief(args: argparse.Namespace) -> int:
             print(f"- **構造の転用元**: [{tag}] @{rv.get('handle')}（{int(rv.get('views_per_day') or 0):,}/日・{rv.get('traffic_class')}・尺{rv.get('duration_sec')}s・ショット{rv.get('shot_med_sec') or '-'}s）")
             if direct_domain:
                 if rv.get("hook_text"):
-                    print(f"  - 元動画の0-3秒: {rv['hook_text'][:120]}")
+                    print(f"  - 元動画の0-3秒: {rv['hook_text']}")
+                if rv.get("observation"):
+                    print(f"  - 実動画の秒別観察: {rv['observation']}")
                 if rv.get("hypothesis"):
-                    print(f"  - 転用ルール: {rv['hypothesis'][:140]}")
+                    print(f"  - 転用ルール: {rv['hypothesis']}")
             else:
                 print(f"  - 移植する物理タイムライン: {abstract_structure_note(rv)}")
     print("\n---")
-    print("👉 制作完了時は `python3 sheet_db.py register-plan --plan <plan.json> --product \"" + prod_q + "\" --state " + str(state_path) + "` で台帳へ登録し、48h後に実測値（再生・いいね・保存・注文/ROI）を更新してください。")
+    print("👉 v5.0 本番制作コマンド（2コマンド・単一 storyboard.json 方式）:")
+    print(f"  1) python3 content/scripts/shop.py prepare <素材フォルダ> --product \"{prod_q}\" --profile {'tabletop' if args.no_face else 'face_allowed'} --offer none")
+    print("  2) 生成された sheets/*.jpg を目視確認し、storyboard.json の segments / shots / lines を記入して `python3 content/scripts/shop.py build <storyboard.json>` を実行")
     return 0
 
 
@@ -1143,16 +1177,34 @@ def cmd_register_plan(args: argparse.Namespace) -> int:
         print(f"Error: plan file not found: {plan_path}", file=sys.stderr)
         return 1
     plan = load_json(plan_path)
-    meta = plan.get("_meta") or {}
-    cuts = plan.get("cuts") or []
-    first_hook = str((cuts[0].get("reading") or cuts[0].get("telop") or "") if cuts else "").replace("\n", " ").strip()
+    plan_sha = hashlib.sha256(plan_path.read_bytes()).hexdigest()
+    is_v2 = int(plan.get("version") or 0) == 2
+    if is_v2:
+        lines_v2 = plan.get("lines") or []
+        refs_v2 = plan.get("refs") or []
+        first_hook = str((lines_v2[0].get("say") or lines_v2[0].get("telop") or "") if lines_v2 else "").replace("\n", " ").strip()
+        job_slug = re.sub(r"[^A-Za-z0-9_\-]+", "_", str(plan.get("job") or plan.get("product") or plan_path.parent.name)).strip("_") or "job"
+        default_vid = f"plan:{job_slug}:{plan_sha[:8]}"
+        meta = {
+            "product": plan.get("product"),
+            "blueprint_id": plan.get("proof_profile") or "v2_storyboard",
+            "angle_id": plan.get("filming_profile") or "tabletop",
+            "reference_no": refs_v2[0].get("no") if refs_v2 else None,
+            "target_lane": "gmv",
+        }
+    else:
+        meta = plan.get("_meta") or {}
+        cuts = plan.get("cuts") or []
+        first_hook = str((cuts[0].get("reading") or cuts[0].get("telop") or "") if cuts else "").replace("\n", " ").strip()
+        t_slug = re.sub(r"[^A-Za-z0-9_\-]+", "_", str(plan.get("title") or meta.get("product") or plan_path.stem)).strip("_") or "plan"
+        default_vid = f"plan:{t_slug}:{plan_sha[:8]}"
 
     state_path = Path(args.state)
     now = dt.datetime.now(tz=JST)
     now_str = now.strftime("%Y-%m-%d %H:%M JST")
     state = load_json(state_path, {"handle": "", "updated_at_jst": now_str, "posts": {}, "retired_patterns": [], "winning_patterns": []})
 
-    vid = args.video_id or f"plan:{plan.get('title') or plan_path.stem}"
+    vid = args.video_id or default_vid
     prod = args.product or meta.get("product") or plan.get("title") or plan_path.stem
     bp_id = args.blueprint or meta.get("blueprint_id") or ""
     ang_id = args.angle or meta.get("angle_id") or ""
@@ -1161,11 +1213,21 @@ def cmd_register_plan(args: argparse.Namespace) -> int:
     lane = meta.get("target_lane") or "gmv"
 
     prev = (state.get("posts") or {}).get(vid, {})
+    if prev and not getattr(args, "overwrite", False):
+        prev_sha = prev.get("plan_sha256")
+        prev_path = prev.get("plan_path")
+        if (prev_sha and prev_sha != plan_sha) or (prev_path and os.path.abspath(prev_path) != os.path.abspath(str(plan_path))):
+            print(
+                f"Error: 台帳ID '{vid}' は既に別案件（{prev_path}）で登録されています。上書きする場合は別 --video-id または --overwrite を指定してください。",
+                file=sys.stderr,
+            )
+            return 1
+
     state.setdefault("posts", {})[vid] = {
         **prev,
         "video_id": vid,
         "product": prod,
-        "title": plan.get("title") or prod,
+        "title": plan.get("title") or plan.get("job") or prod,
         "genre": args.category or prev.get("genre") or "",
         "blueprint": bp_id,
         "angle": ang_id,
@@ -1175,7 +1237,8 @@ def cmd_register_plan(args: argparse.Namespace) -> int:
         "hypothesis": args.hypothesis or meta.get("hypothesis") or prev.get("hypothesis") or "",
         "changed": meta.get("pdca_mode") or prev.get("changed") or "新規/構造テスト",
         "channel": "ad" if lane == "gmv" and args.channel == "auto" else ( prev.get("channel") or ("organic" if args.channel == "auto" else args.channel) ),
-        "plan_path": str(plan_path),
+        "plan_path": str(plan_path.resolve()),
+        "plan_sha256": plan_sha,
         "status": prev.get("status") or "draft",
         "created_at_ts": prev.get("created_at_ts") or int(now.timestamp()),
         "created_at_jst": prev.get("created_at_jst") or now.isoformat(),
@@ -1200,6 +1263,21 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
         print(f"Error: plan file not found: {plan_path}", file=sys.stderr)
         return 1
     plan = load_json(plan_path)
+    if int(plan.get("version") or 0) == 2:
+        import shop
+        return shop.cmd_audit(argparse.Namespace(storyboard=str(plan_path)))
+    err_out = {
+        "verdict": "FAIL",
+        "fails": [
+            "[LEGACY_SCHEMA_BLOCKED] 旧 plan.json (cuts[]) 形式は廃止されました。`python3 content/scripts/shop.py prepare` で version: 2 の storyboard.json を生成し、`shop.py audit` / `shop.py build` を使用してください。"
+        ],
+        "warnings": [],
+    }
+    if args.json:
+        print(json.dumps(err_out, ensure_ascii=False, indent=2))
+    else:
+        print(err_out["fails"][0], file=sys.stderr)
+    return 1
     meta = plan.get("_meta") or {}
     cuts = plan.get("cuts") or []
     speed = float(plan.get("speed", 1.2))
@@ -1610,6 +1688,7 @@ def build_parser() -> argparse.ArgumentParser:
     pr.add_argument("--hypothesis", default="")
     pr.add_argument("--channel", choices=["auto", "organic", "ad"], default="auto")
     pr.add_argument("--state", default="./ledger/account_state.json")
+    pr.add_argument("--overwrite", action="store_true", help="同一IDの既存エントリを明示的に上書きする場合のみ指定")
     pr.set_defaults(func=cmd_register_plan)
 
     pa = sub.add_parser("audit-plan", help="Audit plan.json against 202-video stats, Astra A/B rules & PDCA ledger before render")

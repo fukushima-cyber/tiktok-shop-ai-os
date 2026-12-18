@@ -79,7 +79,7 @@ def judge_3stage(post: dict, now_ts: float) -> tuple[str, str]:
     manual_eval = bool(post.get("manual_evaluated"))
 
     if channel == "ad":
-        if gmv_roi == "ok" or (orders is not None and orders > 0 and gmv_roi != "ng"):
+        if gmv_roi == "ok":
             return ("① GMV勝ちCR（ROI適合・横展開）", "中盤〜CTA固定で冒頭0〜3秒フックを3パターン横展開")
         if gmv_roi == "ng":
             if plays >= 3000 and (orders is None or orders == 0):
@@ -87,7 +87,7 @@ def judge_3stage(post: dict, now_ts: float) -> tuple[str, str]:
             return ("⑤ GMV撤退（ROI未達）", "この型×切り口は撤退。別系統のBP・アングルへ転換")
         if plays == 0 and orders is None:
             return ("計測中（投稿前/広告配信前）", "広告配信後に注文数と --gmv-roi ok|ng を記録")
-        return ("広告計測中（ROI未入力）", f"再生:{plays:,} / 注文:{orders if orders is not None else '未確認'}（--gmv-roi ok|ng で確定）")
+        return ("INSUFFICIENT_DATA（広告ROI未確定）", f"再生:{plays:,} / 注文:{orders if orders is not None else '未確認'}（注文数だけでは採算判定不可。--gmv-roi ok|ng で確定）")
 
     if post.get("status") == "draft" and plays == 0 and orders is None:
         return ("制作済（投稿・48h計測待ち）", "投稿48時間後に実測値を反映して判定")

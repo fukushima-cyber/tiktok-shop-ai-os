@@ -1,0 +1,390 @@
+{
+  "schema": "proof_profiles.v1",
+  "forbidden_global_entities": [
+    "laptop_typing",
+    "computer_monitor",
+    "code_screen",
+    "office_meeting",
+    "stock_actor_unrelated"
+  ],
+  "profiles": {
+    "skincare_serum": {
+      "label": "美容液・クリーム・スキンケア（質感・塗布実演）",
+      "keywords": [
+        "美容液",
+        "スキンケア",
+        "セラム",
+        "カームセブン",
+        "calm",
+        "クリーム",
+        "化粧水",
+        "乳液",
+        "ジェル",
+        "オイル",
+        "毛穴",
+        "保湿"
+      ],
+      "compatible_db_roles": [
+        "texture_close",
+        "withdraw",
+        "dispense_hand",
+        "scoop",
+        "spread_hand",
+        "spread_continuous",
+        "readable_label",
+        "bottle",
+        "box_bottle",
+        "product_cta",
+        "shop_cue"
+      ],
+      "required_events": [
+        "liquid_or_dispense_visible",
+        "spread_on_skin",
+        "finish_or_gloss_visible",
+        "product_identified"
+      ],
+      "allowed_entities": [
+        "product",
+        "bottle",
+        "box",
+        "dropper",
+        "cap",
+        "hand",
+        "skin",
+        "serum",
+        "cream",
+        "liquid",
+        "label",
+        "face",
+        "cheek"
+      ],
+      "proves": [
+        "色・粘度・見た目のギャップ",
+        "肌の上での伸び・広がり方",
+        "伸ばした直後のツヤ・光沢",
+        "容器形状・スポイト等の使い勝手"
+      ],
+      "claim_requirements": {
+        "fast_drying": "drying_time_measured",
+        "non_sticky_bedding": "bedding_contact_tested",
+        "longitudinal_days": "multi_day_same_light_log",
+        "ranking_no1": "ranking_source_and_period_verified"
+      },
+      "shoot_request": [
+        "スポイトや容器から手の甲（または頬）に液を1滴出す手元を切らずに撮る（3〜4秒）",
+        "そのまま指で塗り広げて液がなじみ、手を少し傾けて表面のツヤが見えるまで連続で撮る（6〜10秒）",
+        "商品名ラベルが正面で読める容器アップを撮る（3秒）"
+      ]
+    },
+    "cosmetics_color": {
+      "label": "メイク・コスメ（発色・チップ・質感実演）",
+      "keywords": [
+        "リップ",
+        "ティント",
+        "チーク",
+        "ファンデ",
+        "コンシーラー",
+        "アイシャドウ",
+        "マスカラ",
+        "まつ毛",
+        "グロス",
+        "パウダー",
+        "下地",
+        "メイク"
+      ],
+      "compatible_db_roles": [
+        "tip_close",
+        "product_close",
+        "open_lid",
+        "swatch_hand",
+        "spread_hand",
+        "readable_label",
+        "box_bottle",
+        "shop_cue"
+      ],
+      "required_events": [
+        "applicator_or_product_close",
+        "swatch_or_apply",
+        "color_finish_visible",
+        "product_identified"
+      ],
+      "allowed_entities": [
+        "product",
+        "case",
+        "brush",
+        "tip",
+        "hand",
+        "arm",
+        "face",
+        "lip",
+        "eye",
+        "swatch",
+        "label",
+        "box"
+      ],
+      "proves": [
+        "チップ・ブラシ形状",
+        "肌に乗せた発色・ラメ・ツヤ",
+        "塗り広げた後の質感"
+      ],
+      "claim_requirements": {
+        "hours_lasting": "time_elapsed_wear_log",
+        "waterproof": "water_rub_test_footage"
+      },
+      "shoot_request": [
+        "ふたを開けてチップ・先端の形状を接写で撮る（2〜3秒）",
+        "手の甲または使用部位に塗って発色・ツヤを見せる（4〜6秒）",
+        "本体とパッケージが分かる正面カットを撮る（3秒）"
+      ]
+    },
+    "spray_mist_fragrance": {
+      "label": "ミスト・香水・スプレー・オーラル（噴霧・開封実演）",
+      "keywords": [
+        "香水",
+        "ミスト",
+        "スプレー",
+        "フレグランス",
+        "口臭",
+        "オーラル",
+        "ボディミスト",
+        "ヘアミスト"
+      ],
+      "compatible_db_roles": [
+        "spray",
+        "unbox",
+        "bottle",
+        "box_lineup",
+        "readable_label",
+        "shop_cue"
+      ],
+      "required_events": [
+        "product_identified",
+        "spray_or_dispense",
+        "package_or_carry_detail"
+      ],
+      "allowed_entities": [
+        "product",
+        "bottle",
+        "mist",
+        "box",
+        "hand",
+        "bag",
+        "pouch",
+        "label"
+      ],
+      "proves": [
+        "霧の細かさ・噴霧動作",
+        "ボトルのサイズ感・携帯性",
+        "箱・パッケージ外観"
+      ],
+      "claim_requirements": {
+        "hours_scent_lasting": "time_elapsed_log"
+      },
+      "shoot_request": [
+        "逆光または暗めの背景で霧が広がる噴霧の瞬間を撮る（2〜3秒）",
+        "箱から本体を取り出すかポーチ・バッグに入れるサイズ感カットを撮る（3〜4秒）",
+        "ボトル正面ラベルを静止気味に映す（3秒）"
+      ]
+    },
+    "food_cooking": {
+      "label": "食品・冷凍食品・グルメ（調理工程・断面実演）",
+      "keywords": [
+        "餃子",
+        "冷凍",
+        "食品",
+        "肉",
+        "スイーツ",
+        "パン",
+        "麺",
+        "ラーメン",
+        "惣菜",
+        "チョコ",
+        "チーズ",
+        "グルメ",
+        "食べる"
+      ],
+      "compatible_db_roles": [
+        "unbox",
+        "texture_close",
+        "product_cta",
+        "shop_cue"
+      ],
+      "required_events": [
+        "uncooked_product",
+        "cooking",
+        "cooked_result"
+      ],
+      "allowed_entities": [
+        "package",
+        "food_raw",
+        "pan",
+        "plate",
+        "chopsticks",
+        "cooked_food",
+        "cross_section",
+        "hand"
+      ],
+      "proves": [
+        "袋から出した中身の数・大きさ",
+        "調理中の焼き目・湯気",
+        "完成後の見た目・割った断面"
+      ],
+      "claim_requirements": {
+        "taste_claim": "speaker_tasted_verified",
+        "exact_cook_minutes": "timer_or_package_instruction_verified"
+      },
+      "shoot_request": [
+        "袋から中身（調理前）を取り出して並べる手元を撮る（3〜4秒）",
+        "フライパンやレンジで実際に加熱調理している様子を撮る（3〜5秒）",
+        "焼き上がった裏面や箸で割った断面を接写で撮る（4〜5秒）"
+      ]
+    },
+    "power_bank_gadget": {
+      "label": "モバイルバッテリー・充電器・ガジェット（接続・作動点灯実演）",
+      "keywords": [
+        "モバイルバッテリー",
+        "充電器",
+        "ケーブル",
+        "ガジェット",
+        "イヤホン",
+        "スマホ",
+        "スタンド",
+        "ライト",
+        "家電",
+        "車載"
+      ],
+      "compatible_db_roles": [
+        "device_in_hand",
+        "screen_active",
+        "touch_operate",
+        "box_bottle",
+        "shop_cue"
+      ],
+      "required_events": [
+        "product_identified",
+        "device_before_connection",
+        "cable_connected",
+        "charging_indicator_on"
+      ],
+      "allowed_entities": [
+        "product",
+        "device",
+        "phone",
+        "cable",
+        "connector",
+        "led_indicator",
+        "screen",
+        "hand",
+        "box"
+      ],
+      "proves": [
+        "本体のサイズ・端子形状",
+        "接続前の状態から接続までの手軽さ",
+        "給電・作動ランプや画面表示が実際に点くこと"
+      ],
+      "claim_requirements": {
+        "fast_charging": "verified_wattage_or_timer",
+        "full_charge_count": "capacity_test_record"
+      },
+      "shoot_request": [
+        "充電中ではないスマホ（または対象機器）を映す（2秒）",
+        "本商品と機器を接続する手元を切らずに撮る（3秒）",
+        "同じ画面のまま充電マークや作動表示が点灯する瞬間まで撮る（3〜4秒）"
+      ]
+    },
+    "fabric_cleaner_lint": {
+      "label": "毛玉取り・掃除・汚れ落とし・生活ツール（同一箇所Before/作動/After）",
+      "keywords": [
+        "毛玉",
+        "ブラシ",
+        "掃除",
+        "クリーナー",
+        "洗剤",
+        "スポンジ",
+        "除毛",
+        "シェーバー",
+        "アイロン",
+        "スチーマー"
+      ],
+      "compatible_db_roles": [
+        "surface_before",
+        "tool_operating_on_surface",
+        "surface_after_same_area",
+        "box_bottle",
+        "shop_cue"
+      ],
+      "required_events": [
+        "surface_before",
+        "tool_operating_on_surface",
+        "surface_after_same_area"
+      ],
+      "allowed_entities": [
+        "product",
+        "fabric",
+        "surface",
+        "hand",
+        "dust_container",
+        "blade_head",
+        "box"
+      ],
+      "proves": [
+        "処理前の毛玉・汚れの状態",
+        "実際に滑らせて処理している動作",
+        "同じ箇所・同じ照明での処理後の変化"
+      ],
+      "claim_requirements": {
+        "no_fabric_damage": "close_inspection_verified"
+      },
+      "shoot_request": [
+        "処理前の毛玉や汚れが分かる箇所を接写で撮る（2〜3秒）",
+        "同じ箇所に本体を当てて動かしている実演を撮る（4〜5秒）",
+        "同じ向き・同じ照明で処理後の表面を接写で撮る（3秒）"
+      ]
+    },
+    "bag_storage": {
+      "label": "バッグ・ポーチ・収納・アパレル小物（収納動作・閉口状態）",
+      "keywords": [
+        "バッグ",
+        "ポーチ",
+        "財布",
+        "リュック",
+        "収納",
+        "ケース",
+        "トート"
+      ],
+      "compatible_db_roles": [
+        "product_close",
+        "open_lid",
+        "unbox",
+        "shop_cue"
+      ],
+      "required_events": [
+        "product_exterior",
+        "items_going_inside",
+        "closed_or_carried_state"
+      ],
+      "allowed_entities": [
+        "bag",
+        "pouch",
+        "items",
+        "zipper",
+        "pocket",
+        "hand",
+        "strap"
+      ],
+      "proves": [
+        "外観とポケット構造",
+        "実際に何が入るかの収納動作",
+        "入れて閉めた後の膨らみ・持ち姿"
+      ],
+      "claim_requirements": {
+        "water_repellent": "water_drop_test_footage"
+      },
+      "shoot_request": [
+        "バッグ・収納を開いて中の仕切りを見せる（3秒）",
+        "普段入れる荷物（スマホ・ボトル等）を実際に入れていく手元を撮る（5秒）",
+        "ファスナーを閉めて手に持った状態を撮る（3秒）"
+      ]
+    }
+  }
+}

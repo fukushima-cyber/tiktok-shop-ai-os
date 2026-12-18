@@ -1,82 +1,84 @@
-# TikTok Shop アフィリエイト制作OS（llms.txt / v4.5）
+# TikTok Shop アフィリエイト制作OS（llms.txt / v5.0）
 
-> TikTok Shop向けショート動画の商材リサーチ、実測PDCA企画、設計、執筆、独立レビュー、動画編集、48h振り返りを一貫実行するOSのAI起動ファイルです。
-> **どのAIモデル（Muse / Grok / Claude / Codex / Gemini）でも人間が添削し直さず1発目から勝てる台本・動画を出すため、下の「台本＆映像役割の6原則」と「必須6ゲート（自己検品ループ込み）」はコード（`audit-plan` と `render_video.py`）で機械強制されています。**
-
-## 0. 1発目で合格動画を出す絶対6原則（違反すると `audit-plan` と `render_video.py` が機械エラーで停止）
-
-1. **1動画＝1需要・1場面・1ベネフィット（パンフレット詰め込み厳禁）**：リサーチで見つけた複数の良さ（例：朝メイク前＋夜ケア＋無臭＋重ね塗り）を1本に並べない。**一番刺さる1つの時間帯・1つの困り場面だけを選び、残りはすべて捨てる**（`〜なのも理由` `夜にも入れやすく` 等の継ぎ足しは機械FAIL）。
-2. **映像（証拠）と台詞（感情・過去との対比）を分離する（画面動作の実況厳禁）**：画面でとろみ・開封・手元動作を見せている時に、口で『このとろみちょっと見て』『手に出して伸ばすと広がる』と画面をなぞったら0.8秒でスワイプされる（機械FAIL）。**画で質感・動作を見せつつ、台詞は『過去の思い込みの否定・前の手段での失敗ストレス』から入る（AV10）**。
-3. **成分数・〇フリー・メーカー仕様を台詞で読み上げない**：『整肌成分7種類』『香料など8フリー』『特許構造配合』等を音声で読んだ瞬間にPR案件臭が出て離脱されるため台詞で厳禁（機械FAIL）。必要なら箱ラベルが画面に映るだけに留める。
-4. **AI特有のテンプレ語尾と保守注釈の禁止**：語尾の『〜なの。』『〜広がるの。』『〜じゃん。』は禁止。画面への『※個人の感想です』も禁止（明確な薬機法NG語だけ外し、違反しない使用感や手応えは攻めて言い切る）。
-5. **編集ルールと台本を混ぜない**：1.5秒以内のカット切替は編集側（`plan.json` の `clips[]` に2〜3枚の実写クリップを並べる）のルールであり、台本（`reading`）はぶつ切りにせず自然な話し言葉で書く。同一動画ファイルの近い秒数（2.8秒未満・ズーム差なし）を連続させるのも見かけ上切り替わらないため機械FAIL。
-6. **全クリップに役割タグ（`role`: `broll` / `demo` / `label` / `pack`）を付け、映像と台詞を100%一致させる**：
-   - ファイル名のアルファベット順で適当に素材を当てるのは厳禁。必ず `frame_sheet.py`（または素材一覧）で何秒目に何が映っているか確認してから割り当てる。
-   - **過去の不満を語るパート（『前のはペタペタした』等）には別ロケーションの生活B-roll（`role: "broll"`）を最低2枚混ぜる**（全編同じ物撮り背景は機械FAIL）。
-   - **商品の良さを語る中盤パートには必ず塗る・使う実演（`role: "demo"`）を当てる**（閉じた瓶を持ち替えるだけは機械FAIL）。
-   - **終盤種明かし型（`BP02`/`BP03` 等）では、種明かしビートより前にラベル正面（`role: "label"`）や箱（`role: "pack"`）を出さない**（1秒目ネタバレは機械FAIL）。
-   - **ラスト2カットの左下白矢印は `"cta_arrow": true` を使う**（手描き矢印や `overlay_y: 1130` は高すぎて商品に刺さるため使わない）。
-
-### 一目でわかる Bad（即機械FAIL） vs Good（1発合格）の境界
-- ❌ **Bad（45点・機械ブロック）**：`1. このとろみ、ちょっと見て。 / 2. 手に出して伸ばすと、すっと広がるの。 / 3. 朝メイク前に使っても支度が止まらない。 / 4. ほぼ無臭だから夜にも入れやすくて重ねられる。 / 5. カームセブン。整肌成分7種類、香料など8フリーなのも続けやすい理由。`（動作実況＋AI語尾＋朝夜詰め込み＋成分暗唱）
-- ✅ **Good（1場面集中×視覚ギャップ）**：`1. 正直、とろみがある美容液って朝は使えないと思ってた。 / 2. 前使ってたのは表面がペタついて、乾くまでファンデ塗れなかったんだよね。 / 3. でもこれ、こんなに濃そうなのに伸ばした瞬間すっと落ち着く。 / 4. 塗ったすぐあとにそのまま下地へ進めるから、バタバタする朝でも手が止まらない。 / 5. 最近ずっと朝こればっかり使ってる、キヌユイのカームセブン。 / 6. 朝のベタつきが嫌で美容液サボりがちな人は、左下から見てみて。`（映像は0秒とろみ接写→2秒手元伸ばしのまま、言葉は朝1場面の思い込み反転に集中）
-
-## 最初に実行すること（モデル非依存の必須5ゲート）
-- 最初に `./core/00-os-principles.md`、`./index/winning-db-guide.md`、`./templates/exemplars-template.md`（Good/Bad対照ペア）を読みます。
-- **どのモデルでも省略しない必須5ゲート**：
-  1. **実測PDCA＆構造マッチング（異業種自動対応）**：`python3 ./scripts/sheet_db.py next-brief --product "<商品名>" --category "<カテゴリ>" --goal gmv --no-face --state ./ledger/account_state.json --patterns ./ledger/local_patterns.json` を実行し、過去48h/GMV実測に応じたモード（`FIX_1VAR` 1変数改修 / `SCALE_WINNER` 勝ち型横展開 / `EXPLORE_NEW` 独立3軸探索）と転用元構造を取得する（DB未登録のガジェット・キッチン・食品等も自動で `Mode B` 物理構造移植に切り替わる）。
-  2. **設計→口語執筆→雛形生成**：`./skills/03-beat-sheet.md` と `./skills/04-script-tts.md` に従って1場面の通し原稿を書き、`python3 ./scripts/sheet_db.py scaffold-plan` と `./cases/golden-plan-example.md` をベースに `plan.json`（`reading` × `clips[]`）を組む。
-  3. **レンダリング前ハードゲート監査**：`python3 ./scripts/sheet_db.py audit-plan --plan ./plan.json --product-name "<商品名>" --state ./ledger/account_state.json --max-cut-sec 1.5` で **`PASS`（FAIL 0件）になるまで必ず修正する**。
-  4. **実測書き出し＆自己目視検品ループ（最大3回やり直し）**：`./scripts/render_video.py` で書き出し（内部で台本ゲート・映像役割ゲート・TTS誤読辞書＆Whisper検査・`scdet` 実測カット検査を自動実行）、**書き出された `*_contact_sheet.png` を必ず自分自身の目（画像読取ツール）で開き、①種明かし前に商品名ラベルが映っていないか ②褒めパートでちゃんと塗布・使用実演が映っているか ③生活B-rollが混ざって背景が単調でないか ④白矢印が左下リンク直上を指しているか、`*_inspect.json` の `warnings: []`・`scdet_max_shot_sec <= 1.85` を確認する。1つでも違和感があればユーザーに出さず、自分で `plan.json` を直して再レンダリングする**。
-  5. **PDCA台帳への自動記録**：`python3 ./scripts/sheet_db.py register-plan --plan ./plan.json --product "<商品名>" --category "<カテゴリ>" --state ./ledger/account_state.json` を実行し、次回 `next-brief` に引き継ぐ。
-
-## 制作の流れ（この順に、該当ページを読んで進める）
-
-| 順 | 工程 | ページ | 確認ゲート |
-|---|---|---|---|
-| 1 | 商材リサーチ（使っている人・口コミ・ベネフィット・需要）と実素材の確認 | `./skills/01-onboarding.md` | |
-| 2 | 企画（需要・場面・型を決める）と選別 | `./skills/02-planning.md` | A：企画の選定 |
-| 3 | 設計（カートに追加する直前の気持ちから逆算する） | `./skills/03-beat-sheet.md` | |
-| 4 | 執筆（口語の通し原稿 → テロップ） | `./skills/04-script-tts.md` | |
-| 5 | 独立レビュー | `./skills/05-red-team.md` | B：台本の承認 |
-| 6 | 素材準備・編集・機械検査 | `./skills/06-editing.md` | C：完成動画の確認 |
-| 7 | 投稿準備・アカウント集計・48h PDCA | `./skills/07-post-pdca.md` | |
+> TikTok Shop向けショート動画の商材リサーチ、実素材検品、スプシ実視聴DB（252本）との構造照合、映像先行の構成台本（`storyboard.json`）、機械監査つき動画書き出し、48h/GMV振り返りを一貫実行するOSのAI起動ファイルです。
+> **どのAIモデル（Muse / Grok / Claude / Codex / Gemini）が実行しても、架空ストーリーへの後付け編集・物理動作の寸断・カタログ暗唱・二重字幕事故を防げるよう、制作フローを `scripts/shop.py`（2コマンド・単一正本 `storyboard.json` v2）＋フレームシート目視検品に統一しています。**
 
 ---
 
-## ドキュメント一覧
+## 0. 絶対に守る制作順序（映像が先、台詞は後）
 
-### 共通ルール・共有素材
-- 共通ルール・良い台本の定義・伸びる原理8つ・評価軸・標準設定: `./core/00-os-principles.md`
-- 共有素材置き場案内（Google Drive「TTSオートフロー」・全商品一覧）: `./cases/assets-index.md`
-  - 共有フォルダ: `https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`
-  - 全商品素材一覧（直DL）: `https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`
+これまでAIが失敗していた最大の原因は「先に架空のストーリー台本を書き、後から無関係なフリー素材（PC操作やオフィス映像など）を1.5秒刻みで当てはめること」でした。v5.0 では順序を完全に逆転させます。
 
-### 縦型ショート動画の編集ルール
-- TikTok・リール・ショート・広告（1080×1920）: `./skills/vertical-video-edit.md`
+1. **実素材のフレームシートを先に見る（`shop.py prepare`）**：
+   まず手持ち素材のタイムスタンプ付きフレームシート（`sheets/*_sheet.jpg`）を生成して全ファイルを目視確認し、「何が何秒から何秒まで映っているか」「この商材の必須実演イベント（`required_events`）が揃っているか」を確定させる。
+2. **必須実演が無いときは捏造せず `NEEDS_SHOOT` を返す**：
+   袋しかない冷凍餃子で焼き上がりを語ったり、箱回ししかないモバイルバッテリーで給電を語ったり、美容液の実演中に無関係な外部フリー素材（PC作業・別人物など）を混ぜてはいけない（虚偽の被写体タグ申告も禁止。`shop.py` は台帳SHA256・イベント区間・申告タグを監査し、映像内容そのものは `sheets/*_sheet.jpg` と `04_contact_sheet.jpg` の目視検品で確認する）。必須実演が未撮影なら `storyboard.json` の `"status": "NEEDS_SHOOT"` で止め、スマホ1台で撮れる3行の撮影依頼をユーザーへ返す。
+3. **スプシDB（252本）の「実演イベント構造」だけを採用し、未確認のセールや経過日数は除外する**：
+   - `face-less / 卓上素材のみ`（`--profile tabletop`）のときは、DB内の卓上再現確認済み候補（カームセブンなら `No.499`・`No.668`、同構造の `No.131`・`No.226`・`No.287`・`No.808` 等）だけを参照する。顔出し前提の `No.15`・`No.17`・`No.27` 等は採用禁止（`REF_INELIGIBLE`）。
+   - 通常期（`--offer none`）に参照動画のセール・半額・期限台詞を流用することは禁止（`OFFER_UNVERIFIED`）。継続日数ログが無い単回撮影素材で `Day1→Day14` を偽装することも禁止（`CLAIM_UNSUPPORTED`）。
+4. **物理動作の完了を基準に `shots[]` を固定し、1.5秒ルールで寸断しない**：
+   スポイトを引き抜く（約2秒）、白い液を手の甲に出して指で伸ばし、手を傾けてツヤが見える（連続8〜12秒）など、**画面の中で物理変化が進んでいるショットを途中で切らない**（保護区間 `protected_sec` の途中切断は `ACTION_TRUNCATED`、同じ2素材の無意味な `A→B→A→B` 往復は `PINGPONG_REPETITION` で即不合格）。また、**音声尺に合わせて映像尺を勝手に伸縮・再配分しない**（30fpsフレーム固定）。
+5. **カタログ説明ではなく「見た目の疑問 → 映像のリアルタイム変化」で台詞（`lines[]`）を乗せる**：
+   - 成分数やフリー処方の暗唱（`整肌成分7種` `8つのフリー`）、`※個人の感想です`、薬機法NG語（`治る` `消える` `絶対` `100%`）はすべて機械ブロック。
+   - 通常期・卓上素材のみでも売れる王道は、購入者口コミと実映像が一致する **「見た目のギャップへの疑問 → 伸ばす過程の観察 → 仕上がりのツヤ → 商品名ラベルとカート誘導」**（例：`これ、乳液に見えない？` → `実は美容液なんだけど` → `指で伸ばすと、ほら` → `白い塊がなじんで` → `手を傾けるとこのツヤ` → `カームセブン、カートから見てみて`）。
 
-### 型インデックス・実測勝ち動画DB
-- **実測100本×A/B10組 勝ち動画DB ＆ 6大ブループリント（`BP01〜BP06`）＋ライブスプシ参照ガイド**: `./index/winning-db-guide.md`
-  - 毎日自動更新スプレッドシート（実視聴DB `gid=201` / 勝ち型DB `gid=202` / 直近1ヶ月 `gid=102`）:
-    - `https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201`
-    - `https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102`
-  - 内蔵ブループリントJSON / 100本実視聴スナップショット: `./data/winning_blueprints.json` `./data/winning_videos_100.json`
-- 全ジャンル汎用24型（`G01〜G24`）＋ 6ジャンル別ルール ＋ 美容実測21型 × 台本20型: `./index/patterns.md`
-- 個別台本型の詳細（必要な型のみ参照）: `./patterns/S01.md` 〜 `./patterns/S20.md`
+---
 
-### スクリプト・環境
-- エージェント向け環境設定（Muse等）: `./muse/SKILL.md`
-- **スプシDB検索・ブループリント選定・`plan.json` 雛形生成＆事前監査**: `./scripts/sheet_db.py`
-- 環境確認: `./scripts/preflight_muse.sh`
-- 0.5秒フレームシート生成・参考動画の構造抽出: `./scripts/frame_sheet.py`
-- 実写B-roll収集・検品・オーバーレイ生成: `./scripts/broll_hunter.py`
-- 動画レンダリング（`plan.json` 入力）: `./scripts/render_video.py`
-- 素材検品・編集コマンド集: `./scripts/edit_pipeline_ref.sh`
-- アカウント集計・48h PDCA記録: `./scripts/account_tracker_ref.py`
+## 1. AIが実行する標準2コマンド（単一ファイル編集）
 
-### テンプレート・実例
-- **モデル非依存 `plan.json` ゴールデンサンプル（自然12発話×27映像カット・実測PASS済）**: `./cases/golden-plan-example.md`
-- Good / Bad 対照ペアの見本と台帳の書式: `./templates/exemplars-template.md`
-- 案件ルール／アカウント設定／素材一覧のテンプレート: `./templates/product-template.md` `./templates/account-template.md` `./templates/assets-template.md`
-- 実例1：練り香水: `./cases/senseware.md`
-- 実例2：美容液: `./cases/calm7.md`
+旧 `plan.json`（`cuts[]` 形式）の直接レンダリングは廃止・ブロックされています。必ず以下の2コマンドだけを使ってください。
+
+### STEP 1：素材検品シート生成 ＋ スプシDB構造照合 ＋ `storyboard.json` 生成
+```bash
+python3 ./scripts/shop.py prepare <素材フォルダ> \
+  --product "<商品名>" \
+  --category "<カテゴリ>" \
+  --profile tabletop \
+  --offer none \
+  --work-dir ./work/<job名>
+```
+- `./work/<job名>/sheets/*_sheet.jpg`（各素材の0.5〜1.0秒刻みシート）を **必ず画像読取ツールで目視確認** する。
+- 標準出力に出る `required_events`（必須実演）と `matched_db_references`（DB参照動画の `observation`・採用可能な `transfer_roles`・除外すべき `exclude`）を確認する。
+
+### STEP 2：`storyboard.json` 1ファイルだけを編集して監査＆書き出し
+`./cases/golden-plan-example.md` の v2 見本にならい、`./work/<job名>/storyboard.json` の `segments`・`shots`・`lines` を実フレーム秒数で記入してビルドします。
+
+```bash
+python3 ./scripts/shop.py build ./work/<job名>/storyboard.json --out-dir ./output/<job名>
+```
+- `build` 内部で台帳SHA256・`inventory_sha256`・DB参照適格性・各実演イベント区間（`event_spans`）の包含・同一区間の重複反復・未確認セール排除・発話時間窓・出力実フレーム数完全一致・音声ラウドネスが自動監査されます。
+- **重要**：コード監査は申告タグと区間整合を検証するため、書き出し後は必ず `./output/<job名>/04_contact_sheet.jpg` を自分の目（画像読取ツール）で開いて実映像の意味内容と字幕位置を確認してからユーザーへ提出します。
+- 完了後、`python3 ./scripts/sheet_db.py register-plan --plan ./work/<job名>/storyboard.json --product "<商品名>" --state ./ledger/account_state.json` でPDCA台帳へ登録します。
+
+---
+
+## 2. TikTok投稿用の標準納品セット（二重字幕・二重音声ゼロ設計）
+
+ユーザーがTikTokアプリ内で「テキスト読み上げ」または「音声効果（ボイス変更）」のどちらを使っても事故が起きないよう、`shop.py build` は同一映像尺の2本＋貼り付けテキストを同時出力します。
+
+| ファイル | 音声 | 字幕焼き込み | 使い分け |
+|---|---|---|---|
+| `01_voice_effect.mp4` | ガイド音声あり | 下部字幕あり（中央の手元・ラベルを隠さない `y=1280`） | 仕上がり確認用、またはTikTokの「音声効果（ボイス変更）」を使う投稿用 |
+| `02_tiktok_tts.mp4` | 無音 | **焼き込みなし** | **TikTokアプリ内の「テキスト読み上げ」機能を使う本番投稿用（二重字幕にならない）** |
+| `03_tiktok_text.txt` | — | — | TikTokテキスト読み上げにそのまま貼る秒数付きテキスト＆`#PR`キャプション |
+| `04_contact_sheet.jpg` | — | — | 全ショット開始・中間・終了＋字幕タイミングの目視検品シート |
+| `05_inspection.json` | — | — | SHA256署名つきの監査合格レシート |
+
+---
+
+## 3. ドキュメント・データ一覧
+
+- 共通原理・実証基準・コンプライアンス・3段階PDCA（注文1件/ROI不明の誤WIN防止済み）: `./core/00-os-principles.md`
+- 252本実視聴DB構造インデックス ＆ 商材別物理実証プロファイル: `./data/structure_index.v1.json` `./data/proof_profiles.v1.json` `./data/winning_videos_100.json`
+- **単一正本 `storyboard.json` (v2) ゴールデンサンプル（実測PASS済）**: `./cases/golden-plan-example.md`
+- 統合ビルド＆監査エンジン（メインCLI）: `./scripts/shop.py`
+- DB検索・PDCAブリーフ・台帳登録: `./scripts/sheet_db.py` `./scripts/account_tracker_ref.py`
+- 各工程ガイド:
+  1. リサーチ＆実素材確認: `./skills/01-onboarding.md`
+  2. 企画＆DB構造選定: `./skills/02-planning.md`
+  3. 映像先行の構成台本設計: `./skills/03-beat-sheet.md`
+  4. 発話＆テロップ設計: `./skills/04-script-tts.md`
+  5. 独立レビュー: `./skills/05-red-team.md`
+  6. ビルド・検品・納品: `./skills/06-editing.md`
+  7. 投稿後48h/GMV PDCA: `./skills/07-post-pdca.md`
+- エージェント環境リファレンス（Muse等）: `./muse/SKILL.md`

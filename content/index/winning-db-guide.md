@@ -14,31 +14,22 @@
 - **📐勝ち型・演出ルールDB（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=202`
 - **直近1ヶ月・好調動画（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102`
 - **直近3ヶ月・好調動画（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=103`
-- **ローカル内蔵スナップショット（オフライン自動フォールバック）**：`./data/winning_videos_100.json`（有効美容202本）＆ `./data/winning_blueprints.json`（6大ブループリント＋AV01〜AV09＋NG01〜NG06）
+- **ローカル内蔵スナップショット＆構造インデックス**：`./data/winning_videos_100.json`（有効美容252本）＆ `./data/structure_index.v1.json`（全252本の卓上再現スクリーニング＋観察イベント索引）＆ `./data/proof_profiles.v1.json`（異業種対応の物理実証プロファイル）
 
-### 1コマンド実測PDCA・異業種構造移植・設計・事前監査（`./scripts/sheet_db.py`）
+### 標準2コマンド制作＆DB構造照合（`./scripts/shop.py` ＋ `./scripts/sheet_db.py`）
 
 ```bash
-# 1. 【メイン入口】過去実測（48h判定・GMV ROI）＋ライブDBから次回作るべき処方箋を自動決定する
-#    - DBにあるジャンル(Mode A): 1アカウント最大1本で直接参照
-#    - DBにない未知ジャンル(Mode B: キッチン・ガジェット・食品等): 5つの物理タイプで「秒割り・証明タイミング・間」の骨格だけ抽象移植
-#    - 実測PDCA連動: FIX_1VAR(1変数改修) / SCALE_WINNER(勝ち構造固定×フック横展開) / EXPLORE_NEW(撤退除外・別軸探索) を自動切替
-python3 ./scripts/sheet_db.py next-brief --product "商材名" --category "カテゴリ" --brand-tier emerging --goal gmv --no-face --state ./ledger/account_state.json --patterns ./ledger/local_patterns.json
+# 1. 【v5.0 メイン入口】実素材シート生成 ＋ 252本DBの物理イベント照合 ＋ 単一正本 storyboard.json (v2) 生成
+python3 ./scripts/shop.py prepare ./assets/<商材> --product "商材名" --category "カテゴリ" --profile tabletop --offer none --work-dir ./work/<商材>
 
-# 2. 参考動画一覧を検索する（同カテゴリ0件時は自動で異業種構造移植 Mode B にフォールバック）
-python3 ./scripts/sheet_db.py query --category スキンケア --brand-tier emerging --goal gmv --no-face
+# 2. sheets/*_sheet.jpg を目視確認して storyboard.json を編集後、ハード監査 ＋ TikTok投稿用2本同時ビルド
+python3 ./scripts/shop.py build ./work/<商材>/storyboard.json --out-dir ./output/<商材>
 
-# 3. 6大勝ちブループリントの詳細（秒割り・演出パレット・視聴覚鉄則）を確認する
-python3 ./scripts/sheet_db.py blueprints --id BP02
+# 3. 制作完了した storyboard.json をPDCA台帳へ登録する（案件固有IDで衝突防止済み）
+python3 ./scripts/sheet_db.py register-plan --plan ./work/<商材>/storyboard.json --product "商材名" --category "カテゴリ" --state ./ledger/account_state.json
 
-# 4. 選んだブループリント＋アングルから render_video.py 用 plan.json の雛形を生成する
-python3 ./scripts/sheet_db.py scaffold-plan --blueprint BP02 --product "商材名" --angle A1_visual_shock --title video_01 --assets-dir ./assets --out ./plan.json
-
-# 5. レンダリング直前に plan.json を202本実測・アストラA/B・PDCA台帳（撤退型/フック重複）で自動監査する
-python3 ./scripts/sheet_db.py audit-plan --plan ./plan.json --goal gmv --product-name "商材名" --state ./ledger/account_state.json
-
-# 6. 制作完了した plan.json をローカルPDCA台帳へ自動登録する（次回 next-brief と連動）
-python3 ./scripts/sheet_db.py register-plan --plan ./plan.json --product "商材名" --category "カテゴリ" --state ./ledger/account_state.json
+# 4. 過去実測（48h判定・GMV ROI）＋ライブDBから次回方針を参照したい場合（補助コマンド）
+python3 ./scripts/sheet_db.py next-brief --product "商材名" --category "カテゴリ" --goal gmv --no-face --state ./ledger/account_state.json
 ```
 
 ---

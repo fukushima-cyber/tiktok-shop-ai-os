@@ -1163,7 +1163,18 @@ def verify_audio_with_whisper(cut_metas: list[dict], model_size: str = "small") 
     return checks, warns
 
 
-def render(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small") -> dict:
+def render(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small", plan_path: str = "") -> dict:
+    if int(plan.get("version") or 0) == 2:
+        if not plan_path:
+            raise ValueError("storyboard.json (version 2) のレンダリングにはファイルパス (--plan) が必要です。")
+        import shop
+        compiled = shop.compile_and_audit_storyboard(Path(plan_path).resolve())
+        return shop.render_locked_outputs(compiled, Path(out_dir).resolve())
+    raise ValueError(
+        "[LEGACY_SCHEMA_BLOCKED] v5.0 以降、音声尺による映像再配分や未検品B-roll混入を防ぐため旧 cuts[] 形式の直接レンダリングは廃止されました。"
+        "必ず `python3 content/scripts/shop.py prepare <素材フォルダ> --product \"<商品名>\"` で storyboard.json (version: 2) を生成し、"
+        "`python3 content/scripts/shop.py build <storyboard.json>` で書き出してください。"
+    )
     os.makedirs(out_dir, exist_ok=True)
     speed = float(plan.get("speed", 1.2))
     color_mode = plan.get("color_mode", "sdr").lower()
@@ -1749,10 +1760,12 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model:
         return report
 
 
-def render_with_variants(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small") -> dict:
+def render_with_variants(plan: dict, out_dir: str, verify_whisper: bool = True, whisper_model: str = "small", plan_path: str = "") -> dict:
+    if int(plan.get("version") or 0) == 2:
+        return render(plan, out_dir, verify_whisper=verify_whisper, whisper_model=whisper_model, plan_path=plan_path)
     variants = plan.get("hook_variants") or []
     if not variants:
-        return render(plan, out_dir, verify_whisper=verify_whisper, whisper_model=whisper_model)
+        return render(plan, out_dir, verify_whisper=verify_whisper, whisper_model=whisper_model, plan_path=plan_path)
 
     base_title = plan.get("title", "tiktok_output")
     base_cuts = list(plan.get("cuts") or [])
@@ -1794,7 +1807,7 @@ def main() -> None:
     args = parser.parse_args()
     with open(args.plan, encoding="utf-8") as f:
         plan = json.load(f)
-    rep = render_with_variants(plan, args.out_dir, verify_whisper=args.verify_whisper, whisper_model=args.whisper_model)
+    rep = render_with_variants(plan, args.out_dir, verify_whisper=args.verify_whisper, whisper_model=args.whisper_model, plan_path=args.plan)
     print(json.dumps(rep, ensure_ascii=False, indent=2))
 
 

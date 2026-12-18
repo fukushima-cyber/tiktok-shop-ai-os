@@ -1,38 +1,24 @@
-# TikTok Shop アフィリエイト AI運用OS（v4.1：モデル非依存・ライブスプシDB直結）
+# TikTok Shop アフィリエイト AI運用OS（v5.0：実素材×252本DB構造照合・映像先行 `storyboard.json`）
 
-Muse / GrokBot / Claude / Codex / Gemini などのどのAIモデルでも、**URLを1行貼るだけで同じ精度の売れる台本・構成・動画**を一貫生成するための運用OSサイトです。
+Muse / GrokBot / Claude / Codex / Gemini などのどのAIモデルでも、**URLを1行貼るだけでスプシ実視聴DB（252本）と手持ち実素材に忠実な構成台本・動画セット**を一貫生成するための運用OSです。
 
-## モデルに依存せず精度を固定する4つの機械ゲート
-1. **ライブスプシDB検索（`content/scripts/sheet_db.py query`）**：毎日自動収集される美容TikTok Shopスプレッドシート（実視聴DB `gid=201` ＋日次収集 `gid=102`）から、GMV売れるCRとオーガニックを分けて最適ブループリント（`BP01〜BP06`）と参考動画TOP5を自動抽出。
-2. **完成見本＋雛形生成（`content/cases/golden-plan-example.md` / `sheet_db.py scaffold-plan`）**：自然12発話×27映像カット（平均0.97s・最大1.17s・注記なし）の実測PASS済み `plan.json` をFew-Shot基準として固定。
-3. **レンダリング前自動監査（`sheet_db.py audit-plan`）**：3〜8秒の死の谷・1.5秒超の単一映像クリップ・`※個人の感想です`・薬機法NG・第三者紹介・テロップ破綻を0/1で自動ブロック。
-4. **編集レイヤー `clips[]` マルチクリップ合成（`content/scripts/render_video.py`）**：台本を細切れにせず、自然な発話の裏で映像だけを1.5秒以内に自動切替し、`inspect.json` で全クリップ実測尺・音量を検証。
+## v5.0 のコア設計（2コマンド・単一 `storyboard.json`）
+1. **実素材シート検品 ＋ 252本DBの物理イベント照合（`content/scripts/shop.py prepare`）**：
+   実素材のSHA256と0.5〜1秒刻み検品シート（`sheets/*_sheet.jpg`）を生成し、252本実視聴DB（`structure_index.v1.json`）から撮影条件（卓上・顔なし等）に合う物理実演イベント構造だけを抽出します。必須実演カットが未撮影の案件（袋だけの冷凍餃子・箱回しだけのモバイルバッテリー等）は別映像で捏造せず `NEEDS_SHOOT` と3行の撮影依頼を返します。
+2. **映像先行の単一正本 `storyboard.json`（version 2）**：
+   物理動作（スポイト引き抜き・滴下〜塗り広げ〜ツヤ変化など）を途中で切らずに30fpsフレーム（等速1.0x）で先に `shots[]` としてロックし、その上に独立した発話・字幕トラック（`lines[]`）を配置します。音声尺による勝手な映像伸縮を廃止しています。
+3. **台帳・イベント区間・制約改変の内部監査 ＋ TikTok投稿用2本同時出力（`content/scripts/shop.py build`）**：
+   - `02_tiktok_tts.mp4`：無音・字幕焼き込みなし（TikTokアプリ内の「テキスト読み上げ」専用・二重字幕ゼロ）
+   - `03_tiktok_text.txt`：TikTokテキスト読み上げ貼り付け用の秒数付きセリフ一覧＆`#PR`キャプション
+   - `01_voice_effect.mp4`：ガイド音声＋下部字幕（`y=1280`）つき（確認用・TikTok「音声効果」用）
+   - `04_contact_sheet.jpg` / `05_inspection.json`：目視検品シート＆実フレーム数・ラウドネス検証レシート
 
-## 使い方（人間がやることは1行貼るだけ）
-AIに次の1文を貼るだけで、目次から各工程と機械ゲートを辿って進行します。
+## 使い方（1行貼るだけ）
 ```text
-https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt を制作ガイドとして参照し、4つの機械ゲート（sheet_db.py query → golden-plan-example.md → audit-plan PASS → render_video.py clips[] 1.5秒以内編集）に沿ってTikTok Shop動画の制作を進めてください。
+https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt を制作ガイドとして参照し、v5.0の2コマンド方式（shop.py prepare で実素材シート検品＆252本DB構造照合 → 単一正本 storyboard.json で物理動作完了を固定した映像に発話を乗せる → shop.py build でハード監査＆TikTok読み上げ用/ボイス変更用の2本同時書き出し）に沿って進めてください。無関係な外部フリー素材の混入や未確認セール表現は禁止です。
 ```
 
-## ローカルビルド・確認
+## ローカルビルド
 ```bash
 npm run build
-npm run serve
 ```
-
-## ディレクトリ構成
-- `content/llms.txt` : AIが最初に読む入口（目次と必須4ゲート）
-- `content/core/00-os-principles.md` : 全工程共通のルール（良い台本の定義・伸びる原理・注記なし攻め方針・標準設定）
-- `content/index/winning-db-guide.md` : 実測100本×A/B10組の6大勝ちブループリント（`BP01〜BP06`）＆ライブスプシDB参照ガイド
-- `content/data/winning_blueprints.json` / `winning_videos_100.json` : ブループリント正本＆オフラインフォールバックDB
-- `content/skills/01〜07.md` : 工程別の7 Skill
-- `content/skills/vertical-video-edit.md` : TikTok・リール・ショート・広告の縦型（1080×1920）編集ルール
-- `content/index/patterns.md` : 企画21型×台本20型×カームセブン固有型の1枚軽量インデックス
-- `content/patterns/S01〜S20.md` : 個別台本型の詳細
-- `content/cases/golden-plan-example.md` : モデル非依存の完成 `plan.json` 見本（実測PASS済）
-- `content/cases/` : 実例リファレンス（練り香水・美容液のリサーチ/お手本台本/素材管理の見本）
-- `content/templates/` : 別商材・上書き設定用の任意テンプレート
-- `content/scripts/sheet_db.py` : ライブスプシDB検索・ブループリント選定・`clips[]` 雛形生成・レンダリング前自動監査
-- `content/scripts/render_video.py` : `clips[]` マルチクリップ1.5秒以内切替・テロップ・効果音・1.2x自動レンダリング＆実測検査
-- `content/scripts/edit_pipeline_ref.sh` : Google Drive/RED素材収集・自動検品・カット・寄せ・テロップ・1.2x・音量検査コマンド集
-- `content/scripts/account_tracker_ref.py` : 自アカウントの公開投稿自動集計・24h/48hスナップ・3段階PDCA台帳スクリプト

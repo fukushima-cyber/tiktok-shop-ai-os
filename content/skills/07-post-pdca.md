@@ -31,12 +31,12 @@
 4. **固定コメント／想定質問への返信テンプレ**：購入前の不安（持ち・使い方・肌質等）に事実ベースで返す案。
 5. **台帳登録コマンド（動画制作完了時に `sheet_db.py register-plan`、投稿直後に `annotate` をAIが実行）**：
    ```bash
-   # 動画書き出し直後（未投稿段階でも既出アングル追跡のため自動記録）
-   python3 ./scripts/sheet_db.py register-plan --plan ./plan.json --product "<商材名>" --category "<カテゴリ>" --state ./ledger/account_state.json
+   # 動画ビルド直後（案件固有の plan:<job>:<sha8> で自動記録・別案件との衝突防止済み）
+   python3 ./scripts/sheet_db.py register-plan --plan ./work/<商材>/storyboard.json --product "<商材名>" --category "<カテゴリ>" --state ./ledger/account_state.json
 
    # TikTok投稿直後、または48h後・広告配信後の実測・注文数/GMV ROI反映
-   python3 ./scripts/account_tracker_ref.py annotate --state ./ledger/account_state.json --report ./ledger/account_report.md --patterns ./ledger/local_patterns.json --video-id <動画ID> --product "<商材名>" --blueprint "BP02" --angle "A1_visual_shock" --pattern "G04xS02" --genre "<カテゴリ>" --hypothesis "<仮説>" --changed "<変えた1項目>" --editing "<レイアウト / 主な演出>" --channel organic --orders 2
-   # ※GMV広告配信の場合は --channel ad --orders <件数> --gmv-roi ok|ng を渡すと次回 next-brief が勝ちCR横展開か撤退かを自動判定する
+   python3 ./scripts/account_tracker_ref.py annotate --state ./ledger/account_state.json --report ./ledger/account_report.md --patterns ./ledger/local_patterns.json --video-id <動画ID> --product "<商材名>" --genre "<カテゴリ>" --hypothesis "<仮説>" --changed "<変えた1項目>" --channel organic --orders 2
+   # ※GMV広告配信の場合は必ず --channel ad --orders <件数> --gmv-roi ok|ng を渡す（ROI未入力時は INSUFFICIENT_DATA となり誤って勝ち判定されない）
    ```
 
 ---
@@ -55,7 +55,7 @@ python3 account_tracker_ref.py sync --handle @your_account --state ./account_sta
 |---|---|---|---|
 | **① 勝ち型（横展開）** | 再生 ≥ 1,000 **かつ**（いいね率 ≥ 0.5% **または** 保存率 ≥ 0.15% **または** 注文 ≥ 1） | 構造が当たっている | **同型で1変数だけ変えて横展開**＋Spark Ads候補として提案 |
 | **② フック不足** | 再生 < 1,000 **かつ** いいね率 ≥ 0.5%（または保存率 ≥ 0.15%） | 中身は良いが冒頭で止まっていない | **型・中盤・商品パート固定**。冒頭0〜2秒だけ差し替え |
-| **③ 中盤・訴求不足** | 再生 ≥ 1,000 **かつ** いいね率 < 0.5% かつ 保存率 < 0.15% かつ 注文 0 | 冒頭は止まったが中身で離脱 | **冒頭固定**。中盤テンポ(1.5s)・絵と主語・認識転換を改修 |
+| **③ 中盤・訴求不足** | 再生 ≥ 1,000 **かつ** いいね率 < 0.5% かつ 保存率 < 0.15% かつ 注文 0 | 冒頭は止まったが中身で離脱 | **冒頭固定**。実演動作の完了見せ・見た目の疑問回収を改修 |
 | **④ CV導線不足** | 再生 ≥ 1,000 かつ いいね/保存良好 だが 注文 0 | 共感止まりで今買う理由が弱い | **冒頭・中盤固定**。商品パートの場面・最後の一押し・CTA・固定コメを改修 |
 | **⑤ 全面未達（撤退）** | 再生 < 1,000 かつ いいね率 < 0.5% かつ 保存率 < 0.15% かつ 注文 0 | 型×商材が噛み合っていない | **この型は撤退（二度と出さない）**。Skill 02へ戻り別系統の型へ |
 

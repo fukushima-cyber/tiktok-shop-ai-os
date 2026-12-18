@@ -1,0 +1,5282 @@
+{
+  "schema": "screen.v1",
+  "snapshot_sha256": "b521f2d86fe3a032c402476311b1e76fda25ba1e4a3deb946dc505bcaeb63742",
+  "screening_sha256": "6b3e207e1699e735d5071c3819c2c58400a0210ec28dfc3db1dd2a000212f5ee",
+  "method": "全252件の観察記録を動画IDで照合。239本は元動画から抽出した代表フレーム、13本は保管済みのフレームシートを確認。卓上候補は0.5秒刻み等で追加確認。全フレームの無映り保証はしない。手と手首、商品、付属品、箱、中身、テロップ、記号、背景小物まで。前腕の実演、別の人物や顔の一部、別の生活場面、別途必要な物や画面資料を除く。卓上風の撮影で再現できるかを判定し、机の実在は問わない。falseは候補外で顔出しの断定ではない。売上データなし。",
+  "defaults": {
+    "unmarked": "unknown",
+    "allowed_use": "structure_only",
+    "sales_verified": false
+  },
+  "rows": [
+    {
+      "no": 1,
+      "video_id": "7716438728054410503",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5593112,
+      "views_per_day": 512897.2,
+      "duration_sec": 53.0,
+      "events": []
+    },
+    {
+      "no": 1041,
+      "video_id": "7715621194350873864",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "人物の顔が途中で映る",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 5121426,
+      "views_per_day": 390708.4,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 6,
+      "video_id": "7715387266343963925",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 4301582,
+      "views_per_day": 313103.6,
+      "duration_sec": 48.0,
+      "events": []
+    },
+    {
+      "no": 13,
+      "video_id": "7716499826996743432",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "face",
+        "longitudinal"
+      ],
+      "coverage": "partial",
+      "views": 2921382,
+      "views_per_day": 272000.8,
+      "duration_sec": 17.0,
+      "events": [
+        {
+          "role": "face_close",
+          "start_ms": 0,
+          "end_ms": 1200,
+          "source_field": "hook_text",
+          "anchor": "頬の接写",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 2100,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手のひらに液を出す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "apply_face",
+          "start_ms": 3800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "頬へ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "product_cta",
+          "start_ms": 14900,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "小瓶と左下の矢印",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 9,
+      "video_id": "7713135509593148690",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "途中に人物と別画像",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5097900,
+      "views_per_day": 257385.1,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 17,
+      "video_id": "7716305519757004052",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "全身に近い人物カット",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 2687032,
+      "views_per_day": 238551.7,
+      "duration_sec": 36.0,
+      "events": []
+    },
+    {
+      "no": 15,
+      "video_id": "7718373527082061074",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "顔の実演",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 1356316,
+      "views_per_day": 238320.6,
+      "duration_sec": 68.0,
+      "events": []
+    },
+    {
+      "no": 11,
+      "video_id": "7713378459413794056",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "前腕に色見本",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "forearm",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 4395872,
+      "views_per_day": 229530.1,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 22,
+      "video_id": "7718263703333899528",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 1119386,
+      "views_per_day": 220610.6,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 23,
+      "video_id": "7712747815012814100",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 3972220,
+      "views_per_day": 190502.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 28,
+      "video_id": "7716484907026992385",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 1825463,
+      "views_per_day": 169328.9,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 1040,
+      "video_id": "7718016875287891201",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1037100,
+      "views_per_day": 155902.6,
+      "duration_sec": 175.0,
+      "events": []
+    },
+    {
+      "no": 27,
+      "video_id": "7715378108945272082",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "顔と頬の塗布。面接は投稿文",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "face"
+      ],
+      "coverage": "screen_only",
+      "views": 2122674,
+      "views_per_day": 154228.5,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 5,
+      "video_id": "7697552094697508117",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "日数表示と塗布の反復。比較経過の裏付けが必要",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "partial",
+      "views": 9246386,
+      "views_per_day": 149616.2,
+      "duration_sec": 21.0,
+      "events": [
+        {
+          "role": "hand_before",
+          "start_ms": 0,
+          "end_ms": 2500,
+          "source_field": "hook_text",
+          "anchor": "手の甲にbeforeと表示",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 2500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "1、3、7日目の塗布",
+          "precision": "observation_only"
+        },
+        {
+          "role": "hand_after",
+          "start_ms": 18100,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "赤字のAfter",
+          "precision": "observation_only"
+        },
+        {
+          "role": "bottle",
+          "start_ms": 19300,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "小瓶だけで終わる",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 7,
+      "video_id": "7702430384495119637",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "手の交替、数字と塗布、光、瓶と箱。比較の裏付けが必要",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "comparison"
+      ],
+      "coverage": "partial",
+      "views": 7197514,
+      "views_per_day": 147930.5,
+      "duration_sec": 14.0,
+      "events": [
+        {
+          "role": "hand_compare",
+          "start_ms": 0,
+          "end_ms": 3300,
+          "source_field": "observation",
+          "anchor": "約3.3秒まで手の甲を交互に見せる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 11300,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "スポイト",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 12500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "箱と小瓶",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 71,
+      "video_id": "7717630895552728326",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 1134700,
+      "views_per_day": 147510.1,
+      "duration_sec": 31.0,
+      "events": []
+    },
+    {
+      "no": 45,
+      "video_id": "7716418876610792711",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1616041,
+      "views_per_day": 147469.6,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 2,
+      "video_id": "7686471153199697159",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 13372394,
+      "views_per_day": 145888.7,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 52,
+      "video_id": "7717307869355445511",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1244483,
+      "views_per_day": 145335.5,
+      "duration_sec": 11.0,
+      "events": []
+    },
+    {
+      "no": 8,
+      "video_id": "7697468444173733141",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 8407131,
+      "views_per_day": 135951.2,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 24,
+      "video_id": "7710087111227084053",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 3712481,
+      "views_per_day": 132487.8,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 1039,
+      "video_id": "7685696376302325012",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 12090209,
+      "views_per_day": 128963.0,
+      "duration_sec": 32.0,
+      "events": []
+    },
+    {
+      "no": 39,
+      "video_id": "7711590633781382420",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 3014932,
+      "views_per_day": 125889.5,
+      "duration_sec": 51.0,
+      "events": []
+    },
+    {
+      "no": 36,
+      "video_id": "7709809018314689812",
+      "category": "メイク・コスメ",
+      "product_tags": [
+        "tfit"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 3537883,
+      "views_per_day": 123364.9,
+      "duration_sec": 33.0,
+      "events": []
+    },
+    {
+      "no": 14,
+      "video_id": "7699348316928232725",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6745086,
+      "views_per_day": 118417.5,
+      "duration_sec": 33.0,
+      "events": []
+    },
+    {
+      "no": 65,
+      "video_id": "7716808358610636084",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1172104,
+      "views_per_day": 118287.9,
+      "duration_sec": 42.0,
+      "events": []
+    },
+    {
+      "no": 66,
+      "video_id": "7716942655925619986",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1123312,
+      "views_per_day": 117661.1,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 10,
+      "video_id": "7697603943429590292",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7246789,
+      "views_per_day": 117526.3,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 101,
+      "video_id": "7716748472392682772",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 1090174,
+      "views_per_day": 108257.8,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 19,
+      "video_id": "7701231756875255048",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5472364,
+      "views_per_day": 105471.8,
+      "duration_sec": 56.0,
+      "events": []
+    },
+    {
+      "no": 54,
+      "video_id": "7712739470239370516",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 2148922,
+      "views_per_day": 102948.3,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 12,
+      "video_id": "7691673696649497877",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7910268,
+      "views_per_day": 101881.6,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 90,
+      "video_id": "7717968157347974421",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 686896,
+      "views_per_day": 101260.0,
+      "duration_sec": 41.0,
+      "events": []
+    },
+    {
+      "no": 55,
+      "video_id": "7709387699894979847",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 2890202,
+      "views_per_day": 96642.5,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 77,
+      "video_id": "7718757038150438150",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 412321,
+      "views_per_day": 88525.8,
+      "duration_sec": 142.0,
+      "events": []
+    },
+    {
+      "no": 62,
+      "video_id": "7710780639402003719",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 2290345,
+      "views_per_day": 87577.2,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 25,
+      "video_id": "7707562353516088583",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 3046077,
+      "views_per_day": 87468.0,
+      "duration_sec": 12.0,
+      "events": []
+    },
+    {
+      "no": 99,
+      "video_id": "7717551718334025012",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "face",
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 684316,
+      "views_per_day": 86563.0,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 20,
+      "video_id": "7713137227752164629",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1628618,
+      "views_per_day": 82500.5,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 81,
+      "video_id": "7712035774685859078",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1779918,
+      "views_per_day": 78169.1,
+      "duration_sec": 62.0,
+      "events": []
+    },
+    {
+      "no": 18,
+      "video_id": "7686476691564203272",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7082835,
+      "views_per_day": 77284.1,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 127,
+      "video_id": "7715857168733424904",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 906747,
+      "views_per_day": 75359.0,
+      "duration_sec": 28.0,
+      "events": []
+    },
+    {
+      "no": 21,
+      "video_id": "7689275130601803028",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6053039,
+      "views_per_day": 71969.6,
+      "duration_sec": 33.0,
+      "events": []
+    },
+    {
+      "no": 88,
+      "video_id": "7710174015217749256",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 1848784,
+      "views_per_day": 66533.7,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 138,
+      "video_id": "7715599998297115924",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 842552,
+      "views_per_day": 66083.9,
+      "duration_sec": 34.0,
+      "events": []
+    },
+    {
+      "no": 106,
+      "video_id": "7716497629311470868",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 705327,
+      "views_per_day": 65634.5,
+      "duration_sec": 107.0,
+      "events": []
+    },
+    {
+      "no": 111,
+      "video_id": "7712774706864196872",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 1298700,
+      "views_per_day": 62501.3,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 115,
+      "video_id": "7715394172886256917",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 798445,
+      "views_per_day": 58196.0,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 82,
+      "video_id": "7714991906807287047",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 861026,
+      "views_per_day": 58162.0,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 137,
+      "video_id": "7717629830073814293",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 447375,
+      "views_per_day": 58136.8,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 67,
+      "video_id": "7709092964773022983",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "噴霧、開封、再噴霧、包装",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "partial",
+      "views": 1767066,
+      "views_per_day": 57558.4,
+      "duration_sec": 31.0,
+      "events": [
+        {
+          "role": "spray",
+          "start_ms": 300,
+          "end_ms": null,
+          "source_field": "hook_text",
+          "anchor": "霧が広がり",
+          "precision": "observation_only"
+        },
+        {
+          "role": "unbox",
+          "start_ms": 900,
+          "end_ms": null,
+          "source_field": "hook_text",
+          "anchor": "箱を開く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "bottle",
+          "start_ms": 4500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "箱の中の瓶",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 29700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下からチェックしてね",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 129,
+      "video_id": "7715027594617441554",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 818041,
+      "views_per_day": 55619.9,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 96,
+      "video_id": "7709899931506609429",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 1489113,
+      "views_per_day": 52202.3,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 134,
+      "video_id": "7715042589610659092",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 717791,
+      "views_per_day": 48938.0,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 157,
+      "video_id": "7711568599177186578",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 918602,
+      "views_per_day": 39919.2,
+      "duration_sec": 63.0,
+      "events": []
+    },
+    {
+      "no": 156,
+      "video_id": "7715041557648526612",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 535043,
+      "views_per_day": 36471.6,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 238,
+      "video_id": "7718373146482445620",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 185302,
+      "views_per_day": 32553.9,
+      "duration_sec": 43.0,
+      "events": []
+    },
+    {
+      "no": 144,
+      "video_id": "7710237817707711764",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "tfit"
+      ],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 891006,
+      "views_per_day": 32265.0,
+      "duration_sec": 58.0,
+      "events": []
+    },
+    {
+      "no": 237,
+      "video_id": "7716393311782718740",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 354455,
+      "views_per_day": 32143.8,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 131,
+      "video_id": "7708616932546727176",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "粒を接写、容器、すくう、手に伸ばす、ふた",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "partial",
+      "views": 959011,
+      "views_per_day": 29984.9,
+      "duration_sec": 21.0,
+      "events": [
+        {
+          "role": "texture_close",
+          "start_ms": 0,
+          "end_ms": 2600,
+          "source_field": "hook_text",
+          "anchor": "ピンクの粒を接写",
+          "precision": "observation_only"
+        },
+        {
+          "role": "bottle",
+          "start_ms": 2600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "容器を引いて見せる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "scoop",
+          "start_ms": 5600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "粒をすくい",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 8600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に伸ばす",
+          "precision": "observation_only"
+        },
+        {
+          "role": "product_cta",
+          "start_ms": 17800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下のリンクから購入できるよ",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 224,
+      "video_id": "7716114093513461012",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 346631,
+      "views_per_day": 29425.7,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 160,
+      "video_id": "7716175610350947604",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 320359,
+      "views_per_day": 27583.8,
+      "duration_sec": 155.0,
+      "events": []
+    },
+    {
+      "no": 182,
+      "video_id": "7715745421045419272",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 345922,
+      "views_per_day": 27081.8,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 255,
+      "video_id": "7717218148650323220",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 233661,
+      "views_per_day": 26538.8,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 226,
+      "video_id": "7718379347681217810",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "cosrx"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "ラベル、スポイト、指先、手の甲で伸ばす、瓶",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "coupon",
+        "discount"
+      ],
+      "coverage": "partial",
+      "views": 128652,
+      "views_per_day": 22668.4,
+      "duration_sec": 17.0,
+      "events": [
+        {
+          "role": "readable_label",
+          "start_ms": 0,
+          "end_ms": 1300,
+          "source_field": "hook_text",
+          "anchor": "白い瓶のラベルを見せながら蓋を回す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 1200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "スポイトの先へ寄り商品名",
+          "precision": "observation_only"
+        },
+        {
+          "role": "texture_close",
+          "start_ms": 4900,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "指先の液",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 8600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に垂らし",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 10200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "広げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "product_cta",
+          "start_ms": 14600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "瓶を手に載せ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 15700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "下のリンクへ",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 286,
+      "video_id": "7717635478052179208",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 165218,
+      "views_per_day": 21512.7,
+      "duration_sec": 34.0,
+      "events": []
+    },
+    {
+      "no": 335,
+      "video_id": "7717855526142463284",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "face",
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 142953,
+      "views_per_day": 20171.2,
+      "duration_sec": 14.0,
+      "events": [
+        {
+          "role": "withdraw",
+          "start_ms": 0,
+          "end_ms": 1500,
+          "source_field": "hook_text",
+          "anchor": "瓶からスポイトを引き上げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "apply_face",
+          "start_ms": 1500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "頬に液を引き",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 3700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "箱と瓶を映して商品名を読み",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 4800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に出す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 6400,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "液を伸ばしながら",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 11700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "瓶を指す手と左下の赤い矢印",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 211,
+      "video_id": "7717239175350701333",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 169754,
+      "views_per_day": 19428.8,
+      "duration_sec": 13.0,
+      "events": []
+    },
+    {
+      "no": 288,
+      "video_id": "7717264735003036935",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 165663,
+      "views_per_day": 19087.6,
+      "duration_sec": 31.0,
+      "events": []
+    },
+    {
+      "no": 283,
+      "video_id": "7717232714616769813",
+      "category": "メイク・コスメ",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "認定画像",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 160073,
+      "views_per_day": 18261.9,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 212,
+      "video_id": "7717510190018415878",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 145489,
+      "views_per_day": 18146.6,
+      "duration_sec": 43.0,
+      "events": []
+    },
+    {
+      "no": 287,
+      "video_id": "7717243465993571590",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "tfit"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "細い先端、横向き、箱、手の甲と手のひら、箱",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "partial",
+      "views": 156524,
+      "views_per_day": 17916.4,
+      "duration_sec": 22.0,
+      "events": [
+        {
+          "role": "tip_close",
+          "start_ms": 0,
+          "end_ms": 1200,
+          "source_field": "observation",
+          "anchor": "細い先端",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 2000,
+          "end_ms": 3100,
+          "source_field": "observation",
+          "anchor": "箱と本体",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 5000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に出し",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 6500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "広げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_continuous",
+          "start_ms": 9300,
+          "end_ms": 13200,
+          "source_field": "observation",
+          "anchor": "手のひらに細く伸ばし指でこする",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 19700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下リンクの案内",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 353,
+      "video_id": "7717959048930315540",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 116820,
+      "views_per_day": 17420.3,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 846,
+      "video_id": "7717602281427963143",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 125042,
+      "views_per_day": 16094.2,
+      "duration_sec": 36.0,
+      "events": []
+    },
+    {
+      "no": 272,
+      "video_id": "7717182575285947700",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "複数色の箱、開封、トレー、手の色見本",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "multiple_units"
+      ],
+      "coverage": "partial",
+      "views": 140286,
+      "views_per_day": 15761.6,
+      "duration_sec": 22.0,
+      "events": [
+        {
+          "role": "box_lineup",
+          "start_ms": 0,
+          "end_ms": 1600,
+          "source_field": "observation",
+          "anchor": "複数の箱を広げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "unbox",
+          "start_ms": 2600,
+          "end_ms": 6900,
+          "source_field": "observation",
+          "anchor": "端を開く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "swatch_hand",
+          "start_ms": 19800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲で色を比較",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 308,
+      "video_id": "7717548740638166290",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 112886,
+      "views_per_day": 14301.6,
+      "duration_sec": 41.0,
+      "events": []
+    },
+    {
+      "no": 440,
+      "video_id": "7716931751053921544",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 131636,
+      "views_per_day": 13745.9,
+      "duration_sec": 28.0,
+      "events": []
+    },
+    {
+      "no": 346,
+      "video_id": "7718290396148665607",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 74935,
+      "views_per_day": 12668.6,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 361,
+      "video_id": "7716490556796538120",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "指示棒",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 130256,
+      "views_per_day": 12099.6,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 376,
+      "video_id": "7716797679891713286",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 110263,
+      "views_per_day": 11095.4,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 362,
+      "video_id": "7717593028575202581",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 82141,
+      "views_per_day": 10538.5,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 301,
+      "video_id": "7716434394331843847",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 109783,
+      "views_per_day": 10056.5,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 533,
+      "video_id": "7717502432460262708",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 79192,
+      "views_per_day": 9851.6,
+      "duration_sec": 45.0,
+      "events": []
+    },
+    {
+      "no": 336,
+      "video_id": "7715741908080839957",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 119473,
+      "views_per_day": 9346.4,
+      "duration_sec": 61.0,
+      "events": []
+    },
+    {
+      "no": 385,
+      "video_id": "7716189512912670004",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "屋外と室内",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 104299,
+      "views_per_day": 9009.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 365,
+      "video_id": "7718615720069713204",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "longitudinal",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 45126,
+      "views_per_day": 8956.6,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 326,
+      "video_id": "7716804811009592594",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 87405,
+      "views_per_day": 8866.3,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 259,
+      "video_id": "7717937807003602228",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 53333,
+      "views_per_day": 7768.5,
+      "duration_sec": 41.0,
+      "events": []
+    },
+    {
+      "no": 271,
+      "video_id": "7717864870053547270",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 52533,
+      "views_per_day": 7439.0,
+      "duration_sec": 30.0,
+      "events": []
+    },
+    {
+      "no": 420,
+      "video_id": "7717537104460451093",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 52348,
+      "views_per_day": 7356.7,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 357,
+      "video_id": "7717505390912556306",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 58595,
+      "views_per_day": 7296.9,
+      "duration_sec": 45.0,
+      "events": []
+    },
+    {
+      "no": 536,
+      "video_id": "7718730114296499457",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "上半身",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 34471,
+      "views_per_day": 7287.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 372,
+      "video_id": "7716491597294210312",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 75973,
+      "views_per_day": 7059.0,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 430,
+      "video_id": "7716812031172594964",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 68914,
+      "views_per_day": 6961.7,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 441,
+      "video_id": "7718047027799575828",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 43187,
+      "views_per_day": 6572.3,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 408,
+      "video_id": "7717596338354916615",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 51041,
+      "views_per_day": 6555.9,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 431,
+      "video_id": "7716044675139800328",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 78151,
+      "views_per_day": 6530.6,
+      "duration_sec": 36.0,
+      "events": []
+    },
+    {
+      "no": 374,
+      "video_id": "7716498076512472328",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 69069,
+      "views_per_day": 6428.0,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 457,
+      "video_id": "7717503048993606913",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 41269,
+      "views_per_day": 6122.4,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 499,
+      "video_id": "7717223270948277511",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "瓶、箱と瓶、スポイト、滴下、塗布、再実演、誘導。セール訴求",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 51940,
+      "views_per_day": 5908.4,
+      "duration_sec": 20.0,
+      "events": [
+        {
+          "role": "bottle",
+          "start_ms": 0,
+          "end_ms": 900,
+          "source_field": "observation",
+          "anchor": "瓶を傾ける",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 900,
+          "end_ms": 1600,
+          "source_field": "observation",
+          "anchor": "箱と瓶",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 1600,
+          "end_ms": 3600,
+          "source_field": "observation",
+          "anchor": "スポイトを抜く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 3600,
+          "end_ms": 4500,
+          "source_field": "observation",
+          "anchor": "手の甲に滴下",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 4500,
+          "end_ms": 5800,
+          "source_field": "observation",
+          "anchor": "塗り広げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 18200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下のショップへ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 448,
+      "video_id": "7716368091269074197",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 64246,
+      "views_per_day": 5790.3,
+      "duration_sec": 75.0,
+      "events": []
+    },
+    {
+      "no": 290,
+      "video_id": "7717642149117906228",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 43862,
+      "views_per_day": 5724.6,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 377,
+      "video_id": "7715358099393137928",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 74522,
+      "views_per_day": 5663.0,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 460,
+      "video_id": "7717609508201090311",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 42870,
+      "views_per_day": 5531.6,
+      "duration_sec": 8.0,
+      "events": []
+    },
+    {
+      "no": 427,
+      "video_id": "7715727099545292053",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 70509,
+      "views_per_day": 5498.7,
+      "duration_sec": 42.0,
+      "events": []
+    },
+    {
+      "no": 345,
+      "video_id": "7716444979597495573",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 57145,
+      "views_per_day": 5248.4,
+      "duration_sec": 14.0,
+      "events": []
+    },
+    {
+      "no": 482,
+      "video_id": "7716849974973173013",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "上半身",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 50614,
+      "views_per_day": 5166.4,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 473,
+      "video_id": "7718229683036359956",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "車載画面",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "vehicle"
+      ],
+      "coverage": "partial",
+      "views": 30752,
+      "views_per_day": 5058.9,
+      "duration_sec": 45.0,
+      "events": [
+        {
+          "role": "device_in_hand",
+          "start_ms": 5200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手のひらの実機",
+          "precision": "observation_only"
+        },
+        {
+          "role": "screen_active",
+          "start_ms": 10200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "車載画面に番組を表示",
+          "precision": "observation_only"
+        },
+        {
+          "role": "touch_operate",
+          "start_ms": 18700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "指で画面を操作",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 486,
+      "video_id": "7717499307389209876",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 39340,
+      "views_per_day": 4949.0,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 632,
+      "video_id": "7717617824088296725",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 36055,
+      "views_per_day": 4665.8,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 588,
+      "video_id": "7718768890649578753",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 21578,
+      "views_per_day": 4664.9,
+      "duration_sec": 33.0,
+      "events": []
+    },
+    {
+      "no": 488,
+      "video_id": "7715342771606916359",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 61383,
+      "views_per_day": 4643.2,
+      "duration_sec": 28.0,
+      "events": []
+    },
+    {
+      "no": 500,
+      "video_id": "7717448658077142280",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 35629,
+      "views_per_day": 4502.2,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 470,
+      "video_id": "7718343888896871700",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 25874,
+      "views_per_day": 4483.4,
+      "duration_sec": 92.0,
+      "events": []
+    },
+    {
+      "no": 489,
+      "video_id": "7716879172227927304",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 43386,
+      "views_per_day": 4464.5,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 476,
+      "video_id": "7718267517940010258",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "棒で手の甲をなぞる",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 25856,
+      "views_per_day": 4326.1,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 493,
+      "video_id": "7717950556752416020",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 29364,
+      "views_per_day": 4298.7,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 439,
+      "video_id": "7718722697819081991",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 19663,
+      "views_per_day": 4139.5,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 534,
+      "video_id": "7717885310964632850",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 27525,
+      "views_per_day": 4058.3,
+      "duration_sec": 35.0,
+      "events": []
+    },
+    {
+      "no": 435,
+      "video_id": "7717262861323570433",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 35097,
+      "views_per_day": 4041.5,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 467,
+      "video_id": "7717928237350849810",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 27842,
+      "views_per_day": 4040.3,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 445,
+      "video_id": "7717619412190137606",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "ケース、同封物、ふた、花の接写",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [],
+      "coverage": "partial",
+      "views": 30243,
+      "views_per_day": 3915.8,
+      "duration_sec": 13.0,
+      "events": [
+        {
+          "role": "product_close",
+          "start_ms": 0,
+          "end_ms": 1000,
+          "source_field": "hook_text",
+          "anchor": "ケース越しに赤いバラを正面から見せ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "open_lid",
+          "start_ms": 2900,
+          "end_ms": 4300,
+          "source_field": "observation",
+          "anchor": "透明なふたを開く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "swatch_hand",
+          "start_ms": 9100,
+          "end_ms": 10800,
+          "source_field": "observation",
+          "anchor": "手の甲の赤い発色を並べる",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 537,
+      "video_id": "7717639779747171585",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 29242,
+      "views_per_day": 3813.3,
+      "duration_sec": 31.0,
+      "events": []
+    },
+    {
+      "no": 522,
+      "video_id": "7717815889491496200",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "福袋を開けて中身を順に見せる",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "multiple_units",
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "partial",
+      "views": 26499,
+      "views_per_day": 3683.6,
+      "duration_sec": 38.0,
+      "events": [
+        {
+          "role": "box_lineup",
+          "start_ms": 3500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "全品を並べ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 20500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲へ出し",
+          "precision": "observation_only"
+        },
+        {
+          "role": "scoop",
+          "start_ms": 25600,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "ジャーを開けてすくう",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 35000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下からの確認を促す",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 596,
+      "video_id": "7717572919584492820",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 27842,
+      "views_per_day": 3547.4,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 504,
+      "video_id": "7717936474389253428",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 24242,
+      "views_per_day": 3529.3,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 307,
+      "video_id": "7716410899313003794",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 38468,
+      "views_per_day": 3503.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 564,
+      "video_id": "7717939070344776980",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "毛玉のある生地",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "before_after",
+        "coupon"
+      ],
+      "coverage": "partial",
+      "views": 23089,
+      "views_per_day": 3364.8,
+      "duration_sec": 30.0,
+      "events": [
+        {
+          "role": "surface_before",
+          "start_ms": 1100,
+          "end_ms": 1600,
+          "source_field": "hook_text",
+          "anchor": "毛玉のある布",
+          "precision": "observation_only"
+        },
+        {
+          "role": "surface_after_same_area",
+          "start_ms": 1600,
+          "end_ms": 2800,
+          "source_field": "hook_text",
+          "anchor": "処理後の布を同じ向きで映して",
+          "precision": "observation_only"
+        },
+        {
+          "role": "tool_operating_on_surface",
+          "start_ms": 8700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "片脚に滑らせる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 28400,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下からチェックしてね",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 538,
+      "video_id": "7717526560248565000",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 26791,
+      "views_per_day": 3360.0,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 552,
+      "video_id": "7716785264810675476",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 32734,
+      "views_per_day": 3283.0,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 344,
+      "video_id": "7717185148910898439",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 29151,
+      "views_per_day": 3277.8,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 531,
+      "video_id": "7717861588283182344",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 22139,
+      "views_per_day": 3255.5,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 570,
+      "video_id": "7716019258177670452",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 39065,
+      "views_per_day": 3245.9,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 545,
+      "video_id": "7717635580972109063",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 24045,
+      "views_per_day": 3139.4,
+      "duration_sec": 48.0,
+      "events": []
+    },
+    {
+      "no": 622,
+      "video_id": "7717218948290284852",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 27206,
+      "views_per_day": 3112.6,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 571,
+      "video_id": "7717863018524118278",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "頬の差し込み",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 20906,
+      "views_per_day": 2958.3,
+      "duration_sec": 14.0,
+      "events": []
+    },
+    {
+      "no": 544,
+      "video_id": "7717853849083530502",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "商品情報画像",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 20059,
+      "views_per_day": 2939.5,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 562,
+      "video_id": "7717932438655323399",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 18963,
+      "views_per_day": 2756.4,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 551,
+      "video_id": "7717528139685022996",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 21833,
+      "views_per_day": 2739.7,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 579,
+      "video_id": "7716907544769334536",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 25872,
+      "views_per_day": 2683.4,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 560,
+      "video_id": "7717574318275792135",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "耳の後ろ、画像",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 20194,
+      "views_per_day": 2574.2,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 572,
+      "video_id": "7715668970249964808",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 32934,
+      "views_per_day": 2537.4,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 510,
+      "video_id": "7717969336027139348",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 17145,
+      "views_per_day": 2528.6,
+      "duration_sec": 84.0,
+      "events": []
+    },
+    {
+      "no": 680,
+      "video_id": "7717216590973914375",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 17413,
+      "views_per_day": 2520.9,
+      "duration_sec": 52.0,
+      "events": []
+    },
+    {
+      "no": 575,
+      "video_id": "7716863817640054034",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 24480,
+      "views_per_day": 2508.3,
+      "duration_sec": 14.0,
+      "events": []
+    },
+    {
+      "no": 627,
+      "video_id": "7716830148263169287",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 24063,
+      "views_per_day": 2442.9,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 769,
+      "video_id": "7717190714253184263",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 21403,
+      "views_per_day": 2410.6,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 577,
+      "video_id": "7717902431375609108",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 16632,
+      "views_per_day": 2389.4,
+      "duration_sec": 12.0,
+      "events": []
+    },
+    {
+      "no": 591,
+      "video_id": "7717970211848080658",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 16146,
+      "views_per_day": 2382.2,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 587,
+      "video_id": "7717957062822743303",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 15970,
+      "views_per_day": 2343.9,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 634,
+      "video_id": "7717215481844796678",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 20541,
+      "views_per_day": 2331.1,
+      "duration_sec": 30.0,
+      "events": []
+    },
+    {
+      "no": 512,
+      "video_id": "7719007637538442503",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 8471,
+      "views_per_day": 2316.1,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 619,
+      "video_id": "7717476471626927381",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "箱、軸、筆先を引き抜き、指を背景に見せる",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 18428,
+      "views_per_day": 2272.7,
+      "duration_sec": 26.0,
+      "events": [
+        {
+          "role": "readable_label",
+          "start_ms": 0,
+          "end_ms": 600,
+          "source_field": "observation",
+          "anchor": "ロゴの寄り",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 600,
+          "end_ms": 1200,
+          "source_field": "observation",
+          "anchor": "箱と本体",
+          "precision": "observation_only"
+        },
+        {
+          "role": "tip_close",
+          "start_ms": 11400,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "引き抜き",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 23000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下の黄色いカバンへ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 590,
+      "video_id": "7718335418504154386",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 12943,
+      "views_per_day": 2234.0,
+      "duration_sec": 35.0,
+      "events": []
+    },
+    {
+      "no": 600,
+      "video_id": "7717510875334135048",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 17813,
+      "views_per_day": 2222.3,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 607,
+      "video_id": "7717143002921241874",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 19976,
+      "views_per_day": 2217.8,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 523,
+      "video_id": "7719082039101771015",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 8255,
+      "views_per_day": 2182.9,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 542,
+      "video_id": "7718700046920846593",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 10424,
+      "views_per_day": 2166.6,
+      "duration_sec": 14.0,
+      "events": []
+    },
+    {
+      "no": 615,
+      "video_id": "7718350619349683462",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 11949,
+      "views_per_day": 2077.1,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 592,
+      "video_id": "7718557052385103124",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 10606,
+      "views_per_day": 2041.0,
+      "duration_sec": 39.0,
+      "events": []
+    },
+    {
+      "no": 753,
+      "video_id": "7718404855471148308",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 11315,
+      "views_per_day": 2018.1,
+      "duration_sec": 38.0,
+      "events": []
+    },
+    {
+      "no": 624,
+      "video_id": "7717953504068766996",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "price",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 13661,
+      "views_per_day": 2012.1,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 689,
+      "video_id": "7717606124844846357",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "セット、手の甲で順に実演、パック、チューブ、全品",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "multiple_units",
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "partial",
+      "views": 15360,
+      "views_per_day": 1979.6,
+      "duration_sec": 42.0,
+      "events": [
+        {
+          "role": "box_lineup",
+          "start_ms": 5000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "全品を並べ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 8800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に出す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "scoop",
+          "start_ms": 33000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "中身",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 40700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下へ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 659,
+      "video_id": "7717240548683189556",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 16707,
+      "views_per_day": 1910.6,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 660,
+      "video_id": "7717152502675934465",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "ティッシュ、バッグ",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 17110,
+      "views_per_day": 1905.0,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 651,
+      "video_id": "7717534867864423688",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 14945,
+      "views_per_day": 1879.6,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 804,
+      "video_id": "7717645109361265921",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "瓶の寄り引き、中身をすくう、手の甲、容器",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "partial",
+      "views": 14105,
+      "views_per_day": 1842.8,
+      "duration_sec": 26.0,
+      "events": [
+        {
+          "role": "readable_label",
+          "start_ms": 1400,
+          "end_ms": 6000,
+          "source_field": "observation",
+          "anchor": "ラベルの寄りと二段の引き",
+          "precision": "observation_only"
+        },
+        {
+          "role": "scoop",
+          "start_ms": 8500,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "すくい",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 9500,
+          "end_ms": 11300,
+          "source_field": "observation",
+          "anchor": "手の甲で白いクリームを伸ばす",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 24300,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下への誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 635,
+      "video_id": "7715747594600762642",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 23455,
+      "views_per_day": 1837.1,
+      "duration_sec": 13.0,
+      "events": []
+    },
+    {
+      "no": 584,
+      "video_id": "7716795864592813320",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 18255,
+      "views_per_day": 1836.1,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 550,
+      "video_id": "7716804316404731154",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 18049,
+      "views_per_day": 1823.6,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 594,
+      "video_id": "7717540563876171026",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 14440,
+      "views_per_day": 1819.6,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 610,
+      "video_id": "7718596012847140097",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 9162,
+      "views_per_day": 1806.8,
+      "duration_sec": 32.0,
+      "events": []
+    },
+    {
+      "no": 709,
+      "video_id": "7716389666898922773",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 19593,
+      "views_per_day": 1775.2,
+      "duration_sec": 30.0,
+      "events": []
+    },
+    {
+      "no": 736,
+      "video_id": "7717202653175942452",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "腕と画像",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 15612,
+      "views_per_day": 1764.8,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 808,
+      "video_id": "7717946203245202709",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "赤い瓶、スポイト、液滴、塗り広げ",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount",
+        "price"
+      ],
+      "coverage": "partial",
+      "views": 11613,
+      "views_per_day": 1697.1,
+      "duration_sec": 20.0,
+      "events": [
+        {
+          "role": "bottle",
+          "start_ms": 0,
+          "end_ms": 1500,
+          "source_field": "hook_text",
+          "anchor": "赤いスポイト瓶を手に",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 8400,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "スポイトを抜く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 13800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "一滴落ち",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 15000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "指で伸ばす",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 623,
+      "video_id": "7717927482804194581",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 11679,
+      "views_per_day": 1694.3,
+      "duration_sec": 52.0,
+      "events": []
+    },
+    {
+      "no": 609,
+      "video_id": "7717566125004868872",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 13268,
+      "views_per_day": 1686.6,
+      "duration_sec": 59.0,
+      "events": []
+    },
+    {
+      "no": 429,
+      "video_id": "7716891898014731528",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 16271,
+      "views_per_day": 1680.2,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 647,
+      "video_id": "7715665562348702994",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 21502,
+      "views_per_day": 1655.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 616,
+      "video_id": "7716421768835009812",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 18069,
+      "views_per_day": 1650.0,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 702,
+      "video_id": "7717637317820763400",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 12513,
+      "views_per_day": 1645.3,
+      "duration_sec": 32.0,
+      "events": []
+    },
+    {
+      "no": 677,
+      "video_id": "7718305029156883764",
+      "category": "メイク・コスメ",
+      "product_tags": [
+        "tfit"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 9212,
+      "views_per_day": 1567.8,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 722,
+      "video_id": "7717610645511736628",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 11872,
+      "views_per_day": 1532.5,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 672,
+      "video_id": "7718483220852968725",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 7961,
+      "views_per_day": 1475.5,
+      "duration_sec": 83.0,
+      "events": []
+    },
+    {
+      "no": 707,
+      "video_id": "7717597230613482760",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "購入画面と洗面台",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 11426,
+      "views_per_day": 1468.1,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 663,
+      "video_id": "7716936238640483591",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 13917,
+      "views_per_day": 1455.1,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 614,
+      "video_id": "7717928684963155208",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 9967,
+      "views_per_day": 1451.0,
+      "duration_sec": 37.0,
+      "events": []
+    },
+    {
+      "no": 765,
+      "video_id": "7717789009618963719",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon"
+      ],
+      "coverage": "screen_only",
+      "views": 10508,
+      "views_per_day": 1446.2,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 733,
+      "video_id": "7717507056768388373",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "価格画面など",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 11592,
+      "views_per_day": 1444.3,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 803,
+      "video_id": "7717662469396679944",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "開封、手の甲、手のひら、ポンプで実演",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 10849,
+      "views_per_day": 1426.1,
+      "duration_sec": 27.0,
+      "events": [
+        {
+          "role": "unbox",
+          "start_ms": 0,
+          "end_ms": 1600,
+          "source_field": "hook_text",
+          "anchor": "箱から紺と金の美容液を引き抜く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 1700,
+          "end_ms": 3800,
+          "source_field": "observation",
+          "anchor": "手の甲に出して伸ばす",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 24300,
+          "end_ms": 26900,
+          "source_field": "observation",
+          "anchor": "塗り広げながら左下へ再誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 705,
+      "video_id": "7718352686344670472",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "比較対象と皿",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7174,
+      "views_per_day": 1393.8,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 678,
+      "video_id": "7717855241986690356",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 9701,
+      "views_per_day": 1368.7,
+      "duration_sec": 52.0,
+      "events": []
+    },
+    {
+      "no": 686,
+      "video_id": "7717902527462952193",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "前腕、泡立て",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 9234,
+      "views_per_day": 1326.7,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 716,
+      "video_id": "7717167043262418183",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 11834,
+      "views_per_day": 1323.4,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 747,
+      "video_id": "7717640467269160213",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 10135,
+      "views_per_day": 1322.0,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 712,
+      "video_id": "7717212400230993170",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "ポンプと小瓶、手のひら、手の甲、3本",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "multiple_units",
+        "price"
+      ],
+      "coverage": "partial",
+      "views": 11645,
+      "views_per_day": 1320.3,
+      "duration_sec": 16.0,
+      "events": [
+        {
+          "role": "box_lineup",
+          "start_ms": 0,
+          "end_ms": 4200,
+          "source_field": "observation",
+          "anchor": "Cut1 0〜4.2秒は3本",
+          "precision": "observation_only"
+        },
+        {
+          "role": "readable_label",
+          "start_ms": 4200,
+          "end_ms": 5900,
+          "source_field": "observation",
+          "anchor": "ラベルへ傾ける",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 7100,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手のひら",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 8300,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 13200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下へ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 693,
+      "video_id": "7717644521667955988",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price"
+      ],
+      "coverage": "screen_only",
+      "views": 9805,
+      "views_per_day": 1280.8,
+      "duration_sec": 83.0,
+      "events": []
+    },
+    {
+      "no": 695,
+      "video_id": "7717485611392830727",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "3点、ラベル、外箱、スポイト、噴霧、液滴",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount",
+        "multiple_units"
+      ],
+      "coverage": "partial",
+      "views": 10302,
+      "views_per_day": 1274.4,
+      "duration_sec": 22.0,
+      "events": [
+        {
+          "role": "readable_label",
+          "start_ms": 1800,
+          "end_ms": 3200,
+          "source_field": "observation",
+          "anchor": "ラベルに寄って横に移動",
+          "precision": "observation_only"
+        },
+        {
+          "role": "unbox",
+          "start_ms": 4600,
+          "end_ms": 5500,
+          "source_field": "observation",
+          "anchor": "箱から乳液を出す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "dispense_hand",
+          "start_ms": 5500,
+          "end_ms": 7500,
+          "source_field": "observation",
+          "anchor": "手の甲に乳液を出して",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 7500,
+          "end_ms": 9400,
+          "source_field": "observation",
+          "anchor": "指で広げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 10000,
+          "end_ms": 12000,
+          "source_field": "observation",
+          "anchor": "スポイト",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spray",
+          "start_ms": 13000,
+          "end_ms": 15000,
+          "source_field": "observation",
+          "anchor": "噴霧",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 19700,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下のリンク",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 795,
+      "video_id": "7717893365391527189",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "商品情報画像",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 8832,
+      "views_per_day": 1264.4,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 757,
+      "video_id": "7717426343595478279",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "福袋の箱、全体、単品の中身と実演、セット",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount",
+        "multiple_units",
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 10393,
+      "views_per_day": 1260.7,
+      "duration_sec": 47.0,
+      "events": [
+        {
+          "role": "unbox",
+          "start_ms": 0,
+          "end_ms": 2800,
+          "source_field": "observation",
+          "anchor": "箱が入り両手で持ち上げる",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 16000,
+          "end_ms": 20000,
+          "source_field": "observation",
+          "anchor": "クリームをすくって伸ばし",
+          "precision": "observation_only"
+        },
+        {
+          "role": "texture_close",
+          "start_ms": 30000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "美容液の粘度",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 44000,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "黄色のカゴへ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 755,
+      "video_id": "7717828664825630004",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 8969,
+      "views_per_day": 1252.8,
+      "duration_sec": 30.0,
+      "events": []
+    },
+    {
+      "no": 773,
+      "video_id": "7717635356039892230",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 9487,
+      "views_per_day": 1235.2,
+      "duration_sec": 13.0,
+      "events": []
+    },
+    {
+      "no": 465,
+      "video_id": "7717249215524621589",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "グラス、画像",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 10563,
+      "views_per_day": 1211.2,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 734,
+      "video_id": "7717530978226408710",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 9278,
+      "views_per_day": 1165.3,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 670,
+      "video_id": "7717976247732555016",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 7826,
+      "views_per_day": 1157.4,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 728,
+      "video_id": "7716809976445979911",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 11277,
+      "views_per_day": 1141.0,
+      "duration_sec": 10.0,
+      "events": []
+    },
+    {
+      "no": 743,
+      "video_id": "7718573332760775942",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 5823,
+      "views_per_day": 1130.1,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 805,
+      "video_id": "7717554824664862004",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "ラッシュアディクト"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "price",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 8569,
+      "views_per_day": 1085.0,
+      "duration_sec": 24.0,
+      "events": []
+    },
+    {
+      "no": 740,
+      "video_id": "7717933146532220168",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7457,
+      "views_per_day": 1084.2,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 749,
+      "video_id": "7717970015445716232",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "price",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 7287,
+      "views_per_day": 1075.0,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 633,
+      "video_id": "7716440499829099783",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 11579,
+      "views_per_day": 1066.1,
+      "duration_sec": 10.0,
+      "events": []
+    },
+    {
+      "no": 737,
+      "video_id": "7716805452113169682",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 10554,
+      "views_per_day": 1064.3,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 730,
+      "video_id": "7718035339142565127",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6976,
+      "views_per_day": 1056.6,
+      "duration_sec": 60.0,
+      "events": []
+    },
+    {
+      "no": 724,
+      "video_id": "7717150756058565895",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 9447,
+      "views_per_day": 1051.3,
+      "duration_sec": 19.0,
+      "events": []
+    },
+    {
+      "no": 829,
+      "video_id": "7717614966269824257",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount",
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 8031,
+      "views_per_day": 1038.2,
+      "duration_sec": 16.0,
+      "events": []
+    },
+    {
+      "no": 589,
+      "video_id": "7717915858080943378",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7177,
+      "views_per_day": 1036.5,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 841,
+      "video_id": "7717874996483280180",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7029,
+      "views_per_day": 999.2,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 843,
+      "video_id": "7717594478583778612",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 7607,
+      "views_per_day": 976.5,
+      "duration_sec": 30.0,
+      "events": []
+    },
+    {
+      "no": 860,
+      "video_id": "7717659913341734162",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 7286,
+      "views_per_day": 956.9,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 817,
+      "video_id": "7717597951626857749",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "スポイト、開封、ラベル、箱と瓶。塗布なし",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "discount",
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "partial",
+      "views": 7401,
+      "views_per_day": 951.1,
+      "duration_sec": 11.0,
+      "events": [
+        {
+          "role": "withdraw",
+          "start_ms": 0,
+          "end_ms": 1900,
+          "source_field": "hook_text",
+          "anchor": "瓶からスポイトを抜き",
+          "precision": "observation_only"
+        },
+        {
+          "role": "unbox",
+          "start_ms": 1900,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "箱から瓶を出す",
+          "precision": "observation_only"
+        },
+        {
+          "role": "readable_label",
+          "start_ms": 5100,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "ラベルを寄せて",
+          "precision": "observation_only"
+        },
+        {
+          "role": "box_bottle",
+          "start_ms": 8800,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "箱と瓶を並べ赤矢印で左下へ誘導",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 675,
+      "video_id": "7718177541248404744",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5780,
+      "views_per_day": 929.4,
+      "duration_sec": 29.0,
+      "events": []
+    },
+    {
+      "no": 849,
+      "video_id": "7717271319540403476",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "目元画像、紙で摩擦",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 7880,
+      "views_per_day": 909.8,
+      "duration_sec": 38.0,
+      "events": []
+    },
+    {
+      "no": 720,
+      "video_id": "7717289325234277639",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7800,
+      "views_per_day": 907.4,
+      "duration_sec": 36.0,
+      "events": []
+    },
+    {
+      "no": 758,
+      "video_id": "7717210444338826504",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7984,
+      "views_per_day": 904.7,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 774,
+      "video_id": "7717684582946229512",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6752,
+      "views_per_day": 894.6,
+      "duration_sec": 22.0,
+      "events": []
+    },
+    {
+      "no": 687,
+      "video_id": "7717924343996550418",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5766,
+      "views_per_day": 838.0,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 777,
+      "video_id": "7717174438583733512",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7370,
+      "views_per_day": 826.0,
+      "duration_sec": 25.0,
+      "events": []
+    },
+    {
+      "no": 807,
+      "video_id": "7717183534867221778",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "archived_frame_sheet",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7316,
+      "views_per_day": 822.2,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 884,
+      "video_id": "7717130813678095668",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 7415,
+      "views_per_day": 820.3,
+      "duration_sec": 23.0,
+      "events": []
+    },
+    {
+      "no": 752,
+      "video_id": "7717513456378809607",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6448,
+      "views_per_day": 805.1,
+      "duration_sec": 31.0,
+      "events": []
+    },
+    {
+      "no": 911,
+      "video_id": "7717699802779258120",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale",
+        "scarcity"
+      ],
+      "coverage": "screen_only",
+      "views": 5984,
+      "views_per_day": 801.8,
+      "duration_sec": 35.0,
+      "events": []
+    },
+    {
+      "no": 847,
+      "video_id": "7717560075379887380",
+      "category": "美容家電・ツール",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 6302,
+      "views_per_day": 799.4,
+      "duration_sec": 45.0,
+      "events": []
+    },
+    {
+      "no": 710,
+      "video_id": "7717288520817069319",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6740,
+      "views_per_day": 782.4,
+      "duration_sec": 20.0,
+      "events": []
+    },
+    {
+      "no": 910,
+      "video_id": "7717671479017622792",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "水をかける",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5857,
+      "views_per_day": 772.4,
+      "duration_sec": 12.0,
+      "events": []
+    },
+    {
+      "no": 863,
+      "video_id": "7717951669044268308",
+      "category": "美容全般",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 5140,
+      "views_per_day": 752.8,
+      "duration_sec": 65.0,
+      "events": []
+    },
+    {
+      "no": 882,
+      "video_id": "7717156526388940033",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 6540,
+      "views_per_day": 748.2,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 569,
+      "video_id": "7718351689715109141",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 4168,
+      "views_per_day": 724.9,
+      "duration_sec": 59.0,
+      "events": []
+    },
+    {
+      "no": 899,
+      "video_id": "7717457793447415047",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "グラス",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 5808,
+      "views_per_day": 711.9,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 917,
+      "video_id": "7717288391649332488",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "sale"
+      ],
+      "coverage": "screen_only",
+      "views": 6069,
+      "views_per_day": 704.4,
+      "duration_sec": 26.0,
+      "events": []
+    },
+    {
+      "no": 858,
+      "video_id": "7717219981058018561",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 6079,
+      "views_per_day": 690.8,
+      "duration_sec": 13.0,
+      "events": []
+    },
+    {
+      "no": 927,
+      "video_id": "7717256216585538868",
+      "category": "スキンケア・美容液",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 5836,
+      "views_per_day": 670.6,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 668,
+      "video_id": "7716846378965536020",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": true,
+      "screen_note": "瓶、開封、スポイト、手の甲、複数本、誘導。セール訴求",
+      "face_status": "not_required_tabletop",
+      "observed_dependencies": [
+        "multiple_units",
+        "sale"
+      ],
+      "coverage": "partial",
+      "views": 5997,
+      "views_per_day": 611.5,
+      "duration_sec": 23.0,
+      "events": [
+        {
+          "role": "bottle",
+          "start_ms": 0,
+          "end_ms": 2400,
+          "source_field": "observation",
+          "anchor": "白い瓶を近づけ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "unbox",
+          "start_ms": 2400,
+          "end_ms": 5400,
+          "source_field": "observation",
+          "anchor": "箱を開け4.3秒に瓶を抜く",
+          "precision": "observation_only"
+        },
+        {
+          "role": "withdraw",
+          "start_ms": 9100,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "スポイトを上げ",
+          "precision": "observation_only"
+        },
+        {
+          "role": "spread_hand",
+          "start_ms": 12200,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "手の甲に伸ばす",
+          "precision": "observation_only"
+        },
+        {
+          "role": "shop_cue",
+          "start_ms": 17300,
+          "end_ms": null,
+          "source_field": "observation",
+          "anchor": "左下矢印",
+          "precision": "observation_only"
+        }
+      ]
+    },
+    {
+      "no": 638,
+      "video_id": "7717982573216926994",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 4031,
+      "views_per_day": 597.7,
+      "duration_sec": 18.0,
+      "events": []
+    },
+    {
+      "no": 794,
+      "video_id": "7717209333003570440",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 5237,
+      "views_per_day": 596.2,
+      "duration_sec": 27.0,
+      "events": []
+    },
+    {
+      "no": 605,
+      "video_id": "7717519814985518343",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 4446,
+      "views_per_day": 556.3,
+      "duration_sec": 17.0,
+      "events": []
+    },
+    {
+      "no": 694,
+      "video_id": "7717548183173319956",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 3943,
+      "views_per_day": 498.2,
+      "duration_sec": 54.0,
+      "events": []
+    },
+    {
+      "no": 671,
+      "video_id": "7717614111655333138",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 3655,
+      "views_per_day": 472.4,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 721,
+      "video_id": "7717156581795728660",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "coupon",
+        "discount"
+      ],
+      "coverage": "screen_only",
+      "views": 2781,
+      "views_per_day": 310.0,
+      "duration_sec": 34.0,
+      "events": []
+    },
+    {
+      "no": 886,
+      "video_id": "7716796411341196562",
+      "category": "メイク・コスメ",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "鏡にスマホと胸元",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 3013,
+      "views_per_day": 303.1,
+      "duration_sec": 15.0,
+      "events": []
+    },
+    {
+      "no": 872,
+      "video_id": "7717548228698426632",
+      "category": "ヘアケア",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 484,
+      "views_per_day": 62.6,
+      "duration_sec": 31.0,
+      "events": []
+    },
+    {
+      "no": 896,
+      "video_id": "7717526740498648327",
+      "category": "ボディ・香り・オーラル",
+      "product_tags": [],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [],
+      "coverage": "screen_only",
+      "views": 255,
+      "views_per_day": 32.1,
+      "duration_sec": 21.0,
+      "events": []
+    },
+    {
+      "no": 648,
+      "video_id": "7717920784282307846",
+      "category": "スキンケア・美容液",
+      "product_tags": [
+        "カームセブン"
+      ],
+      "sample": "mp4",
+      "tabletop_candidate": false,
+      "screen_note": "",
+      "face_status": "unknown",
+      "observed_dependencies": [
+        "longitudinal"
+      ],
+      "coverage": "screen_only",
+      "views": 0,
+      "views_per_day": 0.0,
+      "duration_sec": 20.0,
+      "events": []
+    }
+  ]
+}
