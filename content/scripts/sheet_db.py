@@ -58,6 +58,29 @@ THIRD_PERSON_REVIEW_RE = re.compile(r"口コミ[でがは]|評判[でのが]|と
 PLACEHOLDER_RE = re.compile(r"要確認|未確認|TODO|TBD|ここに|仮テキスト|＜.*＞|<.*>")
 COLOR_TAG_RE = re.compile(r"\{\{[a-zA-Z_]+:(.*?)\}\}")
 
+# Hard Script-Quality Gates (blocks 45-point brochure/pamphlet scripts before render across all models)
+SPEC_RECITATION_RE = re.compile(
+    r"(整肌|保湿|美容|有効|配合|植物|天然)成分\s*[0-9０-９一二三四五六七八九十]+\s*(種|種類|つ|個)|"
+    r"[0-9０-９一二三四五六七八九十]+\s*(つの|種の|種類|項目)?\s*フリー(処方)?|"
+    r"[0-9０-９一二三四五六七八九十]+\s*無添加|"
+    r"(香料|着色料|アルコール|パラベン|鉱物油|界面活性剤)など\s*[0-9０-９]|"
+    r"特許(取得|構造|技術).{0,10}(配合|採用)|独自開発の.{0,10}処方"
+)
+WEAK_HOOK_RE = re.compile(
+    r"^(この|これ|ちょっと|まず|今日は|見て).{0,16}(ちょっと見て|見てみて|見て[。！!？?\s]*$|開けてみ|使ってみ|紹介し|レビューし)"
+)
+ACTION_NARRATION_RE = re.compile(
+    r"キャップを外して|箱を開けて|箱から出して|スポイトから落ちる|手に出して伸ばすと.{0,12}(広がる|伸びる)"
+)
+AI_CLICHE_ENDING_RE = re.compile(
+    r"((処方|設計|仕様|構造|成分|タイプ|特徴|理由|魅力)なの|(広がるの|なじむの|伸びるの|使えるの|できるの|落ちるの|切れるの|入るの|すごいの|助かるの|てみたの|ってみたの)|じゃん)[。！!\s]*$"
+)
+BROCHURE_ADDON_RE = re.compile(
+    r"なのも.{0,12}(理由|ポイント|魅力|特徴|嬉しい)|(夜にも|朝にも|外出先にも)(入れやすく|使いやすく|使えて)|さらに.{0,16}(配合|搭載|採用)|兼ね備え"
+)
+DUAL_SCENE_MORNING_RE = re.compile(r"朝.{0,8}(メイク|支度)|メイク前")
+DUAL_SCENE_NIGHT_ADDON_RE = re.compile(r"(無臭|香り).{0,14}夜|夜にも|朝も夜も|朝晩どっちも")
+
 PROOF_TYPES: dict[str, dict[str, str]] = {
     "visual_change": {
         "label": "変化可視型",
@@ -943,7 +966,8 @@ def cmd_blueprints(args: argparse.Namespace) -> int:
         print(f"- 使いどころ: {b['when_to_use']}")
         print("- 秒割りビート設計:")
         for bt in b["beats"]:
-            print(f"  - **{bt['beat']} ({bt['sec']}s)**: {bt['role']} ｜ 画: {bt['visual']} ｜ 演出: `{bt['palette']}` ｜ SE: `{bt['sfx']}`")
+            ar = f" ｜ 台詞ルール: {bt['audio_rule']}" if bt.get("audio_rule") else ""
+            print(f"  - **{bt['beat']} ({bt['sec']}s)**: {bt['role']} ｜ 画: {bt['visual']}{ar} ｜ 演出: `{bt['palette']}` ｜ SE: `{bt['sfx']}`")
         print()
     return 0
 
@@ -983,6 +1007,7 @@ def cmd_scaffold_plan(args: argparse.Namespace) -> int:
             "beat": bt["beat"],
             "role_guide": bt["role"],
             "visual_guide": bt["visual"],
+            "audio_rule": bt.get("audio_rule", "画面の動作を言葉でなぞらず、1場面・1ベネフィットの一人称体験だけを書く（成分数・◯フリー読み上げ禁止）"),
             "target_sec": bt["sec"],
             "clips": [clip1, clip2],
             "telop": f"ここに{bt['beat']}テロップ\n1行10字以内で記入",
@@ -1204,6 +1229,35 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
                 fails.append(f"Cut {cid} ({fld_name}): 薬機法/景表法NG語 '{m_ng.group(0)}' を検出")
             if DEFENSIVE_DISCLAIMER_RE.search(txt):
                 fails.append(f"Cut {cid} ({fld_name}): 広告臭くなる注記 '{txt[:30]}' は入れないでください（薬機法に違反しない範囲では攻める）")
+            m_spec = SPEC_RECITATION_RE.search(txt)
+            if m_spec and fld_name == "reading":
+                fails.append(
+                    f"Cut {cid} (reading): 成分数・フリー処方・仕様のパンフレット読み上げ '{m_spec.group(0)}' を検出（EX-01/NG07違反）。"
+                    "成分や仕様は箱ラベルが画面に映るだけに留め、台詞は『使った本人の1場面での体感』に書き換えてください"
+                )
+            if fld_name == "reading":
+                if i == 0 and WEAK_HOOK_RE.search(txt.strip()):
+                    fails.append(
+                        f"Cut {cid} (reading): 冒頭フックが画面の質感・動作案内（'{txt.strip()}'）になっており即スワイプされます（原理1/EX-08/AV10違反）。"
+                        "映像で質感や動きを見せつつ、台詞は『過去の思い込みの否定・前の手段での失敗・強い違和感』から入ってください"
+                    )
+                if i <= 1 and ACTION_NARRATION_RE.search(txt):
+                    fails.append(
+                        f"Cut {cid} (reading): 画面を見れば分かる動作の実況（'{txt[:36]}'）になっています（Skill 04/AV10違反）。"
+                        "動作は映像に任せ、台詞では『比べていた前の手段での困り場面』を話してください"
+                    )
+                m_end = AI_CLICHE_ENDING_RE.search(txt.strip())
+                if m_end:
+                    fails.append(
+                        f"Cut {cid} (reading): AI特有のテンプレ語尾 '{m_end.group(0).strip()}' を検出（Skill 04違反）。"
+                        "自然な一人称の話し言葉（〜だった／〜なんだよね／〜する）に直してください"
+                    )
+                m_bro = BROCHURE_ADDON_RE.search(txt)
+                if m_bro:
+                    fails.append(
+                        f"Cut {cid} (reading): パンフレット的な要素継ぎ足し表現 '{m_bro.group(0)}' を検出（1本＝1場面1ベネフィット違反：EX-03/NG07）。"
+                        "別時間帯や2つ目のメリットを足さず、冒頭で選んだ1場面の体験だけに絞ってください"
+                    )
             if fld_name == "reading" and THIRD_PERSON_REVIEW_RE.search(txt):
                 warns.append(f"Cut {cid} (reading): 第三者レビュー調の表現を検出。語り手本人の一人称体験として言い換えてください: '{txt[:40]}'")
 
@@ -1264,6 +1318,13 @@ def cmd_audit_plan(args: argparse.Namespace) -> int:
     avg_visual = round(sum(est_visual_durs) / len(est_visual_durs), 2) if est_visual_durs else 0.0
     max_visual = max(est_visual_durs, default=0.0)
     total_sec = round(t_cursor, 1)
+
+    full_reading = " ".join(str(c.get("reading") or "") for c in cuts)
+    if DUAL_SCENE_MORNING_RE.search(full_reading) and DUAL_SCENE_NIGHT_ADDON_RE.search(full_reading):
+        fails.append(
+            "全体構成（1本＝1場面・1ベネフィット違反 / EX-03）: 『朝のメイク・支度場面』と『夜のケア・無臭などの別場面』が1本に混在しています。"
+            "朝か夜のどちらか1場面だけに絞り、もう一方は別動画の企画に分けてください"
+        )
 
     if avg_visual > max_cut_sec:
         fails.append(f"平均映像カット超過: 平均 {avg_visual}s（上限 {max_cut_sec}s / GMV売れるCR中央値は 1.14s）")

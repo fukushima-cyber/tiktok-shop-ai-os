@@ -823,6 +823,83 @@ def measure_ebur128(mp4_path: str) -> dict:
 
 ALLOWED_VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".m4v"}
 
+_PHARMA_NG_RE = re.compile(
+    r"治る|治す|治った|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|"
+    r"ニキビが治|毛穴が消|絶対|必ず|100%|１００％|誰でも|一晩で"
+)
+_DEFENSIVE_DISCLAIMER_RE = re.compile(r"個人の感想です|個人差があります")
+_SPEC_RECITATION_RE = re.compile(
+    r"(整肌|保湿|美容|有効|配合|植物|天然)成分\s*[0-9０-９一二三四五六七八九十]+\s*(種|種類|つ|個)|"
+    r"[0-9０-９一二三四五六七八九十]+\s*(つの|種の|種類|項目)?\s*フリー(処方)?|"
+    r"[0-9０-９一二三四五六七八九十]+\s*無添加|"
+    r"(香料|着色料|アルコール|パラベン|鉱物油|界面活性剤)など\s*[0-9０-９]|"
+    r"特許(取得|構造|技術).{0,10}(配合|採用)|独自開発の.{0,10}処方"
+)
+_WEAK_HOOK_RE = re.compile(
+    r"^(この|これ|ちょっと|まず|今日は|見て).{0,16}(ちょっと見て|見てみて|見て[。！!？?\s]*$|開けてみ|使ってみ|紹介し|レビューし)"
+)
+_ACTION_NARRATION_RE = re.compile(
+    r"キャップを外して|箱を開けて|箱から出して|スポイトから落ちる|手に出して伸ばすと.{0,12}(広がる|伸びる)"
+)
+_AI_CLICHE_ENDING_RE = re.compile(
+    r"((処方|設計|仕様|構造|成分|タイプ|特徴|理由|魅力)なの|(広がるの|なじむの|伸びるの|使えるの|できるの|落ちるの|切れるの|入るの|すごいの|助かるの|てみたの|ってみたの)|じゃん)[。！!\s]*$"
+)
+_BROCHURE_ADDON_RE = re.compile(
+    r"なのも.{0,12}(理由|ポイント|魅力|特徴|嬉しい)|(夜にも|朝にも|外出先にも)(入れやすく|使いやすく|使えて)|さらに.{0,16}(配合|搭載|採用)|兼ね備え"
+)
+_DUAL_SCENE_MORNING_RE = re.compile(r"朝.{0,8}(メイク|支度)|メイク前")
+_DUAL_SCENE_NIGHT_ADDON_RE = re.compile(r"(無臭|香り).{0,14}夜|夜にも|朝も夜も|朝晩どっちも")
+
+
+def validate_script_quality(cuts: list[dict]) -> None:
+    """レンダリング直前の台本品質ハードゲート（audit-planを飛ばした単一モデルでもパンフレット台本の書き出しを強制拒否する）"""
+    errors: list[str] = []
+    for i, c in enumerate(cuts):
+        cid = c.get("id", i + 1)
+        reading = str(c.get("reading") or "").strip()
+        telop = str(c.get("telop") or "").strip()
+        for fld, txt in (("reading", reading), ("telop", telop)):
+            if not txt:
+                continue
+            m_ng = _PHARMA_NG_RE.search(txt)
+            if m_ng:
+                errors.append(f"Cut {cid} ({fld}): 薬機法/景表法NG語 '{m_ng.group(0)}' は使用禁止です。")
+            if _DEFENSIVE_DISCLAIMER_RE.search(txt):
+                errors.append(f"Cut {cid} ({fld}): '個人の感想です' 等の注記は広告臭くなるため禁止です。")
+        if reading:
+            m_spec = _SPEC_RECITATION_RE.search(reading)
+            if m_spec:
+                errors.append(
+                    f"Cut {cid}: 成分数・フリー処方・仕様の読み上げ（'{m_spec.group(0)}'）はPR臭で離脱されるため禁止です（EX-01/NG07）。1場面の体感に書き換えてください。"
+                )
+            if i == 0 and _WEAK_HOOK_RE.search(reading):
+                errors.append(
+                    f"Cut {cid}: 冒頭フックが画面案内（'{reading}'）になっており止まりません（EX-08/AV10）。思い込みの否定・過去の失敗・違和感から始めてください。"
+                )
+            if i <= 1 and _ACTION_NARRATION_RE.search(reading):
+                errors.append(
+                    f"Cut {cid}: 画面の動作実況（'{reading[:32]}'）は禁止です（AV10）。動作は画で見せ、台詞は前の手段での困り場面を話してください。"
+                )
+            m_end = _AI_CLICHE_ENDING_RE.search(reading)
+            if m_end:
+                errors.append(
+                    f"Cut {cid}: AI特有の語尾（'{m_end.group(0).strip()}'）は禁止です（Skill 04）。自然な一人称口語に直してください。"
+                )
+            m_bro = _BROCHURE_ADDON_RE.search(reading)
+            if m_bro:
+                errors.append(
+                    f"Cut {cid}: パンフレット的な要素継ぎ足し（'{m_bro.group(0)}'）は禁止です（1本＝1場面1ベネフィット違反：EX-03）。"
+                )
+    full_r = " ".join(str(c.get("reading") or "") for c in cuts)
+    if _DUAL_SCENE_MORNING_RE.search(full_r) and _DUAL_SCENE_NIGHT_ADDON_RE.search(full_r):
+        errors.append("全体構成: 朝メイク場面と夜ケア・無臭等の複数場面が1本に詰め込まれています（1本＝1場面1ベネフィット違反：EX-03）。")
+    if errors:
+        joined = "\n  - ".join(errors)
+        raise ValueError(
+            "台本品質ゲート（Script Quality Gate）で不合格のため書き出しを停止しました。台本を直して `sheet_db.py audit-plan` を通してください:\n  - "
+            + joined
+        )
+
 
 def validate_real_video_source(src: str, cid: int) -> None:
     """AI生成静止画スライドやffmpeg合成入力(lavfi等)の混入をコードレベルで拒否する"""
@@ -898,6 +975,8 @@ def render(plan: dict, out_dir: str, verify_whisper: bool = False, whisper_model
     cuts = plan.get("cuts") or []
     if not cuts:
         raise ValueError("cuts が空です。")
+    if not plan.get("_skip_script_gate"):
+        validate_script_quality(cuts)
 
     use_pil_overlay = HAS_PIL
     has_drawtext = ffmpeg_has_filter("drawtext")

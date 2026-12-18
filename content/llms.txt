@@ -1,16 +1,28 @@
-# TikTok Shop アフィリエイト制作ガイド（llms.txt）
+# TikTok Shop アフィリエイト制作OS（llms.txt / v4.4）
 
-> TikTok Shop向けショート動画の商材リサーチ、企画、設計、執筆、レビュー、編集、48時間振り返り（PDCA）の工程別マニュアルの目次です。
-> このファイルに制作ルールは書いていません。**各工程に入る前に、その工程のページを必ず読んでから進めます。**
+> TikTok Shop向けショート動画の商材リサーチ、実測PDCA企画、設計、執筆、独立レビュー、動画編集、48h振り返りを一貫実行するOSのAI起動ファイルです。
+> **どのAIモデル（Muse / Grok / Claude / Codex / Gemini）でも人間が添削し直さず1発目から勝てる台本・動画を出すため、下の「台本5原則」と「必須5ゲート」はコード（`audit-plan` と `render_video.py`）で機械強制されています。**
 
-## 最初に確認すること（モデル非依存の4つの機械ゲート）
-- 依頼時に未指定なら、「商材名（またはURL）」と「運用アカウント（任意）」を確認します。
-- 最初に共通ルール `./core/00-os-principles.md` と実測勝ち動画DBガイド `./index/winning-db-guide.md` を読みます。
-- **モデルに依存せず精度を固定するための必須4ゲート**（どのモデルでも省略しない）：
-  1. **入口DB検索**：`python3 ./scripts/sheet_db.py query` でライブスプシDB（実視聴DB `gid=201` ＋日次収集 `gid=102`）から推奨ブループリント（`BP01〜BP06`）と実在の勝ち動画TOP5を引く。
-  2. **雛形＋完成見本の参照**：`python3 ./scripts/sheet_db.py scaffold-plan` と `./cases/golden-plan-example.md` の構造（自然な発話 `reading` × 編集側 `clips[]` で映像のみ1.5秒以内切替）をベースに `plan.json` を組む。
-  3. **レンダリング前自動監査**：`python3 ./scripts/sheet_db.py audit-plan --plan ./plan.json --product-name "<商品名>" --max-cut-sec 1.5` で `PASS`（FAIL 0件）になるまで直す（`※個人の感想です`・薬機法NG・3〜8秒死の谷・1.5秒超の単一映像クリップを機械ブロック）。
-  4. **実測書き出し検査**：`./scripts/render_video.py` で書き出し、`inspect.json` の `max_visual_clip_sec <= 1.5`・`warnings: []`・`break_issues: []` を確認して提出する。
+## 0. 1発目で合格台本を出す絶対5原則（違反すると `audit-plan` と `render_video.py` が機械エラーで停止）
+
+1. **1動画＝1需要・1場面・1ベネフィット（パンフレット詰め込み厳禁）**：リサーチで見つけた複数の良さ（例：朝メイク前＋夜ケア＋無臭＋重ね塗り）を1本に並べない。**一番刺さる1つの時間帯・1つの困り場面だけを選び、残りはすべて捨てる**（`〜なのも理由` `夜にも入れやすく` 等の継ぎ足しは機械FAIL）。
+2. **映像（証拠）と台詞（感情・過去との対比）を分離する（画面動作の実況厳禁）**：画面でとろみ・開封・手元動作を見せている時に、口で『このとろみちょっと見て』『手に出して伸ばすと広がる』と画面をなぞったら0.8秒でスワイプされる（機械FAIL）。**画で質感・動作を見せつつ、台詞は『過去の思い込みの否定・前の手段での失敗ストレス』から入る（AV10）**。
+3. **成分数・〇フリー・メーカー仕様を台詞で読み上げない**：『整肌成分7種類』『香料など8フリー』『特許構造配合』等を音声で読んだ瞬間にPR案件臭が出て離脱されるため台詞で厳禁（機械FAIL）。必要なら箱ラベルが画面に映るだけに留める。
+4. **AI特有のテンプレ語尾と保守注釈の禁止**：語尾の『〜なの。』『〜広がるの。』『〜じゃん。』は禁止。画面への『※個人の感想です』も禁止（明確な薬機法NG語だけ外し、違反しない使用感や手応えは攻めて言い切る）。
+5. **編集ルールと台本を混ぜない**：1.5秒以内のカット切替は編集側（`plan.json` の `clips[]` に2〜3枚の実写クリップを並べる）のルールであり、台本（`reading`）はぶつ切りにせず自然な話し言葉で書く。
+
+### 一目でわかる Bad（即機械FAIL） vs Good（1発合格）の境界
+- ❌ **Bad（45点・機械ブロック）**：`1. このとろみ、ちょっと見て。 / 2. 手に出して伸ばすと、すっと広がるの。 / 3. 朝メイク前に使っても支度が止まらない。 / 4. ほぼ無臭だから夜にも入れやすくて重ねられる。 / 5. カームセブン。整肌成分7種類、香料など8フリーなのも続けやすい理由。`（動作実況＋AI語尾＋朝夜詰め込み＋成分暗唱）
+- ✅ **Good（1場面集中×視覚ギャップ）**：`1. 正直、とろみがある美容液って朝は使えないと思ってた。 / 2. 前使ってたのは表面がペタついて、乾くまでファンデ塗れなかったんだよね。 / 3. でもこれ、こんなに濃そうなのに伸ばした瞬間すっと落ち着く。 / 4. 塗ったすぐあとにそのまま下地へ進めるから、バタバタする朝でも手が止まらない。 / 5. 最近ずっと朝こればっかり使ってる、キヌユイのカームセブン。 / 6. 朝のベタつきが嫌で美容液サボりがちな人は、左下から見てみて。`（映像は0秒とろみ接写→2秒手元伸ばしのまま、言葉は朝1場面の思い込み反転に集中）
+
+## 最初に実行すること（モデル非依存の必須5ゲート）
+- 最初に `./core/00-os-principles.md`、`./index/winning-db-guide.md`、`./templates/exemplars-template.md`（Good/Bad対照ペア）を読みます。
+- **どのモデルでも省略しない必須5ゲート**：
+  1. **実測PDCA＆構造マッチング（異業種自動対応）**：`python3 ./scripts/sheet_db.py next-brief --product "<商品名>" --category "<カテゴリ>" --goal gmv --no-face --state ./ledger/account_state.json --patterns ./ledger/local_patterns.json` を実行し、過去48h/GMV実測に応じたモード（`FIX_1VAR` 1変数改修 / `SCALE_WINNER` 勝ち型横展開 / `EXPLORE_NEW` 独立3軸探索）と転用元構造を取得する（DB未登録のガジェット・キッチン・食品等も自動で `Mode B` 物理構造移植に切り替わる）。
+  2. **設計→口語執筆→雛形生成**：`./skills/03-beat-sheet.md` と `./skills/04-script-tts.md` に従って1場面の通し原稿を書き、`python3 ./scripts/sheet_db.py scaffold-plan` と `./cases/golden-plan-example.md` をベースに `plan.json`（`reading` × `clips[]`）を組む。
+  3. **レンダリング前ハードゲート監査**：`python3 ./scripts/sheet_db.py audit-plan --plan ./plan.json --product-name "<商品名>" --state ./ledger/account_state.json --max-cut-sec 1.5` で **`PASS`（FAIL 0件）になるまで必ず修正する**。
+  4. **実測書き出し＆台本品質ゲート検査**：`./scripts/render_video.py` で書き出し（内部でも台本品質ゲートを自動実行）、`inspect.json` の `max_visual_clip_sec <= 1.5`・`warnings: []`・`break_issues: []` を確認する。
+  5. **PDCA台帳への自動記録**：`python3 ./scripts/sheet_db.py register-plan --plan ./plan.json --product "<商品名>" --category "<カテゴリ>" --state ./ledger/account_state.json` を実行し、次回 `next-brief` に引き継ぐ。
 
 ## 制作の流れ（この順に、該当ページを読んで進める）
 
