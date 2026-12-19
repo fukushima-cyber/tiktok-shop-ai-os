@@ -1,22 +1,16 @@
-# TikTok Shop アフィリエイト AI運用OS（v5.1：実素材100% × 1.5秒高速カット × 無音0.00秒 × 252本DB構造照合）
+# MUSE 2 SHOP STUDIO — TikTok Shop × Meta Muse 2 特化OS（v6.0）
 
-Muse / GrokBot / Claude / Codex / Gemini などのどのAIモデルでも、**URLを1行貼るだけでスプシ実視聴DB（252本）の勝ちテンポ（14〜18カット・中央値1.2〜1.4秒・8文字/秒・無音0.00秒）と手持ち実素材に忠実な構成台本・動画セット**を一貫生成するための運用OSです。
+**Meta Muse（`Muse Image 2` ＋ `Muse Video 2` ＋ `Muse Spaces`）に100%特化したTikTok Shopクリエイティブ生成スタジオ＆運用OS** です。
 
-## v5.1 のコア設計（2コマンド・単一 `storyboard.json`・実測テンポハードゲート）
-1. **実素材シート検品 ＋ 252本DBの物理イベント照合（`content/scripts/shop.py prepare`）**：
-   実素材のSHA256と0.5〜1秒刻み検品シート（`sheets/*_sheet.jpg`）を生成し、252本実視聴DB（`structure_index.v1.json`）から撮影条件（卓上・顔なし等）に合う物理実演構造だけを抽出します。無関係な外部フリー素材の混入は遮断し、必須実演カットが未撮影の案件は `NEEDS_SHOOT` と3行の撮影依頼を返します。
-2. **1.5秒前後の高速ピーク切替 × 無音0.00秒の単一正本 `storyboard.json`（version 2）**：
-   実素材の待機秒をすべてジャンプカットし、物理動作のピーク区間（`event_spans`）を切らずに含めた12〜18カット（1カット `0.55〜2.25秒`・中央値 `1.45秒以下`）を `voice_speed: 1.28〜1.32`（`>=6.8文字/秒`・無音0.00秒連続連結）の購入動機ナレーションと30fpsフレーム単位で完全同期させます。16秒長回し放置・無音の間延び・手の動き実況台本は機械遮断します。
-3. **2色ポップ字幕・効果音ミックス ＋ TikTok投稿用2本同時出力（`content/scripts/shop.py build`）**：
-   - `02_tiktok_tts.mp4`：無音・字幕焼き込みなし（TikTokアプリ内の「テキスト読み上げ」専用・二重字幕ゼロ）
-   - `03_tiktok_text.txt`：TikTokテキスト読み上げ貼り付け用の色タグ除去済みセリフ一覧＆`#PR`キャプション
-   - `01_voice_effect.mp4`：無音ゼロ早口ガイド音声＋効果音＋2色強調ポップ字幕（`y=1180`・`70px`・高速チャンク切替）つき（確認用・TikTok「音声効果」用）
-   - `04_contact_sheet.jpg` / `05_inspection.json`：目視検品シート＆実フレーム数・無音0.00秒・文字/秒の実測監査レシート
+## v6.0 の3つの柱
 
-## 使い方（1行貼るだけ）
-```text
-https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt を制作ガイドとして参照し、v5.1の2コマンド方式（shop.py prepare で実素材シート検品＆252本DB構造照合 → 単一正本 storyboard.json で待機秒を削った14〜18カット高速実演×無音0.00秒の購入動機台本を設計 → shop.py build でハード監査＆TikTok読み上げ用/ボイス変更用の2本同時書き出し）に沿って進めてください。無関係な外部フリー素材・長回し放置・未確認セール表現は禁止です。
-```
+1. **公開インタラクティブ Web スタジオ（`https://fukushima-cyber.github.io/tiktok-shop-ai-os/`）**
+   - 商品名・口コミ特徴を入れ、6つの訴求アングル（見た目ギャップ逆転／日常失敗救済／不安裏返し／出戻りリピート／3秒時短／公式セール速報）を選ぶだけで、実視聴252本DB＋7ジャンル物理実証プロファイルから **`Muse Image 2`（9:16・2K・`@Image1` 商品ロック）キーフレーム3枚 ＋ `Muse Video 2`（9:16・720p・6秒×3本＝計9カット・日本語音声＆効果音ネイティブ同期・字幕焼き込みOFF）の完成プロンプト** を即時生成します。
+   - 薬機法・景表法NG語、`※個人の感想です`、通常期の未確認セール表現をリアルタイム検査します。
+2. **Meta Muse 内ミニアプリ（`Spaces`）ワンクリック構築（`content/muse/SPACE_APP.md`）**
+   - 1文を Muse に貼るだけで、同じプロンプトスタジオ＋直接画像/動画生成＋48h GMV/ROIトラッカーを Muse のサイドバー内に常駐ミニアプリ（Space）としてピン留めできます。
+3. **Muse Chat / Muse Code CLI コンパイラ（`content/scripts/muse_studio.py` ＆ `llms.txt`）**
+   - `https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt` と商品写真（`@Image1`）を Muse に渡すだけで、キーフレーム3枚→マルチショット動画3本→TikTok投稿用テキストまで一貫生成します。
 
 ## ローカルビルド
 ```bash

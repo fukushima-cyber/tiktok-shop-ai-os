@@ -1,50 +1,51 @@
 ---
-name: tiktok-shop-os
-description: TikTok Shop向けショート動画の実素材検品、スプシ実視聴DB（252本）構造照合、1.5秒高速カット×無音ゼロの映像先行構成台本（storyboard.json v2）、監査つき書き出し、48h/GMV振り返りを一貫実行する環境設定と参照先。
-compatibility: Meta Muse / GrokBot / Claude / Codex / Gemini. Python 3.9+, ffmpeg, Pillow, edge-tts.
+name: tiktok-shop-muse2-os
+description: Meta Muse専用（Muse Image 2 + Muse Video 2 + Muse Spaces特化）のTikTok Shopクリエイティブ生成スキル。商品実写（@Image1）ロック、252本勝ち動画DB×6訴求アングル設計、2Kキーフレーム生成、音声同期マルチショット9:16動画生成を一貫実行する。
+compatibility: Meta Muse (Muse Spark + Muse Image 2 + Muse Video 2 + Muse Spaces / Muse Code)
 metadata:
-  version: "5.1"
+  version: "6.0"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
+  studio_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/"
+  space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"
   live_db_sheet: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit"
-  live_db_watched_csv: "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"
-  golden_plan_example: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/cases/golden-plan-example.md"
 ---
 
-# TikTok Shop 制作運用ガイド（エージェント設定リファレンス v5.1）
+# TikTok Shop × Meta Muse 2 専用制作スキル（v6.0）
 
-制作を始める時は必ず最新の公開版 `https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt` を読み、`scripts/shop.py` の2コマンド・単一 `storyboard.json`（v2）フローで進めます。
-
----
-
-## 1. 最重要ルール（実商品100% × 1.5秒高速カット × 無音0.00秒）
-
-- **無関係な外部フリー素材（Mixkit / Pexels のPC作業・オフィス・別人物など）の混入は禁止** です。100%実商品の撮影素材のみで構成します。
-- **10〜16秒の長回し放置と無音の間延びは機械遮断** されます。実素材から迷い・待機秒をすべて削り、**1カット表示尺 `0.55〜2.25秒`・中央値 `1.45秒以下`（18〜24秒で14〜18カット）** の動作ピークをつなぎ、`voice_speed: 1.28〜1.32`（`>=6.8文字/秒`・140〜195字・無音0.00秒自動連結）で購入動機を語ります。
-- **手の動きを実況するだけの退屈な台本や見本の丸写しは禁止** です。必ず口コミと実素材から「視聴者の悩み場面 → 見た目ギャップ → 肌の上での変化と使用後の快適さ → 商品名＋左下カート誘導」を新しい切り口で設計します。
-- **必須実演カットが素材フォルダに無い場合**（袋しかない冷凍餃子、箱回ししかないモバイルバッテリー等）は別映像で捏造せず、`storyboard.json` を `"status": "NEEDS_SHOOT"` にして3行の撮影依頼を依頼者へ伝えます。
+このスキルは **Meta Muse（`Muse Image 2` ＋ `Muse Video 2` ＋ `Muse Spaces`）に100%特化** しています。
+旧来の `ffmpeg` によるスマホ動画切り貼りや `edge-tts` 機械音声を廃止し、**商品実写画像（`@Image1`）をアンカーにした `Muse Image 2`（9:16・2K）のキーフレーム設計 → `Muse Video 2`（9:16・720p・ネイティブ音声/Foley同期・マルチショット演出）** で、どの商材でもプロ品質のTikTok Shop動画を一発生成します。
 
 ---
 
-## 2. 標準実行コマンド（2ステップのみ）
+## 1. Muse が必ず守る「勝てるプロンプト設計5原則」
 
-1. **素材検品シート生成 ＋ 252本DB構造照合 ＋ 雛形生成**：
-   ```bash
-   python3 ./scripts/shop.py prepare ./assets/<商材> --product "<商品名>" --profile tabletop --offer none --work-dir ./work/<商材>
-   ```
-   生成された `./work/<商材>/sheets/*_sheet.jpg` を全枚数目視確認してから `./work/<商材>/storyboard.json` を編集します。
-
-2. **ハード監査 ＋ 投稿用2本同時ビルド**：
-   ```bash
-   python3 ./scripts/shop.py build ./work/<商材>/storyboard.json --out-dir ./output/<商材>
-   ```
-   - `01_voice_effect.mp4`：無音ゼロ早口ガイド音声＋効果音＋2色強調ポップ字幕つき（仕上がり確認・TikTokボイス変更用）
-   - `02_tiktok_tts.mp4`：無音＋字幕焼き込みなし（TikTokアプリ内「テキスト読み上げ」専用・二重字幕防止）
-   - `03_tiktok_text.txt`：TikTokテキスト読み上げ貼り付け用テキスト（色タグ自動除去済み）
-   - `04_contact_sheet.jpg` / `05_inspection.json`：目視検品シート＆SHA256・テンポ実測監査レシート
+1. **商品パッケージは必ず `@Image1` にロックする（テキスト単独生成の禁止）**
+   - ユーザーから商品画像（EC商品写真またはスマホ実写1〜3枚）を受け取り、`@Image1`（商品正面ラベル）、あれば `@Image2`（液の質感・断面・点灯状態）として参照固定する。画像が未添付なら最初に「商品正面の写真（スクショ可）を1枚貼ってください」とだけ聞く。
+2. **いきなり動画を出さず、`Muse Image 2`（9:16・2K）で3枚のキーフレーム（Pre-Viz）を先に固める**
+   - `KF1_hook_anchor`（0秒目の違和感フック＆開封/取り出し）
+   - `KF2_proof_peak`（決定的な物理変化の接写：白滴の伸び・肉汁断面・充電点灯・毛玉比較）
+   - `KF3_hero_cta`（商品本体＋パッケージの鮮明なヒーローカット、左下カート領域を空ける）
+3. **`Muse Video 2` は「6秒×3本（各3カット内蔵＝計18秒・9カット）」のディレクター構文で回す**
+   - 1本のプロンプトに15カット以上を詰め込むと後半で商品形状がドリフトするため、各キーフレームを `first_frame` にして **6秒×3クリップ（Scene 1: フック → Scene 2: 物理実証 → Scene 3: ベネフィット＆左下カートCTA）** で生成する（1発試作を頼まれた時のみ16秒1クリップモードを使用）。
+   - 各6秒クリップ内部で `Shot 1 (0.0–1.8s): ...` → `Shot 2 (1.8–4.0s): Hard cut to ...` → `Shot 3 (4.0–6.0s): ...` と明示し、**約2秒ごとにアングルが切り替わる高い視覚テンポ** を作る。
+   - `8K` `hyper-realistic` `masterpiece` 等のAI臭バズワードは禁止。実光源（朝の横窓自然光など）・レンズ（24mmスマホUGC＋85mmマクロ）・物理挙動・接触影だけを具体的に書く。
+4. **音声は `Muse Video 2` ネイティブ同期（早口口語＋Foley）、字幕はピクセルに焼き込まない**
+   - セリフは `"..."` でプロンプト内に明記し、間延びゼロの自然な日本語クリエイター口調と環境音・効果音（`Audio: ...`）を同時生成させる。
+   - 動画ピクセル内の日本語文字崩れと二重字幕を防ぐため、全動画プロンプト末尾に `No burned-in subtitles, no floating text overlays, no watermarks.` を必ず入れる。TikTok投稿用のテロップ文と `#PR` キャプションは別枠で一緒に出力する。
+5. **同一商材のマンネリ防止（6アングル自動ローテーション）＆攻めの薬機法基準**
+   - 同じ商材（例：カームセブン）で依頼されるたびに同じ台本を出さないよう、6つの切り口（①見た目ギャップ逆転 ②日常の失敗場面救済 ③買う前の不安裏返し ④一度やめて戻った本音 ⑤3秒時短実演 ⑥公式セール速報※確認時のみ）を切り替える。
+   - **`※個人の感想です` は絶対に入れない**。明確な薬機法NG（`治る` `消える` `絶対` `誰でも` `一晩で`）と通常期の架空セールだけを除外し、使用感・ツヤ・快適さは強い口語で言い切る。
 
 ---
 
-## 3. 共有Google DriveとPDCA台帳
+## 2. 実行フロー（Muse チャット / Muse Code 共通）
 
-- 共有素材置き場：Google Drive「TTSオートフロー」（`https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`）および `素材一覧_全商品.md`（`https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`）。共有フォルダの移動・削除・権限変更は無断で行いません。
-- 制作完了後は `python3 ./scripts/sheet_db.py register-plan --plan ./work/<商材>/storyboard.json --product "<商品名>" --state ./ledger/account_state.json` で台帳登録し、広告配信は注文数だけでなく `--gmv-roi ok|ng` が確定してから勝ち判定します。
+- Python実行環境がある場合は `scripts/muse_studio.py` を使って252本DB照合済みのプロンプトパックを即座にコンパイルできます：
+  ```bash
+  python3 ./scripts/muse_studio.py compile \
+    --product "<商品名>" --brand "<ブランド名>" --category "<カテゴリ>" \
+    --pain "<使う前の悩み場面>" --surprise "<見た目や動きの驚き>" \
+    --benefit "<使用後の快適さ>" --spec "<確認済み特徴>" \
+    --angle-id gap_surprise --mode pro_3clip
+  ```
+- Muse内に常駐ミニアプリ（Space）を作るよう依頼された場合は、`./muse/SPACE_APP.md` の仕様に従って即座にSpaceを構築してピン留めしてください。

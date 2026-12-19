@@ -1,257 +1,71 @@
-# `storyboard.json`（v2 / OS v5.1）ゴールデンサンプル（18カット高速切替・無音0.00秒・実測PASS済）
+# `Muse Image 2` × `Muse Video 2` ゴールデンプロンプト実例集（OS v6.0）
 
-> **目的**：`shop.py prepare` の後に編集する単一正本 `storyboard.json`（version 2）の完成形です。
-> - **重要（丸写し禁止）**：下の台詞文面は「カームセブン×朝メイク前のヨレ不安」の1切り口の見本です。新しい動画や別切り口を作るときは見本の文言を丸写しせず、口コミや実素材の別アングルから新しい場面・言葉で書いてください。
-> - **勝ち動画実測のハード基準（`shop.py` が機械強制）**：
->   1. **1.5秒前後の高速実演カット切替**：無関係な外部フリー素材は0枚のまま、実商品・手元動画の待機秒（蓋を開ける前の迷い・塗り終わった後の静止など）をすべてジャンプカットで削り、**1カット表示尺 `0.55〜2.25秒`・中央値 `1.45秒以下`・18〜24秒で `14〜18カット`** の動作ピークをつなぎます（16秒長回し等は `SHOT_TOO_LONG` / `CUT_DENSITY_TOO_LOW` で即停止）。
->   2. **無音ゼロの連続早口ナレーション**：`voice_speed: 1.28〜1.32` で前後の無音を自動トリミングして `0.04秒` 間隔で連続連結するため、`at_sec` を手書きして無音の隙間を作る必要はありません（発話密度 `6.8文字/秒以上`・総文字数 `115字以上`・実測無音 `0.45秒以下` を下回ると `TEMPO_TOO_SLOW` / `SCRIPT_TOO_SPARSE` / `DEAD_AIR_DETECTED` で即停止）。
->   3. **手の動き実況の禁止**：`指で伸ばすと〜` `手を傾けると〜` のような動作説明だけの台本は `PLAY_BY_PLAY_BORING_SCRIPT` / `BUYER_CONTEXT_MISSING` で遮断されます。必ず **「視聴者の悩み場面 → 見た目のギャップ → 肌の上での変化と使用後の快適さ → 商品特性 → 商品名＋左下カート誘導」** で構成します。
->   4. **2色強調ポップ字幕（`telop_chunks`）＆標準効果音7種（`sfx`）**：`{{yellow:...}}` `{{pink:...}}` `{{cyan:...}}` で重要語を色分けし、1文を2チャンクに分けて `1.0〜1.5秒` ごとに字幕を小気味よく切り替えます（`03_tiktok_text.txt` 出力時は色タグが自動除去されます）。
+> **目的**：`@Image1`（商品実写1〜2枚）をアンカーにして、`Muse Image 2`（9:16・2Kキーフレーム）→ `Muse Video 2`（9:16・720p・マルチショット＋ネイティブ音声/Foley同期）でプロ品質のTikTok Shop動画を生成する完成プロンプト見本です。
+> - **丸写し禁止**：同じ商材でも毎回6つの訴求アングル（`gap_surprise` / `morning_pain` / `skeptic_flip` / `stop_regret` / `time_saving_hack` / `sale_urgency`）を切り替え、新しい場面と口語セリフを生成してください。
 
-```json
-{
-  "version": 2,
-  "status": "READY",
-  "inventory_sha256": "<shop.py prepare が自動記入した64文字SHA256をそのまま残す>",
-  "job": "calm7_v51_fast",
-  "product": "カームセブン",
-  "proof_profile": "skincare_serum",
-  "filming_profile": "tabletop",
-  "offer": "none",
-  "voice_speed": 1.30,
-  "font_size": 70,
-  "telop_y": 1180,
-  "refs": [
-    {
-      "no": 499,
-      "use": ["withdraw", "dispense_hand", "spread_hand", "shop_cue"],
-      "excluded_from_ref": ["sale_announcement"]
-    },
-    {
-      "no": 131,
-      "use": ["texture_close", "bottle", "spread_hand", "product_cta"],
-      "excluded_from_ref": ["price_emphasis"]
-    }
-  ],
-  "segments": {
-    "A.table_drop": {
-      "asset_id": "A_box",
-      "range_sec": [1.4, 2.6],
-      "entities": ["box", "bottle"],
-      "event_spans": { "product_identified": [1.5, 2.5] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "E.unbox_pull": {
-      "asset_id": "E_open",
-      "range_sec": [1.6, 3.0],
-      "entities": ["box", "bottle", "hand"],
-      "event_spans": { "product_identified": [1.7, 2.9] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "D.pull_hook": {
-      "asset_id": "D_dropper",
-      "range_sec": [3.5, 5.0],
-      "entities": ["bottle", "dropper", "hand", "serum"],
-      "event_spans": { "liquid_or_dispense_visible": [3.6, 4.9] },
-      "protected_sec": [[3.6, 4.9]],
-      "verified_by_sheet": true
-    },
-    "D.white_pipette": {
-      "asset_id": "D_dropper",
-      "range_sec": [6.2, 7.7],
-      "entities": ["bottle", "dropper", "serum", "hand"],
-      "event_spans": { "liquid_or_dispense_visible": [6.3, 7.6] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "I.drop_land": {
-      "asset_id": "I_apply",
-      "range_sec": [2.4, 4.0],
-      "entities": ["hand", "dropper", "serum", "skin"],
-      "event_spans": { "liquid_or_dispense_visible": [2.5, 3.9] },
-      "protected_sec": [[2.5, 3.9]],
-      "verified_by_sheet": true
-    },
-    "I.drop_rich": {
-      "asset_id": "I_apply",
-      "range_sec": [6.8, 8.2],
-      "entities": ["hand", "serum", "skin"],
-      "event_spans": { "liquid_or_dispense_visible": [6.9, 8.1] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "I.spread_melt": {
-      "asset_id": "I_apply",
-      "range_sec": [9.7, 12.0],
-      "entities": ["hand", "serum", "skin"],
-      "event_spans": { "spread_on_skin": [9.8, 11.9] },
-      "protected_sec": [[9.8, 11.9]],
-      "verified_by_sheet": true
-    },
-    "I.spread_clear": {
-      "asset_id": "I_apply",
-      "range_sec": [14.0, 15.5],
-      "entities": ["hand", "skin"],
-      "event_spans": { "spread_on_skin": [14.1, 15.4] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "I.gloss_tilt": {
-      "asset_id": "I_apply",
-      "range_sec": [17.2, 18.8],
-      "entities": ["hand", "skin"],
-      "event_spans": { "finish_or_gloss_visible": [17.3, 18.7] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "I.tap_nonsticky": {
-      "asset_id": "I_apply",
-      "range_sec": [21.6, 23.1],
-      "entities": ["hand", "skin"],
-      "event_spans": { "finish_or_gloss_visible": [21.7, 23.0] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "I.moist_sheen": {
-      "asset_id": "I_apply",
-      "range_sec": [30.2, 31.7],
-      "entities": ["hand", "skin"],
-      "event_spans": { "finish_or_gloss_visible": [30.3, 31.6] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "C.bottle_front": {
-      "asset_id": "C_bottle",
-      "range_sec": [10.6, 12.1],
-      "entities": ["bottle", "label", "hand"],
-      "event_spans": { "product_identified": [10.7, 12.0] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "C.ingredients_macro": {
-      "asset_id": "C_bottle",
-      "range_sec": [21.6, 23.0],
-      "entities": ["bottle", "label", "hand"],
-      "event_spans": { "product_identified": [21.7, 22.9] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "H.overhead_tilt": {
-      "asset_id": "H_angle",
-      "range_sec": [2.6, 4.0],
-      "entities": ["bottle", "box", "hand"],
-      "event_spans": { "product_identified": [2.7, 3.9] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "D.clean_pipette": {
-      "asset_id": "D_dropper",
-      "range_sec": [14.1, 15.8],
-      "entities": ["bottle", "dropper", "label", "hand"],
-      "event_spans": {
-        "liquid_or_dispense_visible": [14.2, 15.7],
-        "product_identified": [14.2, 15.7]
-      },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "F.thumb_good": {
-      "asset_id": "F_rotate",
-      "range_sec": [7.3, 8.7],
-      "entities": ["bottle", "hand"],
-      "event_spans": { "product_identified": [7.4, 8.6] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "G.label_macro": {
-      "asset_id": "G_label",
-      "range_sec": [8.4, 10.0],
-      "entities": ["bottle", "label", "hand"],
-      "event_spans": { "product_identified": [8.5, 9.9] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    },
-    "B.hero_cta": {
-      "asset_id": "B_cta",
-      "range_sec": [4.8, 6.5],
-      "entities": ["box", "bottle", "label", "hand"],
-      "event_spans": { "product_identified": [4.9, 6.4] },
-      "protected_sec": [],
-      "verified_by_sheet": true
-    }
-  },
-  "shots": [
-    { "id": "s1", "segment": "A.table_drop", "src_sec": [1.4, 2.6], "speed": 1.15, "zoom": 1.12, "sfx": "drum-japanese2" },
-    { "id": "s2", "segment": "E.unbox_pull", "src_sec": [1.6, 3.0], "speed": 1.22, "zoom": 1.12, "pan_y": 0.15 },
-    { "id": "s3", "segment": "D.pull_hook", "src_sec": [3.5, 5.0], "speed": 1.22, "zoom": 1.18, "pan_y": 0.35 },
-    { "id": "s4", "segment": "D.white_pipette", "src_sec": [6.2, 7.7], "speed": 1.22, "zoom": 1.24, "pan_y": 0.42, "sfx": "drum-japanese-kaka1" },
-    { "id": "s5", "segment": "I.drop_land", "src_sec": [2.4, 4.0], "speed": 1.25, "zoom": 1.28, "pan_y": 0.55 },
-    { "id": "s6", "segment": "I.drop_rich", "src_sec": [6.8, 8.2], "speed": 1.22, "zoom": 1.36, "pan_y": 0.72 },
-    { "id": "s7", "segment": "I.spread_melt", "src_sec": [9.7, 12.0], "speed": 1.35, "zoom": 1.30, "pan_y": 0.65, "sfx": "whip-gesture1" },
-    { "id": "s8", "segment": "I.spread_clear", "src_sec": [14.0, 15.5], "speed": 1.20, "zoom": 1.26, "pan_y": 0.60 },
-    { "id": "s9", "segment": "I.gloss_tilt", "src_sec": [17.2, 18.8], "speed": 1.22, "zoom": 1.32, "pan_y": 0.65, "sfx": "kira1" },
-    { "id": "s10", "segment": "I.tap_nonsticky", "src_sec": [21.6, 23.1], "speed": 1.20, "zoom": 1.28, "pan_y": 0.62 },
-    { "id": "s11", "segment": "I.moist_sheen", "src_sec": [30.2, 31.7], "speed": 1.20, "zoom": 1.28, "pan_y": 0.70 },
-    { "id": "s12", "segment": "C.bottle_front", "src_sec": [10.6, 12.1], "speed": 1.22, "zoom": 1.16, "pan_y": 0.10, "sfx": "hyoushigi1" },
-    { "id": "s13", "segment": "C.ingredients_macro", "src_sec": [21.6, 23.0], "speed": 1.20, "zoom": 1.08, "pan_y": 0.12 },
-    { "id": "s14", "segment": "H.overhead_tilt", "src_sec": [2.6, 4.0], "speed": 1.20, "zoom": 1.14, "pan_y": 0.05 },
-    { "id": "s15", "segment": "D.clean_pipette", "src_sec": [14.1, 15.8], "speed": 1.20, "zoom": 1.20, "pan_y": 0.10 },
-    { "id": "s16", "segment": "F.thumb_good", "src_sec": [7.3, 8.7], "speed": 1.15, "zoom": 1.12, "pan_y": 0.15 },
-    { "id": "s17", "segment": "G.label_macro", "src_sec": [8.4, 10.0], "speed": 1.20, "zoom": 1.10, "pan_y": 0.15, "sfx": "punch-swing1", "cta_arrow": true },
-    { "id": "s18", "segment": "B.hero_cta", "src_sec": [4.8, 6.5], "speed": 1.20, "zoom": 1.06, "pan_y": 0.05, "cta_arrow": true }
-  ],
-  "lines": [
-    {
-      "say": "朝のメイク前、とろみ美容液がベタついてヨレたことない？",
-      "telop": "朝のメイク前\n{{pink:ベタついて}}ヨレたことない？",
-      "telop_chunks": ["朝のメイク前\nとろみ美容液で", "{{pink:ベタついて}}\nヨレたことない？"],
-      "type": "viewer_question",
-      "proof": ["speaker.declared_experience"]
-    },
-    {
-      "say": "これ出した瞬間は乳液みたいに真っ白で濃厚なんだけど",
-      "telop": "出した瞬間は\n{{yellow:乳液みたいに真っ白}}で濃厚",
-      "telop_chunks": ["出した瞬間は\n{{yellow:乳液みたいに真っ白}}で", "かなり濃厚なんだけど"],
-      "type": "visual_impression",
-      "proof": ["s3", "s4", "s5", "s6"]
-    },
-    {
-      "say": "肌に広げるとスッと水みたいにほどけて白残りしないの",
-      "telop": "肌に広げると\n{{cyan:水みたいにほどけて}}白残りなし",
-      "telop_chunks": ["肌に広げると\n{{cyan:水みたいにほどけて}}", "白残りしないの"],
-      "type": "visual_observation",
-      "proof": ["s6", "s7", "s8"]
-    },
-    {
-      "say": "しっとりツヤが出るのに表面がペタつかないから朝すぐ化粧できるし",
-      "telop": "しっとり{{yellow:ツヤが出る}}のに\nペタつかず{{yellow:すぐ化粧できる}}",
-      "telop_chunks": ["しっとり{{yellow:ツヤが出る}}のに", "ペタつかず\n{{yellow:すぐ化粧できる}}し"],
-      "type": "speaker_experience",
-      "proof": ["s9", "s10", "s11", "speaker.declared_experience"]
-    },
-    {
-      "say": "無香料で使いやすくてシカやナイアシンアミド配合なのも心強い",
-      "telop": "{{cyan:無香料}}で使いやすくて\nCICA・{{yellow:ナイアシンアミド}}配合",
-      "telop_chunks": ["{{cyan:無香料}}で使いやすくて", "CICAや\n{{yellow:ナイアシンアミド}}配合"],
-      "type": "product_fact",
-      "proof": ["s12", "s13", "s14", "product.confirmed_spec"]
-    },
-    {
-      "say": "スポイトで清潔に出せてゆらぎやすい時期の毎日ケアにちょうどいい",
-      "telop": "スポイトで清潔に出せて\nゆらぎ時期の{{yellow:毎日ケア}}に最適",
-      "telop_chunks": ["スポイトで清潔に出せて", "ゆらぎやすい時期の\n{{yellow:毎日ケア}}にちょうどいい"],
-      "type": "speaker_experience",
-      "proof": ["s15", "s16", "speaker.declared_experience"]
-    },
-    {
-      "say": "キヌユイのカームセブン、左下のカートからチェックしてみて",
-      "telop": "KINUIの{{yellow:カームセブン}}\n{{pink:左下のカート}}から見てみて",
-      "telop_chunks": ["KINUIの\n{{yellow:カームセブン}}", "{{pink:左下のカート}}から\nチェックしてみて"],
-      "type": "cta",
-      "proof": ["s17", "s18"]
-    }
-  ]
-}
-```
+---
+
+## 実例1：美容・スキンケア（KINUI カームセブン｜アングル：`skeptic_flip` 買う前の不安裏返し型）
+- **参照勝ちDB構造**：`No.499 @sana_bihada`（スポイト引き抜き→滴下→塗り広げ→ツヤ→左下誘導）、`No.131 @mayomayo5515`（見た目質感ギャップ→肌なじみ）
+- **入力リファレンス**：`@Image1`＝カームセブンのフロスト瓶正面写真、`@Image2`＝白い美容液テクスチャ写真
+
+### STEP 1：`Muse Image 2` キーフレーム3枚（`aspect_ratio: "9:16"`, `resolution: "2k"`）
+- **`KF1_hook_anchor`**：
+  ```text
+  Vertical 9:16 editorial UGC still photograph. The exact frosted serum bottle from @Image1 resting on a clean sunlit Japanese washbasin counter beside its green open box; a manicured feminine hand twists open the white cap and lifts the glass dropper so the milky-white serum glistens at the tip. Exact brand typography "KINUI Calm-7 Soothing Serum" preserved from @Image1. Clean neutral morning daylight entering from a side window in a minimalist Japanese apartment, realistic contact shadows, shallow depth of field. Face-less Japanese creator POV aesthetic. No floating text overlays, no watermarks.
+  ```
+- **`KF2_proof_peak`**：
+  ```text
+  Vertical 9:16 macro commercial-UGC still photograph. Macro close-up of the back of a healthy Japanese woman's hand under soft side window daylight, a plump milky-white drop of serum matching @Image2 poised on bare skin with crisp specular highlight and fine skin micro-texture. Face-less Japanese creator POV. No burned-in text, no watermarks.
+  ```
+- **`KF3_hero_cta`**：
+  ```text
+  Vertical 9:16 hero product still photograph. Hero two-shot of the exact frosted glass bottle and green package from @Image1 held cleanly in a Japanese woman's hand at chest level in a bright sunlit washroom, sharp legible label geometry locked to @Image1, clean uncluttered lower-left quadrant reserved for TikTok Shop cart card. No text overlays.
+  ```
+
+### STEP 2：`Muse Video 2` マルチショット動画3本（各6秒×3カット＝計18秒・9カット / `9:16` / `720p`）
+- **`CLIP1_HOOK_6S`（`first_frame: KF1_hook_anchor`, `duration: 6`）**：
+  ```text
+  [Identity & Asset Lock]: Start from KF1_hook_anchor and strictly preserve the exact frosted bottle, dropper, and label from @Image1. Face-less Japanese creator POV: only clean natural hands enter the frame. Camera: iPhone 16 Pro vertical 9:16 UGC framing + 85mm macro f/2.8 close-ups. Lighting: Clean morning window daylight on travertine vanity.
+
+  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
+  - Shot 1 (0.0–1.8s): Tight vertical close-up of @Image1 on the sunlit vanity; fingers briskly twist the cap and pull the glass dropper upward, revealing thick milky-white serum coating the pipette.
+  - Shot 2 (1.8–4.0s): Hard cut to macro angle as the pipette releases one plump milky-white drop onto the back of a clean hand.
+  - Shot 3 (4.0–6.0s): Subtle push-in as the hand tilts slightly, showing the rich乳液-like viscosity of the white drop before spreading.
+
+  [Dialogue & Audio]: Conversational, brisk 1.25x-tempo Japanese female creator voiceover, zero dead pauses: "正直これ買う前は、朝のメイク前に塗ったら重くてヨレるんじゃないかって半信半疑だったの。でも試してイメージがひっくり返った。"
+  Audio: Crisp glass cap twist, subtle liquid pipette drop sound, natural quiet morning room tone. No burned-in subtitles, no floating text overlays, no watermarks.
+  ```
+- **`CLIP2_PROOF_6S`（`first_frame: KF2_proof_peak`, `duration: 6`）**：
+  ```text
+  [Identity & Asset Lock]: Start from KF2_proof_peak anchored to @Image1 and @Image2. Face-less Japanese creator hand macro. Camera: 85mm macro f/2.8 under side window daylight.
+
+  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
+  - Shot 1 (0.0–2.2s): Macro close-up as index and middle fingers glide smoothly across the milky-white drop in one fluid sweep, melting the opaque drop into a sheer watery veil.
+  - Shot 2 (2.2–4.2s): Hard cut to a slightly wider hand angle tilting toward the window light, revealing a fresh hydrated dewy glow with zero white residue.
+  - Shot 3 (4.2–6.0s): Crisp close-up of fingertips lightly tapping the hydrated skin surface and lifting cleanly away with zero sticky stringiness.
+
+  [Dialogue & Audio]: Brisk 1.25x-tempo Japanese female creator voiceover: "出した瞬間は乳液みたいに真っ白なのに、広げるとスッと水みたいにほどけて、しっとりツヤが出るのに表面がペタつかずすぐ化粧できるの。"
+  Audio: Soft silky skin glide sound, light clean finger tap, natural room acoustics. No burned-in subtitles, no floating text overlays, no watermarks.
+  ```
+- **`CLIP3_CTA_6S`（`first_frame: KF3_hero_cta`, `duration: 6`）**：
+  ```text
+  [Identity & Asset Lock]: Start from KF3_hero_cta strictly preserving the exact bottle and box geometry and typography from @Image1.
+
+  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
+  - Shot 1 (0.0–2.0s): Medium close-up picking up @Image1 cleanly from the sunlit vanity shelf, showing the hygienic glass dropper.
+  - Shot 2 (2.0–4.0s): Hard cut to macro rack-focus across the front label of @Image1 ("Calm-7 Soothing Serum / KINUI") catching natural daylight.
+  - Shot 3 (4.0–6.0s): Steady hero two-shot holding @Image1 and its box cleanly while the other hand gestures subtly toward the bottom-left shopping cart area.
+
+  [Dialogue & Audio]: Brisk 1.25x-tempo Japanese female creator voiceover: "無香料でシカやナイアシンアミド入りなのも毎日手に取りやすい。気になってた人はキヌユイのカームセブン、左下のカートから見てみて。"
+  Audio: Gentle glass bottle pick-up click, warm conversational room tone. No burned-in subtitles, no floating text overlays, no watermarks.
+  ```
+
+---
+
+## 実例2：DB外の他ジャンル（黒豚大粒冷凍餃子｜`food_cooking` × `time_saving_hack`）
+- **入力リファレンス**：`@Image1`＝餃子パッケージ袋の実写、`@Image2`＝焼き目・断面の写真（任意）
+- **`CLIP1_HOOK_6S`（抜粋）**：
+  `Shot 1 (0.0–1.8s)` 箸で持ち上げたパリパリ羽根つき餃子から湯気が立つ接写 → `Shot 2 (1.8–3.8s)` `@Image1` のチャック袋から水なし油なしでフライパンへ並べる手元 → `Shot 3 (3.8–6.0s)` フタを開けた瞬間に白い湯気が一気に広がるシズル音（`Audio: Lively pan sizzle, lid lift steam whoosh`）＋早口セリフ `"仕事帰りに冷凍餃子を焼いて皮が破れるの、もう終わりにしない？これ水なし油なしで並べるだけで一気にラクになる。"`
+- **`CLIP2_PROOF_6S`（抜粋）**：
+  `Shot 1 (0.0–2.2s)` 箸でパリッと割った瞬間、国産黒豚の肉汁があふれる65mmマクロ断面（`Audio: Crisp crunch as chopsticks split the golden crust`）→ `Shot 2–3` 食卓の大皿盛り付け＋早口セリフ `"フタを開けたらパリッパリの羽根つきで、割った瞬間に肉汁がじゅわっとあふれて包丁いらず5分で専門店の味が出せるの。"`
