@@ -1,0 +1,185 @@
+{
+  "schema": "muse2.prompt_brain.v1",
+  "updated_at": "2026-12-19",
+  "description": "Meta Muse Image 2 / Muse Video 2 の実測プロンプト工学ルール、252本勝ち動画DBの視覚法則、縦型9:16セーフゾーン基準、および12種の生成欠陥・配信未達から次回プロンプトを自動進化させる修正オペレータ辞書。",
+  "empirical_principles": [
+    {
+      "id": "R01_CONDITIONING_SEPARATION",
+      "target": "muse-video-2",
+      "title": "first_frame と reference_images の役割分離（ハードカット時のドリフト防止）",
+      "evidence": "Muse Video 2 では first_frame（t=0構図固定）は120フレーム以降や Hard cut 後に減衰する一方、reference_images（@Image1..N）は全カットを跨いで商品・人物の同一性を保持する。",
+      "rule": "マルチショット構成では必ず reference_images に @Image1（商品実写正面）と @Image2（Muse Image 2 で作った2Kアンカーまたは質感実写）を渡し、各 Shot ブロック内で毎回同一の商品識別記述を繰り返す。単一連続ショット延長時のみ前クリップ最終フレームを first_frame / previous_video に渡す。"
+    },
+    {
+      "id": "R02_CASE_SENSITIVE_ROLE_BINDING",
+      "target": "both",
+      "title": "@Image1 タグの大文字小文字厳守と役割明示",
+      "evidence": "小文字の @image1 はバインディングが無視され架空商品が生成される。またタグを置くだけではムードボード扱いになり形状が混ざる。",
+      "rule": "必ず先頭大文字の `@Image1` `@Image2` `@Audio1` を使用し、初出時に『keep its exact bottle geometry, cap proportion, color, and front label typography untouched from @Image1』と不変要素を明示する。"
+    },
+    {
+      "id": "R03_IMAGE2_FIVE_BEAT_PARAGRAPH",
+      "target": "muse-image-2",
+      "title": "Muse Image 2 公式 5-Beat 単一段落スキャフォールド",
+      "evidence": "単語羅列やカメラ銘柄スパムより、①Shot & Genre → ②Scene & @Image1 Role → ③Physical Evidence（接触影・反射・液面メニスカス）→ ④Grounded Context & Visual Rest（UI余白）→ ⑤Exposure & Finish（ハイライトの抜けと環境バウンス光）の1段落記述が最も実写密度が高い。",
+      "rule": "Muse Image 2 のキーフレームプロンプトは5要素を自然な単一段落で記述し、印字維持が必要な英数字ブランド表記は必ず半角ダブルクォート \"...\" で囲む。"
+    },
+    {
+      "id": "R04_ONE_ACTION_ONE_CAMERA",
+      "target": "muse-video-2",
+      "title": "1ショット＝1物理アクション×1カメラ挙動の原則",
+      "evidence": "2〜3秒の1ショット内に複数の手元動作や複数のカメラワークを詰め込むと、指の増殖やCG特有のヌメリ（CGI sheen）が発生する。",
+      "rule": "各 `Shot N (start–end):` には単一の具体的な物理動作と単一のカメラ指示（static macro / subtle handheld micro-sway / slow push-in のいずれか1つ）だけを書く。"
+    },
+    {
+      "id": "R05_HARD_CUT_SCALE_JUMP_AND_AUDIO_RESET",
+      "target": "muse-video-2",
+      "title": "Hard cut のモーフィング防止（画角2段階ジャンプ＋音響リセット）",
+      "evidence": "似た画角同士を繋ぐと液体状に変形（モーフ）しやすい。また音響環境を切り替えないと環境音が不自然に伸びる。",
+      "rule": "カット切替は必ず文頭を `Hard cut to [前ショットと2段階以上異なる画角・距離]:` で始め（例：Medium shot → Hard cut to extreme 85mm macro close-up）、ショットごとに固有の物理Foley音を明記する。"
+    },
+    {
+      "id": "R06_INLINE_SHOT_DIALOGUE_AND_NO_BGM",
+      "target": "muse-video-2",
+      "title": "ショット内セリフ帰属と BGM 強制オフ（常時音声生成への対策）",
+      "evidence": "Muse Video 2 は音声生成をオフにできず、指示がないとランダムなBGMを生成して日本語セリフやTikTok商用音源と干渉する。またセリフを末尾にまとめて書くとカットと発話タイミングがズレる。",
+      "rule": "セリフは末尾一括ではなく各 `Shot N` の内部に `accompanied by a clear close-mic Japanese voiceover (speaker off-screen) saying: \"...\"` として割り当て、必ず `no background music, no musical score` を明記する。1秒あたり7.0〜8.5文字（2秒ショットで14〜17文字）を初期上限とする。"
+    },
+    {
+      "id": "R07_VERTICAL_9_16_SAFE_ZONE_OCCUPANCY",
+      "target": "both",
+      "title": "9:16 スマートズーム＆TikTok Shop UI セーフゾーン構図",
+      "evidence": "9:19.5等の縦長端末では左右各6%が自動クロップされ、上14%・下20〜35%（特に左下カートカードと右アイコン列）がUIで隠れる（Vault広告設計基準 chunk: 2e9cbcf85eb87488cc7cc363）。",
+      "rule": "主役の商品・手元アクションは画面占有率38〜50%で水平中央80%以内×縦18〜64%のスイートスポットに配置し、下部35%はベタ空白ではなく自然な卓上/洗面台サーフェスのボケ余白（deliberate uncluttered surface area in the lower third）として残す。"
+    },
+    {
+      "id": "R08_252DB_FIRST_2SEC_PRODUCT_ANCHOR",
+      "target": "both",
+      "title": "実視聴252本勝ちDBの冒頭2秒アンカー法則",
+      "evidence": "252本DB上位動画（No.1 559万再生、No.1041 512万再生、No.9 509万再生、No.499 カームセブン）の大多数が0.0〜2.0秒以内に『商品本体をレンズ近くで見せる／開封・引き抜きの瞬間』から入っている。",
+      "rule": "Shot 1 (0.0–2.0s) で必ず @Image1 の実商品をレンズ手前（または開封・引き抜きピーク）で明確に提示して視覚アンカーを確立してから、Shot 2 の質感・断面マクロへ Hard cut する。"
+    }
+  ],
+  "repair_operators": {
+    "label_warped": {
+      "id": "label_warped",
+      "label": "商品のロゴ・ラベル文字が崩れた",
+      "keywords": ["文字", "ロゴ", "ラベル", "印字", "パッケージ崩れ", "スペル", "読めない"],
+      "root_cause": "ボトルを斜め回転させすぎたか、カメラとラベル面の角度変化が大きく拡散過程で文字が再合成された。",
+      "image2_patch": "Keep the front label face of @Image1 oriented squarely toward the camera lens within a 10-degree angle, tack-sharp focus on the exact printed brand mark, zero motion blur.",
+      "video2_patch": "Keep @Image1 upright and facing the lens squarely (under 12 degrees rotation); use a gentle camera push-in instead of rotating or spinning the bottle in hand so the label typography stays locked.",
+      "pacing_delta": 0.0
+    },
+    "product_shape_drift": {
+      "id": "product_shape_drift",
+      "label": "後半カットで容器・商品の形が変わった",
+      "keywords": ["形が変わ", "別物", "容器が変", "ドリフト", "ボトルが違", "サイズが変わ"],
+      "root_cause": "後半ショットで @Image1 の形状記述が省略されたか、1クリップ内のカット数が多すぎて参照拘束が薄れた。",
+      "image2_patch": " Preserve the exact height-to-width ratio, cap silhouette, and material opacity of @Image1 without restyling.",
+      "video2_patch": "Re-anchor @Image1 explicitly in every single Shot header ('the exact unchanged product from @Image1 with identical cap and body proportions') and limit camera movement to locked or slow linear push-in.",
+      "pacing_delta": 0.0,
+      "max_shots_per_clip_override": 2
+    },
+    "cut_morphed": {
+      "id": "cut_morphed",
+      "label": "カット切替がヌルッと変形（モーフ）した",
+      "keywords": ["ヌルッと", "モーフ", "変形して繋が", "カットが切れ", "溶ける"],
+      "root_cause": "前後ショットの画角差が小さく、Hard cut ではなく連続変形として補間された。",
+      "image2_patch": "",
+      "video2_patch": "Enforce extreme focal-length contrast across every edit point: Shot 1 uses a 28mm medium tabletop view, followed by 'Instantaneous editorial Hard cut to extreme 90mm macro close-up' with an immediate acoustic transition.",
+      "pacing_delta": 0.0
+    },
+    "hand_finger_artifact": {
+      "id": "hand_finger_artifact",
+      "label": "指が増えた・手元の動きが不自然",
+      "keywords": ["指", "手が変", "関節", "手元が不自然", "6本", "ねじれ"],
+      "root_cause": "複数の指を同時に動かす複雑なひねり動作（キャップを回しながら持ち替える等）を1ショットに入れた。",
+      "image2_patch": "Natural five-finger anatomical hand posture resting simply against the side of @Image1, relaxed knuckles, realistic nail and knuckle creases.",
+      "video2_patch": "Simplify hand mechanics to a single simple vector: pre-opened bottle or one index fingertip making a single straight downward glide across the surface, other fingers relaxed and still.",
+      "pacing_delta": 0.0
+    },
+    "liquid_physics_fake": {
+      "id": "liquid_physics_fake",
+      "label": "液体・湯気・質感の動きがCGっぽい",
+      "keywords": ["CG", "安っぽい", "プラスチックみたい", "質感が嘘", "AIっぽ", "テカリすぎ"],
+      "root_cause": "光沢や質感の抽象語が多く、実世界の光学証拠（メニスカス・微細な毛穴・接触影・自然な減衰）が不足した。",
+      "image2_patch": "Subtle unretouched micro-texture (visible fine skin pores, natural glass refraction, slightly clipped window highlight edge, soft ambient shadow falloff, fine organic CMOS grain).",
+      "video2_patch": "Grounded real-world material physics with natural gravity and surface tension—no exaggerated slow-motion splash, no glossy CGI plastic sheen, unretouched iPhone 16 Pro natural exposure.",
+      "pacing_delta": 0.0
+    },
+    "voice_cut_off": {
+      "id": "voice_cut_off",
+      "label": "セリフの語尾が切れた・早口すぎて聞き取れない",
+      "keywords": ["語尾が切れ", "最後が切れ", "早すぎ", "聞き取れ", "尻切れ", "尺が足り"],
+      "root_cause": "6秒クリップあたりのモーラ数が多すぎ、終盤0.5秒の余韻フレームが不足した。",
+      "image2_patch": "",
+      "video2_patch": "Finish spoken Japanese dialogue 0.6 seconds before the end of the clip, leaving a clean 0.6-second natural room-tone breath at the tail so the final syllable never clips.",
+      "pacing_delta": -1.1
+    },
+    "voice_too_slow_or_flat": {
+      "id": "voice_too_slow_or_flat",
+      "label": "声が棒読み・テンポが遅くて退屈",
+      "keywords": ["棒読み", "遅い", "テンポが悪い", "間延び", "抑揚がない", "暗い声"],
+      "root_cause": "発話トーンの感情・年齢層・ピッチ強弱の指定が弱く、アナウンサー調の平坦な読み上げになった。",
+      "image2_patch": "",
+      "video2_patch": "Upbeat, candid 20s Japanese TikTok creator vocal delivery—brisk 1.25x conversational rhythm, expressive pitch lift on the opening hook phrase, zero pause between clauses.",
+      "pacing_delta": 0.6
+    },
+    "unwanted_bgm_or_noise": {
+      "id": "unwanted_bgm_or_noise",
+      "label": "勝手なBGMやノイズが混ざった",
+      "keywords": ["BGM", "音楽が勝手", "雑音", "ノイズ", "エコー", "反響"],
+      "root_cause": "Muse Video 2 の常時オーディオ生成が環境記述から音楽トラックを補完した。",
+      "image2_patch": "",
+      "video2_patch": "Strictly dry close-mic vocal recording and subtle tactile Foley ONLY—absolutely zero background music, zero instrumental score, zero synth hum, dead-quiet indoor acoustic floor.",
+      "pacing_delta": 0.0
+    },
+    "stray_text_artifact": {
+      "id": "stray_text_artifact",
+      "label": "画面に謎の字幕・文字化けが出た",
+      "keywords": ["謎の文字", "字幕が出", "文字化け", "テロップが勝手", "ロゴが増え"],
+      "root_cause": "映像プロンプト内の引用符やUI関連語に反応して画面内テキストオーバーレイが生成された。",
+      "image2_patch": "Pure photographic camera frame completely free of any graphic overlays, badges, banners, or added lettering.",
+      "video2_patch": "Raw camera feed only—zero burned-in captions, zero floating text graphics, zero lower-third banners, zero UI overlays.",
+      "pacing_delta": 0.0
+    },
+    "low_hook_stop_rate": {
+      "id": "low_hook_stop_rate",
+      "label": "冒頭2秒で止まらない（48h再生1,000未満）",
+      "keywords": ["再生されない", "冒頭が弱い", "スワイプされる", "フックが弱い", "2秒維持"],
+      "root_cause": "t=0.0s の主役占有率が低い、または状況説明から入って視覚的違和感が0.8秒以内に出ていない。",
+      "image2_patch": "High-impact t=0 composition: primary product/texture action occupies 48% of the upper-central frame in razor-sharp foreground focus against a softly defocused bright background.",
+      "video2_patch": "Start immediately mid-action at t=0.0s (no idle setup frames): bring the surprising texture or @Image1 product right up to foreground focus in the first 0.8 seconds.",
+      "pacing_delta": 0.3,
+      "rotate_angle": true
+    },
+    "low_save_or_watch_rate": {
+      "id": "low_save_or_watch_rate",
+      "label": "中盤で離脱される（いいね0.5%・保存0.15%未満）",
+      "keywords": ["中盤離脱", "保存されない", "いいねが少ない", "飽きられる", "単調"],
+      "root_cause": "Scene 2 の物理実証が単調で、『見るだけで納得する比較・変化の証拠』が弱い。",
+      "image2_patch": "Clear tactile contrast on the test surface showing immediate visible transformation under directional side lighting.",
+      "video2_patch": "Intensify Scene 2 visual proof contrast: show immediate before-to-after tactile change under raking side light followed by a crisp finger/chopstick verification test.",
+      "pacing_delta": 0.2
+    },
+    "low_cart_ctr_or_gmv": {
+      "id": "low_cart_ctr_or_gmv",
+      "label": "再生されるがカートが押されない（注文・GMV未達）",
+      "keywords": ["売れない", "カート押されない", "CVしない", "ROI合わない", "注文ゼロ"],
+      "root_cause": "商品名とパッケージの視認タイミングが遅いか、ベネフィットからカート追加への納得接続が弱い。",
+      "image2_patch": "Hero product @Image1 + box clearly legible in upper-center safe zone (y: 22%–60%) with completely clean uncluttered lower-left cart card zone.",
+      "video2_patch": "Reveal the full @Image1 hero bottle and package 1.5 seconds earlier in Scene 3 with steady front-facing clarity while keeping the bottom-left 35% completely clean for TikTok's shop card.",
+      "pacing_delta": 0.0
+    }
+  },
+  "contrastive_exemplars": [
+    {
+      "id": "EX_SERUM_01",
+      "genre": "skincare_serum",
+      "bad_prompt": "8K hyper-realistic video of KINUI Calm-7 serum, amazing glowing skin, fast cuts, Japanese subtitles on screen saying it cures rough skin.",
+      "why_bad": "① @Image1 バインディングが無く架空ボトルになる ② 8K/hyper-realistic でCG肌になる ③ ピクセル内日本語字幕が文字化けする ④ 薬機法NG（cures）",
+      "good_prompt": "Shot 1 (0.0–2.0s): Vertical 9:16 handheld iPhone 16 Pro close-up on a sunlit pale stone washbasin; a clean Japanese woman's hand lifts the glass dropper from the exact frosted serum bottle in @Image1 (keeping its cap proportion and front label typography untouched, occupying 44% of upper-center frame), revealing thick milky-white serum coating the pipette, accompanied by a clear close-mic Japanese female voiceover (speaker off-screen) saying: \"買う前は朝塗ったら重くてヨレるかもって迷ってたんだけど、\". Hard cut to extreme 85mm macro close-up in Shot 2 (2.0–4.2s): one plump milky drop lands on bare back-of-hand skin with crisp specular highlight and real contact shadow as one index finger glides straight across, melting the white drop into a sheer watery sheen, voiceover continuing: \"出した瞬間は乳液みたいに真っ白なのに水みたいにほどけるの。\". Audio: crisp glass cap click, soft wet serum glide, quiet room tone, no background music, no on-screen text, no watermarks.",
+      "why_good": "① @Image1 大文字タグ＋不変要素明示＋主役占有率44% ② Shot 1→Shot 2 で Medium→85mm Macro の2段階ジャンプ＋Hard cut to 明示 ③ ショット内セリフ帰属＋1秒8文字ペース ④ no background music + no on-screen text 厳守"
+    }
+  ]
+}

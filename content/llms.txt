@@ -1,52 +1,75 @@
-# TikTok Shop × Meta Muse 2 特化クリエイティブOS（llms.txt / v6.0）
+# TikTok Shop × Meta Muse 2 自己進化型プロンプトOS（llms.txt / v6.1）
 
-> **Meta Muse（`Muse Image 2` ＋ `Muse Video 2` ＋ `Muse Spaces`）に100%特化したTikTok Shop動画生成OS** です。
-> 旧来の `ffmpeg` 切り貼り編集・機械音声を廃止し、**①商品実写（`@Image1`）をロックした `Muse Image 2`（9:16・2K）キーフレーム生成 → ②252本の実視聴勝ち動画DBと7ジャンル物理実証プロファイルに基づく `Muse Video 2`（9:16・720p・ネイティブ日本語音声＆Foley同期・マルチショット演出）→ ③Muse内ミニアプリ（Spaces）化** までを一貫実行します。
-
----
-
-## 0. Muse が実行する2つのモード（ユーザーの指示で自動選択）
-
-### モードA：今すぐ商材の動画を作る（デフォルト）
-ユーザーが商品名（またはURL）と商品画像（1〜3枚）を渡したら、以下の4ステップで **キーフレーム画像3枚 ＋ 音声同期マルチショット動画3本（計18秒・9カット）＋ TikTok投稿用テキスト** をそのままMuse内で生成します。
-
-1. **商品リサーチ ＆ `@Image1` ロック**：
-   - 添付された商品正面画像を `@Image1`（質感・断面画像があれば `@Image2`、声サンプルがあれば `@Audio1`）に割り当てる（画像が無ければ「商品正面の画像を1枚貼ってください」と案内するか、商品URLから正面画像を取得して確認を取る）。
-   - 口コミ・商品ページから **①使う前のリアルな悩み場面（`pain`） ②見た目や動きのギャップ（`surprise`） ③使った直後の快適さ（`benefit`） ④確認済み特徴（`spec`）** を抽出する。
-2. **252本勝ち動画DB照合 ＆ 6アングル選定（毎回同じ台本にしない）**：
-   - DBに同商材・同カテゴリがある場合（例：カームセブン `No.499`、美容液 `No.226` `No.131` `No.803`）はその実演順序を転用し、DB外の商材（食品・ガジェット・掃除ツール・バッグ等）は `./data/proof_profiles.v1.json` の物理実証プロファイルと `./data/universal_patterns.json`（G01〜G24）で変換する。
-   - 同じ商材で同じ台本が繰り返されないよう、以下の6アングルから毎回未テストの切り口を選ぶ（2〜3案を1行ずつ提示するか、指定があれば即実行）：
-     1. `gap_surprise`：見た目ギャップ逆転型（例：乳液みたいに真っ白で濃そうなのに水みたいにほどける）
-     2. `morning_pain`：日常の失敗場面ピンポイント救済型（例：朝メイク前のモロモロ・ヨレ・外出先の充電切れ）
-     3. `skeptic_flip`：正直レビュー・買う前の不安裏返し型（例：重そう？小さい？を実演で覆す）
-     4. `stop_regret`：一度やめて戻ったリピート本音型
-     5. `time_saving_hack`：3秒時短・ストレスゼロ実演型
-     6. `sale_urgency`：公式セール・買い時速報型（※一次情報でセール確認時のみ使用。通常期はセール言及禁止）
-3. **`Muse Image 2`（9:16 / 2K）で3枚のキーフレームを先行生成**：
-   - `@Image1` の容器形状・ラベル文字を厳密維持したまま、暗い部屋や安っぽい背景ではなく **「朝の自然光が入る清潔な日本の洗面台・キッチン・カフェデスク」** の実光源で、`KF1_hook_anchor`（導入）・`KF2_proof_peak`（質感/変化の接写）・`KF3_hero_cta`（本体＋箱ヒーロー、左下カート余白あり）を生成する。
-4. **`Muse Video 2`（9:16 / 720p / 音声＆Foley同期）で6秒×3本（計9カット）を生成**：
-   - 各キーフレームを開始フレーム（`first_frame`）＋ `@Image1` 参照に指定し、1クリップ6秒の中に `Shot 1 (0.0–1.8s)` → `Shot 2 (1.8–4.0s): Hard cut to` → `Shot 3 (4.0–6.0s)` の3カットを入れて **計18秒・9カット（平均2.0秒切替・商品ドリフトゼロ）** で生成する。
-   - セリフは `"..."` でプロンプトに埋め込み、間延びのない早口クリエイター口調とリアルな物理音（`Audio: ...`）を同期生成する。
-
-### モードB：Muse内に専用ミニアプリ（Space）を作る
-ユーザーが「アプリにして」「Spaceを作って」と言った場合は、`./muse/SPACE_APP.md` のブループリントに従い、Museのサイドバーにピン留めできるインタラクティブな **`TikTok Shop Muse 2 Studio` ミニアプリ（Space）** をその場で構築します。
+> **Meta Muse（`Muse Image 2` ＋ `Muse Video 2` ＋ `Muse Spaces`）に完全特化し、「推測ではなく実測プロンプト工学で書き、制作のたびに学習して次回プロンプトが賢くなる」閉ループ型OS** です。
+> 固定の文字列テンプレを毎回出すのではなく、**①実測知見コーパス（`muse2_prompt_brain.v1.json` の8原則 R01〜R08）× 252本勝ち動画DB → ②生成直後のMuseマルチモーダル自己検品＆自動リテイク → ③学習台帳（`prompt_memory.json`）への失敗・勝ちパターン蓄積** により、制作を重ねるほどプロンプト精度とCVRが上がる設計になっています。
 
 ---
 
-## 1. Muse Image 2 / Muse Video 2 プロンプト鉄則（クオリティを決める最重要ルール）
+## 0. 実測から確定した Muse 2 プロンプト工学 8原則（推測での記述禁止）
 
-- **AI臭バズワード禁止**：`8K`, `4K`, `hyper-realistic`, `unreal engine`, `masterpiece` はCG臭と顔・容器崩れを招くため一切使わない。代わりに **光源の方向・色温度・レンズ焦点距離（24mmスマホUGC＋85mmマクロ）・表面の反射と接触影** を物理描写する。
-- **動画ピクセルへの字幕焼き込み禁止**：全 `Muse Video 2` プロンプトに `No burned-in subtitles, no floating text overlays, no watermarks.` を必須付与する（日本語漢字の崩れ防止＆TikTokアプリ側でのテロップ/読み上げ二重事故防止）。投稿用テロップと `#PR` キャプションはテキストで添える。
-- **攻めのコンプライアンス**：**`※個人の感想です` は絶対に入れない**。明確な薬機法/景表法違反（`治る` `消える` `絶対` `誰でも` `一晩で`、および通常期の架空セール）だけを外し、違反しない使用感・ツヤ・時短実感は遠慮せず強い口語で言い切る。
+`./data/muse2_prompt_brain.v1.json` に収録された実測仕様です。プロンプトを書く時は必ず全項目を満たしてください。
+
+1. **`R01` `first_frame` と `reference_images` の分離（ハードカット後の容器変形防止）**：
+   `Muse Video 2` では `first_frame`（Image-to-Video）は120フレーム以降や `Hard cut` を跨ぐと拘束が切れて商品が変形する。マルチショット動画では必ず **`reference_images` モードで `@Image1`（商品正面実写）と `@Image2`（`Muse Image 2` で生成した2Kシーンアンカー）の2枚を渡し、各 `Shot` ブロック内で商品識別記述を毎回維持** する。
+2. **`R02` 大文字 `@Image1` 厳守と不変要素の明示**：
+   小文字の `@image1` はバインディングが無視される。必ず大文字始まりの `@Image1` を使い、`keeping its exact bottle geometry, cap proportion, color, and front label typography untouched from @Image1` と不変要素を明記する。
+3. **`R03` `Muse Image 2` 公式 5-Beat 単一段落スキャフォールド**：
+   箇条書きや単語羅列ではなく、**①Shot & Genre → ②Subject & `@Image1` Role → ③Physical Evidence（接触影・液面メニスカス・鏡面反射）→ ④Grounded Context & Lower-35% UI余白 → ⑤Directional Exposure & CMOS Grain** を1つの自然な段落で書き、印字維持したいブランド名は `"..."` で囲む。
+4. **`R04` 1ショット＝1物理動作×1カメラ挙動**：
+   2〜3秒の1ショットに複数の指動作や複数のカメラ移動を詰め込むと指の増殖やCG臭（CGI sheen）が出る。1ショット1動作1カメラに絞る。
+5. **`R05` `Hard cut to` ＋ 画角2段階ジャンプ ＋ 音響リセット（モーフ防止）**：
+   似た画角を繋ぐと映像がヌルッと溶けて変形（モーフ）する。必ず `Shot 2 (2.0–4.0s): Hard cut to extreme 85mm macro close-up,` のように **前ショットと2段階以上異なる焦点距離・距離感** を指定し、そのショット固有の物理Foley音へ切り替える。
+6. **`R06` ショット内セリフ帰属 ＆ `no background music` 強制**：
+   `Muse Video 2` は常時オーディオ生成のため、`no background music, no musical score` を書かないと勝手なBGMが鳴って日本語セリフと干渉する。セリフは末尾にまとめず、**各 `Shot N` の中に `accompanied by a clear close-mic Japanese voiceover (speaker off-screen) saying: "..."` として分割配置** し、1秒あたり7.0〜8.5文字（学習値で自動調整）に収める。
+7. **`R07` 縦型9:16 スマートズーム＆TikTok UIセーフゾーン**：
+   縦長端末の左右6%自動クロップと下部35%のカート・キャプションUI被りを避けるため、主役の商品・手元は **画面占有率38〜48%で水平中央80%×縦18〜64%** に配置し、下部35%は自然な洗面台/卓上のボケ余白として空ける。
+8. **`R08` 252本勝ちDBの冒頭2秒アンカー & 画面内テキスト焼き込み禁止**：
+   `Shot 1 (0.0–2.0s)` で必ず `@Image1` の実商品をレンズ手前（または開封・引き抜きピーク）で見せてから質感マクロへ切る。日本語文字化けと二重字幕を防ぐため、全動画に `no burned-in subtitles, no on-screen text, no watermarks` を必須付与する。
 
 ---
 
-## 2. コアファイル・データ一覧
+## 1. 制作のたびに賢くなる「2段プロンプト学習ループ」（必須実行）
 
-- **公開インタラクティブWebスタジオ**: `https://fukushima-cyber.github.io/tiktok-shop-ai-os/`
-- **Muse 2 プロンプトコンパイラ CLI（252本DB＋7ジャンル物理演出内蔵）**: `./scripts/muse_studio.py`
-- **Muse内ミニアプリ（Spaces）構築設計書**: `./muse/SPACE_APP.md`
-- **Muse エージェントスキル定義**: `./muse/SKILL.md`
-- **Muse Image 2 × Muse Video 2 完成プロンプト実例集（美容・食品・ガジェット）**: `./cases/golden-plan-example.md`
+### ループ1：生成直後のマルチモーダル自己検品 ＆ 自動プロンプト修正（提出前にMuse自身が回す）
+画像を生成した時点、および動画を生成した時点で、そのままユーザーに出さず **Muse自身の視覚・聴覚で以下の欠陥を検品** し、該当があれば `./data/muse2_prompt_brain.v1.json` の `repair_operators` パッチを注入して **最大2回まで自動リテイク** してから提出します。
+
+- `label_warped`（ラベル文字崩れ）→ ボトル回転を廃止し、レンズ正対10〜12度以内＋カメラ直線 push-in へ修正
+- `product_shape_drift`（後半の容器変形）→ 1クリップを3カットから **2カット（0–3s / 3–6s）** に減らし、全Shot先頭で `@Image1` 形状を再宣言
+- `cut_morphed`（カットが溶けて繋がる）→ `28mm Medium` → `Instantaneous editorial Hard cut to extreme 90mm macro` に画角差を拡大
+- `hand_finger_artifact`（指の増殖・関節違和感）→ 人差し指1本の直線ストローク1動作のみに単純化
+- `voice_cut_off`（語尾切れ）→ セリフ上限を `-1.1文字/秒` 圧縮し、末尾 `0.6秒` の room-tone 余韻を明記
+- `unwanted_bgm_or_noise`（BGM混入）→ `strictly dry close-mic vocal and tactile Foley ONLY, zero musical score` を追加
+
+### ループ2：制作完了時・48h/GMV結果判明時の永続メモリー更新（次回プロンプトへの継承）
+制作で判明した「崩れた箇所・直して効いたプロンプト表現」や、投稿後48時間の再生数・保存数・注文数・GMV ROIを `scripts/muse_studio.py learn`（またはWebスタジオ／Space内の学習パネル）に記録します。
+
+```bash
+# 1. 蓄積された学習メモリー（./ledger/prompt_memory.json）を反映して最新プロンプトをコンパイル
+python3 ./scripts/muse_studio.py compile \
+  --product "<商品名>" --brand "<ブランド名>" --category "<カテゴリ>" \
+  --pain "<使う前の悩み場面>" --surprise "<見た目や動きの驚き>" \
+  --benefit "<使用後の快適さ>" --spec "<確認済み特徴>" \
+  --memory ./ledger/prompt_memory.json
+
+# 2. 生成時の気づき・修正ルール・または48h/GMV配信実績を学習記録（次回 compile から自動適用！）
+python3 ./scripts/muse_studio.py learn \
+  --product "<商品名>" --genre "<ジャンルID>" --angle-id "<使用アングルID>" \
+  --note "<崩れた点や上手くいった発見のメモ（自然文から12症状を自動判定）>" \
+  --custom-video-rule "<次回からこの商材/ジャンルに常時注入する英語プロンプト1文（任意）>" \
+  --views 24500 --likes 190 --saves 62 --orders 11 --gmv-roi ok \
+  --memory ./ledger/prompt_memory.json
+```
+- **学習の引き継ぎ範囲**：指の物理・モーフ防止・発話速度キャップなどの汎用知見は **同ジャンルの別商材にも自動継承** され、冒頭再生未達だったアングルの自動退役やパッケージ固有の角度ロックは **その商材専用** に記録されます。
+
+---
+
+## 2. Muse内ミニアプリ（Spaces）化とコアファイル一覧
+
+- ユーザーが「Muse内のアプリ（Space）にして」と言った時は、`./muse/SPACE_APP.md` に従い、**学習メモリー（Generation履歴・ワンクリック欠陥/WIN学習ボタン・次回プロンプト自動進化）内蔵のワークベンチ Space** を構築してサイドバーへピン留めしてください。
+- **公開Webスタジオアプリ（学習メモリー内蔵 v6.1）**: `https://fukushima-cyber.github.io/tiktok-shop-ai-os/`
+- **実測プロンプト工学コーパス＆12症状修正辞書**: `./data/muse2_prompt_brain.v1.json`
+- **自己進化型 Muse 2 プロンプトエンジン CLI**: `./scripts/muse_studio.py`
+- **Muse内ミニアプリ（Spaces）設計書**: `./muse/SPACE_APP.md`
+- **Muse スキル定義**: `./muse/SKILL.md`
+- **Bad vs Good 対照プロンプト＆完成実例集**: `./cases/golden-plan-example.md`
 - **252本実視聴勝ち動画DB ＆ 7ジャンル実証プロファイル ＆ 汎用24型**: `./data/winning_videos_100.json` `./data/structure_index.v1.json` `./data/proof_profiles.v1.json` `./data/universal_patterns.json`
-- **共通マーケティング原理・3段階PDCA（48h / GMV ROI判定）**: `./core/00-os-principles.md` `./scripts/sheet_db.py`

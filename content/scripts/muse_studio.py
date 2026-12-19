@@ -1,33 +1,39 @@
 #!/usr/bin/env python3
 """
-TikTok Shop × Meta Muse 2 Prompt Compiler & Blueprint Engine (`muse_studio.py` / OS v6.0)
+TikTok Shop × Meta Muse 2 Self-Improving Prompt Engine (`muse_studio.py` / OS v6.1)
 
-Muse Image 2（`@Image1..N` 商品ロック・2K・9:16 キーフレーム生成）と
-Muse Video 2（マルチショット `Shot 1..N`・ネイティブ同期音声/Foley・9:16 動画生成）に完全特化したプロンプト＆構成コンパイラ。
+「推測ではなく実測知見で書き、制作のたびに学習してプロンプトが進化する」閉ループ型コンパイラ:
+  1) 実測知見コーパス (`content/data/muse2_prompt_brain.v1.json`):
+     - Muse Image 2 公式 5-Beat 単一段落スキャフォールド + 大文字 `@Image1` 不変要素バインディング
+     - Muse Video 2 `reference_images` 一貫性ロック + ショット内セリフ帰属 + 画角2段階ジャンプ `Hard cut to` + `no background music`
+     - 縦型9:16 スマートズーム安全領域（水平中央80%・縦18〜64%に主役占有率38〜48%・下部35%UI余白）+ 252本勝ちDB冒頭2秒アンカー
+  2) 制作ごとの継続学習 (`./ledger/prompt_memory.json`):
+     - 生成時の違和感・崩れ（ラベル崩れ、容器ドリフト、モーフ、指崩れ、CG臭、語尾切れ、BGM混入等）や自然文メモ、
+       および投稿後48h/GMV実績（再生数・いいね・保存・注文数・GMV ROI）を `learn` コマンドで記録。
+     - 次回の `compile` 実行時に、蓄積された修正パッチ・最適文字/秒キャップ・1クリップ内カット数・勝ちアングル・独自ルールを自動注入する。
 
 使い方:
-  1) 商材から5つの異なる切り口（毎回同じ台本にならない角度バリエーション）を一覧出力:
-     python3 content/scripts/muse_studio.py angles --product "カームセブン" --benefits "白くて濃厚なのに水みたいに伸びる,朝メイク前にベタつかない,無香料・CICA・ナイアシンアミド配合"
+  # 1. 学習メモリーを反映した最新プロンプトパックを生成
+  python3 content/scripts/muse_studio.py compile \
+    --product "カームセブン" --brand "KINUI" --category "美容液" \
+    --pain "朝のメイク前にとろみ美容液を塗るとベタついてヨレる" \
+    --surprise "乳液みたいに真っ白で濃厚なのに広げると水みたいにほどける" \
+    --benefit "ツヤが出るのにペタつかずすぐ化粧できる" \
+    --spec "無香料・CICAやナイアシンアミド配合のスポイト容器" \
+    --memory ./ledger/prompt_memory.json
 
-  2) 指定アングルで Muse Image 2 + Muse Video 2 完全プロンプトパック（JSON + Markdown）を生成:
-     python3 content/scripts/muse_studio.py compile \
-       --product "カームセブン" \
-       --brand "KINUI" \
-       --category "美容液" \
-       --pain "朝のメイク前にとろみ美容液を使うとベタついてファンデがヨレる" \
-       --surprise "乳液みたいに真っ白で濃厚なのに、肌に広げた瞬間スッと水みたいにほどけて白残りしない" \
-       --benefit "しっとりツヤが出るのに表面がペタつかず、すぐ化粧できてゆらぎやすい時期の毎日ケアに使いやすい" \
-       --spec "無香料、CICA・ナイアシンアミド・PDRN配合、清潔なスポイト容器" \
-       --angle-id gap_surprise \
-       --mode pro_3clip \
-       --persona faceless_hand \
-       --offer none \
-       --out-dir ./output/muse2_calm7
+  # 2. 生成結果の違和感・改善発見・または48h/GMV配信結果を学習させる（次回から自動反映！）
+  python3 content/scripts/muse_studio.py learn \
+    --product "カームセブン" --genre skincare_serum --angle-id skeptic_flip \
+    --note "瓶を回すとロゴ文字が少し崩れた。セリフの最後が少し急ぎ気味。スポイトは真横マクロが一番白さが映えた" \
+    --custom-video-rule "Hold the glass pipette horizontally against side window light for 0.6s before releasing the drop." \
+    --memory ./ledger/prompt_memory.json
 """
 
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import hashlib
 import json
 import math
@@ -43,6 +49,8 @@ VIDEOS_DB_PATH = DATA_DIR / "winning_videos_100.json"
 STRUCT_INDEX_PATH = DATA_DIR / "structure_index.v1.json"
 PROOF_PROFILES_PATH = DATA_DIR / "proof_profiles.v1.json"
 UNIVERSAL_PATTERNS_PATH = DATA_DIR / "universal_patterns.json"
+PROMPT_BRAIN_PATH = DATA_DIR / "muse2_prompt_brain.v1.json"
+DEFAULT_MEMORY_PATH = Path("./ledger/prompt_memory.json")
 
 PHARMA_NG_RE = re.compile(
     r"治る|治す|治った|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|"
@@ -60,227 +68,244 @@ BANNED_SLOP_BUZZWORDS = (
     "award-winning", "photorealistic perfection",
 )
 
-# 6 Distinct Persuasion Angles so repeated runs on the SAME product (e.g. Calm-7) NEVER produce identical scripts!
+# Genre -> global-transferable vs product-scoped repair classification
+GLOBAL_PHYSICS_SYMPTOMS = {
+    "cut_morphed",
+    "hand_finger_artifact",
+    "liquid_physics_fake",
+    "voice_cut_off",
+    "voice_too_slow_or_flat",
+    "unwanted_bgm_or_noise",
+    "stray_text_artifact",
+}
+
 ANGLE_ARCHETYPES: dict[str, dict[str, Any]] = {
+    "skeptic_flip": {
+        "id": "skeptic_flip",
+        "universal_pattern": "G04",
+        "label": "正直レビュー・買う前の不安裏返し型（G04）",
+        "hook_formula": "買う前に誰もが迷う最大の懸念を最初に認めてから実演で覆す",
+        "best_when": "SNSでよく見るが『実際どうなん？』と疑われている商材",
+        "lighting": "Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese apartment",
+    },
     "gap_surprise": {
         "id": "gap_surprise",
         "universal_pattern": "G03",
-        "label": "見た目ギャップ逆転型（濃そうなのに水みたいに消える等）",
+        "label": "見た目ギャップ逆転型（G03）",
         "hook_formula": "第一印象の見た目と実際の使用感の強烈なギャップで0.8秒目に指を止める",
         "best_when": "液色・粘度・サイズ・断面に視覚的ギャップがある商材（通常期の王道）",
-        "lighting": "Bright natural morning daylight from a side window hitting a clean travertine bathroom vanity, crisp specular reflections, realistic contact shadows",
+        "lighting": "Crisp directional morning window light across a pale stone washbasin counter casting defined contact shadows, balanced by soft indoor ambient fill",
     },
     "morning_pain": {
         "id": "morning_pain",
         "universal_pattern": "G07",
-        "label": "日常の失敗場面ピンポイント救済型（朝メイク前のヨレ・外出先の電池切れ等）",
+        "label": "日常の失敗場面ピンポイント救済型（G07）",
         "hook_formula": "誰もが経験した『あの時間帯のイラッとする失敗』を冒頭1.5秒で突きつける",
         "best_when": "使う時間帯や具体的な失敗シーンが明確な商材",
-        "lighting": "Soft warm 8:00 AM window sunlight across a lived-in Japanese dressing mirror and tidy wooden counter, shallow depth of field",
-    },
-    "skeptic_flip": {
-        "id": "skeptic_flip",
-        "universal_pattern": "G04",
-        "label": "正直レビュー・買う前の不安裏返し型（重そう？小さい？を実演で覆す）",
-        "hook_formula": "買う前に誰もが迷う最大の懸念・低評価ポイントを最初に認めてから実演で覆す",
-        "best_when": "SNSでよく見るが『実際どうなん？』と疑われている商材・2本目以降のバリエーション",
-        "lighting": "Clean neutral daylight in a minimalist Japanese apartment tabletop, honest close-up smartphone UGC framing without beauty filters",
+        "lighting": "Warm 8:00 AM natural window sunlight raking across a lived-in Japanese vanity counter, organic shadow falloff, subtle CMOS sensor grain",
     },
     "stop_regret": {
         "id": "stop_regret",
         "universal_pattern": "G10",
-        "label": "一度やめて戻ったリピート本音型（他へ浮気して分かった手放せない理由）",
+        "label": "一度やめて戻ったリピート本音型（G10）",
         "hook_formula": "『一度やめて後悔した』『結局これに戻った』という実体験の重みで信頼を取る",
         "best_when": "リピート率が高い消耗品・スキンケア・食品・日用品",
-        "lighting": "Golden-hour late afternoon sunlight entering a tidy Japanese washroom shelf, warm authentic skin tones, grounded handheld camera",
+        "lighting": "Late-afternoon golden window light entering a tidy Japanese washroom shelf, true-to-life skin tones and restrained natural color",
     },
     "time_saving_hack": {
         "id": "time_saving_hack",
         "universal_pattern": "G07",
-        "label": "3秒時短・ストレスゼロ実演型（手間抜き・ワンタッチ完結）",
+        "label": "3秒時短・ストレスゼロ実演型（G07）",
         "hook_formula": "面倒な工程がこれ1つで終わる気持ちよさをテンポ良く見せる",
         "best_when": "ガジェット・調理・掃除・オールインワン系・携帯ミスト",
-        "lighting": "Crisp bright overhead kitchen or desk task lighting mixed with natural daylight, high-contrast surface detail, zero clutter",
+        "lighting": "Bright natural daylight mixed with clean overhead kitchen or desk illumination, high-contrast surface micro-detail, zero background clutter",
     },
     "sale_urgency": {
         "id": "sale_urgency",
         "universal_pattern": "G23",
-        "label": "公式セール・買い時速報型（※セール確認時のみ解禁）",
+        "label": "公式セール・買い時速報型（G23・セール確認時のみ）",
         "hook_formula": "普段迷っていた人へ『今この条件で買える』理由と実演を同時にぶつける",
-        "best_when": "トクトクSALE・ブラックフライデー・公式クーポン等の一次根拠がある時限定",
-        "lighting": "Punchy bright daylight close-up with dynamic handheld push-in on the hero package and active texture proof",
+        "best_when": "トクトクSALE・ブラックフライデー等の一次根拠がある時限定",
+        "lighting": "Bright directional daylight highlighting the hero package and active texture proof with crisp specular contrast",
     },
 }
 
-# Genre -> Physical Visual Blueprints for Muse Image 2 & Muse Video 2 (works even when DB has 0 videos of that product!)
-GENRE_VISUAL_PHYSICS: dict[str, dict[str, Any]] = {
+# Empirically structured 5-Beat Keyframes + Scale-Jumped Single-Action Shots per Genre
+GENRE_VISUAL_BLUEPRINTS: dict[str, dict[str, Any]] = {
     "skincare_serum": {
-        "camera_lens": "iPhone 16 Pro vertical 9:16 UGC framing paired with 85mm macro f/2.8 close-ups for liquid and skin texture",
-        "keyframe_1_visual": "The exact product bottle from @Image1 resting on a clean sunlit Japanese washbasin counter beside its open box; a manicured feminine hand twists open the cap and lifts the dropper/applicator so the rich serum glistens at the tip",
-        "keyframe_2_visual": "Macro close-up of the back of a healthy Japanese woman's hand under soft side window light, a plump drop of serum matching @Image2 poised on bare skin with crisp specular highlight",
-        "keyframe_3_visual": "Hero two-shot of the exact bottle and package from @Image1 held cleanly in a Japanese woman's hand at chest level in a bright room, label typography sharp and legible, lower-left corner clean for TikTok cart UI",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Tight vertical close-up of the bottle from @Image1 on a sunlit vanity; fingers briskly twist the cap and pull the dropper upward, revealing thick glistening serum on the glass pipette.",
-            "Shot 2 (1.8–4.0s): Hard cut to macro angle as the pipette releases one plump, rich drop onto the back of a clean hand.",
-            "Shot 3 (4.0–6.0s): Subtle push-in as the hand tilts slightly, showing the surprising viscosity and sheen of the drop before spreading.",
+        "shot_genre": "Vertical 9:16 candid iPhone 16 Pro UGC product photograph",
+        "kf1_subject": "a clean Japanese woman's hand lifting the glass dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) beside its open box on a pale travertine washbasin",
+        "kf1_evidence": "thick glistening serum coating the glass pipette tip with a defined liquid meniscus, real contact shadows beneath the bottle base, and natural glass refraction",
+        "kf2_subject": "extreme 85mm macro view of the back of a healthy Japanese woman's hand occupying 46% of the central frame, with one plump serum drop matching @Image2 poised on bare skin",
+        "kf2_evidence": "fine unretouched skin pores, crisp specular window highlight on the dome of the drop, and natural surface tension before spreading",
+        "kf3_subject": "hero two-shot of the exact bottle and box from @Image1 held steady at chest height in the upper-central safe zone (x: 15%–85%, y: 20%–62%), keeping all printed label typography sharp and unaltered",
+        "kf3_evidence": "realistic finger contact shadows against the frosted surface and natural daylight reflection along the bottle shoulder",
+        "context_rest": "a lived-in minimalist Japanese washroom background softly out of focus at f/2.0, leaving deliberate uncluttered surface space across the lower 35% for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("28mm medium tabletop close-up", "a hand lifts the dropper straight up from the exact bottle in @Image1 (occupying 44% of upper-center frame), revealing thick serum coating the glass pipette", "crisp glass cap release and subtle liquid suction"),
+            ("extreme 85mm macro close-up", "the pipette tip releases a single plump drop onto bare back-of-hand skin with natural gravity", "delicate wet drop landing"),
+            ("tight angled macro static shot", "the hand tilts 10 degrees toward window light so the dense drop catches a bright specular highlight", "quiet natural morning room tone"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.2s): Macro close-up starting from Keyframe 2; index and middle fingers glide smoothly across the drop in one fluid sweep, melting the opaque texture into a sheer watery veil.",
-            "Shot 2 (2.2–4.2s): Hard cut to a slightly wider hand angle tilting toward the window light, revealing a fresh hydrated dewy glow with zero white residue.",
-            "Shot 3 (4.2–6.0s): Crisp close-up of fingertips lightly tapping the hydrated skin surface and lifting cleanly away with zero sticky stringiness.",
+        "clip2_shots_3": [
+            ("extreme 85mm macro close-up", "one index fingertip glides in a single smooth straight stroke across the drop, melting the opaque texture into a sheer watery film", "soft silky wet serum glide on skin"),
+            ("medium-tight 50mm hand view", "the hydrated hand tilts gently toward side window daylight, revealing a fresh dewy sheen with zero white residue", "subtle natural skin movement"),
+            ("85mm macro static close-up", "one clean fingertip taps the hydrated skin surface once and lifts cleanly away with zero sticky stringing", "light clean finger tap"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Medium close-up of the bottle from @Image1 being picked up cleanly from the tidy vanity shelf, showing the hygienic dropper and clean label.",
-            "Shot 2 (2.0–4.0s): Hard cut to macro rack-focus across the front label of @Image1 catching soft natural daylight.",
-            "Shot 3 (4.0–6.0s): Hero shot from Keyframe 3 holding @Image1 steady in frame while the other hand gestures subtly toward the bottom-left shopping cart area.",
+        "clip3_shots_3": [
+            ("35mm medium tabletop shot", "a hand picks up the exact bottle from @Image1 cleanly from the tidy vanity shelf", "gentle glass base lift from stone"),
+            ("70mm tight front close-up", "slow linear camera push-in onto the front label of @Image1 held upright and facing the lens squarely", "quiet indoor room ambience"),
+            ("35mm hero framing", "the hand holds @Image1 and its package steady in the upper-center safe zone while leaving the lower-left cart area completely open", "warm natural room tone"),
         ],
-        "foley_1": "Crisp glass cap twist, subtle liquid suction sound from pipette, quiet morning room tone.",
-        "foley_2": "Soft silky skin glide sound, light clean finger tap, natural room acoustics.",
-        "foley_3": "Gentle glass bottle pick-up click, warm conversational room tone.",
     },
     "cosmetics_color": {
-        "camera_lens": "Vertical 9:16 smartphone UGC camera + 60mm macro f/2.8 swatch optics with true-to-life color rendering",
-        "keyframe_1_visual": "The exact cosmetic item from @Image1 opened in a Japanese woman's hand under bright natural window daylight, showing the applicator tip and rich pigment close up",
-        "keyframe_2_visual": "Macro swatch on fair-warm Japanese inner wrist/back of hand matching @Image2, crisp pigment edge and natural glossy/velvet finish",
-        "keyframe_3_visual": "Hero close-up of the cosmetic case and box from @Image1 held neatly in hand with clean lower-left space",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Tight close-up of @Image1 clicking open in hand, pulling out the applicator tip loaded with fresh pigment.",
-            "Shot 2 (1.8–3.9s): Hard cut to macro view of the applicator gliding a single vivid stroke onto clean skin.",
-            "Shot 3 (3.9–6.0s): Close-up tilt under window light showing the immediate color payoff and texture.",
+        "shot_genre": "Vertical 9:16 candid smartphone UGC cosmetic photograph",
+        "kf1_subject": "a Japanese woman's hand opening the exact cosmetic item from @Image1 (keeping its exact case geometry, shade color, and brand lettering untouched, occupying 42% of upper-center frame) to reveal the pigment-loaded applicator tip",
+        "kf1_evidence": "velvety/glossy pigment sheen on the applicator tip, crisp specular highlight on the case edge, and real contact shadows across the fingers",
+        "kf2_subject": "60mm macro view of a fresh single-stroke swatch matching @Image2 on a fair-warm Japanese inner wrist occupying 45% of the central frame",
+        "kf2_evidence": "unretouched skin micro-texture visible beneath the even pigment film and crisp wet/velvet reflection edge",
+        "kf3_subject": "hero close-up of the exact cosmetic case and box from @Image1 held upright in the upper-center safe zone with sharp unaltered brand typography",
+        "kf3_evidence": "accurate color fidelity and natural contact shadows across the palm",
+        "context_rest": "a bright sunlit Japanese dressing table softly defocused behind, with deliberate uncluttered negative space in the lower 35% for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("35mm medium close-up", "a hand pulls the applicator wand smoothly out of the exact case in @Image1 in the upper-center frame", "crisp cosmetic cap pop"),
+            ("extreme 65mm macro close-up", "the applicator glides one clean vivid swatch stroke across bare inner-wrist skin", "smooth velvet swipe"),
+            ("tight macro static view", "the wrist tilts slightly toward window daylight, showing rich true-to-life color payoff", "quiet morning room tone"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.1s): Macro shot starting from Keyframe 2 as a fingertip gently blends the edge of the swatch smoothly without patchiness.",
-            "Shot 2 (2.1–4.2s): Hard cut to a clean tissue lightly pressing once against the set finish, showing minimal transfer and lasting sheen.",
-            "Shot 3 (4.2–6.0s): Slow wrist turn catching natural daylight to highlight the dimensional finish.",
+        "clip2_shots_3": [
+            ("65mm macro close-up", "one fingertip softly blends the outer edge of the swatch in a single smooth pass without patchiness", "soft skin blend sound"),
+            ("35mm medium-tight view", "a clean white tissue presses once lightly onto the set swatch and lifts away cleanly", "delicate paper tissue touch"),
+            ("60mm macro close-up", "slow wrist tilt catching natural daylight across the dimensional finish", "quiet room ambience"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Compact/tube from @Image1 slipping effortlessly into a small everyday makeup pouch.",
-            "Shot 2 (2.0–4.0s): Hard cut to macro front view of @Image1 label and shade details.",
-            "Shot 3 (4.0–6.0s): Steady hero hold of @Image1 from Keyframe 3 with a subtle gesture toward bottom-left.",
+        "clip3_shots_3": [
+            ("35mm tabletop shot", "a hand slips the compact @Image1 effortlessly into an open mini makeup pouch", "soft fabric pouch touch"),
+            ("70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1", "subtle case click"),
+            ("35mm hero framing", "steady hold of @Image1 in the upper-center safe zone with an uncluttered lower-left cart area", "natural room tone"),
         ],
-        "foley_1": "Crisp cosmetic cap click, smooth velvet applicator swipe.",
-        "foley_2": "Light fingertip blend, soft tissue press, natural room tone.",
-        "foley_3": "Soft pouch zip/touch, crisp case click.",
     },
     "spray_mist_fragrance": {
-        "camera_lens": "Vertical 9:16 35mm f/1.8 backlit natural sunlight setup to capture ultra-fine mist particles clearly",
-        "keyframe_1_visual": "The exact spray/mist bottle from @Image1 held against warm backlit morning sunlight with a darker neutral wall behind so fine micro-mist is clearly visible",
-        "keyframe_2_visual": "Close-up of @Image1 mid-spray releasing an ultra-fine cloud of micro-droplets that disperses evenly without heavy wet drips",
-        "keyframe_3_visual": "Hero shot of @Image1 beside a compact daily bag/pouch showing portable size and crisp front label",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Backlit close-up of a finger pressing the nozzle of @Image1 once, releasing a photogenic cloud of ultra-fine mist in natural sunbeams.",
-            "Shot 2 (1.8–3.8s): Hard cut to macro view of the bottle silhouette and fine mist hanging softly in the air without large droplets.",
-            "Shot 3 (3.8–6.0s): Clean medium close-up pulling @Image1 out of its box on a sunlit wooden dresser.",
+        "shot_genre": "Vertical 9:16 backlit natural-light UGC product photograph",
+        "kf1_subject": "a Japanese hand holding the exact spray bottle from @Image1 upright in the upper-center frame (keeping its exact bottle silhouette, nozzle, and front typography untouched, 42% occupancy) against warm side-backlit morning sunbeams",
+        "kf1_evidence": "glass refraction, crisp nozzle detail, and real finger contact shadows",
+        "kf2_subject": "50mm close-up of @Image1 mid-spritz releasing an ultra-fine cloud of micro-droplets suspended evenly in directional sunlight against a darker neutral wall",
+        "kf2_evidence": "individual micro-mist particles catching backlight without heavy wet drips",
+        "kf3_subject": "hero two-shot of @Image1 beside a compact daily bag in the upper-center safe zone, front label sharp and unaltered",
+        "kf3_evidence": "true-to-scale bottle proportions and realistic contact shadow on a wooden dresser",
+        "context_rest": "a tidy Japanese bedroom vanity softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("35mm backlit medium close-up", "one index finger presses the nozzle of @Image1 once, releasing a photogenic cloud of ultra-fine mist into morning sunbeams", "crisp airy atomizer spritz"),
+            ("85mm macro close-up", "fine micro-mist hangs and disperses softly in mid-air with zero heavy droplets", "delicate mist hiss"),
+            ("35mm tabletop view", "a hand lifts @Image1 cleanly out of its open package on a sunlit dresser", "light cardboard box slide"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.0s): Light mist settling onto hair/wrist from 20cm away, leaving an airy natural sheen without wetness.",
-            "Shot 2 (2.0–4.0s): Hard cut to slipping @Image1 smoothly into a small handbag side pocket to prove everyday portability.",
-            "Shot 3 (4.0–6.0s): Close-up rotating @Image1 in hand so the glass/bottle finish catches daylight.",
+        "clip2_shots_3": [
+            ("50mm medium-tight shot", "ultra-fine mist settles lightly onto hair ends from 20cm away, leaving a natural airy sheen", "soft airy spritz"),
+            ("28mm POV shot", "a hand slips @Image1 smoothly into a small everyday handbag pocket", "soft bag lining rustle"),
+            ("65mm close-up", "slow linear push-in onto the upright bottle @Image1 catching window light", "quiet room tone"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): One final crisp backlit spritz from @Image1.",
-            "Shot 2 (2.0–4.0s): Macro focus on the exact front typography of @Image1.",
-            "Shot 3 (4.0–6.0s): Steady hero frame from Keyframe 3 with clean lower-left space for cart link.",
+        "clip3_shots_3": [
+            ("35mm backlit close-up", "one crisp final spritz from @Image1 into warm sunbeams", "clean atomizer spritz"),
+            ("75mm macro front view", "tack-sharp focus on the upright front label of @Image1", "quiet room ambience"),
+            ("35mm hero framing", "steady hold of @Image1 in the upper-center safe zone with open lower-left cart space", "natural room tone"),
         ],
-        "foley_1": "Crisp airy atomizer spritz ('psshh'), subtle morning room ambience.",
-        "foley_2": "Soft fabric rustle of handbag pocket, gentle glass handling.",
-        "foley_3": "Light clean mist spritz, warm room tone.",
     },
     "food_cooking": {
-        "camera_lens": "Vertical 9:16 35mm f/2.0 warm appetizing kitchen daylight + 65mm macro for sizzling crust and juicy cross-section",
-        "keyframe_1_visual": "The exact food package from @Image1 opened on a clean wooden Japanese kitchen counter beside raw/pre-cooked pieces arranged neatly on a skillet",
-        "keyframe_2_visual": "Appetizing macro shot matching @Image2 of freshly cooked golden-brown food on a ceramic plate being split open with wooden chopsticks, steam rising",
-        "keyframe_3_visual": "Hero shot of the package from @Image1 beside the plated hot dish on a sunlit dining table",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Appetizing macro cold-open of chopsticks lifting a freshly cooked golden piece with visible steam rising.",
-            "Shot 2 (1.8–3.8s): Hard cut to opening the package from @Image1 and placing pieces directly into a hot pan—showing zero prep hassle.",
-            "Shot 3 (3.8–6.0s): Close-up of sizzling pan surface with lid lifting in a burst of fragrant white steam.",
+        "shot_genre": "Vertical 9:16 appetizing natural-light Japanese kitchen UGC photograph",
+        "kf1_subject": "the exact food package from @Image1 (keeping its exact bag/box design, colors, and printed title untouched, 44% occupancy) beside neatly arranged pieces on a hot black skillet",
+        "kf1_evidence": "authentic frost/crust texture, real contact shadows on the wooden counter, and subtle heat shimmer",
+        "kf2_subject": "65mm macro close-up of freshly cooked golden-brown food matching @Image2 on a ceramic plate being split open by wooden chopsticks in the central safe zone",
+        "kf2_evidence": "glistening meat/filling juice inside the cross-section, crispy blistered golden crust, and wisps of white steam",
+        "kf3_subject": "hero two-shot of the exact package from @Image1 held beside the steaming plated dish in the upper-center safe zone",
+        "kf3_evidence": "natural window highlights on the ceramic rim and crisp package print locked to @Image1",
+        "context_rest": "a clean warm Japanese dining table softly defocused with uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("65mm macro cold-open", "wooden chopsticks lift one freshly cooked golden-brown piece as white steam rises into morning kitchen light", "appetizing crisp crust lift and gentle sizzle"),
+            ("28mm kitchen POV shot", "a hand opens @Image1 and places pieces directly onto a skillet in one effortless motion", "clean pouch rustle and pan contact sizzle"),
+            ("50mm tight pan view", "a hand lifts the skillet lid, releasing a fragrant cloud of white steam", "lively pan sizzle and steam whoosh"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.2s): Macro close-up starting from Keyframe 2 as chopsticks press and split the crispy exterior, revealing juicy filling/texture inside.",
-            "Shot 2 (2.2–4.2s): Hard cut to dipping/lifting a piece up toward camera, crisp crust and steam catching natural window light.",
-            "Shot 3 (4.2–6.0s): Plated serving shot on a tidy Japanese dining table showing generous portion size.",
+        "clip2_shots_3": [
+            ("85mm extreme macro close-up", "wooden chopsticks press down and split the crispy golden exterior in half, revealing glistening juicy filling inside", "crisp audible crust crunch"),
+            ("50mm close-up", "chopsticks lift the juicy cross-section half closer to the lens with steam rising", "subtle ceramic plate clink"),
+            ("28mm dining table shot", "a generous freshly cooked plate sits ready on a sunlit Japanese dining table", "warm kitchen room tone"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Compact freezer/pantry storage view of @Image1 showing how neatly it stocks at home.",
-            "Shot 2 (2.0–4.0s): Hard cut to crisp front view of package @Image1.",
-            "Shot 3 (4.0–6.0s): Hero two-shot from Keyframe 3 of @Image1 package + steaming plate, subtle gesture toward bottom-left cart.",
+        "clip3_shots_3": [
+            ("35mm medium shot", "a hand seals/holds the tidy package @Image1 showing easy home freezer storage", "crisp package seal touch"),
+            ("70mm front close-up", "slow linear push-in onto the front package typography of @Image1", "quiet dining room tone"),
+            ("35mm hero framing", "steady two-shot of @Image1 package beside the steaming dish in the upper-center safe zone, lower-left open", "warm room ambience"),
         ],
-        "foley_1": "Lively pan sizzle, lid lift steam whoosh, crisp kitchen acoustics.",
-        "foley_2": "Crisp crunch as chopsticks split the crust, subtle ceramic plate clink.",
-        "foley_3": "Clean package rustle, warm dining room ambience.",
     },
     "power_bank_gadget": {
-        "camera_lens": "Vertical 9:16 28mm f/2.0 crisp modern lifestyle desk/cafe optics + sharp macro on connector and LED indicator",
-        "keyframe_1_visual": "The exact gadget/charger from @Image1 held next to a smartphone in one palm on a sunlit cafe table, emphasizing ultra-compact size and cable-free convenience",
-        "keyframe_2_visual": "Close-up of @Image1 snapped directly into the smartphone port with the charging indicator/LED visibly lit up matching @Image2",
-        "keyframe_3_visual": "Hero shot of @Image1 and its box held cleanly in hand with sharp product details and open bottom-left cart zone",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Close-up POV of a smartphone with low battery anxiety on a desk, then hand immediately brings in the compact @Image1.",
-            "Shot 2 (1.8–3.8s): Hard cut to macro shot snapping @Image1 effortlessly into the phone with one hand—no tangled cables.",
-            "Shot 3 (3.8–6.0s): Tight shot of the LED/screen charging indicator lighting up immediately.",
+        "shot_genre": "Vertical 9:16 modern lifestyle tech UGC photograph",
+        "kf1_subject": "a Japanese hand holding the exact compact gadget/charger from @Image1 (keeping its exact body dimensions, port geometry, matte finish, and brand mark untouched, 40% occupancy) next to a smartphone on a sunlit cafe table",
+        "kf1_evidence": "precise anodized/matte surface sheen, connector pin detail, and natural contact shadows across the palm",
+        "kf2_subject": "60mm macro close-up of @Image1 snapped directly into the bottom port of a smartphone with its LED/charging indicator visibly illuminated matching @Image2",
+        "kf2_evidence": "crisp emissive LED glow, flush gapless port connection, and realistic screen glass reflection",
+        "kf3_subject": "hero close-up of @Image1 and its box held upright in the upper-center safe zone with sharp unaltered brand typography",
+        "kf3_evidence": "clean industrial edges and natural daylight falloff",
+        "context_rest": "a minimalist sunlit wooden desk softly blurred at f/2.0 with uncluttered lower-third desk space for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("28mm POV close-up", "a hand brings the ultra-compact @Image1 into frame right beside a smartphone on a cafe table", "light desk pick-up sound"),
+            ("75mm extreme macro close-up", "the connector of @Image1 snaps straight into the smartphone charging port in one clean one-handed click", "satisfying solid connector snap"),
+            ("60mm tight close-up", "the charging indicator LED and phone charging icon light up immediately", "subtle crisp charge chime"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.1s): Starting from Keyframe 2, holding and scrolling the smartphone comfortably in one hand while @Image1 stays attached cleanly.",
-            "Shot 2 (2.1–4.1s): Hard cut to slipping @Image1 into a tiny coin pocket or mini-pouch next to wireless earbuds for scale.",
-            "Shot 3 (4.1–6.0s): 180-degree hand rotation showing build quality, port design, and matte finish of @Image1.",
+        "clip2_shots_3": [
+            ("35mm POV hand shot", "one hand comfortably holds and scrolls the smartphone while @Image1 stays seamlessly attached without dangling wires", "light finger screen tap"),
+            ("50mm close-up", "a hand slips @Image1 effortlessly into a tiny mini-pouch pocket beside wireless earbuds for scale", "soft pouch slide"),
+            ("70mm macro static shot", "slow camera push-in onto the clean matte body and port build of @Image1", "quiet room tone"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Unfolding/plugging detail of @Image1 on a clean desk.",
-            "Shot 2 (2.0–4.0s): Macro focus on @Image1 brand mark and compact form factor.",
-            "Shot 3 (4.0–6.0s): Steady hero frame from Keyframe 3 pointing subtly toward bottom-left cart.",
+        "clip3_shots_3": [
+            ("35mm desk close-up", "a hand sets the phone upright using @Image1 neatly on a sunlit desk", "crisp desk placement tap"),
+            ("75mm front close-up", "tack-sharp focus on the upright front brand mark of @Image1", "quiet modern room tone"),
+            ("35mm hero framing", "steady hold of @Image1 and package in the upper-center safe zone with open lower-left cart space", "clean indoor ambience"),
         ],
-        "foley_1": "Satisfying magnetic/connector snap click, subtle electronic charge chime.",
-        "foley_2": "Light pocket slide rustle, clean tactile button/case click.",
-        "foley_3": "Crisp desk placement tap, quiet modern room tone.",
     },
     "fabric_cleaner_lint": {
-        "camera_lens": "Vertical 9:16 50mm f/2.2 raking side window light across fabric weave so pilling/dust contrast is crystal clear",
-        "keyframe_1_visual": "Raking side-light macro shot of a knitted sweater with visible fuzz/pilling while a hand positions the exact tool from @Image1 at the edge",
-        "keyframe_2_visual": "Split-area same-sweater close-up where the right half just passed by @Image1 looks smooth and refreshed next to the untreated left half",
-        "keyframe_3_visual": "Hero shot of @Image1 held cleanly in hand beside the refreshed garment in a bright tidy room",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Raking-light macro close-up of a worn knit sleeve with obvious fuzz/lint that makes it look tired.",
-            "Shot 2 (1.8–4.0s): Hard cut to placing @Image1 onto the fabric and gliding smoothly across in one steady stroke.",
-            "Shot 3 (4.0–6.0s): Tight close-up revealing the newly smoothed fabric path directly behind @Image1.",
+        "shot_genre": "Vertical 9:16 raking-light home care UGC photograph",
+        "kf1_subject": "a hand positioning the exact tool from @Image1 (keeping its exact body shape, mesh head, and color untouched, 42% occupancy) at the edge of a pilled knit sweater sleeve",
+        "kf1_evidence": "raking side-window light throwing individual wool pills into sharp relief alongside real contact shadow beneath the mesh head",
+        "kf2_subject": "65mm macro split-area view of the same sweater knit where the right half passed by @Image1 shows smooth restored yarn beside the fuzzy untreated left half",
+        "kf2_evidence": "individual knit loops clearly visible under identical directional light with zero fabric damage",
+        "kf3_subject": "hero shot of @Image1 held upright in the upper-center safe zone beside the folded refreshed sweater",
+        "kf3_evidence": "clean stainless mesh reflection and sharp unaltered product silhouette",
+        "context_rest": "a bright tidy Japanese living room table softly out of focus with uncluttered lower-third surface for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("75mm raking-light macro", "close-up of a worn knit sweater cuff covered in visible fuzz and pilling", "soft wool fabric touch"),
+            ("35mm medium-tight shot", "a hand glides @Image1 across the sweater in one steady straight pass", "gentle steady trimmer hum over wool"),
+            ("80mm macro close-up", "a clean smooth lane of restored knit weave appears directly behind @Image1", "soft fabric brush"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.2s): Starting from Keyframe 2, side-by-side macro pan across the same fabric comparing untreated fuzz vs smooth restored weave under identical lighting.",
-            "Shot 2 (2.2–4.2s): Hard cut to popping open the dust/lint chamber of @Image1 showing the collected fuzz inside.",
-            "Shot 3 (4.2–6.0s): Hand brushing lightly over the restored knit cuff showing soft undamaged texture.",
+        "clip2_shots_3": [
+            ("75mm macro pan", "slow lateral camera pan comparing untreated pilled wool on the left vs smooth restored knit on the right under identical side light", "quiet room tone"),
+            ("50mm close-up", "a hand pops open the lint chamber of @Image1 revealing collected fuzz inside", "crisp plastic chamber click"),
+            ("50mm tactile shot", "fingers brush once across the restored sweater sleeve showing soft undamaged knit", "soft hand pat on knitwear"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Compact grip view of @Image1 turning off cleanly in hand.",
-            "Shot 2 (2.0–4.0s): Crisp front shot of @Image1 body and design.",
-            "Shot 3 (4.0–6.0s): Steady hero frame from Keyframe 3 with bottom-left cart space.",
+        "clip3_shots_3": [
+            ("35mm medium close-up", "a thumb clicks @Image1 off cleanly in hand", "crisp power button click"),
+            ("70mm front close-up", "slow linear push-in onto the upright front body of @Image1", "quiet room ambience"),
+            ("35mm hero framing", "steady hold of @Image1 beside the refreshed knit in the upper-center safe zone, lower-left open", "natural room tone"),
         ],
-        "foley_1": "Gentle low hum/brush glide across knit fabric, tactile fabric swipe.",
-        "foley_2": "Crisp chamber pop click, soft hand brush on wool.",
-        "foley_3": "Clean power switch click, quiet room tone.",
     },
     "bag_storage": {
-        "camera_lens": "Vertical 9:16 28mm f/2.2 bright natural entryway/desk daylight showing true proportions and compartment layout",
-        "keyframe_1_visual": "The exact bag/pouch from @Image1 unzipped wide open on a sunlit wooden table next to everyday items (smartphone, wallet, bottle, pouch) ready to pack",
-        "keyframe_2_visual": "Overhead-angled close-up of all items neatly organized inside the compartments of @Image1 without bulging",
-        "keyframe_3_visual": "Hero shot of @Image1 zipped shut with clean silhouette held effortlessly in hand/on shoulder",
-        "clip_1_shots": [
-            "Shot 1 (0.0–1.8s): Close-up of a cluttered cluster of daily essentials on a table, then @Image1 opens wide in one smooth zip.",
-            "Shot 2 (1.8–4.0s): Hard cut to briskly slotting bottle, wallet, pouch, and phone into dedicated pockets of @Image1.",
-            "Shot 3 (4.0–6.0s): Overhead close-up showing every item standing upright and visible at a glance.",
+        "shot_genre": "Vertical 9:16 natural-light lifestyle organization UGC photograph",
+        "kf1_subject": "the exact bag/pouch from @Image1 (keeping its exact fabric texture, color, hardware, and logo untouched, 46% occupancy) unzipped wide open beside daily essentials on a wooden table",
+        "kf1_evidence": "crisp stitching grain, metallic zipper teeth glint, and real contact shadows beneath each item",
+        "kf2_subject": "45-degree overhead close-up of bottle, wallet, phone, and cosmetic pouch standing upright inside the compartments of @Image1 without bulging",
+        "kf2_evidence": "structured interior dividers holding shape and natural shadow depth inside pockets",
+        "kf3_subject": "hero shot of @Image1 zipped shut with a clean slim silhouette held in the upper-center safe zone",
+        "kf3_evidence": "true material drape, hardware reflection, and unaltered logo typography",
+        "context_rest": "a bright minimalist Japanese entryway softly blurred behind with uncluttered lower-third space for TikTok Shop UI",
+        "clip1_shots_3": [
+            ("35mm tabletop shot", "two hands pull the zipper of @Image1 wide open in one smooth motion beside scattered daily essentials", "smooth zipper pull"),
+            ("50mm close-up", "a hand slots a bottle and wallet briskly into the upright interior pockets of @Image1", "soft neat pocket thud"),
+            ("35mm overhead angle", "all daily essentials sit neatly organized and visible at a glance inside @Image1", "quiet room tone"),
         ],
-        "clip_2_shots": [
-            "Shot 1 (0.0–2.1s): Starting from Keyframe 2, zipping @Image1 closed smoothly in one pull—silhouette stays sleek without awkward bulging.",
-            "Shot 2 (2.1–4.1s): Hard cut to one-handed reach pulling out a phone/key instantly from the outer quick-access pocket.",
-            "Shot 3 (4.1–6.0s): Medium shot lifting @Image1 onto wrist/shoulder showing lightweight balance and texture.",
+        "clip2_shots_3": [
+            ("50mm close-up", "a hand zips @Image1 closed smoothly in one pull while the outer silhouette stays sleek and unbulged", "crisp closing zip"),
+            ("35mm POV shot", "one hand pulls a smartphone smoothly out of the outer quick-access pocket", "light fabric slide"),
+            ("35mm medium shot", "lifting @Image1 comfortably onto the wrist showing lightweight balance", "gentle strap rustle"),
         ],
-        "clip_3_shots": [
-            "Shot 1 (0.0–2.0s): Close-up of stitching, zipper hardware, and material finish on @Image1.",
-            "Shot 2 (2.0–4.0s): Clean front profile of @Image1 on a sunlit surface.",
-            "Shot 3 (4.0–6.0s): Steady hero frame from Keyframe 3 with clean bottom-left cart space.",
+        "clip3_shots_3": [
+            ("75mm macro close-up", "slow push-in across the stitching, zipper hardware, and logo of @Image1", "subtle hardware clink"),
+            ("35mm front profile", "@Image1 stands upright on a sunlit counter keeping its clean shape", "quiet room ambience"),
+            ("35mm hero framing", "steady hold of @Image1 in the upper-center safe zone with open lower-left cart space", "natural room tone"),
         ],
-        "foley_1": "Smooth metal/nylon zipper pull, soft thud of items slotting neatly into pockets.",
-        "foley_2": "Crisp closing zip, light fabric pick-up rustle.",
-        "foley_3": "Subtle hardware clink, natural room tone.",
     },
 }
 
@@ -288,6 +313,43 @@ GENRE_VISUAL_PHYSICS: dict[str, dict[str, Any]] = {
 def load_json(path: Path) -> Any:
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def save_json(path: Path, data: Any) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+        f.write("\n")
+
+
+def load_prompt_brain() -> dict[str, Any]:
+    return load_json(PROMPT_BRAIN_PATH)
+
+
+def empty_memory() -> dict[str, Any]:
+    return {
+        "schema": "muse2.prompt_memory.v1",
+        "generation_count": 0,
+        "updated_at": dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S"),
+        "global_repairs": {},
+        "genre_repairs": {},
+        "product_repairs": {},
+        "genre_pacing_delta": {},
+        "product_retired_angles": {},
+        "product_winning_angles": {},
+        "custom_rules": [],
+        "winning_exemplars": [],
+        "history": [],
+    }
+
+
+def load_memory(mem_path: Path | None) -> dict[str, Any]:
+    if mem_path and mem_path.is_file():
+        data = load_json(mem_path)
+        base = empty_memory()
+        base.update(data)
+        return base
+    return empty_memory()
 
 
 def detect_proof_profile(product: str, category: str, explicit_profile: str = "") -> tuple[str, dict[str, Any]]:
@@ -348,6 +410,68 @@ def match_winning_db(product: str, proof_id: str, proof_obj: dict[str, Any], off
     return matches[:5]
 
 
+def count_jp_chars(txt: str) -> int:
+    return len(re.sub(r"[\s、。！？!?「」『』（）()・…]+", "", txt or ""))
+
+
+def compress_japanese_to_budget(line: str, max_chars: int) -> str:
+    """When learned memory detects voice_cut_off, trim conversational padding particles without losing core meaning."""
+    if count_jp_chars(line) <= max_chars:
+        return line
+    tightened = line
+    replacements = [
+        ("迷ってたんだけど、", "迷ってたけど、"),
+        ("印象がひっくり返った。", "印象が変わった。"),
+        ("地味にストレスじゃない？", "ストレスじゃない？"),
+        ("一気にラクになった。", "ラクになった。"),
+        ("毎日が本当にラクになる。", "毎日がラクになる。"),
+        ("チェックしてみて。", "見てみて。"),
+        ("毎日使いやすい。", "使いやすい。"),
+        ("なのも心強い。", "なのも良い。"),
+        ("なのも嬉しい。", "のも嬉しい。"),
+        ("ちょっとこれ見て。", "これ見て。"),
+    ]
+    for old, new in replacements:
+        if count_jp_chars(tightened) <= max_chars:
+            break
+        tightened = tightened.replace(old, new)
+    return tightened
+
+
+def split_line_across_shots(line: str, n_shots: int) -> list[str]:
+    """Split a clip's spoken Japanese line into per-shot clauses so dialogue sits INSIDE each Shot block (Rule R06)."""
+    if n_shots <= 1:
+        return [line.strip()]
+    parts = [p.strip() for p in re.split(r"(?<=[、。！？!?])", line.strip()) if p.strip()]
+    if len(parts) >= n_shots:
+        # Group sequentially into n_shots balanced buckets
+        buckets = [""] * n_shots
+        for idx, pt in enumerate(parts):
+            b_i = min(n_shots - 1, int(idx * n_shots / len(parts)))
+            buckets[b_i] = (buckets[b_i] + pt).strip()
+        if all(buckets):
+            return buckets
+    # Fallback: split cleanly at particle boundary near proportional character marks
+    s = line.strip()
+    out: list[str] = []
+    rem = s
+    for k in range(n_shots - 1, 0, -1):
+        target = max(4, len(rem) // (k + 1))
+        best = target
+        for off in range(0, min(6, target - 1)):
+            for cand in (target + off, target - off):
+                if 3 <= cand <= len(rem) - 3 and rem[cand - 1] in "、。はがをにでとへもやのしどて":
+                    best = cand
+                    break
+            else:
+                continue
+            break
+        out.append(rem[:best].strip())
+        rem = rem[best:].strip()
+    out.append(rem)
+    return [x for x in out if x]
+
+
 def sanitize_and_audit_copy(lines: list[str], offer: str) -> list[dict[str, str]]:
     issues: list[dict[str, str]] = []
     for i, txt in enumerate(lines, start=1):
@@ -365,7 +489,109 @@ def strip_slop_buzzwords(prompt: str) -> str:
     out = prompt
     for bw in BANNED_SLOP_BUZZWORDS:
         out = re.sub(rf"\b{re.escape(bw)}\b", "", out, flags=re.I)
-    return re.sub(r"\s{2,}", " ", out).strip()
+    return re.sub(r"[ \t]{2,}", " ", out).strip()
+
+
+def select_evolved_angle(
+    requested_angle: str,
+    product: str,
+    offer: str,
+    memory: dict[str, Any],
+    auto_select: bool = False,
+) -> tuple[str, str]:
+    """Selects or rotates away from retired angles based on learned PDCA memory!"""
+    prod_key = product.strip().lower()
+    retired = set((memory.get("product_retired_angles") or {}).get(prod_key, []))
+    winners = (memory.get("product_winning_angles") or {}).get(prod_key, [])
+
+    if requested_angle == "sale_urgency" and offer != "verified_sale":
+        requested_angle = "gap_surprise"
+
+    if (auto_select or requested_angle in retired) and len(retired) < len(ANGLE_ARCHETYPES) - 1:
+        # Prefer an untested angle first, or proven winner if requested_angle failed
+        order = ["skeptic_flip", "gap_surprise", "morning_pain", "stop_regret", "time_saving_hack"]
+        if offer == "verified_sale":
+            order.insert(0, "sale_urgency")
+        for cand in order:
+            if cand not in retired and cand not in winners:
+                reason = (
+                    f"前回 '{requested_angle}' が冒頭未達のため未テストの '{cand}' へ自動ローテーション"
+                    if requested_angle in retired else f"未テスト切り口 '{cand}' を自動選定"
+                )
+                return cand, reason
+        for w in winners:
+            if w not in retired:
+                return w, f"過去WIN実績のある '{w}' を優先選定"
+
+    return requested_angle, "指定アングルを採用"
+
+
+def collect_active_learnings(
+    product: str,
+    proof_id: str,
+    memory: dict[str, Any],
+    brain: dict[str, Any],
+) -> dict[str, Any]:
+    prod_key = product.strip().lower()
+    ops = brain["repair_operators"]
+
+    active_ids: list[str] = []
+    for src_map in (
+        memory.get("global_repairs") or {},
+        (memory.get("genre_repairs") or {}).get(proof_id) or {},
+        (memory.get("product_repairs") or {}).get(prod_key) or {},
+    ):
+        for sym_id, count in src_map.items():
+            if count > 0 and sym_id in ops and sym_id not in active_ids:
+                active_ids.append(sym_id)
+
+    img_patches: list[str] = []
+    vid_patches: list[str] = []
+    applied_notes: list[str] = []
+    max_shots_per_clip = 3
+    pacing_delta = float((memory.get("genre_pacing_delta") or {}).get(proof_id, 0.0))
+
+    for sym_id in active_ids:
+        op = ops[sym_id]
+        if op.get("image2_patch"):
+            img_patches.append(op["image2_patch"])
+        if op.get("video2_patch"):
+            vid_patches.append(op["video2_patch"])
+        if op.get("max_shots_per_clip_override"):
+            max_shots_per_clip = min(max_shots_per_clip, int(op["max_shots_per_clip_override"]))
+        applied_notes.append(f"[{sym_id}] {op['label']}対策を自動注入")
+
+    for cr in (memory.get("custom_rules") or []):
+        cr_prod = (cr.get("product") or "").strip().lower()
+        cr_genre = cr.get("genre") or ""
+        if (not cr_prod and not cr_genre) or cr_prod == prod_key or (not cr_prod and cr_genre == proof_id):
+            if cr.get("image2_rule"):
+                img_patches.append(cr["image2_rule"])
+            if cr.get("video2_rule"):
+                vid_patches.append(cr["video2_rule"])
+            applied_notes.append(f"[custom] {cr.get('note') or cr.get('video2_rule') or cr.get('image2_rule')}")
+
+    win_ex = [
+        w for w in (memory.get("winning_exemplars") or [])
+        if w.get("genre") == proof_id or (w.get("product") or "").lower() == prod_key
+    ]
+    if win_ex:
+        latest_w = win_ex[-1]
+        applied_notes.append(
+            f"[WIN実績継承] {latest_w.get('product')}×{latest_w.get('angle_id')} "
+            f"(再生{latest_w.get('views', 0):,} / 注文{latest_w.get('orders', 0)}) の勝ち構成リズムを継承"
+        )
+
+    chars_per_sec_cap = round(max(6.2, min(9.5, 8.6 + pacing_delta)), 2)
+    return {
+        "active_repair_ids": active_ids,
+        "image2_patches": img_patches,
+        "video2_patches": vid_patches,
+        "max_shots_per_clip": max_shots_per_clip,
+        "chars_per_sec_cap": chars_per_sec_cap,
+        "applied_notes": applied_notes,
+        "winning_exemplars_matched": win_ex[-2:],
+    }
 
 
 def build_dialogue_for_angle(
@@ -378,11 +604,12 @@ def build_dialogue_for_angle(
     spec: str,
     offer_text: str,
     offer_mode: str,
+    max_chars_per_6s: int,
 ) -> tuple[list[str], list[list[str]]]:
     full_name = f"{brand}の{product}" if brand and brand.lower() not in product.lower() else product
-    p_clean = pain.strip("。、 ") or "使う前のちょっとしたストレスや失敗"
-    s_clean = surprise.strip("。、 ") or "実際に手に取った瞬間の質感と動きのギャップ"
-    b_clean = benefit.strip("。、 ") or "毎日ストレスなく気持ちよく使い続けられること"
+    p_clean = pain.strip("。、 ") or "使う前のちょっとしたストレス"
+    s_clean = surprise.strip("。、 ") or "手に取った瞬間の質感と動きのギャップ"
+    b_clean = benefit.strip("。、 ") or "毎日気持ちよく使い続けられること"
     sp_clean = spec.strip("。、 ") or "細部まで使いやすい設計"
 
     if angle_id == "morning_pain":
@@ -406,17 +633,47 @@ def build_dialogue_for_angle(
         c2 = f"{s_clean}し、{b_clean}から毎日手放せない。"
         c3 = f"{sp_clean}なのも人気の理由。{offer_text}のうちに左下のカートから見てみて。"
     else:
-        # Default: gap_surprise
         c1 = f"{p_clean}で悩んでる人、ちょっとこれ見て。最初の見た目と全然違うの。"
         c2 = f"{s_clean}し、{b_clean}。"
         c3 = f"{sp_clean}なのも心強い。{full_name}、左下のカートからチェックしてみて。"
 
-    telops = [
-        [p_clean[:18], "これ見て驚いた"],
-        [s_clean[:18], b_clean[:18]],
-        [sp_clean[:18], f"{full_name}\n左下のカートから"],
+    raw_lines = [
+        compress_japanese_to_budget(c1, max_chars_per_6s),
+        compress_japanese_to_budget(c2, max_chars_per_6s),
+        compress_japanese_to_budget(c3, max_chars_per_6s),
     ]
-    return [c1, c2, c3], telops
+    telops = [
+        [p_clean[:16], "試して印象が変わった"],
+        [s_clean[:16], b_clean[:16]],
+        [sp_clean[:16], f"{full_name}\n左下のカートから"],
+    ]
+    return raw_lines, telops
+
+
+def audit_compiled_prompts(keyframes: list[dict[str, Any]], clips: list[dict[str, Any]]) -> dict[str, Any]:
+    """10-Point Mechanical Prompt Quality Audit verifying zero guesswork violations."""
+    all_prompt_text = " ".join(k["prompt"] for k in keyframes) + " " + " ".join(c["prompt"] for c in clips)
+    checks: dict[str, bool] = {
+        "case_sensitive_Image1_bound": all("@Image1" in k["prompt"] for k in keyframes[::2]) and all("@Image1" in c["prompt"] for c in clips),
+        "no_lowercase_image_tag_bug": "@image" not in all_prompt_text,
+        "five_beat_single_paragraph_image2": all("\n" not in k["prompt"].strip() and len(k["prompt"]) >= 220 for k in keyframes),
+        "inline_quoted_dialogue_inside_shots": all('Shot 1' in c["prompt"] and 'saying: "' in c["prompt"] for c in clips),
+        "hard_cut_explicit_scale_jump": all("Hard cut to " in c["prompt"] for c in clips),
+        "no_background_music_enforced": all("no background music" in c["prompt"].lower() for c in clips),
+        "no_onscreen_text_enforced": all("no burned-in" in c["prompt"].lower() or "no on-screen text" in c["prompt"].lower() or "zero burned-in" in c["prompt"].lower() for c in clips),
+        "safe_zone_occupancy_specified": all("lower 35%" in k["prompt"] or "safe zone" in k["prompt"] for k in keyframes),
+        "zero_banned_slop_buzzwords": all(
+            not re.search(rf"\b{re.escape(bw)}\b", all_prompt_text, re.I)
+            for bw in BANNED_SLOP_BUZZWORDS
+        ),
+        "reference_images_mode_consistent": all("@Image1" in c["reference_inputs"][0] for c in clips),
+    }
+    passed = sum(1 for v in checks.values() if v)
+    return {
+        "audit_pass": passed == len(checks),
+        "score": f"{passed}/{len(checks)}",
+        "checks": checks,
+    }
 
 
 def compile_muse2_pack(
@@ -428,19 +685,25 @@ def compile_muse2_pack(
     surprise: str = "",
     benefit: str = "",
     spec: str = "",
-    angle_id: str = "gap_surprise",
+    angle_id: str = "skeptic_flip",
+    auto_angle: bool = False,
     mode: str = "pro_3clip",
     persona: str = "faceless_hand",
     offer: str = "none",
     offer_text: str = "",
+    memory_path: Path | None = None,
 ) -> dict[str, Any]:
+    brain = load_prompt_brain()
+    memory = load_memory(memory_path)
     proof_id, proof_obj = detect_proof_profile(product, category, proof_profile)
-    vis = GENRE_VISUAL_PHYSICS.get(proof_id, GENRE_VISUAL_PHYSICS["skincare_serum"])
-    if angle_id == "sale_urgency" and offer != "verified_sale":
-        angle_id = "gap_surprise"
-    angle = ANGLE_ARCHETYPES.get(angle_id, ANGLE_ARCHETYPES["gap_surprise"])
+    bp = GENRE_VISUAL_BLUEPRINTS.get(proof_id, GENRE_VISUAL_BLUEPRINTS["skincare_serum"])
+
+    chosen_angle_id, angle_reason = select_evolved_angle(angle_id, product, offer, memory, auto_select=auto_angle)
+    angle = ANGLE_ARCHETYPES.get(chosen_angle_id, ANGLE_ARCHETYPES["skeptic_flip"])
+    learned = collect_active_learnings(product, proof_id, memory, brain)
     db_matches = match_winning_db(product, proof_id, proof_obj, offer=offer)
 
+    max_chars_6s = int(round(6.0 * learned["chars_per_sec_cap"]))
     dialogues, telops = build_dialogue_for_angle(
         angle_id=angle["id"],
         product=product,
@@ -451,164 +714,192 @@ def compile_muse2_pack(
         spec=spec,
         offer_text=offer_text,
         offer_mode=offer,
+        max_chars_per_6s=max_chars_6s,
     )
     audit_issues = sanitize_and_audit_copy(dialogues, offer=offer)
     if audit_issues:
         raise ValueError("\n".join(f"[{x['code']}] {x['message']}" for x in audit_issues))
 
-    persona_note = (
-        "Face-less Japanese creator tabletop/POV aesthetic: only clean natural hands and wrists enter the frame, never showing a face."
+    persona_clause = (
+        "strictly face-less Japanese creator POV where only clean natural hands and wrists enter the frame"
         if persona == "faceless_hand"
-        else "Authentic 20s-30s Japanese creator UGC selfie-mirror & close-up cutaways, natural skin texture without heavy beauty filters, relatable apartment setting."
+        else "authentic 20s Japanese creator UGC framing with natural unretouched skin texture and relatable apartment depth"
     )
-    brand_typo = f'Exact brand typography "{brand} {product}" preserved from @Image1.' if brand else f'Exact package label and shape of "{product}" preserved from @Image1.'
+    brand_quote = f'Exact printed brand mark "{brand} {product}" locked to @Image1.' if brand else f'Exact printed label "{product}" locked to @Image1.'
+    img_extra = (" " + " ".join(learned["image2_patches"])) if learned["image2_patches"] else ""
+    vid_extra = (" " + " ".join(learned["video2_patches"])) if learned["video2_patches"] else ""
 
-    # 1) Muse Image 2 Keyframe Prompts (2K, 9:16, @Image1..2 product lock)
-    image2_keyframes = [
-        {
-            "id": "KF1_hook_anchor",
-            "model": "muse-image-2",
-            "aspect_ratio": "9:16",
-            "resolution": "2k",
-            "reference_inputs": ["@Image1 (商品正面の実写画像)"],
-            "prompt": strip_slop_buzzwords(
-                f"Vertical 9:16 editorial UGC still photograph. {vis['keyframe_1_visual']}. "
-                f"{brand_typo} {angle['lighting']}. {persona_note} "
-                "Real optical depth of field, authentic surface micro-texture, natural contact shadows. No floating text overlays, no watermarks."
-            ),
-        },
-        {
-            "id": "KF2_proof_peak",
-            "model": "muse-image-2",
-            "aspect_ratio": "9:16",
-            "resolution": "2k",
-            "reference_inputs": ["@Image1 (商品正面の実写画像)", "@Image2 (中身・質感・作動状態の実写画像 ※あれば)"],
-            "prompt": strip_slop_buzzwords(
-                f"Vertical 9:16 macro commercial-UGC still photograph. {vis['keyframe_2_visual']}. "
-                f"{angle['lighting']}. {persona_note} "
-                "Crisp physical material detail, realistic specular reflection, true-to-life colors. No burned-in text, no watermarks."
-            ),
-        },
-        {
-            "id": "KF3_hero_cta",
-            "model": "muse-image-2",
-            "aspect_ratio": "9:16",
-            "resolution": "2k",
-            "reference_inputs": ["@Image1 (商品正面の実写画像)"],
-            "prompt": strip_slop_buzzwords(
-                f"Vertical 9:16 hero product still photograph. {vis['keyframe_3_visual']}. "
-                f"{brand_typo} {angle['lighting']}. {persona_note} "
-                "Sharp legible label geometry locked to @Image1, clean uncluttered lower-left quadrant reserved for TikTok Shop cart card. No text overlays."
-            ),
-        },
+    # 1) Muse Image 2 Keyframe Prompts — Strict Official 5-Beat Single Coherent Paragraph (R02, R03, R07)
+    kf_defs = [
+        ("KF1_hook_anchor", ["@Image1 (商品正面の実写画像)"], bp["kf1_subject"], bp["kf1_evidence"]),
+        ("KF2_proof_peak", ["@Image1 (商品正面の実写画像)", "@Image2 (質感・断面・点灯の実写 ※任意)"], bp["kf2_subject"], bp["kf2_evidence"]),
+        ("KF3_hero_cta", ["@Image1 (商品正面の実写画像)"], bp["kf3_subject"], bp["kf3_evidence"]),
     ]
+    image2_keyframes: list[dict[str, Any]] = []
+    for kf_id, refs, subj, evid in kf_defs:
+        p_5beat = strip_slop_buzzwords(
+            f"{bp['shot_genre']} featuring {subj}, {persona_clause}. "
+            f"{brand_quote if '@Image1' in subj else ''} "
+            f"Physical details show {evid}. "
+            f"Grounded in {bp['context_rest']}. "
+            f"{angle['lighting']}, subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.{img_extra}"
+        )
+        image2_keyframes.append({
+            "id": kf_id,
+            "model": "muse-image-2",
+            "aspect_ratio": "9:16",
+            "resolution": "2k",
+            "reference_inputs": refs,
+            "prompt": p_5beat,
+        })
 
-    # 2) Muse Video 2 Multi-Shot Director Prompts
-    voice_anchor = " Conversational, brisk 1.25x-tempo Japanese creator voiceover (anchored to @Audio1 if provided), zero dead pauses:"
+    # 2) Muse Video 2 Multi-Shot Director Prompts (R01 reference_images + R04 1-action-1-camera + R05 Hard cut scale jump + R06 inline shot dialogue & no BGM)
+    n_shots_clip = learned["max_shots_per_clip"]
+    delivery_tag = (
+        "accompanied by a clear close-mic Japanese voiceover (speaker off-screen, brisk conversational TikTok pace) saying"
+        if persona == "faceless_hand"
+        else "with natural Japanese creator vocal delivery (close-mic clarity, brisk conversational pace) saying"
+    )
+
+    def build_clip_prompt(raw_shots: list[tuple[str, str, str]], dlg_line: str, anchor_kf: str) -> str:
+        active_shots = raw_shots[:n_shots_clip]
+        clauses = split_line_across_shots(dlg_line, len(active_shots))
+        while len(clauses) < len(active_shots):
+            clauses.append("")
+        step_dur = round(6.0 / len(active_shots), 1)
+
+        shot_blocks: list[str] = []
+        foley_list: list[str] = []
+        for idx_s, ((cam_scale, phys_act, foley_cue), clause) in enumerate(zip(active_shots, clauses), start=1):
+            t0 = round((idx_s - 1) * step_dur, 1)
+            t1 = 6.0 if idx_s == len(active_shots) else round(idx_s * step_dur, 1)
+            prefix = f"Shot {idx_s} ({t0:.1f}–{t1:.1f}s): {cam_scale.capitalize()}," if idx_s == 1 else f"Shot {idx_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
+            dlg_part = f', {delivery_tag}: "{clause}"' if clause else ""
+            shot_blocks.append(f"{prefix} {phys_act}{dlg_part}.")
+            foley_list.append(foley_cue)
+
+        header = (
+            f"Vertical 9:16 UGC product video referencing @Image1 (the exact {product} package, keeping its geometry, cap, color, and front label untouched across every cut) "
+            f"and @Image2 ({anchor_kf} lighting and scene layout anchor). {persona_clause.capitalize()}. {angle['lighting']}."
+        )
+        audio_tail = (
+            f"Audio: {', '.join(foley_list)}, crisp close-mic Japanese vocal track, "
+            f"no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.{vid_extra}"
+        )
+        return strip_slop_buzzwords(header + "\n\n" + "\n".join(shot_blocks) + "\n\n" + audio_tail)
+
     if mode == "fast_1clip":
-        single_prompt = strip_slop_buzzwords(
-            f"[Identity & Asset Lock]: Lock the exact product geometry, color, and label of {product} to @Image1 (and texture details to @Image2). "
-            f"{persona_note} Camera: {vis['camera_lens']}. Lighting: {angle['lighting']}.\n\n"
-            f"[Multi-Shot Timeline (16s, 9:16)]:\n"
-            f"- {vis['clip_1_shots'][0]}\n"
-            f"- {vis['clip_1_shots'][1].replace('1.8–4.0s', '2.0–4.5s').replace('1.8–3.8s', '2.0–4.5s')}\n"
-            f"- {vis['clip_2_shots'][0].replace('0.0–2.2s', '4.5–8.0s').replace('0.0–2.1s', '4.5–8.0s')}\n"
-            f"- {vis['clip_2_shots'][1].replace('2.2–4.2s', '8.0–11.5s').replace('2.1–4.2s', '8.0–11.5s')}\n"
-            f"- {vis['clip_3_shots'][2].replace('4.0–6.0s', '11.5–16.0s')}\n\n"
-            f"[Dialogue & Audio]:{voice_anchor} \"{' '.join(dialogues)}\"\n"
-            f"Audio: {vis['foley_1']} {vis['foley_2']} No background music distortion. "
-            "No on-screen subtitles, no floating text, no watermarks."
+        fast_shots = [bp["clip1_shots_3"][0], bp["clip1_shots_3"][1], bp["clip2_shots_3"][0], bp["clip3_shots_3"][2]]
+        fast_clauses = [dialogues[0], dialogues[1], dialogues[2], ""]
+        blocks = []
+        times = [(0.0, 4.0), (4.0, 8.0), (8.0, 12.5), (12.5, 16.0)]
+        for i_s, ((cam, act, _), cl, (t0, t1)) in enumerate(zip(fast_shots, fast_clauses, times), start=1):
+            pref = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam.capitalize()}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam},"
+            d_s = f', {delivery_tag}: "{cl}"' if cl else ""
+            blocks.append(f"{pref} {act}{d_s}.")
+        p_fast = strip_slop_buzzwords(
+            f"Vertical 9:16 UGC product video referencing @Image1 (exact {product} package locked across all cuts) and @Image2 (KF1_hook_anchor). "
+            f"{persona_clause.capitalize()}. {angle['lighting']}.\n\n"
+            + "\n".join(blocks)
+            + f"\n\nAudio: crisp tactile product Foley, clear close-mic Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.{vid_extra}"
         )
         video2_clips = [{
             "id": "CLIP_ALL_16S",
-            "title": "16秒一発マルチショット生成（Fast Mode）",
+            "title": "16秒一発マルチショット（4カット内蔵・reference_images一貫性ロック）",
             "model": "muse-video-2",
+            "conditioning_mode": "reference_images",
             "duration": 16,
             "aspect_ratio": "9:16",
             "resolution": "720p",
-            "first_frame": "KF1_hook_anchor",
-            "reference_inputs": ["@Image1", "@Image2 (任意)", "@Audio1 (任意・声質固定)"],
+            "reference_inputs": ["@Image1 (商品正面実写)", "@Image2 (KF1_hook_anchor)"],
             "spoken_japanese": " ".join(dialogues),
-            "prompt": single_prompt,
+            "prompt": p_fast,
         }]
     else:
-        video2_clips = []
-        clip_meta = [
-            ("CLIP1_HOOK_6S", "Scene 1（0〜6秒）：違和感フック＆導入実演（3カット内蔵）", "KF1_hook_anchor", vis["clip_1_shots"], vis["foley_1"], dialogues[0]),
-            ("CLIP2_PROOF_6S", "Scene 2（6〜12秒）：決定的な物理変化＆ベネフィット実証（3カット内蔵）", "KF2_proof_peak", vis["clip_2_shots"], vis["foley_2"], dialogues[1]),
-            ("CLIP3_CTA_6S", "Scene 3（12〜18秒）：商品特徴＆左下カート誘導（3カット内蔵）", "KF3_hero_cta", vis["clip_3_shots"], vis["foley_3"], dialogues[2]),
+        c_specs = [
+            ("CLIP1_HOOK_6S", f"Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（{n_shots_clip}カット内蔵）", "KF1_hook_anchor", bp["clip1_shots_3"], dialogues[0]),
+            ("CLIP2_PROOF_6S", f"Scene 2（6〜12秒）：物理変化マクロ＆快適さ実証（{n_shots_clip}カット内蔵）", "KF2_proof_peak", bp["clip2_shots_3"], dialogues[1]),
+            ("CLIP3_CTA_6S", f"Scene 3（12〜18秒）：商品スペック＆左下カート誘導（{n_shots_clip}カット内蔵）", "KF3_hero_cta", bp["clip3_shots_3"], dialogues[2]),
         ]
-        for cid, ctitle, kf_id, shot_lines, foley_txt, dlg in clip_meta:
-            shots_joined = "\n".join(f"- {s}" for s in shot_lines)
-            vp = strip_slop_buzzwords(
-                f"[Identity & Asset Lock]: Start from {kf_id} and strictly preserve the exact product package, proportions, and label from @Image1. "
-                f"{persona_note} Camera: {vis['camera_lens']}. Lighting: {angle['lighting']}.\n\n"
-                f"[Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:\n{shots_joined}\n\n"
-                f"[Dialogue & Audio]:{voice_anchor} \"{dlg}\"\n"
-                f"Audio: {foley_txt} Clean close-mic Japanese speech synchronized to the cuts, zero dead air. "
-                "No burned-in subtitles, no floating text overlays, no watermarks."
-            )
+        video2_clips = []
+        for cid, ctitle, kf_id, r_shots, dlg in c_specs:
             video2_clips.append({
                 "id": cid,
                 "title": ctitle,
                 "model": "muse-video-2",
+                "conditioning_mode": "reference_images",
                 "duration": 6,
                 "aspect_ratio": "9:16",
                 "resolution": "720p",
-                "first_frame": kf_id,
-                "reference_inputs": ["@Image1", "@Image2 (任意)", "@Audio1 (任意・声質固定)"],
+                "reference_inputs": ["@Image1 (商品正面実写)", f"@Image2 ({kf_id})"],
                 "spoken_japanese": dlg,
-                "prompt": vp,
+                "prompt": build_clip_prompt(r_shots, dlg, kf_id),
             })
 
-    total_chars = sum(len(re.sub(r"[\s、。！？!?]+", "", d)) for d in dialogues)
+    prompt_audit = audit_compiled_prompts(image2_keyframes, video2_clips)
+    total_chars = sum(count_jp_chars(d) for d in dialogues)
     total_sec = 16 if mode == "fast_1clip" else 18
+    total_cuts = 4 if mode == "fast_1clip" else (3 * n_shots_clip)
+    gen_num = int(memory.get("generation_count", 0)) + 1
 
-    # 3) All-in-one Direct Execution Prompt for Meta Muse Chat!
     ref_summary = (
         "、".join(f"No.{m['no']} @{m['handle']}（{m['views']:,}再生）" for m in db_matches[:3])
         if db_matches else f"汎用勝ち型 {angle['universal_pattern']} × {proof_obj['label']}"
     )
     clean_prod_tag = re.sub(r"\s+", "", product)
     clean_brand_tag = re.sub(r"\s+", "", brand) if brand else ""
+    learned_banner = (
+        "\n".join(f"  - {nt}" for nt in learned["applied_notes"])
+        if learned["applied_notes"] else "  - 初期実測コーパス R01〜R08（8原則）を標準適用"
+    )
+
     muse_agent_master_prompt = (
-        f"あなたはTikTok Shop特化の『Muse 2 クリエイティブディレクター』です。\n"
-        f"添付した商品実写画像を `@Image1`（2枚目があれば `@Image2`、声サンプルがあれば `@Audio1`）としてロックし、"
-        f"以下の確定設計（参照勝ち構造: {ref_summary} / 切り口: {angle['label']}）に従って、"
-        f"**① Muse Image 2（9:16・2K）でキーフレーム3枚を生成 → ② 続けて Muse Video 2（9:16・720p・音声同期）で各クリップを生成** してください。\n\n"
-        f"【絶対ルール】\n"
-        f"- 商品のボトル・パッケージ形状・ロゴは必ず `@Image1` を厳密維持し、架空容器に変形させないこと\n"
-        f"- 動画ピクセル内に日本語字幕を焼き込まないこと（文字化け・二重字幕防止のため `No burned-in subtitles` を厳守）\n"
-        f"- `※個人の感想です` や薬機法NG語、未確認のセール表現を一切足さないこと\n\n"
+        f"あなたはTikTok Shop特化の『自己進化型 Muse 2 クリエイティブディレクター（Generation #{gen_num}）』です。\n"
+        f"添付した商品実写画像を厳密に大文字タグ `@Image1` としてロックし、"
+        f"以下の学習済み設計（参照構造: {ref_summary} / 切り口: {angle['label']} [{angle_reason}]）に従って、"
+        f"**① Muse Image 2（9:16・2K）でキーフレーム3枚を生成 → ② 続けて各キーフレームを `@Image2` に添えて Muse Video 2（9:16・720p・reference_imagesモード・音声同期）で動画生成 → ③ 最後に下記の8項目で生成映像・音声を自己検品し、崩れがあれば最大2回プロンプトを自動修正して再生成** してから提出してください。\n\n"
+        f"【今回自動反映された学習メモリー（Generation #{gen_num} / 発話上限 {learned['chars_per_sec_cap']}字/秒）】\n"
+        f"{learned_banner}\n\n"
         f"---\n"
-        f"### STEP 1: Muse Image 2 で生成するキーフレーム（9:16 / 2K）\n"
+        f"### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 公式5-Beat単一段落）\n\n"
         + "\n\n".join(f"#### {kf['id']}\n```text\n{kf['prompt']}\n```" for kf in image2_keyframes)
         + "\n\n---\n"
-        f"### STEP 2: Muse Video 2 で生成するマルチショット動画（9:16 / 720p / 音声同期）\n"
+        f"### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / ショット内セリフ＆Foley同期）\n"
+        f"※ハードカット後の商品変形を防ぐため、`first_frame` 単独ではなく `reference_images` に `@Image1`（商品実写）と `@Image2`（対応するSTEP 1の2Kキーフレーム）を渡してください。\n\n"
         + "\n\n".join(
-            f"#### {vc['title']}（duration: {vc['duration']}s / first_frame: {vc['first_frame']}）\n```text\n{vc['prompt']}\n```"
+            f"#### {vc['title']}（duration: {vc['duration']}s / refs: {', '.join(vc['reference_inputs'])}）\n```text\n{vc['prompt']}\n```"
             for vc in video2_clips
         )
         + "\n\n---\n"
-        f"### STEP 3: TikTok投稿用テロップ＆キャプション控え（一緒に出力）\n"
-        + "\n".join(f"- Clip {i}: 「{d}」" for i, d in enumerate(dialogues, start=1))
-        + f"\n- キャプション先頭: `#PR #{clean_prod_tag}`"
+        f"### STEP 3: Muse 自身の生成後マルチモーダル自己検品＆自動リテイク規約（提出前必須）\n"
+        f"生成した画像・動画を自分の視覚・聴覚で確認し、1つでも該当したらユーザーへ出す前にプロンプトへ修正パッチを足して再生成すること：\n"
+        f"1. ラベル文字・ロゴが `@Image1` から崩れた → ボトル回転を止め、レンズ正対（12度以内）＋カメラpush-inへ修正して再生成\n"
+        f"2. Hard cut がヌルッと変形（モーフ）した → 前後ショットの焦点距離差を `28mm Medium → 85mm Extreme Macro` に広げて再生成\n"
+        f"3. 指が増えた・手元が不自然 → 指1本の直線グライド1動作だけに単純化して再生成\n"
+        f"4. セリフ語尾が切れた / BGMが混ざった → セリフを4文字削り末尾0.6秒のroom-tone余白と `zero musical score` を強めて再生成\n"
+        f"5. 合格したら、今回うまくいったプロンプトの発見を1行メモとして添え、以下のTikTok投稿用テキストを一緒に出力する：\n"
+        + "\n".join(f"   - Clip {i}: 「{d}」" for i, d in enumerate(dialogues, start=1))
+        + f"\n   - キャプション先頭: `#PR #{clean_prod_tag}`"
     )
 
     payload = {
-        "schema": "muse2.prompt_pack.v6",
+        "schema": "muse2.prompt_pack.v6.1",
+        "generation_number": gen_num,
         "product": product,
         "brand": brand,
         "proof_profile": proof_id,
         "proof_profile_label": proof_obj["label"],
         "angle": angle,
+        "angle_selection_reason": angle_reason,
         "mode": mode,
         "persona": persona,
         "offer": offer,
         "total_duration_sec": total_sec,
-        "total_visual_shots": 5 if mode == "fast_1clip" else 9,
+        "total_visual_shots": total_cuts,
         "total_spoken_chars": total_chars,
         "target_chars_per_sec": round(total_chars / total_sec, 2),
+        "learned_state_applied": learned,
+        "prompt_quality_audit": prompt_audit,
         "matched_winning_db": db_matches,
         "muse_image_2_keyframes": image2_keyframes,
         "muse_video_2_clips": video2_clips,
@@ -623,8 +914,150 @@ def compile_muse2_pack(
     return payload
 
 
-def list_angles_for_product(product: str, category: str = "", offer: str = "none") -> dict[str, Any]:
+def infer_symptoms_from_note(note: str, brain: dict[str, Any]) -> list[str]:
+    if not note.strip():
+        return []
+    found: list[str] = []
+    for sym_id, op in brain["repair_operators"].items():
+        if any(kw in note for kw in op.get("keywords", [])):
+            found.append(sym_id)
+    return found
+
+
+def record_learning_event(
+    memory_path: Path,
+    product: str,
+    genre: str = "",
+    angle_id: str = "skeptic_flip",
+    symptoms: list[str] | None = None,
+    note: str = "",
+    custom_image_rule: str = "",
+    custom_video_rule: str = "",
+    views: int | None = None,
+    likes: int | None = None,
+    saves: int | None = None,
+    orders: int | None = None,
+    gmv_roi: str = "",
+    mark_win: bool = False,
+) -> dict[str, Any]:
+    brain = load_prompt_brain()
+    ops = brain["repair_operators"]
+    mem = load_memory(memory_path)
+    proof_id, _ = detect_proof_profile(product, genre, genre)
+    prod_key = product.strip().lower()
+
+    detected = list(dict.fromkeys((symptoms or []) + infer_symptoms_from_note(note, brain)))
+    detected = [s for s in detected if s in ops]
+
+    # 3-Stage 48h / GMV PDCA auto-diagnosis
+    pdca_verdict = "LEARNING_LOGGED"
+    if views is not None:
+        v = max(0, int(views))
+        lk = max(0, int(likes or 0))
+        sv = max(0, int(saves or 0))
+        od = max(0, int(orders or 0))
+        roi = (gmv_roi or "").strip().lower()
+        like_rate = (lk / v) if v > 0 else 0.0
+        save_rate = (sv / v) if v > 0 else 0.0
+
+        if roi == "ok" or (od >= 2 and roi != "ng"):
+            pdca_verdict = "WIN"
+            mark_win = True
+        elif od == 1 and roi == "":
+            pdca_verdict = "INSUFFICIENT_DATA_NEED_ROI"
+        elif roi == "ng":
+            pdca_verdict = "LOSE_ROI_NG"
+            if "low_cart_ctr_or_gmv" not in detected:
+                detected.append("low_cart_ctr_or_gmv")
+        elif v < 1000 and od == 0:
+            pdca_verdict = "BOTTLENECK_L1_HOOK"
+            if "low_hook_stop_rate" not in detected:
+                detected.append("low_hook_stop_rate")
+        elif like_rate < 0.005 and save_rate < 0.0015 and od == 0:
+            pdca_verdict = "BOTTLENECK_L2_RETENTION"
+            if "low_save_or_watch_rate" not in detected:
+                detected.append("low_save_or_watch_rate")
+        elif od == 0:
+            pdca_verdict = "BOTTLENECK_L3_CART_CTA"
+            if "low_cart_ctr_or_gmv" not in detected:
+                detected.append("low_cart_ctr_or_gmv")
+
+    mem["generation_count"] = int(mem.get("generation_count", 0)) + 1
+    mem["updated_at"] = dt.datetime.now().strftime("%Y-%m-%dT%H:%M:%S")
+
+    pacing_shift = 0.0
+    for sym_id in detected:
+        op = ops[sym_id]
+        pacing_shift += float(op.get("pacing_delta", 0.0))
+        if sym_id in GLOBAL_PHYSICS_SYMPTOMS:
+            g_map = mem.setdefault("genre_repairs", {}).setdefault(proof_id, {})
+            g_map[sym_id] = int(g_map.get(sym_id, 0)) + 1
+        else:
+            p_map = mem.setdefault("product_repairs", {}).setdefault(prod_key, {})
+            p_map[sym_id] = int(p_map.get(sym_id, 0)) + 1
+
+        if op.get("rotate_angle") and angle_id:
+            ret_list = mem.setdefault("product_retired_angles", {}).setdefault(prod_key, [])
+            if angle_id not in ret_list:
+                ret_list.append(angle_id)
+
+    if abs(pacing_shift) > 1e-6:
+        gp = mem.setdefault("genre_pacing_delta", {})
+        gp[proof_id] = round(max(-2.4, min(1.0, float(gp.get(proof_id, 0.0)) + pacing_shift)), 2)
+
+    if custom_image_rule.strip() or custom_video_rule.strip():
+        mem.setdefault("custom_rules", []).append({
+            "added_at": mem["updated_at"],
+            "product": product,
+            "genre": proof_id,
+            "note": note.strip(),
+            "image2_rule": custom_image_rule.strip(),
+            "video2_rule": custom_video_rule.strip(),
+        })
+
+    if mark_win:
+        pdca_verdict = "WIN"
+        w_angles = mem.setdefault("product_winning_angles", {}).setdefault(prod_key, [])
+        if angle_id and angle_id not in w_angles:
+            w_angles.append(angle_id)
+        mem.setdefault("winning_exemplars", []).append({
+            "recorded_at": mem["updated_at"],
+            "product": product,
+            "genre": proof_id,
+            "angle_id": angle_id,
+            "views": views or 0,
+            "orders": orders or 0,
+            "gmv_roi": gmv_roi or "ok",
+            "note": note.strip(),
+        })
+
+    event_summary = {
+        "generation": mem["generation_count"],
+        "timestamp": mem["updated_at"],
+        "product": product,
+        "genre": proof_id,
+        "angle_id": angle_id,
+        "verdict": pdca_verdict,
+        "detected_symptoms": detected,
+        "mutations_activated": [ops[s]["label"] for s in detected],
+        "new_genre_chars_per_sec_cap": round(max(6.2, min(9.5, 8.6 + float(mem.get("genre_pacing_delta", {}).get(proof_id, 0.0)))), 2),
+        "note": note.strip(),
+    }
+    mem.setdefault("history", []).append(event_summary)
+    save_json(memory_path, mem)
+    return {
+        "status": "LEARNED_AND_SAVED",
+        "memory_path": str(memory_path.resolve()),
+        "event": event_summary,
+    }
+
+
+def list_angles_for_product(product: str, category: str = "", offer: str = "none", memory_path: Path | None = None) -> dict[str, Any]:
     proof_id, proof_obj = detect_proof_profile(product, category)
+    mem = load_memory(memory_path)
+    prod_key = product.strip().lower()
+    retired = set((mem.get("product_retired_angles") or {}).get(prod_key, []))
+    winners = set((mem.get("product_winning_angles") or {}).get(prod_key, []))
     db_matches = match_winning_db(product, proof_id, proof_obj, offer=offer)
     angles = [
         {
@@ -632,31 +1065,30 @@ def list_angles_for_product(product: str, category: str = "", offer: str = "none
             "label": a["label"],
             "universal_pattern": a["universal_pattern"],
             "hook_formula": a["hook_formula"],
-            "best_when": a["best_when"],
-            "enabled": (aid != "sale_urgency" or offer == "verified_sale"),
+            "status": "WIN_PROVEN" if aid in winners else ("RETIRED_LOW_HOOK" if aid in retired else "AVAILABLE"),
+            "enabled": (aid != "sale_urgency" or offer == "verified_sale") and (aid not in retired),
         }
         for aid, a in ANGLE_ARCHETYPES.items()
     ]
     return {
         "product": product,
+        "generation_count": mem.get("generation_count", 0),
         "proof_profile": proof_id,
         "proof_profile_label": proof_obj["label"],
-        "required_real_reference_photos": [
-            "@Image1: 商品本体・正面ラベルが鮮明に写った実写画像（EC商品画像またはスマホ写真1枚でOK）",
-            "@Image2: 液の質感・断面・点灯状態などの特徴写真（任意・なければ Muse Image 2 が @Image1 から生成）",
-        ],
         "matched_winning_db": db_matches,
         "available_angles": angles,
     }
 
 
 def cmd_angles(args: argparse.Namespace) -> int:
-    res = list_angles_for_product(args.product, args.category, args.offer)
+    mem_p = Path(args.memory) if args.memory else DEFAULT_MEMORY_PATH
+    res = list_angles_for_product(args.product, args.category, args.offer, mem_p)
     print(json.dumps(res, ensure_ascii=False, indent=2))
     return 0
 
 
 def cmd_compile(args: argparse.Namespace) -> int:
+    mem_p = Path(args.memory) if args.memory else DEFAULT_MEMORY_PATH
     try:
         pack = compile_muse2_pack(
             product=args.product,
@@ -668,10 +1100,12 @@ def cmd_compile(args: argparse.Namespace) -> int:
             benefit=args.benefit,
             spec=args.spec,
             angle_id=args.angle_id,
+            auto_angle=args.auto_angle,
             mode=args.mode,
             persona=args.persona,
             offer=args.offer,
             offer_text=args.offer_text,
+            memory_path=mem_p,
         )
     except ValueError as exc:
         print(json.dumps({"verdict": "FAIL", "error": str(exc)}, ensure_ascii=False, indent=2), file=sys.stderr)
@@ -686,32 +1120,87 @@ def cmd_compile(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_learn(args: argparse.Namespace) -> int:
+    mem_p = Path(args.memory) if args.memory else DEFAULT_MEMORY_PATH
+    sym_list = [x.strip() for x in (args.symptoms or "").split(",") if x.strip()]
+    res = record_learning_event(
+        memory_path=mem_p,
+        product=args.product,
+        genre=args.genre,
+        angle_id=args.angle_id,
+        symptoms=sym_list,
+        note=args.note,
+        custom_image_rule=args.custom_image_rule,
+        custom_video_rule=args.custom_video_rule,
+        views=args.views,
+        likes=args.likes,
+        saves=args.saves,
+        orders=args.orders,
+        gmv_roi=args.gmv_roi,
+        mark_win=args.win,
+    )
+    print(json.dumps(res, ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_status(args: argparse.Namespace) -> int:
+    mem_p = Path(args.memory) if args.memory else DEFAULT_MEMORY_PATH
+    mem = load_memory(mem_p)
+    print(json.dumps({"memory_path": str(mem_p.resolve()), **mem}, ensure_ascii=False, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="TikTok Shop × Meta Muse 2 (Muse Image 2 + Muse Video 2) Prompt Compiler")
+    p = argparse.ArgumentParser(description="TikTok Shop × Meta Muse 2 Self-Improving Prompt Engine (v6.1)")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    pa = sub.add_parser("angles", help="List 6 non-repetitive persuasion angles and matched 252-DB references for any product")
+    pa = sub.add_parser("angles", help="List 6 angles with learned WIN / RETIRED status and 252-DB matches")
     pa.add_argument("--product", required=True)
     pa.add_argument("--category", default="")
     pa.add_argument("--offer", choices=["none", "verified_sale"], default="none")
+    pa.add_argument("--memory", default=str(DEFAULT_MEMORY_PATH))
     pa.set_defaults(func=cmd_angles)
 
-    pc = sub.add_parser("compile", help="Compile Muse Image 2 + Muse Video 2 prompt pack")
+    pc = sub.add_parser("compile", help="Compile Muse Image 2 + Muse Video 2 prompts using accumulated prompt_memory.json")
     pc.add_argument("--product", required=True)
     pc.add_argument("--brand", default="")
     pc.add_argument("--category", default="")
     pc.add_argument("--proof-profile", default="")
-    pc.add_argument("--pain", required=True, help="Viewer's specific situation/pain before using")
-    pc.add_argument("--surprise", required=True, help="Visual/tactile gap or key physical action")
-    pc.add_argument("--benefit", required=True, help="Post-use comfort/benefit in everyday life")
-    pc.add_argument("--spec", default="", help="Confirmed product facts/specs")
-    pc.add_argument("--angle-id", choices=list(ANGLE_ARCHETYPES.keys()), default="gap_surprise")
+    pc.add_argument("--pain", required=True)
+    pc.add_argument("--surprise", required=True)
+    pc.add_argument("--benefit", required=True)
+    pc.add_argument("--spec", default="")
+    pc.add_argument("--angle-id", choices=list(ANGLE_ARCHETYPES.keys()), default="skeptic_flip")
+    pc.add_argument("--auto-angle", action="store_true", help="Auto-rotate to best untested/winning angle from memory")
     pc.add_argument("--mode", choices=["pro_3clip", "fast_1clip"], default="pro_3clip")
     pc.add_argument("--persona", choices=["faceless_hand", "ugc_creator"], default="faceless_hand")
     pc.add_argument("--offer", choices=["none", "verified_sale"], default="none")
     pc.add_argument("--offer-text", default="")
+    pc.add_argument("--memory", default=str(DEFAULT_MEMORY_PATH))
     pc.add_argument("--out-dir", default="")
     pc.set_defaults(func=cmd_compile)
+
+    pl = sub.add_parser("learn", help="Record generation defects, discovered prompt tricks, or 48h/GMV metrics to evolve next prompts")
+    pl.add_argument("--product", required=True)
+    pl.add_argument("--genre", default="")
+    pl.add_argument("--angle-id", default="skeptic_flip")
+    pl.add_argument("--symptoms", default="", help="Comma-separated symptom IDs (e.g. label_warped,voice_cut_off)")
+    pl.add_argument("--note", default="", help="Natural language feedback (auto-detects symptoms too!)")
+    pl.add_argument("--custom-image-rule", default="", help="Explicit new rule to inject into future Muse Image 2 prompts")
+    pl.add_argument("--custom-video-rule", default="", help="Explicit new rule to inject into future Muse Video 2 prompts")
+    pl.add_argument("--views", type=int, default=None)
+    pl.add_argument("--likes", type=int, default=None)
+    pl.add_argument("--saves", type=int, default=None)
+    pl.add_argument("--orders", type=int, default=None)
+    pl.add_argument("--gmv-roi", choices=["", "ok", "ng"], default="")
+    pl.add_argument("--win", action="store_true", help="Explicitly promote this prompt pattern as a winner")
+    pl.add_argument("--memory", default=str(DEFAULT_MEMORY_PATH))
+    pl.set_defaults(func=cmd_learn)
+
+    ps = sub.add_parser("status", help="Show accumulated prompt learning ledger")
+    ps.add_argument("--memory", default=str(DEFAULT_MEMORY_PATH))
+    ps.set_defaults(func=cmd_status)
+
     return p
 
 

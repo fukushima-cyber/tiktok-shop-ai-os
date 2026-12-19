@@ -1,71 +1,46 @@
-# `Muse Image 2` × `Muse Video 2` ゴールデンプロンプト実例集（OS v6.0）
+# `Muse Image 2` × `Muse Video 2` 実測対照ペア＆学習進化プロンプト実例集（OS v6.1）
 
-> **目的**：`@Image1`（商品実写1〜2枚）をアンカーにして、`Muse Image 2`（9:16・2Kキーフレーム）→ `Muse Video 2`（9:16・720p・マルチショット＋ネイティブ音声/Foley同期）でプロ品質のTikTok Shop動画を生成する完成プロンプト見本です。
-> - **丸写し禁止**：同じ商材でも毎回6つの訴求アングル（`gap_surprise` / `morning_pain` / `skeptic_flip` / `stop_regret` / `time_saving_hack` / `sale_urgency`）を切り替え、新しい場面と口語セリフを生成してください。
-
----
-
-## 実例1：美容・スキンケア（KINUI カームセブン｜アングル：`skeptic_flip` 買う前の不安裏返し型）
-- **参照勝ちDB構造**：`No.499 @sana_bihada`（スポイト引き抜き→滴下→塗り広げ→ツヤ→左下誘導）、`No.131 @mayomayo5515`（見た目質感ギャップ→肌なじみ）
-- **入力リファレンス**：`@Image1`＝カームセブンのフロスト瓶正面写真、`@Image2`＝白い美容液テクスチャ写真
-
-### STEP 1：`Muse Image 2` キーフレーム3枚（`aspect_ratio: "9:16"`, `resolution: "2k"`）
-- **`KF1_hook_anchor`**：
-  ```text
-  Vertical 9:16 editorial UGC still photograph. The exact frosted serum bottle from @Image1 resting on a clean sunlit Japanese washbasin counter beside its green open box; a manicured feminine hand twists open the white cap and lifts the glass dropper so the milky-white serum glistens at the tip. Exact brand typography "KINUI Calm-7 Soothing Serum" preserved from @Image1. Clean neutral morning daylight entering from a side window in a minimalist Japanese apartment, realistic contact shadows, shallow depth of field. Face-less Japanese creator POV aesthetic. No floating text overlays, no watermarks.
-  ```
-- **`KF2_proof_peak`**：
-  ```text
-  Vertical 9:16 macro commercial-UGC still photograph. Macro close-up of the back of a healthy Japanese woman's hand under soft side window daylight, a plump milky-white drop of serum matching @Image2 poised on bare skin with crisp specular highlight and fine skin micro-texture. Face-less Japanese creator POV. No burned-in text, no watermarks.
-  ```
-- **`KF3_hero_cta`**：
-  ```text
-  Vertical 9:16 hero product still photograph. Hero two-shot of the exact frosted glass bottle and green package from @Image1 held cleanly in a Japanese woman's hand at chest level in a bright sunlit washroom, sharp legible label geometry locked to @Image1, clean uncluttered lower-left quadrant reserved for TikTok Shop cart card. No text overlays.
-  ```
-
-### STEP 2：`Muse Video 2` マルチショット動画3本（各6秒×3カット＝計18秒・9カット / `9:16` / `720p`）
-- **`CLIP1_HOOK_6S`（`first_frame: KF1_hook_anchor`, `duration: 6`）**：
-  ```text
-  [Identity & Asset Lock]: Start from KF1_hook_anchor and strictly preserve the exact frosted bottle, dropper, and label from @Image1. Face-less Japanese creator POV: only clean natural hands enter the frame. Camera: iPhone 16 Pro vertical 9:16 UGC framing + 85mm macro f/2.8 close-ups. Lighting: Clean morning window daylight on travertine vanity.
-
-  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
-  - Shot 1 (0.0–1.8s): Tight vertical close-up of @Image1 on the sunlit vanity; fingers briskly twist the cap and pull the glass dropper upward, revealing thick milky-white serum coating the pipette.
-  - Shot 2 (1.8–4.0s): Hard cut to macro angle as the pipette releases one plump milky-white drop onto the back of a clean hand.
-  - Shot 3 (4.0–6.0s): Subtle push-in as the hand tilts slightly, showing the rich乳液-like viscosity of the white drop before spreading.
-
-  [Dialogue & Audio]: Conversational, brisk 1.25x-tempo Japanese female creator voiceover, zero dead pauses: "正直これ買う前は、朝のメイク前に塗ったら重くてヨレるんじゃないかって半信半疑だったの。でも試してイメージがひっくり返った。"
-  Audio: Crisp glass cap twist, subtle liquid pipette drop sound, natural quiet morning room tone. No burned-in subtitles, no floating text overlays, no watermarks.
-  ```
-- **`CLIP2_PROOF_6S`（`first_frame: KF2_proof_peak`, `duration: 6`）**：
-  ```text
-  [Identity & Asset Lock]: Start from KF2_proof_peak anchored to @Image1 and @Image2. Face-less Japanese creator hand macro. Camera: 85mm macro f/2.8 under side window daylight.
-
-  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
-  - Shot 1 (0.0–2.2s): Macro close-up as index and middle fingers glide smoothly across the milky-white drop in one fluid sweep, melting the opaque drop into a sheer watery veil.
-  - Shot 2 (2.2–4.2s): Hard cut to a slightly wider hand angle tilting toward the window light, revealing a fresh hydrated dewy glow with zero white residue.
-  - Shot 3 (4.2–6.0s): Crisp close-up of fingertips lightly tapping the hydrated skin surface and lifting cleanly away with zero sticky stringiness.
-
-  [Dialogue & Audio]: Brisk 1.25x-tempo Japanese female creator voiceover: "出した瞬間は乳液みたいに真っ白なのに、広げるとスッと水みたいにほどけて、しっとりツヤが出るのに表面がペタつかずすぐ化粧できるの。"
-  Audio: Soft silky skin glide sound, light clean finger tap, natural room acoustics. No burned-in subtitles, no floating text overlays, no watermarks.
-  ```
-- **`CLIP3_CTA_6S`（`first_frame: KF3_hero_cta`, `duration: 6`）**：
-  ```text
-  [Identity & Asset Lock]: Start from KF3_hero_cta strictly preserving the exact bottle and box geometry and typography from @Image1.
-
-  [Multi-Shot Breakdown (6s, 9:16, 3 brisk cuts)]:
-  - Shot 1 (0.0–2.0s): Medium close-up picking up @Image1 cleanly from the sunlit vanity shelf, showing the hygienic glass dropper.
-  - Shot 2 (2.0–4.0s): Hard cut to macro rack-focus across the front label of @Image1 ("Calm-7 Soothing Serum / KINUI") catching natural daylight.
-  - Shot 3 (4.0–6.0s): Steady hero two-shot holding @Image1 and its box cleanly while the other hand gestures subtly toward the bottom-left shopping cart area.
-
-  [Dialogue & Audio]: Brisk 1.25x-tempo Japanese female creator voiceover: "無香料でシカやナイアシンアミド入りなのも毎日手に取りやすい。気になってた人はキヌユイのカームセブン、左下のカートから見てみて。"
-  Audio: Gentle glass bottle pick-up click, warm conversational room tone. No burned-in subtitles, no floating text overlays, no watermarks.
-  ```
+> **目的**：推測で書いた失敗プロンプトと、実測8原則（`R01〜R08`）＋制作後フィードバック学習で進化したプロンプトの対照実例です。
 
 ---
 
-## 実例2：DB外の他ジャンル（黒豚大粒冷凍餃子｜`food_cooking` × `time_saving_hack`）
-- **入力リファレンス**：`@Image1`＝餃子パッケージ袋の実写、`@Image2`＝焼き目・断面の写真（任意）
-- **`CLIP1_HOOK_6S`（抜粋）**：
-  `Shot 1 (0.0–1.8s)` 箸で持ち上げたパリパリ羽根つき餃子から湯気が立つ接写 → `Shot 2 (1.8–3.8s)` `@Image1` のチャック袋から水なし油なしでフライパンへ並べる手元 → `Shot 3 (3.8–6.0s)` フタを開けた瞬間に白い湯気が一気に広がるシズル音（`Audio: Lively pan sizzle, lid lift steam whoosh`）＋早口セリフ `"仕事帰りに冷凍餃子を焼いて皮が破れるの、もう終わりにしない？これ水なし油なしで並べるだけで一気にラクになる。"`
-- **`CLIP2_PROOF_6S`（抜粋）**：
-  `Shot 1 (0.0–2.2s)` 箸でパリッと割った瞬間、国産黒豚の肉汁があふれる65mmマクロ断面（`Audio: Crisp crunch as chopsticks split the golden crust`）→ `Shot 2–3` 食卓の大皿盛り付け＋早口セリフ `"フタを開けたらパリッパリの羽根つきで、割った瞬間に肉汁がじゅわっとあふれて包丁いらず5分で専門店の味が出せるの。"`
+## 1. Bad vs Good 対照ペア（なぜ普通のプロンプトだと失敗するか）
+
+### ❌ Bad（推測で書いた典型的な失敗プロンプト）
+```text
+8K hyper-realistic TikTok UGC video of @image1 serum. Fast 1.5s cuts showing bottle spin, dropping serum, rubbing hands, glowing skin, Japanese subtitles on screen. Dialogue at the end: "朝のメイク前に塗ってもベタつかずニキビが治るカームセブン！"
+```
+- **実際に起きる5つの失敗**：
+  1. `@image1` が小文字のため参照が無視され、**架空の別ボトル** になる（`R02` 違反）。
+  2. `8K hyper-realistic` で肌と液体に **プラスチックのようなCGテカリ** が出る。
+  3. ボトルを回転（`bottle spin`）させた瞬間にラベル印字が溶けて文字化けする。
+  4. セリフを末尾にまとめているためどのカットで何を喋るかズレ、さらに **勝手なBGM** と **文字化けした謎の漢字字幕** がピクセルに焼き込まれる（`R06` 違反）。
+  5. `ニキビが治る` で薬機法違反。
+
+---
+
+### ✅ Good（Generation #1：実測8原則 R01〜R08 でコンパイルした初期プロンプト）
+
+#### `Muse Image 2` キーフレーム `KF1_hook_anchor`（`9:16` / `2k` / 公式5-Beat単一段落）
+```text
+Vertical 9:16 candid iPhone 16 Pro UGC product photograph featuring a clean Japanese woman's hand lifting the glass dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) beside its open box on a pale travertine washbasin, strictly face-less Japanese creator POV where only clean natural hands and wrists enter the frame. Exact printed brand mark "KINUI カームセブン" locked to @Image1. Physical details show thick glistening serum coating the glass pipette tip with a defined liquid meniscus, real contact shadows beneath the bottle base, and natural glass refraction. Grounded in a lived-in minimalist Japanese washroom background softly out of focus at f/2.0, leaving deliberate uncluttered surface space across the lower 35% for TikTok Shop UI. Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese apartment, subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.
+```
+
+#### `Muse Video 2` `CLIP2_PROOF_6S`（`9:16` / `720p` / `reference_images: [@Image1, @Image2 (KF2_proof_peak)]`）
+```text
+Vertical 9:16 UGC product video referencing @Image1 (the exact カームセブン package, keeping its geometry, cap, color, and front label untouched across every cut) and @Image2 (KF2_proof_peak lighting and scene layout anchor). Strictly face-less japanese creator pov where only clean natural hands and wrists enter the frame. Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese apartment.
+
+Shot 1 (0.0–2.0s): Extreme 85mm macro close-up, one index fingertip glides in a single smooth straight stroke across the drop, melting the opaque texture into a sheer watery film, accompanied by a clear close-mic Japanese voiceover (speaker off-screen, brisk conversational TikTok pace) saying: "乳液みたいに真っ白で濃厚なのに".
+Shot 2 (2.0–4.0s): Hard cut to medium-tight 50mm hand view, the hydrated hand tilts gently toward side window daylight, revealing a fresh dewy sheen with zero white residue, accompanied by a clear close-mic Japanese voiceover (speaker off-screen, brisk conversational TikTok pace) saying: "広げると水みたいにほどけるし、".
+Shot 3 (4.0–6.0s): Hard cut to 85mm macro static close-up, one clean fingertip taps the hydrated skin surface once and lifts cleanly away with zero sticky stringing, accompanied by a clear close-mic Japanese voiceover (speaker off-screen, brisk conversational TikTok pace) saying: "ツヤが出るのにペタつかずすぐ化粧できるの。".
+
+Audio: soft silky wet serum glide on skin, subtle natural skin movement, light clean finger tap, crisp close-mic Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.
+```
+
+---
+
+## 2. Generation #1 → #2 への学習進化実例（制作後フィードバック反映後）
+
+1回目の生成後に **「ラベルが少し斜めで甘くなった」「最後の語尾がギリギリだった」** と学習記録（`muse_studio.py learn` または Webスタジオの1クリック学習）を入れると、**Generation #2** では自動的に以下が書き換わります：
+- セリフ文字数が `8.6字/秒 → 7.5字/秒` 上限へ自動圧縮され、末尾に `Finish spoken Japanese dialogue 0.6 seconds before the end of the clip, leaving a clean 0.6-second natural room-tone breath at the tail so the final syllable never clips.` が自動注入される。
+- ボトルショットすべてに `Keep @Image1 upright and facing the lens squarely (under 12 degrees rotation); use a gentle camera push-in instead of rotating or spinning the bottle in hand so the label typography stays locked.` が自動注入され、2回目以降の文字崩れが構造的に消える。
