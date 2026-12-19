@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-TikTok Shop AI OS v5.0: DB-Driven Visual Storyboard Compiler, Auditor & Renderer (`shop.py`)
+TikTok Shop AI OS v5.1: High-Tempo Zero-Dead-Air DB-Driven Visual Storyboard Engine (`shop.py`)
 
 AIエージェント（Muse / Grok / Claude / Codex / Gemini）が触るのは 2コマンド・1ファイルのみ:
   1) 素材検品＋DB構造照合＋雛形生成:
@@ -18,6 +18,7 @@ import math
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,7 @@ for _extra_bin in (
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 CONTENT_DIR = SCRIPT_DIR.parent
+REPO_ROOT = CONTENT_DIR.parent
 DATA_DIR = CONTENT_DIR / "data"
 VIDEOS_DB_PATH = DATA_DIR / "winning_videos_100.json"
 STRUCT_INDEX_PATH = DATA_DIR / "structure_index.v1.json"
@@ -74,6 +76,36 @@ VALID_CLAIM_TYPES = {
     "cta",
 }
 
+ALLOWED_SFX_NAMES = {
+    "drum-japanese2",
+    "drum-japanese-kaka1",
+    "hyoushigi1",
+    "kira1",
+    "tin1",
+    "punch-swing1",
+    "whip-gesture1",
+}
+
+# Hard Tempo & Density Constants (derived from empirical measurement of winning MP4s No.499, No.226, No.803, No.9, No.67)
+MIN_SHOT_DISP_SEC = 0.55
+MAX_SHOT_DISP_SEC = 2.25
+MAX_MEDIAN_SHOT_SEC = 1.45
+MAX_AVG_SHOT_SEC_FOR_COUNT = 1.62
+MIN_TOTAL_VIDEO_SEC = 12.0
+MAX_TOTAL_VIDEO_SEC = 34.0
+DEFAULT_SHOT_SPEED = 1.20
+MIN_SHOT_SPEED = 1.00
+MAX_SHOT_SPEED = 1.50
+DEFAULT_VOICE_SPEED = 1.28
+MIN_VOICE_SPEED = 1.18
+MAX_VOICE_SPEED = 1.42
+DEFAULT_INTER_LINE_GAP_SEC = 0.04
+MAX_INTER_LINE_GAP_SEC = 0.12
+MIN_TOTAL_SPOKEN_CHARS = 115
+MIN_SPOKEN_CHARS_PER_SEC = 6.8
+MAX_MEASURED_SILENCE_TOTAL_SEC = 0.45
+MAX_MEASURED_SILENCE_SINGLE_SEC = 0.35
+
 PHARMA_NG_RE = re.compile(
     r"治る|治す|治った|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|"
     r"ニキビが治|毛穴が消|絶対|必ず|100%|１００％|誰でも|一晩で"
@@ -94,12 +126,20 @@ LONGITUDINAL_WORD_RE = re.compile(
 RANKING_WORD_RE = re.compile(r"(ランキング|売上|Amazon|楽天|ショップ).{0,8}(第?1位|No\.?\s*1|ナンバーワン)|第1位")
 FAST_DRY_RE = re.compile(r"[0-9０-９]+秒で乾く|一瞬で乾く|秒で乾く")
 BEDDING_RE = re.compile(r"(布団|枕|シーツ)に(つかない|付かない)")
-EXTERNAL_STOCK_HINT_RE = re.compile(r"(^|[/_\\.-])(mixkit|pexels|pixabay|shutterstock|istock|videvo|stock|broll)([/_\\.-]|$)", re.I)
+PLAY_BY_PLAY_CLICHE_RE = re.compile(
+    r"(手の甲|手元|指先|指)(に|で|を)(出すと|伸ばすと|傾けると|塗ると|乗せると|広げると)|"
+    r"手を傾けると|ほら見て|見てこれだけ"
+)
+EXTERNAL_STOCK_HINT_RE = re.compile(
+    r"(^|[/_\\.-])(mixkit|pexels|pixabay|shutterstock|istock|videvo|stock|broll)([/_\\.-]|$)",
+    re.I,
+)
 FORBIDDEN_ENTITY_TOKENS = {
     "laptop", "laptop_typing", "macbook", "pc", "computer", "computer_monitor",
     "monitor", "keyboard", "code_screen", "office", "office_meeting", "stock_actor_unrelated",
     "green_screen", "hacker",
 }
+INLINE_COLOR_TAG_RE = re.compile(r"\{\{(yellow|gold|pink|coral|cyan|white):([^{}]+)\}\}")
 
 
 class ShopAuditError(ValueError):
@@ -130,6 +170,16 @@ def save_json(path: Path | str, data: Any) -> None:
     with open(p, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")
+
+
+def strip_inline_tags(text: str) -> str:
+    return INLINE_COLOR_TAG_RE.sub(r"\2", text or "")
+
+
+def count_spoken_chars(text: str) -> int:
+    plain = strip_inline_tags(text or "")
+    cleaned = re.sub(r"[\s、。．，・…！？!?「」『』（）()【】\[\]〜~ー\-]+", "", plain)
+    return len(cleaned)
 
 
 def parse_finite_float(val: Any, label: str, err_fn) -> float | None:
@@ -190,6 +240,49 @@ def probe_video(path: Path) -> dict[str, Any]:
         "nb_frames": nb_frames,
         "has_audio": has_audio,
     }
+
+
+def measure_audio_silences(media_path: Path, noise_db: int = -38, min_dur: float = 0.25) -> tuple[float, float, list[tuple[float, float]]]:
+    res = subprocess.run(
+        [
+            "ffmpeg", "-v", "info", "-i", str(media_path),
+            "-af", f"silencedetect=noise={noise_db}dB:d={min_dur:.2f}",
+            "-f", "null", "-",
+        ],
+        check=False, text=True, capture_output=True,
+    )
+    log = res.stderr or ""
+    starts = [float(x) for x in re.findall(r"silence_start:\s*([0-9.]+)", log)]
+    ends_durs = [(float(e), float(d)) for e, d in re.findall(r"silence_end:\s*([0-9.]+)\s*\|\s*silence_duration:\s*([0-9.]+)", log)]
+    spans: list[tuple[float, float]] = []
+    total_sil = 0.0
+    max_sil = 0.0
+    for idx, (end_t, dur_t) in enumerate(ends_durs):
+        st_t = starts[idx] if idx < len(starts) else max(0.0, end_t - dur_t)
+        spans.append((round(st_t, 3), round(end_t, 3)))
+        total_sil += dur_t
+        max_sil = max(max_sil, dur_t)
+    return round(total_sil, 3), round(max_sil, 3), spans
+
+
+def resolve_sfx_file(sfx_name: str, extra_dirs: list[Path] | None = None) -> Path | None:
+    search_dirs = list(extra_dirs or []) + [
+        Path.cwd() / "sfx",
+        Path.cwd() / "workspace" / "sfx",
+        REPO_ROOT / "sfx",
+        REPO_ROOT / "workspace" / "sfx",
+        CONTENT_DIR / "sfx",
+    ]
+    fname = "tin1_short.mp3" if sfx_name == "tin1" else f"{sfx_name}.mp3"
+    fallback_fname = f"{sfx_name}.mp3"
+    for d in search_dirs:
+        p1 = d / fname
+        if p1.is_file():
+            return p1
+        p2 = d / fallback_fname
+        if p2.is_file():
+            return p2
+    return None
 
 
 def load_small_font(size: int = 20):
@@ -475,7 +568,7 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         for m in matches[:2]
     ]
     first_aid = next(iter(assets_manifest.keys()))
-    first_dur = min(3.0, assets_manifest[first_aid]["duration_sec"])
+    first_dur = min(1.8, assets_manifest[first_aid]["duration_sec"])
     first_req_ev = proof_obj["required_events"][0]
 
     board_path = work_dir / "storyboard.json"
@@ -488,12 +581,20 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         "proof_profile": proof_id,
         "filming_profile": args.profile,
         "offer": args.offer,
+        "voice_speed": DEFAULT_VOICE_SPEED,
+        "font_size": 70,
+        "telop_y": 1180,
         "_instructions": {
-            "step_1_inspect": f"必ず {sheets_dir} 内の *_sheet.jpg を目視確認し、各ファイルに実際に映っている被写体と各実演イベントの開始〜終了秒（event_spans）を確認してください（虚偽タグ付け・未確認記入は禁止）。",
-            "step_2_check_required_proof": f"この商材プロファイル（{proof_id}）の必須実演イベントは {proof_obj['required_events']} です。実素材にこれらが映っていない場合は別映像で捏造せず、status を 'NEEDS_SHOOT' にして build/audit を実行し、shoot_request をユーザーへ返してください。",
-            "step_3_fill_visual_first": "必須実演が揃っている場合は status を 'READY' にし、各 segment の event_spans（イベントごとの実在秒区間）が採用 shots[].src_sec に完全包含されるよう映像を先に確定させてから lines を配置してください。",
+            "step_1_inspect": f"必ず {sheets_dir} 内の *_sheet.jpg を全枚数目視確認し、手元の迷い・待機秒を除いた『動作ピーク区間（1.0〜2.2秒単位）』を12〜16カット抜き出してください。",
+            "step_2_check_required_proof": f"この商材プロファイル（{proof_id}）の必須実演イベントは {proof_obj['required_events']} です。実素材に無い場合は別映像で捏造せず status を 'NEEDS_SHOOT' にして shoot_request を返してください。",
+            "step_3_high_tempo_gates": (
+                "勝ち動画実測基準（バイパス不可）: ① 全ショット表示尺 0.55〜2.25秒・中央値1.45秒以下・18秒動画で12カット以上（長回し放置は SHOT_TOO_LONG / CUT_DENSITY_TOO_LOW で停止） "
+                "② 発話密度 6.8文字/秒以上・総文字数115字以上・無音ゼロ自動連結（voice_speed=1.28、間延び・無音は TEMPO_TOO_SLOW / DEAD_AIR_DETECTED で停止） "
+                "③ 単なる手の動き実況ではなく『視聴者の肌悩み・使用場面 → 質感ギャップと変化 → ベネフィット → 商品名CTA』で構成してください。"
+            ),
             "allowed_claim_types": sorted(VALID_CLAIM_TYPES),
             "allowed_non_shot_proofs": sorted(ALLOWED_NON_SHOT_PROOFS),
+            "allowed_sfx": sorted(ALLOWED_SFX_NAMES),
             "required_events_for_profile": proof_obj["required_events"],
             "allowed_entities_for_profile": proof_obj["allowed_entities"],
             "proves_from_footage": proof_obj["proves"],
@@ -501,7 +602,7 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         },
         "refs": top_refs,
         "segments": {
-            f"{first_aid}.sample_segment": {
+            f"{first_aid}.sample_peak": {
                 "asset_id": first_aid,
                 "range_sec": [0.0, round(first_dur, 2)],
                 "entities": ["REPLACE_AFTER_VIEWING_SHEET"],
@@ -515,26 +616,26 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         "shots": [
             {
                 "id": "s1",
-                "segment": f"{first_aid}.sample_segment",
+                "segment": f"{first_aid}.sample_peak",
                 "src_sec": [0.0, round(first_dur, 2)],
-                "zoom": 1.0,
+                "speed": DEFAULT_SHOT_SPEED,
+                "zoom": 1.15,
                 "pan_x": 0.0,
                 "pan_y": 0.0,
+                "sfx": "drum-japanese2",
                 "cta_arrow": False,
             }
         ],
         "lines": [
             {
-                "at_sec": [0.0, round(first_dur, 2)],
-                "say": "ここに映像の見た目の疑問・観察・商品名CTAを記入",
-                "telop": "",
-                "type": "visual_impression",
+                "say": "ここに視聴者の悩み場面・見た目ギャップ・実感・商品名CTAを140〜190字（8〜10文）で記入",
+                "telop": "ここに{{yellow:強調タグ}}つき\n2行テロップを記入",
+                "type": "viewer_question",
                 "proof": ["s1"],
             }
         ],
     }
 
-    # If assets or prepare constraints changed, invalidate any stale READY storyboard!
     if not board_path.exists() or args.overwrite:
         save_json(board_path, storyboard_template)
     elif prev_inv_sha and prev_inv_sha != new_inv_sha:
@@ -554,6 +655,14 @@ def cmd_prepare(args: argparse.Namespace) -> int:
         "proof_profile": proof_id,
         "proof_profile_label": proof_obj["label"],
         "required_events": proof_obj["required_events"],
+        "tempo_requirements": {
+            "shot_disp_sec_range": [MIN_SHOT_DISP_SEC, MAX_SHOT_DISP_SEC],
+            "max_median_shot_sec": MAX_MEDIAN_SHOT_SEC,
+            "min_spoken_chars": MIN_TOTAL_SPOKEN_CHARS,
+            "min_chars_per_sec": MIN_SPOKEN_CHARS_PER_SEC,
+            "default_voice_speed": DEFAULT_VOICE_SPEED,
+            "dead_air_tolerance_sec": 0.0,
+        },
         "shoot_request_if_missing": proof_obj["shoot_request"],
         "assets_scanned": [
             {
@@ -603,9 +712,10 @@ def auto_wrap_telop(say: str) -> str:
         part = part.strip()
         if not part:
             continue
-        if len(part) <= 11:
+        plain_p = strip_inline_tags(part)
+        if len(plain_p) <= 11:
             lines_out.append(part)
-        else:
+        elif part == plain_p:
             mid = len(part) // 2
             best = mid
             for off in range(0, min(4, mid)):
@@ -618,7 +728,57 @@ def auto_wrap_telop(say: str) -> str:
                 break
             lines_out.append(part[:best])
             lines_out.append(part[best:])
+        else:
+            lines_out.append(part)
     return "\n".join(lines_out[:2])
+
+
+def split_telop_into_rapid_chunks(telop: str, line_dur_sec: float, explicit_chunks: list[str] | None = None) -> list[tuple[str, float]]:
+    """Split >1.95s telops into 2 brisk subtitle beats proportional to spoken character count so text flips every ~0.9-1.5s."""
+    if explicit_chunks:
+        cleaned = [c.strip() for c in explicit_chunks if str(c).strip()]
+        if len(cleaned) >= 2:
+            weights = [max(2, count_spoken_chars(c)) for c in cleaned]
+            tot_w = sum(weights)
+            return [(c, w / tot_w) for c, w in zip(cleaned, weights)]
+    if line_dur_sec <= 1.95:
+        return [(telop, 1.0)]
+    raw_lines = [ln.strip() for ln in telop.splitlines() if ln.strip()]
+    if len(raw_lines) >= 2 and sum(count_spoken_chars(x) for x in raw_lines) >= 13:
+        mid = len(raw_lines) // 2
+        c1 = "\n".join(raw_lines[:mid])
+        c2 = "\n".join(raw_lines[mid:])
+        w1 = max(2, count_spoken_chars(c1))
+        w2 = max(2, count_spoken_chars(c2))
+        if w1 >= 4 and w2 >= 4:
+            return [(c1, w1 / (w1 + w2)), (c2, w2 / (w1 + w2))]
+    return [(telop, 1.0)]
+
+
+def allocate_exact_frames(weights: list[float], target_total_frames: int, min_frames: int = 15) -> list[int]:
+    n = len(weights)
+    if n == 0:
+        return []
+    tot_w = sum(weights) or float(n)
+    raw = [max(float(min_frames), (w / tot_w) * target_total_frames) for w in weights]
+    scale = target_total_frames / sum(raw)
+    scaled = [r * scale for r in raw]
+    floors = [max(min_frames, int(math.floor(x))) for x in scaled]
+    diff = target_total_frames - sum(floors)
+    order = sorted(range(n), key=lambda i: (scaled[i] - floors[i]), reverse=(diff >= 0))
+    idx = 0
+    while diff != 0 and idx < n * 4:
+        k = order[idx % n]
+        if diff > 0:
+            floors[k] += 1
+            diff -= 1
+        elif floors[k] > min_frames:
+            floors[k] -= 1
+            diff += 1
+        idx += 1
+    if diff != 0:
+        floors[-1] = max(min_frames, floors[-1] + diff)
+    return floors
 
 
 def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
@@ -683,6 +843,28 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         extra_vc = set(str(x) for x in board["verified_claims"]) - locked_verified_claims
         if extra_vc:
             err("CONSTRAINT_TAMPERED", f"prepare 時に未承認の verified_claims {sorted(extra_vc)} を storyboard.json 側で自己付与することは禁止です。")
+
+    voice_speed = parse_finite_float(board.get("voice_speed", DEFAULT_VOICE_SPEED), "voice_speed", err)
+    if voice_speed is None:
+        voice_speed = DEFAULT_VOICE_SPEED
+    elif voice_speed < MIN_VOICE_SPEED - 1e-6 or voice_speed > MAX_VOICE_SPEED + 1e-6:
+        err("TEMPO_TOO_SLOW", f"voice_speed={voice_speed} は許可範囲（{MIN_VOICE_SPEED}〜{MAX_VOICE_SPEED}倍速）外です。間延び防止のため {DEFAULT_VOICE_SPEED} 前後にしてください。")
+
+    inter_gap = parse_finite_float(board.get("inter_line_gap_sec", DEFAULT_INTER_LINE_GAP_SEC), "inter_line_gap_sec", err)
+    if inter_gap is None:
+        inter_gap = DEFAULT_INTER_LINE_GAP_SEC
+    elif inter_gap < 0.0 or inter_gap > MAX_INTER_LINE_GAP_SEC + 1e-6:
+        err("DEAD_AIR_CONFIG_NG", f"inter_line_gap_sec={inter_gap}s が大きすぎます（無音防止のため 0.00〜{MAX_INTER_LINE_GAP_SEC}s のみ許可）。")
+
+    font_size_f = parse_finite_float(board.get("font_size", 70), "font_size", err)
+    font_size = int(round(font_size_f)) if font_size_f is not None else 70
+    if font_size < 54 or font_size > 96:
+        err("SCHEMA_TYPE_ERROR", f"font_size={font_size} は許可範囲（54〜96px）外です。")
+
+    telop_y_f = parse_finite_float(board.get("telop_y", 1180), "telop_y", err)
+    telop_y = int(round(telop_y_f)) if telop_y_f is not None else 1180
+    if telop_y < 850 or telop_y > 1420:
+        err("SCHEMA_TYPE_ERROR", f"telop_y={telop_y} は安全表示域（850〜1420px）外です。")
 
     proof_obj = (profiles_db.get("profiles") or {}).get(locked_proof_id)
     if not proof_obj:
@@ -800,7 +982,6 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         elif not (ents & allowed_entities):
             err("ENTITY_MISMATCH", f"Segment '{seg_id}': entities={sorted(ents)} が商材プロファイル '{locked_proof_id}' の許可被写体と一致しません。")
 
-        # Event spans: require explicit [ev_in, ev_out] per event so trimmed shots cannot spoof unshown events!
         ev_spans_raw = seg.get("event_spans")
         ev_spans: dict[str, tuple[float, float]] = {}
         if isinstance(ev_spans_raw, dict) and ev_spans_raw:
@@ -840,7 +1021,7 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
             "protected_sec": prot_list,
         }
 
-    # 3) Validate Shots (Locked 30fps Visual Timeline + Event Span Containment + Anti-Repeat)
+    # 3) Validate Shots (High-Tempo Peak Micro-Actions + Event Span Containment + Anti-Repeat)
     shots = board.get("shots")
     if not isinstance(shots, list) or not shots:
         err("SHOTS_EMPTY", "shots が空または配列ではありません。")
@@ -879,11 +1060,29 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         if not src_pair:
             continue
         in_s, out_s = src_pair
-        if out_s - in_s < 0.30:
-            err("SEGMENT_OUT_OF_RANGE", f"Shot '{sid}': ショット尺 {out_s - in_s:.2f}s が短すぎます（0.30s以上必要）。")
+        raw_dur = out_s - in_s
+        if raw_dur < 0.35:
+            err("SEGMENT_OUT_OF_RANGE", f"Shot '{sid}': 元素材区間 {raw_dur:.2f}s が短すぎます（0.35s以上必要）。")
             continue
         if in_s < seg_in - 0.05 or out_s > seg_out + 0.05 or out_s > float(ameta["duration_sec"]) + 0.08:
             err("SEGMENT_OUT_OF_RANGE", f"Shot '{sid}': src_sec=[{in_s}, {out_s}] が segment '{seg_id}' ({seg_in}〜{seg_out}s) の範囲外です。")
+
+        sh_speed = parse_finite_float(sh.get("speed", DEFAULT_SHOT_SPEED), f"Shot '{sid}'.speed", err)
+        if sh_speed is None:
+            continue
+        if sh_speed < MIN_SHOT_SPEED - 1e-6 or sh_speed > MAX_SHOT_SPEED + 1e-6:
+            err("SCHEMA_TYPE_ERROR", f"Shot '{sid}': speed={sh_speed} は許可範囲（{MIN_SHOT_SPEED}〜{MAX_SHOT_SPEED}倍）外です。")
+            continue
+
+        disp_dur = raw_dur / sh_speed
+        if disp_dur < MIN_SHOT_DISP_SEC - 0.02:
+            err("SHOT_TOO_SHORT", f"Shot '{sid}': 表示尺 {disp_dur:.2f}s が短すぎます（{MIN_SHOT_DISP_SEC}s以上にしてください）。")
+        if disp_dur > MAX_SHOT_DISP_SEC + 0.02:
+            err(
+                "SHOT_TOO_LONG",
+                f"Shot '{sid}': 表示尺 {disp_dur:.2f}s が上限 {MAX_SHOT_DISP_SEC}s を超えて間延びしています。"
+                "手元の待機秒を削り、動作ピークごとに1.0〜1.6秒前後の別ショットへ分割してください。",
+            )
 
         for p_in, p_out in pseg["protected_sec"]:
             overlaps = min(out_s, p_out) - max(in_s, p_in) > 0.05
@@ -893,7 +1092,6 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
                     f"Shot '{sid}': 保護された物理動作 [{p_in}〜{p_out}s] の途中で映像が切断されています（現在 [{in_s}〜{out_s}s]）。",
                 )
 
-        # Event span check: ONLY credit events whose FULL [ev_in, ev_out] span is contained within [in_s, out_s]!
         shot_events: list[str] = []
         for ev_name, (ev_in, ev_out) in pseg["event_spans"].items():
             ov = min(out_s, ev_out) - max(in_s, ev_in)
@@ -913,6 +1111,16 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         px_val = parse_finite_float(sh.get("pan_x", 0.0), f"Shot '{sid}'.pan_x", err)
         py_val = parse_finite_float(sh.get("pan_y", 0.0), f"Shot '{sid}'.pan_y", err)
         cta_bool = parse_strict_bool(sh.get("cta_arrow"), f"Shot '{sid}'.cta_arrow", err, default=False)
+        raw_sfx = sh.get("sfx")
+        sfx_name = ""
+        if raw_sfx is not None:
+            if not isinstance(raw_sfx, str):
+                err("SCHEMA_TYPE_ERROR", f"Shot '{sid}'.sfx は文字列である必要があります。")
+            else:
+                sfx_name = raw_sfx.strip()
+                if sfx_name and sfx_name not in ALLOWED_SFX_NAMES:
+                    err("SCHEMA_TYPE_ERROR", f"Shot '{sid}': sfx='{sfx_name}' は未登録です（許可: {sorted(ALLOWED_SFX_NAMES)}）。")
+
         if z_val is None or px_val is None or py_val is None:
             continue
         if z_val < 1.0 - 1e-6 or z_val > 2.0 + 1e-6:
@@ -920,14 +1128,17 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         if abs(px_val) > 1.0 + 1e-6 or abs(py_val) > 1.0 + 1e-6:
             err("SCHEMA_TYPE_ERROR", f"Shot '{sid}': pan_x/pan_y は -1.0〜1.0 の範囲で指定してください。")
 
-        n_frames = max(9, sec_to_frames(out_s - in_s))
+        n_frames = max(16, sec_to_frames(disp_dur))
         c_shot = {
             "id": sid,
             "segment_id": seg_id,
             "asset_id": aid,
             "source_path": ameta["path"],
             "in_sec": round(in_s, 4),
-            "out_sec": round(in_s + frames_to_sec(n_frames), 4),
+            "out_sec": round(out_s, 4),
+            "raw_duration_sec": round(raw_dur, 4),
+            "base_speed": round(sh_speed, 4),
+            "planned_disp_sec": round(disp_dur, 4),
             "duration_frames": n_frames,
             "duration_sec": frames_to_sec(n_frames),
             "timeline_start_frame": cur_frame,
@@ -937,6 +1148,7 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
             "zoom": z_val,
             "pan_x": px_val,
             "pan_y": py_val,
+            "sfx": sfx_name,
             "cta_arrow": cta_bool,
             "events": shot_events,
         }
@@ -944,16 +1156,16 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         compiled_shots.append(c_shot)
         shot_by_id[sid] = c_shot
 
-    total_frames = cur_frame
-    total_sec = frames_to_sec(total_frames)
+    planned_total_frames = cur_frame
+    planned_total_sec = frames_to_sec(planned_total_frames)
 
-    # Anti-repetition checks: block BOTH duplicate overlapping interval reuse (A->A / A...A) AND A->B->A->B ping-pong!
+    # Anti-repetition checks: block BOTH duplicate overlapping interval reuse AND A->B->A->B ping-pong!
     for i in range(len(compiled_shots)):
         for j in range(i + 1, len(compiled_shots)):
             si, sj = compiled_shots[i], compiled_shots[j]
             if si["asset_id"] == sj["asset_id"]:
                 ov = max(0.0, min(si["out_sec"], sj["out_sec"]) - max(si["in_sec"], sj["in_sec"]))
-                min_len = max(0.1, min(si["duration_sec"], sj["duration_sec"]))
+                min_len = max(0.1, min(si["raw_duration_sec"], sj["raw_duration_sec"]))
                 if ov / min_len >= 0.35:
                     err(
                         "DUPLICATE_INTERVAL_REUSE",
@@ -966,7 +1178,7 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
                 err("PINGPONG_REPETITION", "同じ2素材の往復反復（A→B→A→B）が検出されました。")
                 break
 
-    # Check required physical demonstration events for proof_profile
+    # Required physical demonstration events check BEFORE tempo density errors so genuinely missing footage returns NEEDS_SHOOT!
     req_events = set(proof_obj.get("required_events") or [])
     missing_req = sorted(req_events - covered_events)
     hard_tamper_codes = {
@@ -991,34 +1203,63 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
     elif missing_req:
         err("EVENT_NOT_SUPPORTED", f"商材プロファイル '{locked_proof_id}' の必須実演イベント {missing_req} が不足しています。")
 
-    # 4) Validate Lines (Independent Speech / Caption Track, Proof Allowlist & Temporal Alignment)
+    # Hard Visual Cut Density & Cadence Gates (blocks 3-shot 16s uncut home videos!)
+    if compiled_shots:
+        if planned_total_sec < MIN_TOTAL_VIDEO_SEC or planned_total_sec > MAX_TOTAL_VIDEO_SEC:
+            err(
+                "VIDEO_DURATION_OUT_OF_RANGE",
+                f"映像総尺 {planned_total_sec:.2f}s が推奨範囲（{MIN_TOTAL_VIDEO_SEC}〜{MAX_TOTAL_VIDEO_SEC}s）外です。",
+            )
+        min_required_shots = max(9, int(math.ceil(planned_total_sec / MAX_AVG_SHOT_SEC_FOR_COUNT)))
+        if len(compiled_shots) < min_required_shots:
+            err(
+                "CUT_DENSITY_TOO_LOW",
+                f"カット数が少なすぎます（現在 {len(compiled_shots)}カット / 総尺 {planned_total_sec:.1f}s、最低 {min_required_shots}カット必要）。"
+                "長回しで1カットを引っ張らず、箱・容器・スポイト引き抜き・滴下・塗り広げ・ツヤ・ラベル等の各動作ピークを1.0〜1.6秒刻みでテンポ良く切り替えてください。",
+            )
+        med_shot = statistics.median(s["duration_sec"] for s in compiled_shots)
+        if med_shot > MAX_MEDIAN_SHOT_SEC + 0.02:
+            err(
+                "TEMPO_TOO_SLOW",
+                f"ショット尺の中央値 {med_shot:.2f}s が遅すぎます（上限 {MAX_MEDIAN_SHOT_SEC}s、勝ち動画実測中央値 0.97〜1.35s）。",
+            )
+
+    # 4) Validate Lines (Persuasion Density, Compliance, Proof Allowlist)
     raw_lines = board.get("lines")
     if not isinstance(raw_lines, list) or not raw_lines:
         err("LINES_EMPTY", "lines（発話・テロップ設計）が空または配列ではありません。")
         raw_lines = []
 
     compiled_lines: list[dict[str, Any]] = []
-    prev_end_f = 0
-    cta_intervals_f: list[tuple[int, int]] = []
+    total_spoken_chars = 0
+    play_by_play_hits = 0
+    non_obs_persuasion_types: set[str] = set()
+    prev_manual_end = -1.0
 
     for l_idx, ln in enumerate(raw_lines, start=1):
         if not isinstance(ln, dict):
             err("SCHEMA_TYPE_ERROR", f"Line {l_idx} はオブジェクトである必要があります。")
             continue
-        at_pair = parse_sec_pair(ln.get("at_sec"), f"Line {l_idx}.at_sec", err)
-        if not at_pair:
-            continue
-        st_f = sec_to_frames(at_pair[0])
-        en_f = sec_to_frames(at_pair[1])
-        if st_f < 0 or en_f <= st_f or en_f > total_frames + 1:
-            err("VOICE_OVERFLOW", f"Line {l_idx}: at_sec={list(at_pair)} が総映像尺（0〜{total_sec:.2f}s）を超えています。")
-            continue
-        if st_f < prev_end_f - 1:
-            err("LINE_OVERLAP", f"Line {l_idx}: 前の発話と時刻が重複しています（{at_pair[0]}s < {frames_to_sec(prev_end_f):.2f}s）。")
-        prev_end_f = en_f
+
+        if "at_sec" in ln and ln["at_sec"] is not None:
+            at_pair = parse_sec_pair(ln["at_sec"], f"Line {l_idx}.at_sec", err)
+            if at_pair:
+                if at_pair[0] < 0 or at_pair[1] <= at_pair[0]:
+                    err("SCHEMA_TYPE_ERROR", f"Line {l_idx}: at_sec={list(at_pair)} の開始・終了秒が不正です。")
+                elif at_pair[0] < prev_manual_end - 0.04:
+                    err("LINE_OVERLAP", f"Line {l_idx}: at_sec={list(at_pair)} が前の発話と重複しています。")
+                prev_manual_end = at_pair[1]
 
         say = str(ln.get("say") or "").strip()
         telop = str(ln.get("telop") or "").strip() or auto_wrap_telop(say)
+        raw_chunks = ln.get("telop_chunks")
+        explicit_chunks: list[str] | None = None
+        if raw_chunks is not None:
+            if not isinstance(raw_chunks, list) or not all(isinstance(x, str) for x in raw_chunks):
+                err("SCHEMA_TYPE_ERROR", f"Line {l_idx}.telop_chunks は文字列配列である必要があります。")
+            else:
+                explicit_chunks = [x.strip() for x in raw_chunks if x.strip()]
+
         ctype = str(ln.get("type") or "").strip()
         raw_proofs = ln.get("proof")
         if not isinstance(raw_proofs, list):
@@ -1026,38 +1267,35 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
             raw_proofs = []
         proofs = [str(x).strip() for x in raw_proofs if str(x).strip()]
 
-        if not say or "ここに映像の" in say:
+        if not say or "ここに" in say[:6]:
             err("CLAIM_UNSUPPORTED", f"Line {l_idx}: say（発話文）が未記入または仮テキストです。")
         if ctype not in VALID_CLAIM_TYPES:
             err("CLAIM_UNSUPPORTED", f"Line {l_idx}: type '{ctype}' は無効です（許可: {sorted(VALID_CLAIM_TYPES)}）。")
         if not proofs:
             err("CLAIM_UNSUPPORTED", f"Line {l_idx}: proof が空です。")
 
-        referenced_shots: list[dict[str, Any]] = []
+        c_len = count_spoken_chars(say)
+        total_spoken_chars += c_len
+        if PLAY_BY_PLAY_CLICHE_RE.search(say):
+            play_by_play_hits += 1
+        if ctype in {"viewer_question", "speaker_experience", "attributed_review", "product_fact"}:
+            non_obs_persuasion_types.add(ctype)
+
+        shot_proof_ids: list[str] = []
         for pf in proofs:
             if pf in shot_by_id:
-                referenced_shots.append(shot_by_id[pf])
+                shot_proof_ids.append(pf)
             elif pf in ALLOWED_NON_SHOT_PROOFS:
                 if pf == "offer.verified_terms" and locked_offer != "verified_sale":
                     err("OFFER_UNVERIFIED", f"Line {l_idx}: offer='none' のため proof='offer.verified_terms' は使用できません。")
             else:
                 err("CLAIM_UNSUPPORTED", f"Line {l_idx}: proof '{pf}' は実在する shot_id でも許可済み根拠キー {sorted(ALLOWED_NON_SHOT_PROOFS)} でもありません。")
 
-        # Temporal alignment check between visual lines and referenced shots!
-        if ctype in {"visual_observation", "visual_impression", "cta"}:
-            overlapping_ref_shots = [
-                cs for cs in referenced_shots
-                if min(en_f, cs["timeline_end_frame"]) - max(st_f, cs["timeline_start_frame"]) >= 3
-            ]
-            if not overlapping_ref_shots:
-                err(
-                    "CLAIM_UNSUPPORTED",
-                    f"Line {l_idx} (type='{ctype}'): 発話時刻 [{frames_to_sec(st_f)}〜{frames_to_sec(en_f)}s] と時間的に重なる shot_id が proof に指定されていません。",
-                )
-            elif ctype == "cta" and not any("product_identified" in cs["events"] for cs in overlapping_ref_shots):
-                err("CTA_MISMATCH", f"Line {l_idx} (type='cta'): 購入誘導の発話区間に 'product_identified'（商品識別ショット）が重なっていません。")
+        if ctype in {"visual_observation", "visual_impression", "cta"} and not shot_proof_ids:
+            err("CLAIM_UNSUPPORTED", f"Line {l_idx} (type='{ctype}'): 画面実演と紐づく shot_id を proof に含めてください。")
 
-        for fld_lbl, txt in (("say", say), ("telop", telop)):
+        plain_telop = strip_inline_tags(telop)
+        for fld_lbl, txt in (("say", say), ("telop", plain_telop)):
             m_ph = PHARMA_NG_RE.search(txt)
             if m_ph:
                 err("PHARMA_NG", f"Line {l_idx} ({fld_lbl}): 薬機法/景表法NG表現 '{m_ph.group(0)}' は禁止です。")
@@ -1077,28 +1315,38 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
             if BEDDING_RE.search(txt) and "bedding_contact_tested" not in locked_verified_claims:
                 err("CLAIM_UNSUPPORTED", f"Line {l_idx} ({fld_lbl}): 寝具接触の実測根拠（bedding_contact_tested）なしでの寝具非付着断定は禁止です。")
 
-        if ctype == "cta":
-            cta_intervals_f.append((st_f, en_f))
-
         compiled_lines.append({
             "index": l_idx,
-            "start_frame": st_f,
-            "end_frame": en_f,
-            "start_sec": frames_to_sec(st_f),
-            "end_sec": frames_to_sec(en_f),
             "say": say,
+            "spoken_chars": c_len,
             "telop": telop,
+            "telop_chunks": explicit_chunks,
             "type": ctype,
             "proof": proofs,
+            "shot_proof_ids": shot_proof_ids,
         })
 
-    for cs in compiled_shots:
-        if cs["cta_arrow"]:
-            if cs["timeline_start_frame"] < int(total_frames * 0.60):
-                err("CTA_MISMATCH", f"Shot '{cs['id']}': 購入誘導の白矢印（cta_arrow）が前半/中盤（{cs['timeline_start_sec']:.1f}s）からフライング表示されています。")
-            overlaps_cta = any(min(cs["timeline_end_frame"], ce) > max(cs["timeline_start_frame"], cst) for cst, ce in cta_intervals_f)
-            if not overlaps_cta:
-                err("CTA_MISMATCH", f"Shot '{cs['id']}': type='cta' の購入案内がない区間に cta_arrow が設定されています。")
+    # Hard Script Density & Anti-Boring Play-by-Play Gates!
+    if compiled_lines and planned_total_sec > 0:
+        planned_cps = total_spoken_chars / planned_total_sec
+        if total_spoken_chars < MIN_TOTAL_SPOKEN_CHARS or planned_cps < 6.0:
+            err(
+                "SCRIPT_TOO_SPARSE",
+                f"情報密度が低すぎます（現在 {total_spoken_chars}文字 / 映像 {planned_total_sec:.1f}s = {planned_cps:.2f}文字/秒）。"
+                f"無音や間延びを防ぐため、勝ち動画基準（{MIN_TOTAL_SPOKEN_CHARS}文字以上・7.5〜9.2文字/秒）の濃密な口語台本にしてください。",
+            )
+        if play_by_play_hits >= 3:
+            err(
+                "PLAY_BY_PLAY_BORING_SCRIPT",
+                f"手元の動きをそのまま実況するだけの退屈な台詞（'指で伸ばすと' '手を傾けると' 等）が {play_by_play_hits}箇所あります。"
+                "画面を見れば分かる手の動作説明を減らし、視聴者が自分事化できる使用場面・肌悩み・質感の驚きと使用後の心地よさを語ってください。",
+            )
+        if len(non_obs_persuasion_types) < 2:
+            err(
+                "BUYER_CONTEXT_MISSING",
+                "見た目の描写だけで購入動機（視聴者の悩み場面・使用感の体験・商品特性）が不足しています。"
+                "viewer_question / speaker_experience / attributed_review / product_fact から2種類以上を組み込んでください。",
+            )
 
     if errors:
         raise ShopAuditError(errors)
@@ -1114,22 +1362,32 @@ def compile_and_audit_storyboard(board_path: Path) -> dict[str, Any]:
         "filming_profile": locked_filming,
         "offer": locked_offer,
         "voice": str(board.get("voice") or "ja-JP-NanamiNeural"),
-        "telop_y": int(board.get("telop_y", 1280)),
-        "font_size": int(board.get("font_size", 56)),
-        "total_frames": total_frames,
-        "total_duration_sec": total_sec,
+        "voice_speed": round(voice_speed, 3),
+        "inter_line_gap_sec": round(inter_gap, 4),
+        "telop_y": telop_y,
+        "font_size": font_size,
+        "total_spoken_chars": total_spoken_chars,
+        "planned_total_frames": planned_total_frames,
+        "planned_total_sec": planned_total_sec,
         "refs": refs,
         "shots": compiled_shots,
         "lines": compiled_lines,
     }
 
 
-def synthesize_and_validate_voice_lines(compiled: dict[str, Any], tmp_dir: Path, require_tts: bool = True) -> list[dict[str, Any]]:
+def synthesize_pack_and_lock_timeline(compiled: dict[str, Any], tmp_dir: Path, require_tts: bool = True) -> dict[str, Any]:
+    """
+    Synthesizes each line at brisk `voice_speed` (default 1.28x) with leading/trailing/internal dead-air stripped,
+    packs lines continuously with `inter_line_gap_sec` (default 0.04s = ZERO dead air!),
+    locks the 30fps visual shot timeline to the exact packed audio frame count,
+    and verifies temporal alignment between every visual/CTA line and its proof shots!
+    """
     import render_video as rv
 
     lines = compiled["lines"]
-    total_frames = compiled["total_frames"]
     voice = compiled["voice"]
+    v_speed = compiled["voice_speed"]
+    gap_sec = compiled["inter_line_gap_sec"]
     has_edge = shutil.which("edge-tts") is not None
     if require_tts and not has_edge:
         raise ShopAuditError([{
@@ -1137,79 +1395,237 @@ def synthesize_and_validate_voice_lines(compiled: dict[str, Any], tmp_dir: Path,
             "message": "edge-tts が見つからないため `01_voice_effect.mp4` のガイド音声を生成できません（無音での偽装PASSを防止するため停止しました）。`pip install edge-tts` を導入してください。",
         }])
 
-    voice_results: list[dict[str, Any]] = []
-    overflow_errors: list[dict[str, str]] = []
-
-    for i, ln in enumerate(lines):
+    cur_sec = 0.03
+    packed_lines: list[dict[str, Any]] = []
+    for ln in lines:
         idx = ln["index"]
-        next_start_f = lines[i + 1]["start_frame"] if i + 1 < len(lines) else total_frames
-        allowed_end_f = min(total_frames, max(ln["end_frame"], next_start_f - 3))
-        allowed_dur_sec = frames_to_sec(allowed_end_f - ln["start_frame"])
-
-        clean_chars = re.sub(r"[\s、。！？!?「」『』…・]+", "", ln["say"])
-        est_sec = round(len(clean_chars) / 6.8 + 0.12, 3)
-
         wav_path = tmp_dir / f"line_{idx:02d}.wav"
-        actual_sec = est_sec
         measured_mode = "estimated_audit_only"
+        est_sec = round(max(0.45, ln["spoken_chars"] / (6.7 * v_speed) + 0.08), 3)
+        actual_sec = est_sec
+
         if has_edge:
-            cut_stub = {"id": idx, "reading": ln["say"], "telop": ln["telop"]}
-            gen_wav = rv.ensure_cut_audio(cut_stub, voice, str(tmp_dir))
-            shutil.copyfile(gen_wav, wav_path)
-            actual_sec = round(rv.ffprobe_duration(str(wav_path)), 3)
+            raw_reading = ln["say"].replace("。", "、").replace("\n", "、").strip()
+            reading = rv.apply_tts_pronunciation_fixes(re.sub(r"[ 　]+", "", raw_reading))
+            raw_mp3 = tmp_dir / f"line_{idx:02d}_raw.mp3"
+            rv.run(["edge-tts", "--voice", voice, "--text", reading, "--write-media", str(raw_mp3)])
+            af_chain = (
+                "silenceremove=start_periods=1:start_silence=0.015:start_threshold=-40dB"
+                ":stop_periods=-1:stop_duration=0.14:stop_threshold=-42dB,"
+                "areverse,silenceremove=start_periods=1:start_silence=0.015:start_threshold=-40dB,areverse,"
+                f"atempo={v_speed:.4f}"
+            )
+            rv.run([
+                "ffmpeg", "-y", "-v", "error", "-i", str(raw_mp3),
+                "-af", af_chain, "-ar", "48000", "-ac", "1", "-c:a", "pcm_f32le", str(wav_path),
+            ])
+            actual_sec = round(rv.ffprobe_duration(str(wav_path)), 4)
             measured_mode = "edge_tts_measured"
             if actual_sec <= 0.08:
                 raise ShopAuditError([{"code": "TTS_AUDIO_EMPTY", "message": f"Line {idx}: 生成された音声が空（{actual_sec}s）です。"}])
-            if allowed_dur_sec < actual_sec <= allowed_dur_sec * 1.05:
-                fitted = tmp_dir / f"line_{idx:02d}_fit.wav"
-                tempo = min(1.05, actual_sec / max(0.2, allowed_dur_sec) + 0.005)
-                rv.run([
-                    "ffmpeg", "-y", "-v", "error", "-i", str(wav_path),
-                    "-af", f"atempo={tempo:.4f}", "-ar", "48000", "-ac", "1", "-c:a", "pcm_f32le", str(fitted),
-                ])
-                shutil.move(str(fitted), str(wav_path))
-                actual_sec = round(rv.ffprobe_duration(str(wav_path)), 3)
 
-        voice_frames = int(math.ceil(actual_sec * FPS))
-        if ln["start_frame"] + voice_frames > allowed_end_f + 1:
-            overflow_errors.append({
-                "code": "VOICE_OVERFLOW",
-                "message": (
-                    f"Line {idx} ('{ln['say']}'): 読み上げ尺 {actual_sec:.2f}s が許可時間窓 {allowed_dur_sec:.2f}s "
-                    f"（{ln['start_sec']:.2f}s〜{frames_to_sec(allowed_end_f):.2f}s）を超過しています。"
-                    "映像尺は変更せず、台詞を短くするか次の発話開始時刻を後ろへずらしてください。"
-                ),
-            })
-
-        voice_results.append({
+        st_sec = round(cur_sec, 4)
+        en_sec = round(st_sec + actual_sec, 4)
+        cur_sec = en_sec + gap_sec
+        packed_lines.append({
             **ln,
             "wav_path": str(wav_path) if wav_path.is_file() else "",
-            "voice_sec": actual_sec,
-            "allowed_window_sec": round(allowed_dur_sec, 3),
+            "voice_sec": round(actual_sec, 4),
+            "start_sec": st_sec,
+            "end_sec": en_sec,
             "voice_measurement": measured_mode,
         })
 
-    if overflow_errors:
-        raise ShopAuditError(overflow_errors)
-    return voice_results
+    voice_end_sec = packed_lines[-1]["end_sec"]
+    target_total_sec = round(voice_end_sec + 0.12, 4)
+    target_total_frames = max(len(compiled["shots"]) * 16, sec_to_frames(target_total_sec))
+    locked_total_sec = frames_to_sec(target_total_frames)
+
+    # Check actual spoken character density!
+    actual_cps = compiled["total_spoken_chars"] / max(0.5, locked_total_sec)
+    sync_errors: list[dict[str, str]] = []
+    if actual_cps < MIN_SPOKEN_CHARS_PER_SEC:
+        sync_errors.append({
+            "code": "TEMPO_TOO_SLOW",
+            "message": (
+                f"発話テンポが遅すぎます（実測 {actual_cps:.2f}文字/秒 < 基準 {MIN_SPOKEN_CHARS_PER_SEC}文字/秒、"
+                f"{compiled['total_spoken_chars']}文字 / {locked_total_sec:.2f}s）。"
+                "冗長な間や記号を減らすか voice_speed を 1.28〜1.35 に上げてください。"
+            ),
+        })
+
+    planned_sec = compiled["planned_total_sec"]
+    ratio = planned_sec / max(0.5, locked_total_sec)
+    if ratio < 0.78 or ratio > 1.26:
+        sync_errors.append({
+            "code": "AV_DURATION_MISMATCH",
+            "message": (
+                f"連続音声の総尺（{locked_total_sec:.2f}s / {compiled['total_spoken_chars']}文字）と"
+                f"設計ショット総尺（{planned_sec:.2f}s / {len(compiled['shots'])}カット）が乖離しています（比率 {ratio:.2f}）。"
+                f"無音や不自然な伸縮を防ぐため、ショット合計尺を {locked_total_sec:.1f}s±20% に合わせるか台詞量を調整してください。"
+            ),
+        })
+        raise ShopAuditError(sync_errors)
+
+    # Proportionally lock shots to exact `target_total_frames` without dropping a single frame of [in_sec, out_sec]
+    weights = [s["planned_disp_sec"] for s in compiled["shots"]]
+    alloc_frames = allocate_exact_frames(weights, target_total_frames, min_frames=16)
+
+    locked_shots: list[dict[str, Any]] = []
+    locked_shot_by_id: dict[str, dict[str, Any]] = {}
+    cf = 0
+    for sh, nf in zip(compiled["shots"], alloc_frames):
+        d_sec = frames_to_sec(nf)
+        eff_speed = round(sh["raw_duration_sec"] / max(0.2, d_sec), 4)
+        if d_sec > MAX_SHOT_DISP_SEC + 0.12:
+            sync_errors.append({
+                "code": "SHOT_TOO_LONG",
+                "message": f"Shot '{sh['id']}': 音声同期後の表示尺が {d_sec:.2f}s となり上限 {MAX_SHOT_DISP_SEC}s を超過しています。ショットを分割してください。",
+            })
+        if eff_speed < 0.82 or eff_speed > 1.75:
+            sync_errors.append({
+                "code": "SHOT_SPEED_UNNATURAL",
+                "message": f"Shot '{sh['id']}': 音声同期後の実効再生速度が {eff_speed:.2f}x となり不自然です（許可: 0.85〜1.70x）。src_sec の長さを調整してください。",
+            })
+        l_sh = {
+            **sh,
+            "effective_speed": eff_speed,
+            "duration_frames": nf,
+            "duration_sec": d_sec,
+            "timeline_start_frame": cf,
+            "timeline_end_frame": cf + nf,
+            "timeline_start_sec": frames_to_sec(cf),
+            "timeline_end_sec": frames_to_sec(cf + nf),
+        }
+        cf += nf
+        locked_shots.append(l_sh)
+        locked_shot_by_id[l_sh["id"]] = l_sh
+
+    med_locked_shot = round(statistics.median(s["duration_sec"] for s in locked_shots), 3)
+    if med_locked_shot > MAX_MEDIAN_SHOT_SEC + 0.02:
+        sync_errors.append({
+            "code": "TEMPO_TOO_SLOW",
+            "message": (
+                f"音声同期後のショット尺中央値が {med_locked_shot:.2f}s となり上限 {MAX_MEDIAN_SHOT_SEC}s を超過しています。"
+                "1.5秒前後のテンポを保つため、カット数を2〜3個増やして各動作ピークを小気味よく切り替えてください。"
+            ),
+        })
+
+    # Assign exact frame windows and rapid subtitle chunks to packed lines, and verify >=50% temporal proof overlap!
+    cta_intervals_f: list[tuple[int, int]] = []
+    final_lines: list[dict[str, Any]] = []
+    for i, pl in enumerate(packed_lines):
+        st_f = sec_to_frames(pl["start_sec"])
+        next_st_f = sec_to_frames(packed_lines[i + 1]["start_sec"]) if i + 1 < len(packed_lines) else target_total_frames
+        en_f = min(target_total_frames, max(st_f + 6, next_st_f))
+        st_s = frames_to_sec(st_f)
+        en_s = frames_to_sec(en_f)
+        win_s = max(0.2, en_s - st_s)
+
+        chunks_spec = split_telop_into_rapid_chunks(pl["telop"], win_s, pl.get("telop_chunks"))
+        chunk_frames = allocate_exact_frames([w for _, w in chunks_spec], en_f - st_f, min_frames=6)
+        sub_chunks: list[dict[str, Any]] = []
+        c_cur = st_f
+        for (c_txt, _), c_nf in zip(chunks_spec, chunk_frames):
+            sub_chunks.append({
+                "text": c_txt,
+                "start_frame": c_cur,
+                "end_frame": c_cur + c_nf,
+                "start_sec": frames_to_sec(c_cur),
+                "end_sec": frames_to_sec(c_cur + c_nf),
+            })
+            c_cur += c_nf
+
+        ref_shots = [locked_shot_by_id[pid] for pid in pl["shot_proof_ids"] if pid in locked_shot_by_id]
+        if pl["type"] in {"visual_observation", "visual_impression", "cta"}:
+            total_ov_f = sum(
+                max(0, min(en_f, cs["timeline_end_frame"]) - max(st_f, cs["timeline_start_frame"]))
+                for cs in ref_shots
+            )
+            min_req_ov_f = max(4, int(round((en_f - st_f) * 0.50)))
+            overlapping = [
+                cs for cs in ref_shots
+                if min(en_f, cs["timeline_end_frame"]) - max(st_f, cs["timeline_start_frame"]) >= 4
+            ]
+            if total_ov_f < min_req_ov_f:
+                ref_desc = ", ".join(
+                    f"{cs['id']}[{cs['timeline_start_sec']:.2f}〜{cs['timeline_end_sec']:.2f}s]"
+                    for cs in ref_shots
+                )
+                sync_errors.append({
+                    "code": "CLAIM_UNSUPPORTED",
+                    "message": (
+                        f"Line {pl['index']} (type='{pl['type']}', 発話区間 [{st_s:.2f}〜{en_s:.2f}s]) と "
+                        f"proof ショット ({ref_desc}) の重なりが不足しています（50%以上の時間一致が必要）。台詞順または proof の shot_id を映像タイミングに揃えてください。"
+                    ),
+                })
+            elif pl["type"] == "cta" and not any("product_identified" in cs["events"] for cs in overlapping):
+                sync_errors.append({
+                    "code": "CTA_MISMATCH",
+                    "message": f"Line {pl['index']} (type='cta', [{st_s:.2f}〜{en_s:.2f}s]): 購入誘導区間に 'product_identified' ショットが重なっていません。",
+                })
+
+        if pl["type"] == "cta":
+            cta_intervals_f.append((st_f, en_f))
+
+        final_lines.append({
+            **pl,
+            "start_frame": st_f,
+            "end_frame": en_f,
+            "disp_start_sec": st_s,
+            "disp_end_sec": en_s,
+            "subtitle_chunks": sub_chunks,
+        })
+
+    for cs in locked_shots:
+        if cs["cta_arrow"]:
+            if cs["timeline_start_frame"] < int(target_total_frames * 0.60):
+                sync_errors.append({
+                    "code": "CTA_MISMATCH",
+                    "message": f"Shot '{cs['id']}': 購入誘導の白矢印（cta_arrow）が前半/中盤（{cs['timeline_start_sec']:.1f}s）からフライング表示されています。",
+                })
+            overlaps_cta = any(
+                min(cs["timeline_end_frame"], ce) > max(cs["timeline_start_frame"], cst)
+                for cst, ce in cta_intervals_f
+            )
+            if not overlaps_cta:
+                sync_errors.append({
+                    "code": "CTA_MISMATCH",
+                    "message": f"Shot '{cs['id']}': type='cta' の購入案内がない区間（[{cs['timeline_start_sec']:.2f}〜{cs['timeline_end_sec']:.2f}s]）に cta_arrow が設定されています。",
+                })
+
+    if sync_errors:
+        raise ShopAuditError(sync_errors)
+
+    return {
+        **compiled,
+        "total_frames": target_total_frames,
+        "total_duration_sec": locked_total_sec,
+        "measured_chars_per_sec": round(actual_cps, 2),
+        "measured_median_shot_sec": round(statistics.median(s["duration_sec"] for s in locked_shots), 3),
+        "shots": locked_shots,
+        "lines": final_lines,
+    }
 
 
 def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, Any]:
     import render_video as rv
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    total_frames = compiled["total_frames"]
-    total_sec = compiled["total_duration_sec"]
     font_path = rv.detect_jp_font("")
+    board_dir = Path(compiled["board_path"]).resolve().parent
 
     with tempfile.TemporaryDirectory(prefix="shop_build_") as tmp_s:
         tmp = Path(tmp_s)
-        voice_lines = synthesize_and_validate_voice_lines(compiled, tmp, require_tts=True)
+        locked = synthesize_pack_and_lock_timeline(compiled, tmp, require_tts=True)
+        total_frames = locked["total_frames"]
+        total_sec = locked["total_duration_sec"]
+        voice_lines = locked["lines"]
 
-        # 1) Render each shot at EXACT locked 30fps frame count
+        # 1) Render each shot at EXACT locked 30fps frame count with brisk setpts speed (preserving 100% of [in_sec, out_sec]!)
         shot_list_txt = tmp / "shots.txt"
         arrow_png = tmp / "cta_arrow.png"
-        if any(s["cta_arrow"] for s in compiled["shots"]):
+        if any(s["cta_arrow"] for s in locked["shots"]):
             rv.render_builtin_cta_arrow_png(str(arrow_png))
 
         v_enc_sdr = [
@@ -1218,21 +1634,24 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
         ]
 
         with open(shot_list_txt, "w", encoding="utf-8") as sf:
-            for idx, sh in enumerate(compiled["shots"], start=1):
+            for idx, sh in enumerate(locked["shots"], start=1):
                 shot_mp4 = tmp / f"shot_{idx:02d}.mp4"
                 z_v = sh["zoom"]
                 sw_v = int(1080 * z_v // 2) * 2
                 sh_v = int(1920 * z_v // 2) * 2
                 cx_expr = f"(iw-1080)*{(0.5 + 0.5 * sh['pan_x']):.4f}"
                 cy_expr = f"(ih-1920)*{(0.5 + 0.5 * sh['pan_y']):.4f}"
+                pts_mult = 1.0 / max(0.2, sh["effective_speed"])
                 base_chain = (
-                    f"fps={FPS},scale={sw_v}:{sh_v}:force_original_aspect_ratio=increase,"
+                    f"setpts={pts_mult:.6f}*PTS,fps={FPS},"
+                    f"scale={sw_v}:{sh_v}:force_original_aspect_ratio=increase,"
                     f"crop=1080:1920:'{cx_expr}':'{cy_expr}',setsar=1,"
                     f"scale=in_range=auto:out_range=tv,format=yuv420p,"
                     f"setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709:range=tv"
                 )
                 n_f = sh["duration_frames"]
                 dur_s = sh["duration_sec"]
+                raw_span = sh["raw_duration_sec"]
                 if sh["cta_arrow"] and arrow_png.is_file():
                     fc = (
                         f"[0:v]{base_chain}[bg];"
@@ -1242,7 +1661,7 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                     )
                     rv.run([
                         "ffmpeg", "-y", "-v", "error",
-                        "-ss", f"{sh['in_sec']:.4f}", "-t", f"{dur_s + 0.25:.4f}", "-i", sh["source_path"],
+                        "-ss", f"{sh['in_sec']:.4f}", "-t", f"{raw_span + 0.30:.4f}", "-i", sh["source_path"],
                         "-framerate", str(FPS), "-loop", "1", "-t", f"{dur_s + 0.50:.4f}", "-i", str(arrow_png),
                         "-filter_complex", fc, "-map", "[v]",
                         "-frames:v", str(n_f), "-an", *v_enc_sdr, str(shot_mp4),
@@ -1250,7 +1669,7 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                 else:
                     rv.run([
                         "ffmpeg", "-y", "-v", "error",
-                        "-ss", f"{sh['in_sec']:.4f}", "-t", f"{dur_s + 0.25:.4f}", "-i", sh["source_path"],
+                        "-ss", f"{sh['in_sec']:.4f}", "-t", f"{raw_span + 0.30:.4f}", "-i", sh["source_path"],
                         "-vf", base_chain,
                         "-frames:v", str(n_f), "-an", *v_enc_sdr, str(shot_mp4),
                     ])
@@ -1273,22 +1692,47 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
             "-frames:v", str(total_frames), "-movflags", "+faststart", str(out_tiktok_tts),
         ])
 
-        # 3) Build full-length guide voice audio track
+        # 3) Build zero-dead-air voice + standard 7 SFX audio track (-14 LUFS target)
         voice_bed_wav = tmp / "voice_bed.wav"
         inputs = ["-f", "lavfi", "-t", f"{total_sec:.4f}", "-i", "anullsrc=r=48000:cl=mono"]
         fc_a = ["[0:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono[bed]"]
         mix_lbls = ["[bed]"]
-        for k, vl in enumerate(voice_lines, start=1):
+        in_idx = 1
+
+        for vl in voice_lines:
             inputs += ["-i", vl["wav_path"]]
             delay_ms = int(round(vl["start_sec"] * 1000))
             fc_a.append(
-                f"[{k}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono,"
-                f"adelay={delay_ms}|{delay_ms}[a{k}]"
+                f"[{in_idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono,"
+                f"adelay={delay_ms}|{delay_ms}[a{in_idx}]"
             )
-            mix_lbls.append(f"[a{k}]")
+            mix_lbls.append(f"[a{in_idx}]")
+            in_idx += 1
+
+        sfx_applied: list[dict[str, Any]] = []
+        sfx_missing: list[str] = []
+        for sh in locked["shots"]:
+            if not sh.get("sfx"):
+                continue
+            sp = resolve_sfx_file(sh["sfx"], extra_dirs=[board_dir / "sfx", board_dir.parent / "sfx"])
+            if sp is None:
+                sfx_missing.append(sh["sfx"])
+                continue
+            inputs += ["-i", str(sp)]
+            delay_ms = int(round(sh["timeline_start_sec"] * 1000))
+            max_sfx_dur = 0.55 if sh["sfx"] == "tin1" else 0.95
+            fc_a.append(
+                f"[{in_idx}:a]atrim=0:{max_sfx_dur:.2f},afade=t=out:st={max(0.1, max_sfx_dur - 0.12):.2f}:d=0.12,"
+                f"volume=0.26,aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=mono,"
+                f"adelay={delay_ms}|{delay_ms}[sfx{in_idx}]"
+            )
+            mix_lbls.append(f"[sfx{in_idx}]")
+            sfx_applied.append({"shot": sh["id"], "sfx": sh["sfx"], "at_sec": sh["timeline_start_sec"]})
+            in_idx += 1
+
         fc_a.append(
             f"{''.join(mix_lbls)}amix=inputs={len(mix_lbls)}:normalize=0:duration=first,"
-            f"alimiter=limit=0.86:attack=1:release=50[aout]"
+            f"loudnorm=I=-14:TP=-1.2:LRA=7,alimiter=limit=0.89:attack=1:release=50[aout]"
         )
         rv.run([
             "ffmpeg", "-y", "-v", "error", *inputs,
@@ -1296,37 +1740,43 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
             "-t", f"{total_sec:.4f}", "-ar", "48000", "-ac", "1", "-c:a", "pcm_f32le", str(voice_bed_wav),
         ])
 
-        # 4) Output A: `01_voice_effect.mp4` — Burned-in lower-third subtitles (30fps PNG inputs, eof_action=pass, exact total_frames!)
+        # 4) Output A: `01_voice_effect.mp4` — High-impact pop subtitles (rapid chunks + inline yellow/pink highlights!)
         out_voice_effect = out_dir / "01_voice_effect.mp4"
         cmd_ve = ["ffmpeg", "-y", "-v", "error", "-i", str(clean_visual_mp4), "-i", str(voice_bed_wav)]
         fc_v: list[str] = []
         cur_v = "[0:v]"
         next_in = 2
         telop_checks: list[dict[str, Any]] = []
-        pos_y = compiled["telop_y"]
-        f_size = compiled["font_size"]
+        pos_y = locked["telop_y"]
+        f_size = locked["font_size"]
 
+        sub_seq = 0
         for vl in voice_lines:
-            png_p = tmp / f"sub_{vl['index']:02d}.png"
-            t_info = rv.render_telop_png(
-                vl["telop"],
-                font_path,
-                str(png_p),
-                pos_y=pos_y,
-                font_size=f_size,
-                telop_style="gothic_stroke",
-            )
-            t_info.pop("line_pngs", None)
-            telop_checks.append({"line": vl["index"], **t_info})
-            cmd_ve += ["-framerate", str(FPS), "-loop", "1", "-t", f"{total_sec + 1.0:.4f}", "-i", str(png_p)]
-            out_lbl = f"[vsub{vl['index']}]"
-            st_s = vl["start_sec"]
-            en_s = vl["end_sec"]
-            fc_v.append(
-                f"{cur_v}[{next_in}:v]overlay=0:0:enable='between(t,{st_s:.3f},{en_s - 0.005:.3f})':eof_action=pass{out_lbl}"
-            )
-            cur_v = out_lbl
-            next_in += 1
+            for c_idx, ch in enumerate(vl["subtitle_chunks"], start=1):
+                sub_seq += 1
+                png_p = tmp / f"sub_{vl['index']:02d}_{c_idx:02d}.png"
+                t_info = rv.render_telop_png(
+                    ch["text"],
+                    font_path,
+                    str(png_p),
+                    pos_y=pos_y,
+                    font_size=f_size,
+                    max_width=860,
+                    telop_style="gothic_stroke",
+                )
+                t_info.pop("line_pngs", None)
+                telop_checks.append({"line": vl["index"], "chunk": c_idx, **t_info})
+                cmd_ve += ["-framerate", str(FPS), "-loop", "1", "-t", f"{total_sec + 1.0:.4f}", "-i", str(png_p)]
+                out_lbl = f"[vsub{sub_seq}]"
+                st_s = ch["start_sec"]
+                en_s = ch["end_sec"]
+                # Subtle 2-frame upward pop-in (14px -> 0px) on every subtitle beat for crisp TikTok energy
+                y_pop = f"if(lt(t-{st_s:.3f},0.065),round(14*(1-(t-{st_s:.3f})/0.065)),0)"
+                fc_v.append(
+                    f"{cur_v}[{next_in}:v]overlay=0:'{y_pop}':eval=frame:enable='between(t,{st_s:.3f},{en_s - 0.004:.3f})':eof_action=pass{out_lbl}"
+                )
+                cur_v = out_lbl
+                next_in += 1
 
         fc_v.append(
             f"{cur_v}scale=in_range=auto:out_range=tv,format=yuv420p,"
@@ -1340,43 +1790,44 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
         ]
         rv.run(cmd_ve)
 
-        # 5) Output C: `03_tiktok_text.txt`
+        # 5) Output C: `03_tiktok_text.txt` (strip inline color markup for clean TikTok copy-paste!)
         out_txt = out_dir / "03_tiktok_text.txt"
         txt_blocks = [
-            f"# TikTok投稿用テキスト（{compiled['product']} / 総尺 {total_sec:.2f}秒・{total_frames}フレーム）",
+            f"# TikTok投稿用テキスト（{locked['product']} / 総尺 {total_sec:.2f}秒・{total_frames}フレーム・{locked['measured_chars_per_sec']}文字/秒）",
             "# ・TikTokアプリ内で『テキスト読み上げ』を使う場合 → `02_tiktok_tts.mp4` をアップし、下の各ブロックを貼って読み上げ設定してください（二重字幕になりません）。",
             "# ・TikTokアプリ内で『音声効果（ボイス変更）』を使う場合 → `01_voice_effect.mp4` をそのままアップして音声効果を選んでください。\n",
         ]
         for vl in voice_lines:
-            txt_blocks.append(f"【{vl['index']}】 {vl['start_sec']:05.2f}s – {vl['end_sec']:05.2f}s\n{vl['telop']}\n（読み上げ原文：{vl['say']}）\n")
-        prod_tag = re.sub(r"\s+", "", compiled["product"])
+            clean_telop = strip_inline_tags(vl["telop"])
+            txt_blocks.append(f"【{vl['index']}】 {vl['disp_start_sec']:05.2f}s – {vl['disp_end_sec']:05.2f}s\n{clean_telop}\n（読み上げ原文：{vl['say']}）\n")
+        prod_tag = re.sub(r"\s+", "", locked["product"])
         txt_blocks.append(f"---\n推奨キャプション先頭: #PR #{prod_tag}\n")
         out_txt.write_text("\n".join(txt_blocks), encoding="utf-8")
 
         # 6) Output D: Boundary-aware contact sheet (`04_contact_sheet.jpg`)
         out_contact = out_dir / "04_contact_sheet.jpg"
         sample_points: list[tuple[float, str]] = []
-        for cs in compiled["shots"]:
+        for cs in locked["shots"]:
             st, en = cs["timeline_start_sec"], cs["timeline_end_sec"]
             mid = round((st + en) / 2.0, 2)
-            sample_points.append((round(min(total_sec - 0.05, st + 0.08), 2), f"{cs['id']}:start"))
+            sample_points.append((round(min(total_sec - 0.05, st + 0.06), 2), f"{cs['id']}:in"))
             sample_points.append((mid, f"{cs['id']}:mid"))
-            sample_points.append((round(max(0.0, en - 0.10), 2), f"{cs['id']}:end"))
         for vl in voice_lines:
-            mid_l = round((vl["start_sec"] + vl["end_sec"]) / 2.0, 2)
-            sample_points.append((min(total_sec - 0.05, mid_l), f"L{vl['index']}"))
+            for c_idx, ch in enumerate(vl["subtitle_chunks"], start=1):
+                mid_c = round((ch["start_sec"] + ch["end_sec"]) / 2.0, 2)
+                sample_points.append((min(total_sec - 0.05, mid_c), f"L{vl['index']}.{c_idx}"))
         sample_points.sort(key=lambda x: x[0])
         dedup_pts: list[tuple[float, str]] = []
         for ts, tag in sample_points:
-            if dedup_pts and abs(ts - dedup_pts[-1][0]) < 0.35:
+            if dedup_pts and abs(ts - dedup_pts[-1][0]) < 0.32:
                 dedup_pts[-1] = (dedup_pts[-1][0], f"{dedup_pts[-1][1]}+{tag}")
             else:
                 dedup_pts.append((ts, tag))
 
         if HAS_PIL and dedup_pts:
-            font_cs = load_small_font(20)
+            font_cs = load_small_font(18)
             thumbs_cs = []
-            for k, (ts, tag) in enumerate(dedup_pts):
+            for k, (ts, tag) in enumerate(dedup_pts[:42]):
                 jp = tmp / f"cs_{k:03d}.jpg"
                 subprocess.run([
                     "ffmpeg", "-y", "-v", "error", "-ss", f"{ts:.2f}",
@@ -1385,7 +1836,7 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                 if jp.is_file():
                     im = Image.open(jp).convert("RGB")
                     d = ImageDraw.Draw(im)
-                    lbl = f"{ts:04.1f}s [{tag}]"
+                    lbl = f"{ts:04.1f}s [{tag[:16]}]"
                     bb = d.textbbox((0, 0), lbl, font=font_cs)
                     d.rectangle([4, 4, 14 + (bb[2] - bb[0]), 10 + (bb[3] - bb[1])], fill=(0, 0, 0))
                     d.text((9, 7), lbl, font=font_cs, fill=(80, 255, 160))
@@ -1400,7 +1851,7 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                     grid.paste(im, (c * tw, r * th))
                 grid.save(out_contact, quality=88)
 
-        # 7) Post-render EXACT frame count & audio loudness verification!
+        # 7) Post-render EXACT frame count, audio loudness, AND DEAD-AIR verification!
         p_ve = probe_video(out_voice_effect)
         p_tts = probe_video(out_tiktok_tts)
         if p_ve["nb_frames"] != total_frames or p_tts["nb_frames"] != total_frames:
@@ -1426,22 +1877,46 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                 "message": f"02_tiktok_tts.mp4 に音声が混入しています（integrated_lufs={tts_lufs}）。",
             }])
 
+        sil_tot, sil_max, sil_spans = measure_audio_silences(out_voice_effect, noise_db=-38, min_dur=0.25)
+        if sil_tot > MAX_MEASURED_SILENCE_TOTAL_SEC or sil_max > MAX_MEASURED_SILENCE_SINGLE_SEC:
+            raise ShopAuditError([{
+                "code": "DEAD_AIR_DETECTED",
+                "message": (
+                    f"01_voice_effect.mp4 に無音の間延びが検出されました（合計 {sil_tot:.2f}s / 最大単発 {sil_max:.2f}s / 区間 {sil_spans}）。"
+                    "無音ゼロ基準違反のため納品を停止しました。"
+                ),
+            }])
+
         receipt = {
-            "schema": "shop.inspection.v2",
+            "schema": "shop.inspection.v2.1",
             "verdict": "PASS",
-            "job": compiled["job"],
-            "product": compiled["product"],
-            "proof_profile": compiled["proof_profile"],
-            "filming_profile": compiled["filming_profile"],
-            "offer": compiled["offer"],
-            "storyboard_sha256": compiled["board_sha256"],
-            "inventory_sha256": compiled["inventory_sha256"],
+            "job": locked["job"],
+            "product": locked["product"],
+            "proof_profile": locked["proof_profile"],
+            "filming_profile": locked["filming_profile"],
+            "offer": locked["offer"],
+            "storyboard_sha256": locked["board_sha256"],
+            "inventory_sha256": locked["inventory_sha256"],
             "total_frames_30fps": total_frames,
             "verified_nb_frames": {
                 "01_voice_effect": p_ve["nb_frames"],
                 "02_tiktok_tts": p_tts["nb_frames"],
             },
             "total_duration_sec": total_sec,
+            "tempo_metrics": {
+                "shot_count": len(locked["shots"]),
+                "median_shot_sec": locked["measured_median_shot_sec"],
+                "max_shot_sec": round(max(s["duration_sec"] for s in locked["shots"]), 3),
+                "total_spoken_chars": locked["total_spoken_chars"],
+                "chars_per_sec": locked["measured_chars_per_sec"],
+                "voice_speed": locked["voice_speed"],
+                "measured_silence_total_sec": sil_tot,
+                "measured_silence_max_sec": sil_max,
+                "subtitle_beat_count": sub_seq,
+                "sfx_applied_count": len(sfx_applied),
+            },
+            "sfx_applied": sfx_applied,
+            "sfx_skipped_not_installed": sorted(set(sfx_missing)),
             "loudness": {
                 "01_voice_effect": loud_ve,
                 "02_tiktok_tts": loud_tts,
@@ -1457,8 +1932,8 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
                 "tiktok_text_txt": str(out_txt),
                 "contact_sheet_jpg": str(out_contact) if out_contact.is_file() else "",
             },
-            "refs_verified": compiled["refs"],
-            "shots": compiled["shots"],
+            "refs_verified": locked["refs"],
+            "shots": locked["shots"],
             "voice_lines": [
                 {k: v for k, v in vl.items() if k != "wav_path"}
                 for vl in voice_lines
@@ -1466,7 +1941,7 @@ def render_locked_outputs(compiled: dict[str, Any], out_dir: Path) -> dict[str, 
             "telop_checks": telop_checks,
         }
         save_json(out_dir / "05_inspection.json", receipt)
-        save_json(Path(compiled["board_path"]).parent / ".shop/audit.json", receipt)
+        save_json(board_dir / ".shop/audit.json", receipt)
         return receipt
 
 
@@ -1475,15 +1950,18 @@ def cmd_audit(args: argparse.Namespace) -> int:
     try:
         compiled = compile_and_audit_storyboard(board_path)
         with tempfile.TemporaryDirectory(prefix="shop_audit_tts_") as tmp_s:
-            voice_lines = synthesize_and_validate_voice_lines(compiled, Path(tmp_s), require_tts=False)
+            locked = synthesize_pack_and_lock_timeline(compiled, Path(tmp_s), require_tts=False)
         out = {
             "verdict": "PASS",
-            "storyboard_sha256": compiled["board_sha256"],
-            "inventory_sha256": compiled["inventory_sha256"],
-            "total_frames_30fps": compiled["total_frames"],
-            "total_duration_sec": compiled["total_duration_sec"],
-            "shot_count": len(compiled["shots"]),
-            "line_count": len(voice_lines),
+            "storyboard_sha256": locked["board_sha256"],
+            "inventory_sha256": locked["inventory_sha256"],
+            "total_frames_30fps": locked["total_frames"],
+            "total_duration_sec": locked["total_duration_sec"],
+            "shot_count": len(locked["shots"]),
+            "median_shot_sec": locked["measured_median_shot_sec"],
+            "total_spoken_chars": locked["total_spoken_chars"],
+            "chars_per_sec": locked["measured_chars_per_sec"],
+            "line_count": len(locked["lines"]),
         }
         print(json.dumps(out, ensure_ascii=False, indent=2))
         return 0
@@ -1508,7 +1986,7 @@ def cmd_build(args: argparse.Namespace) -> int:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(description="TikTok Shop AI OS v5.0: 2-Command DB-Driven Visual Storyboard Engine")
+    p = argparse.ArgumentParser(description="TikTok Shop AI OS v5.1: High-Tempo Zero-Dead-Air DB-Driven Visual Storyboard Engine")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     sp = sub.add_parser("prepare", help="Scan real assets, generate 0.5s-1s sheets, match 252-video DB structures, and create storyboard.json")

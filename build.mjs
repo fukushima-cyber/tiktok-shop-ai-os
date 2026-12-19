@@ -59,14 +59,14 @@ const DOCS = [
   { id: 'skill-06', group: '7つのSkill', title: 'Skill 06：自動動画編集 & 機械検査', path: 'skills/06-editing.md', badge: 'ゲートC', raw: readContent('skills/06-editing.md') },
   { id: 'skill-07', group: '7つのSkill', title: 'Skill 07：投稿パッケージ & 48h PDCA', path: 'skills/07-post-pdca.md', badge: '運用', raw: readContent('skills/07-post-pdca.md') },
   { id: 'skill-vertical-video-edit', group: '編集ルール', title: '縦型ショート動画 編集ルール（1080×1920）', path: 'skills/vertical-video-edit.md', badge: '縦型', raw: readContent('skills/vertical-video-edit.md') },
-  { id: 'case-golden-plan', group: '実例リファレンス（見本）', title: '完成見本：単一正本 storyboard.json v2（通常期卓上・実測PASS済）', path: 'cases/golden-plan-example.md', badge: '完成見本', raw: readContent('cases/golden-plan-example.md') },
+  { id: 'case-golden-plan', group: '実例リファレンス（見本）', title: '完成見本：単一正本 storyboard.json v2（18カット高速切替・無音0.00秒・実測PASS済）', path: 'cases/golden-plan-example.md', badge: 'v5.1見本', raw: readContent('cases/golden-plan-example.md') },
   { id: 'case-senseware', group: '実例リファレンス（見本）', title: '実例1：センスウェア（お手本台本・素材管理）', path: 'cases/senseware.md', badge: '見本', raw: readContent('cases/senseware.md') },
   { id: 'case-calm7', group: '実例リファレンス（見本）', title: '実例2：カームセブン（266本リサーチ・主語一致）', path: 'cases/calm7.md', badge: '見本', raw: readContent('cases/calm7.md') },
   { id: 'tpl-exemplars', group: '任意上書きテンプレ', title: 'Good/Bad 対照ペアの見本と台帳（exemplars.md）', path: 'templates/exemplars-template.md', badge: '学習', raw: readContent('templates/exemplars-template.md') },
   { id: 'tpl-account', group: '任意上書きテンプレ', title: 'アカウント上書きテンプレ（任意）', path: 'templates/account-template.md', badge: '任意', raw: readContent('templates/account-template.md') },
   { id: 'tpl-product', group: '任意上書きテンプレ', title: '別商材用・案件ルールテンプレ', path: 'templates/product-template.md', badge: 'コピー用', raw: readContent('templates/product-template.md') },
   { id: 'tpl-assets', group: '任意上書きテンプレ', title: '独自素材用・素材一覧テンプレ', path: 'templates/assets-template.md', badge: 'コピー用', raw: readContent('templates/assets-template.md') },
-  { id: 'script-shop', group: '自動化スクリプト', title: 'shop.py（v5.0 メインCLI：素材検品・252本DB構造照合・単一storyboard.json監査＆2本同時書き出し）', path: 'scripts/shop.py', badge: 'v5.0本丸', raw: '```python\n' + readContent('scripts/shop.py') + '\n```' },
+  { id: 'script-shop', group: '自動化スクリプト', title: 'shop.py（v5.1 メインCLI：高速カット密度・無音0.00秒・252本DB照合・2本同時書き出し）', path: 'scripts/shop.py', badge: 'v5.1本丸', raw: '```python\n' + readContent('scripts/shop.py') + '\n```' },
   { id: 'script-sheet-db', group: '自動化スクリプト', title: 'sheet_db.py（ライブスプシDB検索・PDCAブリーフ・台帳登録）', path: 'scripts/sheet_db.py', badge: 'Python', raw: '```python\n' + readContent('scripts/sheet_db.py') + '\n```' },
   { id: 'script-preflight', group: '自動化スクリプト', title: 'preflight_muse.sh（環境診断・日本語フォント確認）', path: 'scripts/preflight_muse.sh', badge: 'Bash', raw: '```bash\n' + readContent('scripts/preflight_muse.sh') + '\n```' },
   { id: 'script-frame-sheet', group: '自動化スクリプト', title: 'frame_sheet.py（0.5秒精密フレームシート & 参考動画構造抽出）', path: 'scripts/frame_sheet.py', badge: 'Python', raw: '```python\n' + readContent('scripts/frame_sheet.py') + '\n```' },
@@ -378,14 +378,14 @@ const html = `<!doctype html>
             <p class="gate-desc">実素材のSHA256と0.5〜1秒シートを自動生成し、252本DBから撮影条件（卓上等）に合う物理実演構造だけを抽出。不足素材は捏造せず3行撮影依頼へ。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('case-golden-plan');">
-            <div class="gate-badge">SINGLE SOURCE / 映像先行</div>
-            <div class="gate-title">単一正本 <code>storyboard.json</code> (v2)</div>
-            <p class="gate-desc">物理動作の完了を切らずに <code>shots[]</code> を30fps固定し、独立した <code>lines[]</code> を乗せる1ファイル設計。音声尺による勝手な映像伸縮を廃止。</p>
+            <div class="gate-badge">HIGH TEMPO / 1.5秒切替×無音0秒</div>
+            <div class="gate-title">単一正本 <code>storyboard.json</code> (v5.1)</div>
+            <p class="gate-desc">実素材の待機秒を削った14〜18カット（中央値1.45s以下）と無音0.00s連続早口音声（6.8文字/秒以上）＋2色ポップ字幕を30fpsフレーム完全同期。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('skill-03');">
-            <div class="gate-badge">HARD AUDIT / 台帳＆区間検査</div>
-            <div class="gate-title">イベント区間・制約改変・反復の監査</div>
-            <p class="gate-desc">prepare台帳のSHA256・各実演イベントの完了区間（<code>event_spans</code>）・同一区間の重複反復・未確認セール表現を検査し、最後にコンタクトシートで目視検品。</p>
+            <div class="gate-badge">HARD AUDIT / 間延び＆捏造遮断</div>
+            <div class="gate-title">長回し・無音・手元実況・未確認セールの遮断</div>
+            <p class="gate-desc">2.25s超の長回し放置・無音区間・手の動き実況・同一区間の重複反復・未確認セールを機械遮断し、コンタクトシートで目視検品。</p>
           </div>
           <div class="gate-card" onclick="switchView('docs');selectDoc('skill-06');">
             <div class="gate-badge">STEP 2 / 投稿用2本同時出力</div>
@@ -397,7 +397,7 @@ const html = `<!doctype html>
 
       <div class="section-card">
         <h2>AIが自動で辿る7つのSkill（クリックで中身を確認）</h2>
-        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・等速1.0x物理動作固定・下部字幕＋TikTok読み上げ用無音マスター同時出力・注記なし）が自動適用されます。</p>
+        <p class="section-sub">アカウント固有の指定がない場合は、検証済みの標準プリセット（顔出し不可・実商品100%・1.5秒前後高速ピーク切替・無音0.00秒早口＋2色ポップ字幕＋TikTok読み上げ用無音マスター同時出力・注記なし）が自動適用されます。</p>
         <div class="flow-strip" id="flowStrip"></div>
       </div>
 
@@ -595,7 +595,7 @@ const html = `<!doctype html>
 
     // 1-line AI commands
     const llmsPublicUrl = PUBLIC_BASE + '/llms.txt';
-    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、v5.0の2コマンド方式（shop.py prepare で実素材シート検品＆252本DB構造照合 → 単一正本 storyboard.json で物理動作完了を固定した映像に発話を乗せる → shop.py build でハード監査＆TikTok読み上げ用/ボイス変更用の2本同時書き出し）に沿って進めてください。無関係な外部フリー素材の混入や未確認セール表現は禁止です。';
+    const defaultCmd = llmsPublicUrl + ' を制作ガイドとして参照し、v5.1の2コマンド方式（shop.py prepare で実素材シート検品＆252本DB構造照合 → 単一正本 storyboard.json で待機秒を削った14〜18カット高速実演×無音0.00秒の購入動機台本を設計 → shop.py build でハード監査＆TikTok読み上げ用/ボイス変更用の2本同時書き出し）に沿って進めてください。無関係な外部フリー素材・長回し放置・未確認セール表現は禁止です。';
     document.getElementById('oneLineCommand').textContent = defaultCmd;
     document.getElementById('openLlmsLink').href = RUNTIME_BASE + '/llms.txt';
     document.getElementById('mainCopyBtn').onclick = () => copyText(defaultCmd, 'AIに渡す1文をコピーしました');
