@@ -1,0 +1,278 @@
+{
+  "schema": "muse2.cases_db.v1",
+  "version": "7.4.0",
+  "updated_at": "2026-12-19T22:50:00+09:00",
+  "description": "TikTok Shop × Meta Muse 2 案件データベース（v7.4）。SKU固有ID・根拠含意ゲート（readiness）・21種物理メカニック・述語/留保否定の極性解析・文節セリフ比例尺配分を標準化。",
+  "cases": [
+    {
+      "case_id": "calm7",
+      "sku_key": "kinui::カームセブンスージングセラム::30ml",
+      "readiness": "ready",
+      "product": "カームセブン",
+      "formal_name": "カームセブンスージングセラム",
+      "printed_label_keep": "Exact printed label on @Image1 (keep original bottle & green box typography unaltered)",
+      "brand": "KINUI",
+      "category_label": "化粧品 / スポイト式美容液",
+      "legal_class": "cosmetic",
+      "proof_profile": "skincare_serum",
+      "container_mechanics": "dropper_bottle",
+      "rinse_mode": "leave_on",
+      "target_actor": "female_hand",
+      "recommended_angle": "skeptic_flip",
+      "visual_overrides": {
+        "hand_actor": "a clean adult Japanese woman's hand",
+        "package_visual": "frosted matte dropper bottle and green outer box locked to @Image1",
+        "texture_visual": "milky-white translucent viscous serum drop matching actual formula appearance"
+      },
+      "research_provenance": {
+        "status": "verified_primary",
+        "status_label": "一次検証済（口コミ集計593件＋公開TikTok266本）",
+        "researched_at": "2026-11-25",
+        "sources": [
+          "https://kinui.tokyo",
+          "他媒体集計対象289件（@cosme 51・楽天 195・Amazon 38・LIPS 12ほか重複除外後）＋Qoo10 304件＝計593件",
+          "公開TikTok競合動画 266本実測"
+        ],
+        "evidence_snippets": [
+          "とろみがあるのにベタつかずスッと肌に馴染む（50件）・メイク前にも邪魔にならなかった（27件）",
+          "保湿しても乾きがちだった肌がしっとり・翌朝までもっちりする（110件）・2本目以上リピート（112件）",
+          "匂いもないので使い心地満足（20件）・ゆらぎやすい時期もピリピリせず使えた（23件）"
+        ]
+      },
+      "confirmed_facts": {
+        "price_display": "2,970円（税込）",
+        "capacity_display": "30ml",
+        "appearance_note": "緑色の外箱＋すりガラス調マットスポイト瓶。半透明〜白濁のとろみ液",
+        "verified_offer_text": "",
+        "backing_specs": "3種のCICA関連・植物性PDRN・ナイアシンアミド・パンテノール・ティーツリー配合、香料など8種不使用（※台詞読み上げ厳禁）"
+      },
+      "ng_boundaries": {
+        "banned_terms": [
+          "累計100万本",
+          "第1位",
+          "ランキング1位",
+          "ニキビが治",
+          "毛穴が消",
+          "肌荒れが治",
+          "シミが消"
+        ],
+        "caution_note": "『整肌成分7種』『8フリー』の台詞読み上げは離脱するため禁止。毛穴変化は口コミで賛否が割れるため触れず、朝の待ち時間・翌朝のもっちり感・無香料の1場面に絞る。"
+      },
+      "buying_objections": [
+        "とろみ系美容液は表面がペタついて朝のメイク前に乾くのを待てない",
+        "化粧水と乳液を塗っても寝る前や翌朝には頬がつっぱる",
+        "香りが強い美容液は夜布団に入った時に鼻に残って1本使い切れない",
+        "生理前や季節の変わり目はいつもの美容液だとピリついて手が止まる"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "angle_id": "skeptic_flip",
+          "evidence_backed": true,
+          "title": "朝のメイク前・乾き待ちゼロ編（思い込み反転）",
+          "demand_vs": "表面がペタついて乾くまで下地に進めない前のとろみ美容液",
+          "scene_summary": "朝の洗面台で美容液が乾くのを待つ余裕がない中、なじんだらすぐ下地に進める体験",
+          "benefit_core": "とろっとしているのになじんだあとベタつきにくくすぐ下地へ進める",
+          "lines_3clip": [
+            "朝のメイク前に美容液が乾くのを待ってると、もう家を出る時間になっちゃうよね。",
+            "カームセブンはとろっとしてるのに、なじんだらすぐ下地に進める。",
+            "朝のベタつきが嫌で美容液を飛ばしてる人は、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "angle_id": "gap_surprise",
+          "evidence_backed": true,
+          "title": "「ファンデ変えた？」実は朝の美容液だけ編（変化実感）",
+          "demand_vs": "ファンデ自体を買い替えようか迷っていた朝のメイク前ストレス",
+          "scene_summary": "ファンデは同じまま、朝の美容液をこれに変えてから上から伸ばしやすくなった話",
+          "benefit_core": "メイク前に使っても肌の上で邪魔をせず上から伸ばしやすい",
+          "lines_3clip": [
+            "ファンデ変えたって聞かれたけど、変えたのは朝の美容液だけなんだよね。",
+            "とろっとしてるのに肌の上ですっと落ち着いて、上から塗る時に邪魔しない。",
+            "今のメイクのまま試したい人は、キヌユイのカームセブンを左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "angle_id": "morning_pain",
+          "evidence_backed": true,
+          "title": "においで挫折→これだけ毎晩続いてる編（無香料の安心）",
+          "demand_vs": "香りが鼻の奥に残って1本使い切れずにやめた前の美容液",
+          "scene_summary": "塗ってすぐ布団に入ってもにおいが気にならず毎晩続いている夜体験",
+          "benefit_core": "ほぼ無臭で寝る前でもにおいを我慢せず毎晩続けられる",
+          "lines_3clip": [
+            "前に使ってた美容液、香りが鼻に残って途中でやめちゃったんだよね。",
+            "このカームセブンは塗ってもほとんどにおわないから、そのまま布団に入れる。",
+            "強い香りが苦手な人は、キヌユイのカームセブンを左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "angle_id": "stop_regret",
+          "evidence_backed": true,
+          "title": "一度やめて数日後の朝に後悔した出戻り編（リピート本音）",
+          "demand_vs": "1本使い切って化粧水と乳液だけに戻した数日間の朝の肌ざわり",
+          "scene_summary": "1本目で一度やめたら、数日後の朝に頬のもっちり感が違って買い直した話",
+          "benefit_core": "夜塗って寝た翌朝の頬のもっちり感にやめて初めて気づく",
+          "lines_3clip": [
+            "カームセブンを1本使い切った時、一旦いいかとやめたのを後悔してる。",
+            "数日たった朝、頬に触れたらいつものもっちり感がなくてすぐ買い直した。",
+            "夜の乾燥が物足りない人は、キヌユイのカームセブンを左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "angle_id": "time_saving_hack",
+          "evidence_backed": true,
+          "title": "生理前の夜も鏡の前で迷わず塗れる編（ゆらぎ期習慣）",
+          "demand_vs": "生理前になるとピリッとして棚にしまっていた前の美容液",
+          "scene_summary": "ゆらぎやすい夜でも鏡の前で休まず普段どおり塗れている安心感",
+          "benefit_core": "ゆらぎやすい時期の夜でも鏡の前で迷わず毎日続けられる",
+          "lines_3clip": [
+            "生理前の夜だけ美容液を休んでたのに、今は普通に毎晩塗れてる。",
+            "私は生理前の夜でもピリピリしなくて、鏡の前で迷わなくなったんだよね。",
+            "ゆらぎやすい時期の1本を探してる人は、カームセブンを左下から見てみて。"
+          ]
+        }
+      }
+    },
+    {
+      "case_id": "senseware_whitemusk",
+      "sku_key": "magina::センスウェアホワイトムスク::tin",
+      "readiness": "ready",
+      "product": "センスウェア ホワイトムスク",
+      "formal_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
+      "printed_label_keep": "Exact gold crown lid emblem and MAGINA SENSE WEAR typography locked to @Image1",
+      "brand": "MAGINA",
+      "category_label": "化粧品 / 男性向け練り香水",
+      "legal_class": "cosmetic",
+      "proof_profile": "cosmetics_color",
+      "container_mechanics": "jar_balm_tin",
+      "rinse_mode": "leave_on",
+      "target_actor": "male_hand",
+      "recommended_angle": "skeptic_flip",
+      "visual_overrides": {
+        "hand_actor": "an adult Japanese man's clean hand",
+        "package_visual": "flat round black tin with gold crown lid emblem and black outer box locked to @Image1",
+        "texture_visual": "smooth white solid cream balm inside the open flat black tin"
+      },
+      "research_provenance": {
+        "status": "verified_primary",
+        "status_label": "一次検証済（公開TikTok67本＋案件確定規約）",
+        "researched_at": "2026-11-27",
+        "sources": [
+          "案件確定レギュレーション（senseware.md）",
+          "公開TikTok競合・自社検証67本"
+        ],
+        "evidence_snippets": [
+          "黒い平たい丸缶（金の王冠マーク）から指ですくって手首に塗る白い固形バーム練り香水（スプレーではない）",
+          "飛び散らず近くにいるときだけふわっと香るので職場でも隣の席に広がりすぎない",
+          "男性が初めての香水で失敗したくない・つけすぎたくない需要に合致"
+        ]
+      },
+      "confirmed_facts": {
+        "price_display": "未確認（価格言及NG）",
+        "capacity_display": "未確認（本文言及なし）",
+        "appearance_note": "黒い平たい丸缶（ふた中央に金の王冠ロゴ）と黒い外箱。中身は白い固形クリーム状バーム（スプレー厳禁）",
+        "verified_offer_text": "今期間限定で、1個の値段でベルガモットの香りもついてくる",
+        "backing_specs": "本体：ホワイトムスク／特典確認時のみ：ベルガモット（※終了日・価格・無料単独表記は禁止）"
+      },
+      "ng_boundaries": {
+        "banned_terms": [
+          "モテ",
+          "フェロモン",
+          "円",
+          "半額",
+          "実質",
+          "無料",
+          "体臭が消える",
+          "加齢臭が消える",
+          "おそろい",
+          "先輩"
+        ],
+        "caution_note": "価格・割引率・『無料』単独表記・『モテ/フェロモン』は厳禁。香りの強さは『近くにいるときだけふわっと』まで。黒い平缶の固形バームのためスプレー噴射は絶対禁止。"
+      },
+      "buying_objections": [
+        "職場で香水をつけると隣の席までキツく香って浮きそう",
+        "スプレー式は飛び散るし量の調整が難しくてつけすぎそう",
+        "液体ボトルは持ち歩きにくく出先の洗面所では振りづらい"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "angle_id": "skeptic_flip",
+          "evidence_backed": true,
+          "title": "職場で隣の席まで香るのが困る人の「近くだけふわっと」編",
+          "demand_vs": "ワンプッシュで周囲まで広がって職場で浮く液体スプレー香水",
+          "scene_summary": "黒い丸缶から指先で少しとって手首にひと塗りするだけで、近づいた時だけふわっと香る距離感",
+          "benefit_core": "飛び散らず近くにいるときだけふわっと香る",
+          "lines_3clip": [
+            "職場で香水をつける時、隣の席まで強く香ったら気まずいよね。",
+            "センスウェアは指で量を調整できる練り香水だから、つけすぎになりにくい。",
+            "職場でも使いやすいホワイトムスクの丸缶、詳細は左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "angle_id": "gap_surprise",
+          "evidence_backed": true,
+          "title": "スプレー卒業・ポケットに入る黒い平缶編",
+          "demand_vs": "かさばるし出しすぎて失敗しやすいガラスのスプレー瓶",
+          "scene_summary": "一見ガジェットのような黒い丸缶を開けると白いバームで、指先で量を微調整できる驚き",
+          "benefit_core": "平たい黒缶でポケットに入り指先で香りの量を微調整できる",
+          "lines_3clip": [
+            "一見ただの黒い丸缶なんだけど、これ男性向けの練り香水なんだよね。",
+            "指で塗る白いバームだからつけすぎないし、近くにいるときだけふわっと香る。",
+            "ポケットに入るセンスウェア、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "angle_id": "morning_pain",
+          "evidence_backed": true,
+          "title": "朝出かける直前の「つけすぎ電車気まずい」解消編",
+          "demand_vs": "朝の玄関でワンプッシュしたら匂いが強すぎて電車で焦った失敗",
+          "scene_summary": "時計をつける前に手首へひと撫で塗るだけで控えめに整う朝3秒の身支度",
+          "benefit_core": "出かける直前でもつけすぎず3秒で控えめな香りに整う",
+          "lines_3clip": [
+            "朝スプレー香水をつけすぎて、電車の中で気まずくなったことない？",
+            "この練り香水なら指先で手首にひと塗りするだけ。近くにいるときだけふわっと香る。",
+            "毎朝3秒で整うセンスウェア、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "angle_id": "stop_regret",
+          "evidence_backed": true,
+          "title": "強い香水に酔ってやめた人の毎日続くホワイトムスク編",
+          "demand_vs": "自分でも匂いに酔って棚の飾りになった液体香水",
+          "scene_summary": "ツンとこないクリーム状のホワイトムスクだから無理なく毎日続いている話",
+          "benefit_core": "ツンとせず自分でも酔いにくい自然な香り立ちで毎日続く",
+          "lines_3clip": [
+            "昔買ったスプレー香水は匂いに酔ってやめたけど、この丸缶だけは毎日続いてる。",
+            "クリーム状でツンとこないし、近くにいるときだけふわっと石けんみたいに香る。",
+            "強い香水が苦手だった人は、センスウェアを左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "angle_id": "time_saving_hack",
+          "evidence_backed": true,
+          "title": "仕事終わりの洗面所でも音ゼロ・飛び散りゼロで塗り直せる編",
+          "demand_vs": "夕方の予定前に職場の洗面所でスプレーは振れないジレンマ",
+          "scene_summary": "通勤カバンの内ポケットから丸缶を出して、音も飛び散りもなくサッと塗れる利便性",
+          "benefit_core": "音も飛び散りもなく外出先で周りを気にせずサッと塗り直せる",
+          "lines_3clip": [
+            "仕事終わりに予定がある日、職場の洗面所でスプレーはさすがに振れないよね。",
+            "この丸缶なら音も飛び散りもゼロ。手首に塗るだけで近くにいるときだけふわっと香る。",
+            "通勤カバンに常備してるセンスウェア、左下のカートから見てみて。"
+          ]
+        },
+        "sale_urgency": {
+          "angle_id": "sale_urgency",
+          "evidence_backed": true,
+          "title": "期間限定特典つき編（特典の有効性確認時のみ）",
+          "demand_vs": "1種類だけ買って好みに合わなかったら損するという迷い",
+          "scene_summary": "近くだけふわっと香る丸缶ホワイトムスクに期間限定特典が付くタイミング",
+          "benefit_core": "近くにいるときだけふわっと香る練り香水を特典つきで始められる",
+          "lines_3clip": [
+            "初めての香水で失敗したくない男性、センスウェア試すなら今がいい。",
+            "指で塗る丸缶だからつけすぎないし、近くにいるときだけふわっと香る。",
+            "{offer_text}。左下のカートから見てみて。"
+          ]
+        }
+      }
+    }
+  ]
+}

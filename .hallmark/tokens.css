@@ -22,6 +22,8 @@
 
   --color-ok: oklch(43.0% 0.125 152);
   --color-ok-soft: oklch(94.8% 0.025 152);
+  --color-warn: oklch(52.0% 0.145 72);
+  --color-warn-soft: oklch(95.5% 0.028 78);
   --color-error: oklch(47.0% 0.185 27);
   --color-error-soft: oklch(95.0% 0.026 27);
 

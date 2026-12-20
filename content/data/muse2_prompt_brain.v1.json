@@ -1,5 +1,6 @@
 {
   "schema": "muse2.prompt_brain.v1",
+  "version": "7.4.0",
   "updated_at": "2026-12-19",
   "description": "Meta Muse Image 2 / Muse Video 2 の実測プロンプト工学ルール、252本勝ち動画DBの視覚法則、縦型9:16セーフゾーン基準、および12種の生成欠陥・配信未達から次回プロンプトを自動進化させる修正オペレータ辞書。",
   "empirical_principles": [
@@ -64,7 +65,7 @@
     "label_warped": {
       "id": "label_warped",
       "label": "商品のロゴ・ラベル文字が崩れた",
-      "keywords": ["文字", "ロゴ", "ラベル", "印字", "パッケージ崩れ", "スペル", "読めない"],
+      "keywords": ["文字が崩", "文字崩れ", "ロゴが崩", "ロゴ崩れ", "ラベルが崩", "ラベル崩れ", "印字が崩", "印字崩れ", "パッケージ崩れ", "スペル崩れ", "読めない", "文字が溶け", "ロゴが甘"],
       "root_cause": "ボトルを斜め回転させすぎたか、カメラとラベル面の角度変化が大きく拡散過程で文字が再合成された。",
       "image2_patch": "Keep the front label face of @Image1 oriented squarely toward the camera lens within a 10-degree angle, tack-sharp focus on the exact printed brand mark, zero motion blur.",
       "video2_patch": "Keep @Image1 upright and facing the lens squarely (under 12 degrees rotation); use a gentle camera push-in instead of rotating or spinning the bottle in hand so the label typography stays locked.",
@@ -83,7 +84,7 @@
     "cut_morphed": {
       "id": "cut_morphed",
       "label": "カット切替がヌルッと変形（モーフ）した",
-      "keywords": ["ヌルッと", "モーフ", "変形して繋が", "カットが切れ", "溶ける"],
+      "keywords": ["ヌルッと", "モーフ", "変形して繋が", "カットが切り替わら", "カットが溶け"],
       "root_cause": "前後ショットの画角差が小さく、Hard cut ではなく連続変形として補間された。",
       "image2_patch": "",
       "video2_patch": "Enforce extreme focal-length contrast across every edit point: Shot 1 uses a 28mm medium tabletop view, followed by 'Instantaneous editorial Hard cut to extreme 90mm macro close-up' with an immediate acoustic transition.",
@@ -92,7 +93,7 @@
     "hand_finger_artifact": {
       "id": "hand_finger_artifact",
       "label": "指が増えた・手元の動きが不自然",
-      "keywords": ["指", "手が変", "関節", "手元が不自然", "6本", "ねじれ"],
+      "keywords": ["指が増", "指が変", "指崩れ", "手が変", "関節が変", "手元が不自然", "6本", "指がねじれ"],
       "root_cause": "複数の指を同時に動かす複雑なひねり動作（キャップを回しながら持ち替える等）を1ショットに入れた。",
       "image2_patch": "Natural five-finger anatomical hand posture resting simply against the side of @Image1, relaxed knuckles, realistic nail and knuckle creases.",
       "video2_patch": "Simplify hand mechanics to a single simple vector: pre-opened bottle or one index fingertip making a single straight downward glide across the surface, other fingers relaxed and still.",
@@ -110,7 +111,7 @@
     "voice_cut_off": {
       "id": "voice_cut_off",
       "label": "セリフの語尾が切れた・早口すぎて聞き取れない",
-      "keywords": ["語尾が切れ", "最後が切れ", "早すぎ", "聞き取れ", "尻切れ", "尺が足り"],
+      "keywords": ["語尾が切れ", "最後が切れ", "セリフが切れ", "早すぎ", "早口すぎ", "聞き取れない", "聞き取りにくい", "尻切れ", "尺が足りない", "尺不足"],
       "root_cause": "6秒クリップあたりのモーラ数が多すぎ、終盤0.5秒の余韻フレームが不足した。",
       "image2_patch": "",
       "video2_patch": "Finish spoken Japanese dialogue 0.6 seconds before the end of the clip, leaving a clean 0.6-second natural room-tone breath at the tail so the final syllable never clips.",
@@ -128,7 +129,7 @@
     "unwanted_bgm_or_noise": {
       "id": "unwanted_bgm_or_noise",
       "label": "勝手なBGMやノイズが混ざった",
-      "keywords": ["BGM", "音楽が勝手", "雑音", "ノイズ", "エコー", "反響"],
+      "keywords": ["BGMが鳴", "BGMが入", "BGMが混", "音楽が勝手", "雑音が入", "ノイズが入", "エコーがかか", "反響して"],
       "root_cause": "Muse Video 2 の常時オーディオ生成が環境記述から音楽トラックを補完した。",
       "image2_patch": "",
       "video2_patch": "Strictly dry close-mic vocal recording and subtle tactile Foley ONLY—absolutely zero background music, zero instrumental score, zero synth hum, dead-quiet indoor acoustic floor.",

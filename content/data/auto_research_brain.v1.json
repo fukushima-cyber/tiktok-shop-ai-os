@@ -1,0 +1,2033 @@
+{
+  "schema": "muse2.auto_research_brain.v2",
+  "version": "7.4.0",
+  "updated_at": "2026-12-19",
+  "ec_title_noise_patterns": [
+    "^(?:Amazon(?:\\.co\\.jp|\\.com)?|楽天市場|Yahoo!ショッピング|Qoo10|@cosme|LIPS)\\s*[:：\\-|｜]\\s*",
+    "\\b[0-9]\\+[0-9][★☆♪✨]*\\s*",
+    "【[^】]{1,36}】",
+    "\\[[^\\]]{1,36}\\]",
+    "＼[^／]{1,36}／",
+    "★[^★]{1,24}★",
+    "(楽天|Amazon|Qoo10|Yahoo|@cosme|アットコスメ)[^\\s　/｜|！!]{0,16}(ランキング|第?[0-9０-９]+位|受賞|ベストコスメ)(獲得|受賞|達成|冠)?[！!★☆]*",
+    "(ランキング|部門)?第?[0-9０-９]+(位|冠)(獲得|受賞|達成)?[！!★☆]*",
+    "ポイント[0-9０-９]+倍",
+    "P[0-9０-９]+倍",
+    "送料無料",
+    "メール便(無料|対応)?",
+    "ネコポス(無料|対応)?",
+    "あす楽(対応)?",
+    "即納",
+    "国内発送",
+    "海外対応",
+    "正規品",
+    "公式(ショップ|ストア|通販|サイト|店)?",
+    "(お買い物マラソン|スーパーSALE|スーパーセール|メガ割|ブラックフライデー)(限定)?",
+    "最大[0-9０-９]+[%％](OFF|オフ|還元)",
+    "[0-9０-９]+円(OFF|オフ)?クーポン(配布中|あり|対象)?",
+    "(母の日|父の日|敬老の日|誕生日|クリスマス|バレンタイン|ホワイトデー)?(ギフト|プレゼント)(におすすめ|対応)?",
+    "(?:(?:[0-9０-９一二三四五六七八九十]+\\s*と\\s*)?[0-9０-９一二三四五六七八九十百千万,，]+\\s*分の\\s*[0-9０-９一二三四五六七八九十百千万,，]+|[0-9０-９]+(?:\\.[0-9０-９]+)?[eEｅＥ][+＋\\-－−]?[0-9０-９]+|(?:[0-9０-９]+(?:\\s*と\\s*|[^\\S\\r\\n]+))?[0-9０-９,，]+\\s*[/／⁄∕÷⧸╱]\\s*[0-9０-９,，]+|[0-9０-９]*(?:\\s*と\\s*|[^\\S\\r\\n]+)?[\\u00bc-\\u00be\\u2150-\\u215f]|[1-9１-９][0-9０-９]{0,2}(?:(?:[^\\S\\r\\n]*[,，][^\\S\\r\\n]*|[^\\S\\r\\n]+)[0-9０-９]{3})+|[0-9０-９]+)(\\.[0-9]+)?\\s*(枚入り|枚入|個入り|個入|粒入り|粒入|袋セット|本セット|個セット|点セット|ミリリットル|リットル|キログラム|ミリグラム|グラム|センチメートル|ミリメートル|mAh|mah|Wh|kcal|mL|ML|ml|kg|mg|cm|mm|W|L|ℓ|㍑|㎖|㎎|㎏|㎝|㎜|㌘|㌢|㍍|㏄|g|m|枚|個|本|粒|包|袋)(?=$|[\\s　/／|｜,、)）】\\]])"
+  ],
+  "ec_nav_noise_phrases": [
+    "カートに入れる",
+    "お気に入りに追加",
+    "ログイン",
+    "会員登録",
+    "お客様情報",
+    "商品を検索",
+    "こちらもおすすめ",
+    "閲覧履歴",
+    "送料別",
+    "売り切れ",
+    "買い物かご",
+    "レビューを書く",
+    "利用規約",
+    "プライバシーポリシー"
+  ],
+  "legal_classes": {
+    "pet_goods": {
+      "label": "ペットケア・ペット用品",
+      "keywords": ["犬用", "猫用", "ペット用", "愛犬", "愛猫", "肉球", "ドッグ", "キャット", "わんちゃん", "ねこちゃん"],
+      "banned_terms": ["治る", "治す", "皮膚病が治る", "絶対", "必ず", "誰でも", "一晩で"],
+      "default_caution": "人間の化粧品（ファンデやメイク前等）の文脈を混ぜないこと。病気治療の断定は避け、飼い主がケアしてあげる時の使いやすさ・嫌がりにくさ1場面に絞る。"
+    },
+    "apparel_bag": {
+      "label": "アパレル・衣類・バッグ・収納",
+      "keywords": ["ワイドパンツ", "パンツ", "ズボン", "スカート", "ワンピース", "Tシャツ", "シャツ", "ニット", "パーカー", "ジャケット", "コート", "ストレッチ", "着痩せ", "体型カバー", "ポーチ", "バッグ", "トート", "リュック", "財布", "仕切り"],
+      "banned_terms": ["痩せる", "5キロ痩せて見える保証", "絶対型崩れしない", "一生使える", "絶対", "必ず"],
+      "default_caution": "寸法の羅列は避け、着た時・荷物を入れた時のシルエットや動きやすさ1場面だけに絞る。"
+    },
+    "quasi_drug": {
+      "label": "医薬部外品・薬用ケア",
+      "keywords": ["医薬部外品", "薬用", "有効成分"],
+      "banned_terms": ["治る", "治す", "完治", "消える", "消えた", "若返る", "絶対", "必ず", "誰でも", "一晩で"],
+      "default_caution": "承認効能を超える『治る・消える』は禁止。有効成分名の暗唱は避け、毎日続けやすい使用感の1場面に絞る。"
+    },
+    "cosmetic": {
+      "label": "化粧品・コスメ・パーソナルケア",
+      "keywords": ["美容液", "化粧水", "乳液", "クリーム", "クレンジング", "クレンジングバーム", "クレンジングオイル", "洗顔", "ハンドソープ", "ボディソープ", "パック", "シートマスク", "トナーパッド", "パッド", "セラム", "トナー", "リップ", "ティント", "ファンデ", "下地", "日焼け止め", "ヘアオイル", "ヘアミスト", "香水", "フレグランス", "練り香水", "コスメ", "スキンケア"],
+      "banned_terms": ["治る", "治す", "治った", "消える", "消えた", "若返る", "シワがなくなる", "シミが消える", "毛穴が消える", "黒ずみが消える", "ニキビが治る", "肌荒れが治る", "再生する", "絶対", "必ず", "誰でも", "一晩で"],
+      "default_caution": "成分数や『〇フリー』の台詞読み上げは禁止。洗い流す品と塗りっぱなしの品を混同せず、手触り・使う時間帯の快適さ1場面に絞る。"
+    },
+    "drink_supplement": {
+      "label": "サプリメント・ドリンク・お茶・プロテイン",
+      "keywords": ["サプリメント", "サプリ", "粒", "カプセル", "錠剤", "鉄分", "プロテイン", "コラーゲン", "抹茶", "コーヒー", "紅茶", "ハーブティー", "青汁", "スムージー", "酵素", "粉末ドリンク"],
+      "banned_terms": ["痩せる", "飲むだけで痩せる", "治る", "病気が治る", "貧血が治る", "便秘が治る", "絶対", "必ず", "一晩で"],
+      "default_caution": "疾病治療・予防や『痩せる』等の断定、栄養成分表の暗唱は禁止。粒タイプと粉末タイプを正確に区別し、無理なく続けられる1場面に絞る。"
+    },
+    "food": {
+      "label": "食品・冷凍グルメ・スイーツ",
+      "keywords": ["餃子", "焼売", "シュウマイ", "ハンバーグ", "唐揚げ", "冷凍食品", "冷凍餃子", "惣菜", "肉汁", "黒豚", "ラーメン", "パスタ", "食パン", "クロワッサン", "ベーグル", "スイーツ", "ケーキ", "お取り寄せグルメ"],
+      "banned_terms": ["痩せる", "脂肪が燃える", "病気が治る", "絶対", "必ず", "世界一"],
+      "default_caution": "調理手順（水あり/水なし等）は原文の事実どおりに扱い、勝手に『水なし』等を創作しない。湯気や断面のシズルと食卓の1場面に絞る。"
+    },
+    "gadget": {
+      "label": "ガジェット・美容家電・スマホ周辺機器",
+      "keywords": ["ヘアアイロン", "ストレートアイロン", "カールアイロン", "ドライヤー", "美顔器", "モバイルバッテリー", "充電器", "充電ケーブル", "ケーブル", "マグネットケーブル", "USB-C", "Lightning", "mAh", "イヤホン", "スマホスタンド"],
+      "banned_terms": ["絶対に壊れない", "永久保証", "世界最速", "100%安全", "絶対", "必ず"],
+      "default_caution": "仕様の暗唱や未確認のLED点灯・効果音・磁力の創作は禁止。実際に確認できる端子の形・コードの長さ・取り回しの1場面に絞る。"
+    },
+    "household": {
+      "label": "食器・キッチン・掃除・衣類ケア・日用品",
+      "keywords": ["マグカップ", "タンブラー", "グラス", "食器", "皿", "フライパン", "包丁", "まな板", "クロス", "油汚れ", "掃除", "クリーナー", "洗剤", "スポンジ", "毛玉取り", "洋服ブラシ", "食洗機"],
+      "banned_terms": ["100%落ちる", "何でも消える", "二度と汚れない", "永久に使える", "絶対", "必ず"],
+      "default_caution": "特許構造などの説明は省き、手に持った時の使いやすさやひと拭きでの変化1場面に絞る。"
+    }
+  },
+  "container_mechanics": {
+    "dropper_bottle": {
+      "label": "スポイト式ボトル（美容液・導入液等／洗い流さない）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "leave_on",
+      "detect_regex": "スポイト|アンプル|滴下|導入美容液|美容液|セラム",
+      "exclude_regex": "洗い流|すすぐ|すすいで|クレンジング|ソープ|洗顔|犬用|猫用|ペット",
+      "forbidden_words": ["spray", "nozzle", "atomizer", "chopsticks", "skillet", "zipper", "trimmer"],
+      "shot_genre": "Vertical 9:16 candid iPhone 16 Pro UGC product photograph",
+      "kf1_subject": "a clean hand lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) on a pale stone washbasin",
+      "kf1_evidence": "serum coating the pipette tip with a defined liquid meniscus matching the actual bottle contents, real contact shadows beneath the base, and natural refraction",
+      "kf2_subject": "extreme 85mm macro view of the back of a clean hand in the upper-center safe zone alongside @Image1 in soft background, with one neat serum drop poised on bare skin",
+      "kf2_evidence": "fine unretouched skin texture, crisp specular window highlight on the drop dome, and natural surface tension before spreading",
+      "kf3_subject": "hero shot of the exact bottle from @Image1 held steady in the upper-center safe zone (x: 15%–85%, y: 20%–62%), keeping all printed label typography sharp and unaltered",
+      "kf3_evidence": "realistic finger contact shadows against the bottle surface and natural daylight reflection",
+      "context_rest": "a minimalist Japanese washroom softly out of focus at f/2.0, leaving deliberate uncluttered surface space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["28mm medium tabletop close-up", "a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone", "crisp cap release"],
+        ["extreme 85mm macro close-up", "the pipette tip places a single drop onto bare back-of-hand skin with natural gravity", "delicate wet drop landing"],
+        ["tight 60mm macro static shot", "the hand tilts slightly toward window light catching a clean specular highlight on the drop", "quiet morning room tone"]
+      ],
+      "clip2_shots_3": [
+        ["extreme 85mm macro close-up", "one index fingertip glides in one straight stroke across the drop, spreading it into a thin even film", "soft wet serum glide on skin"],
+        ["50mm medium-tight hand view", "the skin tilts gently toward side window daylight showing a calm hydrated sheen", "subtle natural hand movement"],
+        ["85mm macro static close-up", "one clean fingertip touches the skin once and lifts cleanly away without sticky stringing", "light clean finger tap"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium tabletop shot", "a hand picks up the exact bottle @Image1 cleanly from the vanity counter", "gentle bottle lift"],
+        ["70mm tight front close-up", "slow linear camera push-in onto the upright front label of @Image1 facing the lens within 10 degrees", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm natural room tone"]
+      ],
+      "buying_objections": [
+        "とろみがある美容液は表面がペタついて次の支度まで待たされる",
+        "化粧水と乳液だけだと時間が経った時に肌ざわりが物足りない",
+        "香りが強いケアは毎日使っているうちに気になって続かない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "ベタつき不安を覆す肌なじみ編（思い込み反転）",
+          "demand_vs": "塗ったあと表面がペタついて手が止まっていた前の美容液",
+          "scene_summary": "手に取って伸ばした瞬間にすっと落ち着き、待ち時間なく次の支度へ移れる体験",
+          "benefit_core": "濃密なのに肌の上ですっと落ち着きベタつきにくい",
+          "lines_3clip": [
+            "とろみのある美容液って、塗ったあとペタつくのが苦手で避けてた。",
+            "でもこれは伸ばした瞬間すっと落ち着いて、すぐ次の支度に進めるんだよね。",
+            "最近毎日手が伸びる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "濃密な1滴→すっと軽く広がるギャップ編",
+          "demand_vs": "軽い化粧水だと物足りないが重いオイルは苦手な肌状態",
+          "scene_summary": "落とした瞬間は濃密なのに、指1本でなでると軽く広がる質感ギャップ",
+          "benefit_core": "見た目よりずっと軽やかに伸びて嫌な残りが少ない",
+          "lines_3clip": [
+            "重たい美容液が苦手な人ほど、この1滴のなじみ方は驚くと思う。",
+            "手に出すと濃密なのに、指でひと撫ですると軽く広がって重さが残らない。",
+            "季節問わず使いやすい{full_name}は、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "乾き待ちのロスタイムを減らす洗面台編",
+          "demand_vs": "塗ってからなじむまで洗面台の前で待たされていた時間",
+          "scene_summary": "忙しい時間帯でもサッとなじんで手が止まらない洗面台ルーティン",
+          "benefit_core": "肌なじみが早く忙しい時間帯でも手が止まらない",
+          "lines_3clip": [
+            "スキンケアが乾くのを待ってる時間って、忙しい時ほど焦るよね。",
+            "これは肌の上ですっと落ち着くから、手が止まらず次に進める。",
+            "洗面台の1軍になった{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "一度切らして肌ざわりの差に気づいた出戻り編",
+          "demand_vs": "使い切って化粧水と乳液だけに戻した数日間の物足りなさ",
+          "scene_summary": "1本使い切って数日やめた時に肌ざわりの違いに気づいて買い直した話",
+          "benefit_core": "やめて初めてしっとり感の差に気づいてリピートしたくなる",
+          "lines_3clip": [
+            "{product}を使い切ったあと、数日やめてみて初めて良さに気づいた。",
+            "これを足してた日のしっとりした肌ざわり、無くなるとやっぱり物足りない。",
+            "すぐ買い直した{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "何本も重ね塗りするのをやめたシンプル習慣編",
+          "demand_vs": "あれこれ重ね塗りして鏡の前で迷っていたケア時間",
+          "scene_summary": "化粧水のあとにこの数滴を足すだけで迷わずケアがまとまる手軽さ",
+          "benefit_core": "化粧水のあとに数滴足すだけでシンプルに整う",
+          "lines_3clip": [
+            "あれこれ何本も重ね塗りしてたのを、最近はこれ1本に絞った。",
+            "化粧水のあとに数滴なじませるだけで、しっとり落ち着いて迷わない。",
+            "毎日続けやすい{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "wash_off_cleanser": {
+      "label": "洗い流すクレンジング・泡ソープ・洗顔（吐出/すくう→なじませ→水すすぎ完了）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "wash_off",
+      "detect_regex": "クレンジングオイル|クレンジングバーム|クレンジング|ハンドソープ|泡洗顔|洗顔フォーム|洗顔料|ボディソープ|洗い流す|すすぐ|すすいで|泡切れ",
+      "exclude_regex": "洗い流さない",
+      "forbidden_words": ["spray", "atomizer", "chopsticks", "skillet", "zipper", "pocket", "wristwatch"],
+      "shot_genre": "Vertical 9:16 bright natural-light Japanese washbasin UGC photograph",
+      "kf1_subject": "clean hands dispensing product from the exact container in @Image1 (keeping its exact bottle/jar shape, cap/pump/lid geometry, color, and front label typography untouched, occupying 44% of the upper-center safe zone) beside a clean ceramic washbasin",
+      "kf1_evidence": "authentic cleansing texture (oil, soft balm, or dense foam matching the product type) with crisp daylight reflection and grounded contact shadows",
+      "kf2_subject": "75mm close-up of hands gently massaging and rinsing the cleanser under clear running tap water over the washbasin in the upper-center safe zone, with @Image1 standing dry on the counter behind",
+      "kf2_evidence": "clean water droplets rinsing away smoothly without greasy film, natural skin texture under morning window light",
+      "kf3_subject": "hero shot of the exact @Image1 container standing upright beside a clean folded hand towel in the upper-center safe zone, front typography sharp and unaltered",
+      "kf3_evidence": "fresh washroom atmosphere and realistic contact shadow on the stone counter",
+      "context_rest": "a bright minimalist Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium washbasin shot", "clean hands take a measured amount from the exact container @Image1 in the upper-center safe zone", "clean dispense or lid open sound"],
+        ["75mm macro close-up", "the cleanser spreads effortlessly across the back of the hand with zero harsh tugging", "soft smooth texture glide"],
+        ["50mm washbasin POV", "hands massage gently in one calm circular pass ready for rinsing", "quiet washroom ambience"]
+      ],
+      "clip2_shots_3": [
+        ["60mm close-up", "clear running tap water rinses across the hand, washing the cleanser away cleanly in seconds", "gentle running water rinse"],
+        ["75mm macro view", "fresh water droplets bead cleanly on refreshed bare skin with zero slimy residue", "light water drip"],
+        ["35mm medium shot", "hands pat dry once lightly with a clean white towel", "soft cotton towel pat"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "@Image1 sits neatly beside the clean washbasin ready for daily use", "quiet room tone"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1 facing the lens squarely", "quiet indoor ambience"],
+        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "洗い流す時にいつまでもヌルつきが残って何度もすすぐのがストレス",
+        "洗浄力が強すぎると拭いた直後に肌がつっぱるのが嫌",
+        "帰ってすぐや疲れた夜に泡立てたりこすったりする手間が面倒"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "すすぎのヌルつき残りゼロですっきり終わる編",
+          "demand_vs": "何度もすすがないと落ちた気がせず時間がかかっていた前の洗浄料",
+          "scene_summary": "サッとなじませて水で流した瞬間にぬるつかずすっきり切れる洗面台体験",
+          "benefit_core": "こすらずなじんで水切れが早くすすぎのストレスがない",
+          "lines_3clip": [
+            "洗うケアって、すすいだあとのヌルつき残りが地味にストレスだった。",
+            "これは軽く広げて流すだけですっと水切れするから、洗面台の時間がほんとラク。",
+            "毎日気持ちよく使える{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "こすらず広がってタオルで拭いたあともつっぱりにくい編",
+          "demand_vs": "すっきり洗うと拭いた直後にカサついて慌てていた洗い上がり",
+          "scene_summary": "摩擦感なく広がってサッと流せるのに、タオルオフしたあとの肌ざわりが落ち着いたままの驚き",
+          "benefit_core": "すっきり流せるのにタオルで拭いたあともつっぱりにくい",
+          "lines_3clip": [
+            "しっかり洗えるタイプって、拭いたあとすぐ乾くイメージがあった。",
+            "でもこれはゴシゴシこすらず流せて、タオルで押さえたあともしっとり落ち着く。",
+            "洗い上がりで選んでる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "帰宅後や眠い夜でもワンアクションで洗える洗面台編",
+          "demand_vs": "疲れて帰った時に手間がかかって後回しになりがちだった洗浄工程",
+          "scene_summary": "洗面所に立った瞬間に手早く広げてサッと流せるから毎日迷わず続く話",
+          "benefit_core": "手早く広げてすぐすすげるから疲れた日でも面倒にならない",
+          "lines_3clip": [
+            "帰って疲れてる時ほど、洗面所で時間をかけずにサッと洗い終えたいよね。",
+            "これなら手早く広がって水切れもいいから、数秒ですっきり流せる。",
+            "洗面所に常備してる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "別の洗浄料に変えてすすぎのラクさで出戻りした編",
+          "demand_vs": "一度別商品に変えた時に感じたすすぎ回数の多さ",
+          "scene_summary": "毎日何度も使うものだからこそ、すすぎの早さの差で結局これに戻った本音",
+          "benefit_core": "毎日のすすぎの早さと洗い上がりの快適さで結局これに戻る",
+          "lines_3clip": [
+            "一度使い切って別の品に変えたら、すすぐ手間の差ですぐこれに戻った。",
+            "毎日使うものって、サッと流せて後肌が気持ちいいかどうかが一番大きい。",
+            "今はストックしてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "ゴシゴシ摩擦をやめた30秒リセット習慣編",
+          "demand_vs": "落とそうとしてつい力を入れてこすっていた洗い方",
+          "scene_summary": "力を抜いて軽くなじませて流すだけで完結する時短ケア",
+          "benefit_core": "力を入れてこすらず手早くすっきり洗い上がる",
+          "lines_3clip": [
+            "今まで落とそうとしてついゴシゴシこすってたのを、これに変えてやめた。",
+            "軽く広げてぬるま湯で流すだけですっきり落ちるから、肌にも時間にも優しい。",
+            "リピート中の{full_name}は、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "pump_bottle": {
+      "label": "ポンプ式ボトル（乳液・化粧水・ヘアオイル等／洗い流さない）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "leave_on",
+      "detect_regex": "ポンプ|ワンプッシュ|ディスペンサー|乳液|ボディミルク|ヘアオイル",
+      "exclude_regex": "ハンドソープ|ボディソープ|クレンジング|洗い流|すすぐ|泡切れ",
+      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet", "zipper"],
+      "shot_genre": "Vertical 9:16 candid iPhone 16 Pro UGC washroom photograph",
+      "kf1_subject": "a clean hand pressing the pump head of the exact bottle from @Image1 (keeping its exact bottle geometry, pump nozzle, color, and front label typography untouched, occupying 44% of the upper-center safe zone) on a sunlit washbasin",
+      "kf1_evidence": "smooth lotion/oil dispensing cleanly onto the other hand, crisp highlight along the bottle shoulder, and grounded contact shadow",
+      "kf2_subject": "extreme 80mm macro view of the dispensed texture resting on bare back-of-hand skin in the upper-center safe zone with @Image1 visible softly behind",
+      "kf2_evidence": "authentic unretouched skin grain and natural sheen catching morning window light",
+      "kf3_subject": "hero shot of the exact pump bottle from @Image1 standing upright in the upper-center safe zone with sharp unaltered front label typography",
+      "kf3_evidence": "clean pump neck geometry and realistic daylight reflection on the counter",
+      "context_rest": "a bright minimalist Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium tabletop close-up", "one index finger presses the pump of @Image1 cleanly once in the upper-center safe zone", "crisp smooth pump press"],
+        ["extreme 85mm macro close-up", "a neat measured amount dispenses smoothly onto bare hand skin", "soft dispense sound"],
+        ["60mm tight macro view", "the hand tilts slightly toward window daylight catching a clean sheen", "quiet morning room tone"]
+      ],
+      "clip2_shots_3": [
+        ["extreme 85mm macro close-up", "one fingertip spreads the texture in a single smooth stroke across bare skin", "silky glide on skin"],
+        ["50mm medium-tight hand view", "the skin settles into a fresh hydrated finish under natural side daylight", "subtle hand movement"],
+        ["80mm macro static shot", "a clean finger touches the skin once and lifts away without tackiness", "light finger release"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "a hand places @Image1 neatly beside the mirror ready for one-handed use", "gentle bottle tap"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1", "quiet washroom ambience"],
+        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "忙しい時間帯にフタを開け閉めして量を調整するのが面倒",
+        "塗ったあとにベタつきが残ると服やスマホに触れない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "片手ワンプッシュで毎日の保湿がサボらなくなった編",
+          "demand_vs": "毎回キャップを開け閉めするのが面倒でサボりがちだった前のボトル",
+          "scene_summary": "洗面台で片手ワンプッシュするだけで適量が出てすぐなじむ快適さ",
+          "benefit_core": "片手ワンプッシュで適量が出てベタつかずすぐ次に進める",
+          "lines_3clip": [
+            "キャップを開け閉めするケアって、忙しい朝や眠い夜ほどサボりがちになる。",
+            "このポンプに変えてから、片手でワンプッシュして伸ばすだけだから毎日続いてる。",
+            "洗面台の手前に置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "ワンプッシュの手軽さとしっとり感の両立編",
+          "demand_vs": "手軽なポンプ式は軽すぎて物足りないという先入観",
+          "scene_summary": "1プッシュでしっかり潤うのに表面が重くならないバランス",
+          "benefit_core": "手軽なワンプッシュなのにしっとり落ち着いて重くない",
+          "lines_3clip": [
+            "ポンプ式のケアって軽いだけで物足りないイメージがあったけど、これは違った。",
+            "ワンプッシュでしっかり広がるのに、なじんだあとの表面はサラッと落ち着く。",
+            "使い心地で選んでる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "お風呂上がりの3秒保湿で乾く前に整う編",
+          "demand_vs": "タオルで拭いたあとフタを開けている間に乾燥していたお風呂上がり",
+          "scene_summary": "置いたまま片手で押せるから、お風呂上がりに3秒でケアが終わる体験",
+          "benefit_core": "置いたまま片手で押せてお風呂上がりに迷わずすぐ塗れる",
+          "lines_3clip": [
+            "お風呂上がりって、あれこれフタを開けてる間にどんどん乾いてこない？",
+            "これを置いてからは片手でポンと押すだけだから、拭いた直後にすぐ塗れる。",
+            "毎日頼りにしてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "別容器に浮気してポンプの快適さで出戻りした編",
+          "demand_vs": "見た目だけで選んだ出しにくい別容器のストレス",
+          "scene_summary": "毎日の使い勝手の差に気づいて結局このポンプに戻した話",
+          "benefit_core": "片手で適量が出るストレスのなさで結局これに戻る",
+          "lines_3clip": [
+            "一度別の容器に浮気したけど、毎日の使いやすさが違いすぎてこれに戻った。",
+            "片手でちょうどいい量が出て容器まわりも汚れないのが、やっぱり一番ラク。",
+            "リピートしてる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "容器まわりを汚さない片手ワンアクション編",
+          "demand_vs": "濡れた手でボトルを持ち上げて周りを拭いていた手間",
+          "scene_summary": "ボトルを持ち上げず片手で完結する洗面台の時短導線",
+          "benefit_core": "ボトルを持ち上げず置いたまま片手1秒で使える",
+          "lines_3clip": [
+            "朝の洗面台でボトルを持ち上げてフタを閉める時間、これでゼロになった。",
+            "置いたまま片手で押してサッとなじませるだけだから、すぐ次の支度に移れる。",
+            "時短になってる{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "tube_cream": {
+      "label": "チューブ容器（クリーム・UV・ジェル等）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "leave_on",
+      "detect_regex": "チューブ|ハンドクリーム|アイクリーム|日焼け止め|UVクリーム|保湿クリーム|ジェルクリーム",
+      "exclude_regex": "犬用|猫用|ペット|肉球|洗顔|洗い流",
+      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet"],
+      "shot_genre": "Vertical 9:16 natural-light smartphone UGC skincare photograph",
+      "kf1_subject": "a clean hand squeezing a neat pearl-sized amount from the exact tube in @Image1 (keeping its exact tube shape, cap proportion, color, and front typography untouched, occupying 44% of the upper-center safe zone)",
+      "kf1_evidence": "smooth cream emerging cleanly from the nozzle tip with subtle finger contact shadows",
+      "kf2_subject": "85mm macro view of the cream half-glided across bare back-of-hand skin in the upper-center safe zone with @Image1 resting beside it",
+      "kf2_evidence": "unretouched skin texture transitioning smoothly from cream to natural moisture without white streaks",
+      "kf3_subject": "hero shot of the exact tube from @Image1 held upright in the upper-center safe zone with sharp unaltered label lettering",
+      "kf3_evidence": "clean tube surface reflection and grounded finger contact shadows",
+      "context_rest": "a sunlit Japanese desk softly out of focus at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium close-up", "a hand opens the cap of the exact tube @Image1 in the upper-center safe zone", "crisp cap open"],
+        ["extreme 85mm macro close-up", "gentle squeeze dispenses a neat pearl-sized dab onto bare back-of-hand skin", "soft cream squeeze"],
+        ["65mm tight close-up", "the cream holds its neat shape cleanly on skin under window daylight", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["extreme 85mm macro close-up", "one index finger glides in a single straight pass, blending the cream smoothly", "smooth cream blend"],
+        ["50mm medium-tight view", "the hand tilts toward daylight revealing an even non-greasy finish", "subtle hand movement"],
+        ["80mm macro static close-up", "one fingertip taps the blended area once showing a comfortable finish", "clean fingertip tap"]
+      ],
+      "clip3_shots_3": [
+        ["35mm POV shot", "a hand slips the slim tube @Image1 neatly into a compact daily pouch", "soft pouch slide"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front typography of @Image1", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone with open lower 35% cart space", "natural room tone"]
+      ],
+      "buying_objections": [
+        "クリームは塗ったあと重くてスマホや服に触れないのが苦手",
+        "ジャー容器だと量の微調整や衛生面が気になる"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "クリームの重たさ・ベタつき不安を覆すチューブ編",
+          "demand_vs": "塗ったあと表面がヌルついてスマホを触れなかった前のクリーム",
+          "scene_summary": "チューブから少し出して伸ばすとすっと落ち着き、すぐ作業に戻れる体験",
+          "benefit_core": "少量でスッと伸びて塗った直後もベタつきにくい",
+          "lines_3clip": [
+            "クリームって塗ったあと手がベタつくのが嫌で、日中避けてたんだよね。",
+            "このチューブは少し出して伸ばすとすっと落ち着くから、すぐスマホも触れる。",
+            "手元にいつも置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "こっくり出るのに伸ばすと軽い質感ギャップ編",
+          "demand_vs": "保湿力を取ると重く、軽いと物足りないジレンマ",
+          "scene_summary": "出した瞬間は形があるのに肌の上でムラなく広がる軽やかさ",
+          "benefit_core": "狙った場所にピタッと留まってムラなく軽やかに伸びる",
+          "lines_3clip": [
+            "出した瞬間はしっかり濃密なのに、伸ばした時の軽さが想像と違った。",
+            "ひと撫ででムラなく広がるから、忙しい時間でも待たずに次へ進める。",
+            "毎日使いやすい{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "スパチュラ不要・1ミリ単位で清潔に出せる編",
+          "demand_vs": "毎回フタを回してスパチュラを探していたジャー型クリーム",
+          "scene_summary": "チューブだから欲しい分だけ1秒で清潔に出せてサボらなくなった話",
+          "benefit_core": "スパチュラいらずで欲しい量だけ清潔に1秒で出せる",
+          "lines_3clip": [
+            "ジャーのクリームって、スパチュラ取って拭くのが面倒でサボりがちになる。",
+            "このチューブなら狙った分だけ1秒で清潔に出せるから、毎日続いてる。",
+            "使い勝手で選んでる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "使い切って数日やめたら物足りなくて買い足した編",
+          "demand_vs": "塗らずに過ごした日の夕方のカサつき感",
+          "scene_summary": "1本使い切ったあとに塗らない日と比べてリピートした話",
+          "benefit_core": "塗っておいた日の落ち着いた肌ざわりで手放せなくなる",
+          "lines_3clip": [
+            "{product}を使い切ったあと、数日なしで過ごしてすぐ2本目を頼んだ。",
+            "朝これを仕込んだ日のしっとり感、塗ってない日と比べるとやっぱり違う。",
+            "リピートしてる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "ミニポーチに入る外出先のお直し1軍編",
+          "demand_vs": "かさばって持ち歩けず出先の乾燥を我慢していた時間",
+          "scene_summary": "スリムなチューブで小さいバッグにも収まり出先でサッと使える利便性",
+          "benefit_core": "スリムで持ち歩きやすく外出先でもサッとケアできる",
+          "lines_3clip": [
+            "出先で乾燥が気になっても、大きい容器だと結局持ち歩かなくなるよね。",
+            "このスリムなチューブなら小さいポーチに入るから、気づいた時にサッと塗れる。",
+            "外出バッグに入れてる{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "jar_balm_tin": {
+      "label": "丸缶・固形バーム（練り香水・保湿バーム等／洗い流さない ※スプレー厳禁）",
+      "proof_profile": "cosmetics_color",
+      "rinse_mode": "leave_on",
+      "detect_regex": "練り香水|丸缶|固形バーム|マルチバーム|ヘアバーム|センスウェア",
+      "exclude_regex": "クレンジング|洗い流|すすぐ|洗顔",
+      "forbidden_words": ["dropper", "pipette", "spray", "spritz", "atomizer", "nozzle", "mist", "chopsticks"],
+      "shot_genre": "Vertical 9:16 candid natural-light smartphone UGC tabletop photograph",
+      "kf1_subject": "clean hands resting beside the exact flat round tin/jar from @Image1 (keeping its exact container geometry, lid emblem, color, and printed typography untouched, occupying 43% of the upper-center safe zone) on a wooden dresser",
+      "kf1_evidence": "accurate matte/metallic container finish, crisp lid edge detail, and real contact shadows under directional window light",
+      "kf2_subject": "extreme 80mm macro view of one index fingertip holding a trace of smooth solid balm above the open @Image1 container in the upper-center safe zone",
+      "kf2_evidence": "smooth solid balm surface inside the open container with a subtle natural sheen and unretouched skin grain on the fingertip",
+      "kf3_subject": "hero two-shot of the exact closed @Image1 container and outer box held upright in the upper-center safe zone with sharp unaltered brand typography",
+      "kf3_evidence": "true-to-life material finish and natural daylight falloff",
+      "context_rest": "a tidy sunlit wooden desk softly defocused at f/2.0, leaving the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium tabletop close-up", "hands lift the lid straight off the exact flat container in @Image1 in the upper-center safe zone, revealing the smooth solid balm", "gentle lid lift"],
+        ["extreme 85mm macro close-up", "one clean index fingertip touches the balm surface lightly, picking up a small trace", "soft balm touch"],
+        ["60mm tight close-up", "the fingertip holds the smooth balm cleanly under directional window light", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["75mm macro close-up", "in one calm stroke, the fingertip applies a small trace of the solid balm onto a clean inner wrist", "soft skin contact"],
+        ["50mm tabletop shot", "a hand places the lid smoothly back onto @Image1 on the wooden tabletop without mess", "gentle lid close"],
+        ["65mm close-up", "the wrist rests naturally beside a wristwatch at desk distance", "quiet indoor ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "a hand places @Image1 neatly beside its box on a sunlit wooden counter", "gentle placement tap"],
+        ["75mm tight front close-up", "slow linear camera push-in onto the upright lid emblem and typography of @Image1", "quiet room tone"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart space open", "natural room ambience"]
+      ],
+      "buying_objections": [
+        "スプレー式は周りに飛び散ったりつけすぎたりして職場で浮きそう",
+        "固形バームは表面がベタついたり持ち歩きにくかったりしそう"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "つけすぎ失敗ゼロ・指先で微調整できる固形バーム編",
+          "demand_vs": "ワンプッシュで出すぎて周りに広がりすぎる液体タイプ",
+          "scene_summary": "丸缶を開けて指先でほんの少し取るだけだから、狙った場所に控えめになじむ体験",
+          "benefit_core": "飛び散らず指先で量を微調整できる",
+          "lines_3clip": [
+            "液体タイプって出しすぎたり周りに飛んだりするのが気になりやすいよね。",
+            "この固形バームは指先で少しとって塗るだけだから、つけすぎる失敗がない。",
+            "持ち歩きにも便利な{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "固そうに見えて体温ですっとなじむギャップ編",
+          "demand_vs": "固形タイプは硬くて表面がベタつくという先入観",
+          "scene_summary": "指で触れた瞬間に体温でなめらかにほどけてサラッと落ち着く驚き",
+          "benefit_core": "体温でなめらかにほどけて嫌なベタつきが残らない",
+          "lines_3clip": [
+            "缶に入ったバームって、固くてベタつくイメージで迷ってたんだよね。",
+            "実際は指の温度ですっとほどけて、塗ったあともサラッと落ち着く。",
+            "手放せなくなった{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "出かける直前3秒・慌てていても失敗しない朝習慣編",
+          "demand_vs": "出かける直前に慌ててつけすぎて後悔した朝の身支度",
+          "scene_summary": "玄関を出る前でもサッとひと塗りで控えめに整う3秒習慣",
+          "benefit_core": "忙しい朝でも出しすぎず3秒でちょうどよく整う",
+          "lines_3clip": [
+            "出かける直前に慌ててつけて、思ったより多すぎて焦ったことない？",
+            "これなら指先でひと撫で塗るだけだから、3秒でちょうどいい加減に整う。",
+            "毎朝の習慣になった{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "液体ボトルで挫折した人の毎日続くコンパクト缶編",
+          "demand_vs": "かさばったり強すぎたりして棚の飾りになっていた前のボトル",
+          "scene_summary": "気負わず少しだけ使えるこの缶に変えてから毎日続いている本音",
+          "benefit_core": "気負わず控えめに使えるから棚に眠らず毎日続く",
+          "lines_3clip": [
+            "前に買ったボトルは使いこなせず眠らせたけど、この缶だけは毎日続いてる。",
+            "大げさにならず指先でサッと使える手軽さが、普段の生活にちょうどいい。",
+            "失敗したくない人におすすめな{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "液漏れゼロ・内ポケット常備で出先でもサッと使える編",
+          "demand_vs": "ガラス瓶や液体ボトルをカバンに入れて持ち歩く不安",
+          "scene_summary": "薄くて液漏れしないからカバンの内ポケットに入れっぱなしにできる利便性",
+          "benefit_core": "液漏れの心配がなく出先でも音も飛び散りもなく使える",
+          "lines_3clip": [
+            "液体のボトルってカバンの中で漏れるのが怖いし、出先だと使いづらいよね。",
+            "この薄い缶なら内ポケットに入るし、音も飛び散りもなくサッと塗り直せる。",
+            "バッグに常備してる{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "spray_mist": {
+      "label": "スプレー・ミスト容器（ミスト化粧水・ヘアミスト・液体香水等）",
+      "proof_profile": "spray_mist_fragrance",
+      "rinse_mode": "leave_on",
+      "detect_regex": "ミスト|スプレー|アトマイザー|オードトワレ|オーデコロン|ヘアミスト|寝癖直し",
+      "exclude_regex": "練り香水|丸缶|バーム",
+      "forbidden_words": ["dropper", "pipette", "scoop", "chopsticks", "skillet", "zipper"],
+      "shot_genre": "Vertical 9:16 backlit natural-light UGC product photograph",
+      "kf1_subject": "a clean hand holding the exact spray bottle from @Image1 upright in the upper-center safe zone (keeping its exact bottle silhouette, nozzle, and front typography untouched, 42% occupancy) against warm morning sunbeams",
+      "kf1_evidence": "crisp nozzle geometry, clean bottle surface, and real finger contact shadows",
+      "kf2_subject": "50mm close-up of @Image1 in the upper-center safe zone mid-spritz releasing an ultra-fine cloud of micro-droplets in directional sunlight",
+      "kf2_evidence": "fine micro-mist particles catching backlight evenly without heavy wet drips",
+      "kf3_subject": "hero shot of @Image1 held upright in the upper-center safe zone, front label sharp and unaltered",
+      "kf3_evidence": "true-to-scale bottle proportions and realistic contact shadow on a wooden dresser",
+      "context_rest": "a tidy Japanese vanity softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm backlit medium close-up", "one index finger presses the nozzle of @Image1 once in the upper-center safe zone, releasing fine mist", "crisp atomizer spritz"],
+        ["85mm macro close-up", "fine micro-mist disperses softly in mid-air without heavy droplets", "delicate mist hiss"],
+        ["35mm tabletop view", "a hand holds @Image1 upright on a sunlit dresser showing its clean label", "light bottle touch"]
+      ],
+      "clip2_shots_3": [
+        ["50mm medium-tight shot", "fine mist settles evenly from 20cm away without wet clumps", "soft airy spritz"],
+        ["28mm POV shot", "a hand slips @Image1 smoothly into a compact everyday bag pocket", "soft bag lining rustle"],
+        ["65mm close-up", "slow linear push-in onto the upright bottle @Image1 catching window light", "quiet room tone"]
+      ],
+      "clip3_shots_3": [
+        ["35mm backlit close-up", "one clean final spritz from @Image1 into warm sunbeams", "clean atomizer spritz"],
+        ["75mm macro front view", "tack-sharp focus on the upright front label of @Image1", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "ミストの粒が粗いと1か所だけビシャッと濡れて崩れる",
+        "日中手が塞がっている時に手が汚れるケアはできない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "水滴にならずふわっと広がる微細ミスト編",
+          "demand_vs": "粒が粗くて1か所だけビシャッと濡れていた前のスプレー",
+          "scene_summary": "ワンプッシュでふわっと細かい霧が広がり、手も汚れず整う体験",
+          "benefit_core": "霧が細かく均一に広がるから濡れすぎず手も汚れない",
+          "lines_3clip": [
+            "ミストって粒が粗いとビシャッと濡れるから敬遠してたんだけど、これは違った。",
+            "ワンプッシュで細かい霧がふわっと広がるから、手も汚れず均一に整う。",
+            "ポーチに入れてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "手を汚さず片手2秒でリセット完了編",
+          "demand_vs": "仕事中や外出先で手を洗えずケアを諦めていた時間",
+          "scene_summary": "片手でシュッとひと吹きするだけで2秒で気分と質感が整う手軽さ",
+          "benefit_core": "手を汚さず片手2秒でいつでもサッと使える",
+          "lines_3clip": [
+            "日中カサつきが気になっても、手が汚れるケアは仕事中にできないよね。",
+            "これなら片手でひと吹きするだけだから、2秒で軽やかに整う。",
+            "毎日バッグに入れてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "朝の残り5分でもムラなく整うひと吹き編",
+          "demand_vs": "朝の忙しい時間にわざわざ濡らして直し直していた手間",
+          "scene_summary": "時間がない朝でも均一な霧でサッと整えてすぐ家を出られる時短さ",
+          "benefit_core": "時間がない朝でもムラなくまとって支度が早くなる",
+          "lines_3clip": [
+            "朝の残り5分でバタバタしてる時、手を洗って塗り直す余裕なんてないよね。",
+            "これをシュッとひと吹きするようにしてから、ムラなく整ってすぐ出かけられる。",
+            "朝の時短になってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "別スプレーに変えて霧の細かさで出戻りした編",
+          "demand_vs": "直線的に強く出すぎるノズルの別スプレー",
+          "scene_summary": "一度別のミストに変えて当たり方の差を痛感し戻ってきた話",
+          "benefit_core": "押した瞬間にふわっと広がる霧の心地よさでこれに戻る",
+          "lines_3clip": [
+            "一度別のミストに変えたけど、霧の当たり方が全然違ってすぐこれに戻った。",
+            "毎日使うものほど、押した瞬間にふわっと広がる心地よさで続くかが決まる。",
+            "リピート中の{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "夕方のエアコン乾燥対策にバッグ常備編",
+          "demand_vs": "夕方の乾燥を帰宅まで我慢していた外出時",
+          "scene_summary": "スリムに持ち歩けて夕方の予定前にひと吹きで整う安心感",
+          "benefit_core": "バッグに収まりやすく夕方の乾燥対策がひと吹きで終わる",
+          "lines_3clip": [
+            "夕方エアコンで乾いてきた時、バッグにこれが入ってるだけで安心感が違う。",
+            "サッと出してひと吹きするだけで重たくならず整うから、予定の前にも助かる。",
+            "持ち歩きにおすすめな{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "color_swatch": {
+      "label": "ポイントメイク・色物コスメ（リップ・ティント・アイシャドウ・コンシーラー等）",
+      "proof_profile": "cosmetics_color",
+      "rinse_mode": "leave_on",
+      "detect_regex": "リップ|ティント|グロス|口紅|アイシャドウ|チーク|コンシーラー|マスカラ|ハイライト",
+      "exclude_regex": "リップサイズ",
+      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "trimmer"],
+      "shot_genre": "Vertical 9:16 candid smartphone UGC cosmetic photograph",
+      "kf1_subject": "a clean hand opening the exact cosmetic item from @Image1 (keeping its exact case geometry, shade color, and brand lettering untouched, occupying 42% of the upper-center safe zone) to reveal the applicator tip",
+      "kf1_evidence": "pigment sheen on the applicator tip, crisp highlight on the case edge, and real contact shadows",
+      "kf2_subject": "65mm macro view of a fresh single-stroke swatch on bare inner-wrist skin in the upper-center safe zone with @Image1 held beside it",
+      "kf2_evidence": "unretouched skin texture visible beneath the even pigment film and clean reflection edge",
+      "kf3_subject": "hero close-up of the exact cosmetic case from @Image1 held upright in the upper-center safe zone with sharp unaltered brand typography",
+      "kf3_evidence": "accurate color fidelity and natural contact shadows across the palm",
+      "context_rest": "a sunlit Japanese dressing table softly defocused behind, leaving uncluttered negative space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium close-up", "a hand pulls the applicator smoothly out of @Image1 in the upper-center safe zone", "crisp cosmetic cap pop"],
+        ["extreme 70mm macro close-up", "the applicator glides one clean swatch stroke across bare inner-wrist skin", "smooth velvet swipe"],
+        ["60mm macro static view", "the wrist tilts slightly toward window daylight showing true-to-life color payoff", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["70mm macro close-up", "one fingertip softly blends the outer edge of the swatch in one smooth pass", "soft skin blend"],
+        ["35mm medium-tight view", "a clean white tissue presses once lightly onto the set swatch and lifts cleanly", "delicate tissue touch"],
+        ["60mm macro close-up", "slow wrist tilt catching natural daylight across the finish", "quiet room ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "a hand slips the compact @Image1 into an open mini makeup pouch", "soft pouch touch"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1", "subtle case click"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "写真だと綺麗でも肌に乗せると浮いたりムラになったりしそう",
+        "飲み物を飲むたびに色落ちして何度も塗り直すのが面倒"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "パケ買いかと思ったら肌なじみと密着で1軍入り編",
+          "demand_vs": "塗った直後だけ綺麗ですぐムラになる前のポイントメイク",
+          "scene_summary": "ひと塗りでムラなく色が乗り、ティッシュで軽く押さえても密着している体験",
+          "benefit_core": "ひと塗りでムラなく肌になじみ汚く崩れにくい",
+          "lines_3clip": [
+            "SNSで見るコスメって写真映えだけかなと思ってたけど、これは毎日1軍になった。",
+            "ひと塗りでムラなくスッと乗るし、ティッシュで軽く押さえてもきれいに密着してる。",
+            "最近こればかり使ってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "鮮やかに見えて肌に乗せると浮かない透け感ギャップ編",
+          "demand_vs": "濃い色だと浮き、薄いと血色が消える色選びの悩み",
+          "scene_summary": "チップで見るとしっかり色があるのに、肌に伸ばすと自然になじむ絶妙さ",
+          "benefit_core": "肌から浮かず自然な血色感とツヤがひと塗りで決まる",
+          "lines_3clip": [
+            "開けた時は少し濃いかなと思ったけど、肌に伸ばした時の透け感が絶妙だった。",
+            "境目を軽くぼかすだけで肌から浮かずにパッと明るく見えるから使いやすい。",
+            "色選びで迷ってる人は{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "出先で何度も鏡を見に行かなくて済む密着編",
+          "demand_vs": "飲み物を飲むたびに色落ちを気にしてトイレの鏡へ行っていた外出時",
+          "scene_summary": "朝仕込んでおくと汚くハゲにくく、外出中の塗り直し回数が減った安心感",
+          "benefit_core": "ピタッと密着して汚く崩れにくく出先で焦らない",
+          "lines_3clip": [
+            "出先で飲み物飲むたび色落ち気にして、何度も鏡見に行くの疲れちゃうよね。",
+            "朝これを仕込むようになってから、ピタッと密着して崩れにくいから安心できる。",
+            "予定がある日はいつもこれにしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "新作を試しても結局ポーチに戻ってくる定番編",
+          "demand_vs": "色持ちは良くても乾燥してパサつきやすかった他のアイテム",
+          "scene_summary": "カサつきにくさと発色のバランスで結局これに戻ってくる本音",
+          "benefit_core": "パサつきにくい塗り心地と発色の両立で結局これに戻る",
+          "lines_3clip": [
+            "新しいコスメ試しても、乾燥が気になって結局この{product}に戻ってくる。",
+            "するっと塗れてパサつきにくいのに、きれいな色味が続くバランスがちょうどいい。",
+            "色違いで揃えたい{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "ミニバッグの隙間に入る3秒お直し編",
+          "demand_vs": "何本も重ね塗り用コスメを持ち歩いてポーチが膨らんでいた荷物",
+          "scene_summary": "これ1本でツヤも血色も整うからミニバッグの日でもお直しが3秒で終わる手軽さ",
+          "benefit_core": "1本でツヤも色味も決まり持ち歩きポーチが軽くなる",
+          "lines_3clip": [
+            "小さいバッグで出かける日、重ね塗り用のコスメ持ち歩くのやめてこれ1本にした。",
+            "サッとひと塗りするだけでツヤも色味も決まるから、お直しが3秒で終わる。",
+            "ミニバッグ派に推したい{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "sheet_mask_pad": {
+      "label": "トナーパッド・シートマスク（ピンセット取り出し・ひと拭き/密着実演）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "leave_on",
+      "detect_regex": "トナーパッド|拭き取りパッド|パッド|シートマスク|フェイスパック|マスクパック|ピンセット付",
+      "exclude_regex": "マウスパッド|膝パッド",
+      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet"],
+      "shot_genre": "Vertical 9:16 natural-light smartphone UGC skincare photograph",
+      "kf1_subject": "clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while lifting one single essence-moistened pad with slim tweezers",
+      "kf1_evidence": "clean cotton pad weave glistening with moisture without messy dripping, grounded contact shadows on the washbasin",
+      "kf2_subject": "80mm macro view of one textured pad resting gently on bare back-of-hand skin in the upper-center safe zone with @Image1 behind",
+      "kf2_evidence": "soft embossed cotton fibers against unretouched skin leaving a calm hydrated sheen",
+      "kf3_subject": "hero shot of the exact closed @Image1 container held upright in the upper-center safe zone with sharp unaltered label typography",
+      "kf3_evidence": "clean lid reflection and realistic finger contact shadows",
+      "context_rest": "a tidy sunlit Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm medium tabletop shot", "with @Image1 open in the upper-center safe zone, hands use slim tweezers to lift one single pad cleanly", "clean pad lift"],
+        ["extreme 85mm macro close-up", "close view of the moist textured pad surface catching morning window light", "subtle moist cotton touch"],
+        ["60mm tight close-up", "the pad touches down gently onto bare back-of-hand skin", "soft cotton contact"]
+      ],
+      "clip2_shots_3": [
+        ["80mm macro close-up", "one gentle straight pass of the pad across bare skin leaves a calm hydrated sheen", "soft gentle cotton wipe"],
+        ["50mm medium-tight view", "the skin tilts toward morning daylight showing a smooth non-sticky surface", "quiet room tone"],
+        ["75mm macro static shot", "one clean fingertip touches the refreshed skin lightly and lifts away cleanly", "light clean finger tap"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "a hand closes the lid of @Image1 neatly on the vanity shelf", "crisp lid close"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front label typography of @Image1", "quiet indoor ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "朝のメイク前に塗るとベタついて下地やファンデがよれそう",
+        "コットンと化粧水を毎回別々に出すのは忙しい朝に続かない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "朝のメイク前にひと拭きですぐ下地へ進める編",
+          "demand_vs": "朝のスキンケア後にベタついてファンデがよれていた待ち時間",
+          "scene_summary": "メイク前に1枚取ってサッとひと拭きするだけで、ベタつきにくくすぐ下地へ移れる朝体験",
+          "benefit_core": "メイク前にひと拭きで肌を整えてベタつきにくく下地へ進める",
+          "lines_3clip": [
+            "朝、ファンデがよれると塗り直す時間なんてないよね。",
+            "メイク前にこれでひと拭きすると、なじんだあともベタつきにくくてすぐ下地に進める。",
+            "下地の前に使うパッドを探してるなら{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "コットン＋化粧水の手間が1枚10秒で終わる時短編",
+          "demand_vs": "眠い朝にコットンを出して化粧水を浸していた2工程の手間",
+          "scene_summary": "フタを開けてピンセットで1枚取るだけですぐ拭ける圧倒的な手軽さ",
+          "benefit_core": "ピンセットで1枚取るだけですぐ使えて朝の準備が早くなる",
+          "lines_3clip": [
+            "眠い朝にコットン出して化粧水を浸すひと手間すら、急いでると惜しいよね。",
+            "これならピンセットで1枚取るだけで最初から潤ってるから、10秒で整う。",
+            "忙しい朝の定番になった{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "下地を変える前に朝の拭き取りをこれに変えた編",
+          "demand_vs": "下地やファンデがうまく乗らない朝のざらつき感",
+          "scene_summary": "メイク前の最初のひと拭きを取り入れてから上から伸ばしやすくなった体験",
+          "benefit_core": "メイク前の肌表面をすっきり整えて上から伸ばしやすくなる",
+          "lines_3clip": [
+            "朝メイクがうまく乗らない日、下地のせいだと思ってたんだけど拭き取りで変わった。",
+            "最初にこのパッドで優しくひと拭きすると、表面が落ち着いて上から伸ばしやすい。",
+            "朝の洗面台に常備してる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "切らして普通の化粧水に戻した週にラクさを痛感した編",
+          "demand_vs": "使い切って普通のボトル化粧水だけに戻した週の手間",
+          "scene_summary": "片手でフタを開けて1枚取るリズムに戻りたくてすぐ買い足した話",
+          "benefit_core": "毎日迷わず1枚で完結する手軽さで手放せなくなる",
+          "lines_3clip": [
+            "{product}を使い切って普通の化粧水に戻した週、毎朝の手間が違いすぎた。",
+            "フタ開けてピンセットで1枚取るだけのリズムに慣れると、もう元には戻れない。",
+            "今は切らさず置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "疲れて帰った夜もまずこの1枚でサボり防止編",
+          "demand_vs": "帰宅後に何本もボトルを開ける気力がない疲れた夜",
+          "scene_summary": "とりあえずこの1枚でサッと拭いて保湿できるからゼロ点の日がなくなる安心感",
+          "benefit_core": "疲れた夜でもワンアクションで清潔に保湿が完了する",
+          "lines_3clip": [
+            "クタクタに帰った夜、何本もボトル開ける気力がない時はまずこの1枚に頼ってる。",
+            "ピンセットで清潔にサッと取れて、ひと拭きでしっとり落ち着くからほんと助かる。",
+            "洗面台に置いておきたい{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "skillet_steam_food": {
+      "label": "冷凍おかず・加熱調理グルメ（焼き目・湯気・箸割り断面シズル ※冷菓スイーツ除外）",
+      "proof_profile": "food_cooking",
+      "rinse_mode": "n/a",
+      "detect_regex": "餃子|焼売|シュウマイ|ハンバーグ|唐揚げ|からあげ|から揚げ|黒豚|冷凍餃子|冷凍食品|惣菜|チャーハン|焼肉|ステーキ",
+      "exclude_regex": "ワイドパンツ|パンツ|パンティ|パンプス|パンダ|フライパンのみ|ケーキ|チーズケーキ|タルト|プリン|アイス|マカロン|チョコ|クッキー|スイーツ|デザート",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "vanity"],
+      "shot_genre": "Vertical 9:16 appetizing natural-light Japanese kitchen UGC photograph",
+      "kf1_subject": "the exact food package from @Image1 (keeping its exact bag/box design, colors, and printed title untouched, occupying 44% of the upper-center safe zone) held beside freshly plated pieces on a warm ceramic dish",
+      "kf1_evidence": "authentic cooked surface texture, real contact shadows on the wooden counter, and subtle rising white steam",
+      "kf2_subject": "65mm macro close-up of freshly heated food on a ceramic plate being split open by wooden chopsticks in the upper-center safe zone with @Image1 visible behind",
+      "kf2_evidence": "cooked cross-section inside, appetizing surface texture, and wisps of white steam catching natural kitchen light",
+      "kf3_subject": "hero two-shot of the exact package from @Image1 held beside the steaming plated dish in the upper-center safe zone",
+      "kf3_evidence": "natural window highlights on the ceramic rim and crisp package print locked to @Image1",
+      "context_rest": "a warm Japanese wooden dining table softly defocused, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["65mm macro cold-open", "wooden chopsticks lift one freshly heated steaming piece from a ceramic dish in the upper-center safe zone", "appetizing food lift"],
+        ["28mm kitchen POV shot", "a hand holds the exact package @Image1 beside the plated ceramic dish in natural kitchen light", "clean pouch rustle"],
+        ["50mm tight dish view", "rising white steam drifts across the freshly finished dish", "gentle steam ambience"]
+      ],
+      "clip2_shots_3": [
+        ["85mm extreme macro close-up", "wooden chopsticks split the food cleanly in half, revealing the warm cooked interior cross-section", "crisp appetizing split sound"],
+        ["50mm close-up", "chopsticks lift the cross-section half slightly closer to the lens with steam rising", "subtle ceramic plate clink"],
+        ["35mm dining table shot", "a freshly plated serving sits ready on a sunlit wooden dining table", "warm kitchen room tone"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "a hand holds the tidy package @Image1 showing easy home storage", "crisp package touch"],
+        ["70mm front close-up", "slow linear push-in onto the front package typography of @Image1", "quiet dining room tone"],
+        ["35mm hero framing", "steady two-shot of @Image1 beside the dish in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+      ],
+      "buying_objections": [
+        "お取り寄せや冷凍は写真だけ豪華で実際はパサついていそう",
+        "平日の夕方に一から下ごしらえや買い物をする余裕がない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "冷凍ってパサつきそう→箸で割った瞬間の肉汁で覆った編",
+          "demand_vs": "温めると表面がベチャッとして中身がパサつく市販の冷凍惣菜",
+          "scene_summary": "家で仕上げて箸を入れた瞬間にジュワッと旨みが広がる出来立ての満足感",
+          "benefit_core": "自宅の手軽な調理なのに箸で割った瞬間ジューシーで食べ応えがある",
+          "lines_3clip": [
+            "冷凍のお取り寄せって写真ほどじゃないと思ってたけど、箸を入れた瞬間に変わった。",
+            "家で仕上げただけなのに、中からジュワッと旨みが広がって食べ応えがすごい。",
+            "冷凍庫にあると夕飯が楽しみになる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "夕方6時の「今日メイン何にしよう」が救われる常備編",
+          "demand_vs": "仕事帰りに疲れた足でスーパーの惣菜コーナーを回る夕方",
+          "scene_summary": "冷凍庫から出して仕上げるだけで食卓の真ん中が完成する安心感",
+          "benefit_core": "買い物に行けない日でも出すだけで食卓のメインが完成する",
+          "lines_3clip": [
+            "夕方帰ってメインのおかずが決まってない時の焦り、これ常備してからなくなった。",
+            "出して手順どおり火を通すだけでアツアツの主役ができるから、惣菜買いに走らず済む。",
+            "忙しい日の切り札にしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "デリバリー頼むより早くて一番アツアツを食べられる夜編",
+          "demand_vs": "デリバリーだと高いうえに届く頃には冷めている不満",
+          "scene_summary": "外食に出る元気がない夜でも、家で一番熱々の出来立てを味わえる贅沢感",
+          "benefit_core": "デリバリーを待たずに自宅で一番アツアツの出来立てを味わえる",
+          "lines_3clip": [
+            "外食に出る元気はないけど冷めた惣菜は嫌な夜、これが冷凍庫にあると強い。",
+            "家で仕上げるから一番アツアツの湯気のまま食べられて、ひと口目の満足感が高い。",
+            "週末にも出してる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "食べ切ってストックが切れた週にすぐ再注文した編",
+          "demand_vs": "ストックが無くてコンビニ惣菜で済ませた忙しい夜",
+          "scene_summary": "最後の1袋を食べ切ったあとの心細さでリピートした本音",
+          "benefit_core": "必要な分だけ出せて常備しておくと気持ちに余裕ができる",
+          "lines_3clip": [
+            "{product}を食べ切った週、忙しい夜にこれがないと不便すぎてすぐ再注文した。",
+            "欲しい分だけサッと出せて食卓の反応もいいから、1袋あるだけで余裕が違う。",
+            "今は切らさずストックしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "包丁もまな板も出さずにメインが完成する平日夜編",
+          "demand_vs": "仕事終わりに包丁とまな板を出して洗い物が増えるストレス",
+          "scene_summary": "下ごしらえゼロで食卓が豪華になり後片付けまでラクな体験",
+          "benefit_core": "包丁いらずの下ごしらえゼロで洗い物まで最小限で済む",
+          "lines_3clip": [
+            "平日の夜に包丁とまな板出して一から作るのしんどい日、これにほんと助けられてる。",
+            "下ごしらえ無しでそのまま仕上げられて、食卓に出すとちゃんと豪華で満足できる。",
+            "忙しい家に推したい{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "drink_powder_cup": {
+      "label": "粉末ドリンク・プロテイン・お茶（グラスに注いでサッと溶かす実演 ※粒サプリ除外）",
+      "proof_profile": "food_cooking",
+      "rinse_mode": "n/a",
+      "detect_regex": "プロテイン|抹茶|青汁|スムージー|粉末|パウダー|シェイカー|溶ける|インスタントコーヒー|ココア",
+      "exclude_regex": "[0-9０-９]+\\s*粒|錠剤|カプセル|タブレット",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "skillet", "chopsticks"],
+      "shot_genre": "Vertical 9:16 sunlit Japanese kitchen counter UGC beverage photograph",
+      "kf1_subject": "the exact package/pouch from @Image1 (keeping its exact pouch/canister shape, color, and front typography untouched, occupying 44% of the upper-center safe zone) beside a clear glass cup on a wooden counter",
+      "kf1_evidence": "fine powder detail, crisp glass rim refraction, and real contact shadows under morning window light",
+      "kf2_subject": "65mm macro view of liquid swirling smoothly inside the clear glass in the upper-center safe zone with @Image1 behind and zero dry clumps",
+      "kf2_evidence": "uniform liquid dispersion and bright natural window caustics on the wooden table",
+      "kf3_subject": "hero two-shot of @Image1 held upright beside the finished glass drink in the upper-center safe zone",
+      "kf3_evidence": "sharp unaltered package typography and clean glass surface sheen",
+      "context_rest": "a bright minimalist Japanese kitchen counter softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm tabletop close-up", "a hand holds the exact package @Image1 beside a clear glass in the upper-center safe zone", "clean pouch touch"],
+        ["75mm macro close-up", "one measured spoonful enters the glass as water pours smoothly over it", "refreshing liquid pour"],
+        ["60mm tight glass view", "the powder disperses smoothly in a clean swirl under morning sunlight", "gentle liquid swirl"]
+      ],
+      "clip2_shots_3": [
+        ["75mm macro close-up", "a slender spoon stirs once smoothly, showing a lump-free drink", "delicate spoon clink in glass"],
+        ["35mm POV shot", "a hand lifts the finished glass toward the window showing its smooth texture", "quiet morning kitchen ambience"],
+        ["50mm close-up", "setting the glass down cleanly beside @Image1 with zero powder mess", "gentle glass tap"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "a hand closes the top of @Image1 cleanly on the counter", "crisp seal close"],
+        ["70mm front close-up", "slow linear push-in onto the upright front label of @Image1", "quiet room tone"],
+        ["35mm hero framing", "steady two-shot of @Image1 and glass in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+      ],
+      "buying_objections": [
+        "粉末ドリンクはコップの底でダマになって溶け残るのが嫌",
+        "シェイカーを毎回分解して洗うのが面倒で3日でやめてしまう"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "ダマになりそう→スプーンでサッと溶けて毎日続く編",
+          "demand_vs": "何度混ぜてもコップの底にダマが残って飲まなくなった前の粉末",
+          "scene_summary": "グラスに注いで軽く混ぜるだけでスッと溶け、後味もすっきり飲める朝習慣",
+          "benefit_core": "ダマになりにくくサッと溶けて毎日美味しく続けられる",
+          "lines_3clip": [
+            "粉末ドリンクってダマになるし粉っぽそうで続かないと思ってたけど、これは違った。",
+            "グラスで軽く混ぜるだけでスッと溶けるし、後味もすっきりしてて毎日飲める。",
+            "毎朝の習慣になってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "シェイカー洗い不要・いつものコップ1つで完結編",
+          "demand_vs": "パッキン付きのシェイカーを洗うのが面倒で放置した過去",
+          "scene_summary": "特別な道具を出さず普段のグラス1つで30秒で作れる手軽さ",
+          "benefit_core": "シェイカー不要でいつものコップ1つでサッと作れる",
+          "lines_3clip": [
+            "シェイカー使うドリンクって、パッキン洗うのが面倒で棚に眠りがちじゃない？",
+            "これなら普段のコップで軽く混ぜるだけで溶けるから、洗い物が増えず続いてる。",
+            "キッチンに常備してる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "朝のコンビニ寄り道が減った30秒の1杯編",
+          "demand_vs": "毎朝コンビニに寄って飲み物を買っていた時間と出費",
+          "scene_summary": "出かける前のキッチンで30秒で作れて満足できる朝の置き換え",
+          "benefit_core": "自宅で30秒で美味しい1杯が作れて朝のリズムが整う",
+          "lines_3clip": [
+            "毎朝外で飲み物買ってたのを、キッチンで作るこの1杯に変えたらすごく快適だった。",
+            "注いで混ぜるだけ30秒で完成するのにちゃんと美味しくて、忙しい朝にぴったり。",
+            "ストックしてる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "初めて1袋最後まで飲み切ってリピートした編",
+          "demand_vs": "甘すぎたり飽きたりして半分残していた過去のドリンク",
+          "scene_summary": "変なクセがないから毎朝飽きずに飲み切れて再注文した話",
+          "benefit_core": "甘すぎずクセがないから飽きずに最後まで飲み切れる",
+          "lines_3clip": [
+            "この手の粉末で初めて1袋きれいに飲み切って、すぐ2袋目を頼んだのがこれ。",
+            "甘ったるさや変なクセがないから毎朝飲んでも飽きずに続けられたんだよね。",
+            "リピート中の{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "午後3時のデスク作業リセット1杯編",
+          "demand_vs": "午後の仕事中につい甘いお菓子や缶飲料に手が伸びていた習慣",
+          "scene_summary": "仕事の合間に30秒で作れて気分がすっきり切り替わる1杯",
+          "benefit_core": "仕事の合間にも30秒で作れてすっきり気分転換できる",
+          "lines_3clip": [
+            "午後の仕事中につい甘いお菓子つまんでたのを、最近はこの1杯に変えてる。",
+            "サッと溶けて口の中もすっきりするから、デスク作業の合間にちょうどいい。",
+            "手元に置いてる{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "tablet_capsule_supplement": {
+      "label": "粒・カプセル・錠剤サプリメント（手のひらに取り出し＋コップの水 ※粉末溶解禁止）",
+      "proof_profile": "food_cooking",
+      "rinse_mode": "n/a",
+      "detect_regex": "[0-9０-９]*\\s*粒|錠剤|カプセル|タブレット|サプリメント|サプリ|鉄分|葉酸|ビタミン粒",
+      "exclude_regex": "粉末|パウダー|シェイカー|溶かす",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "skillet", "chopsticks", "powder", "stir", "dissolve", "milk"],
+      "shot_genre": "Vertical 9:16 clean morning dining table smartphone UGC photograph",
+      "kf1_subject": "the exact supplement pouch/bottle from @Image1 (keeping its exact package geometry, zip/cap, colors, and front typography untouched, occupying 43% of the upper-center safe zone) held beside a clear glass of still water on a wooden table",
+      "kf1_evidence": "crisp printed package surface, clear water refraction, and natural contact shadows under morning daylight",
+      "kf2_subject": "75mm close-up of a clean dry palm in the upper-center safe zone holding the measured daily solid tablets from @Image1 beside @Image1 and a glass of still water",
+      "kf2_evidence": "true-to-life smooth dry solid tablet texture and natural unretouched palm lines in morning window light",
+      "kf3_subject": "hero shot of the exact closed @Image1 package standing upright in the upper-center safe zone beside the water glass, front typography sharp and unaltered",
+      "kf3_evidence": "slim portable package silhouette and natural daylight falloff",
+      "context_rest": "a bright minimalist Japanese dining table softly blurred at f/2.0, keeping the lower 35% tabletop uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm tabletop close-up", "hands open the top seal of the exact package @Image1 in the upper-center safe zone beside a glass of water", "crisp pouch zip open"],
+        ["75mm macro close-up", "dry solid tablets from @Image1 tip neatly onto a clean dry palm", "light dry tablet tap"],
+        ["50mm POV shot", "one hand picks up the glass of clear still water ready for a quick morning routine", "gentle glass lift"]
+      ],
+      "clip2_shots_3": [
+        ["60mm close-up", "a hand presses the resealable zip of @Image1 shut cleanly in one pinch", "crisp pouch seal"],
+        ["35mm POV shot", "slipping the slim @Image1 pouch into an everyday commuter bag pocket so it is never forgotten", "soft bag pocket slide"],
+        ["50mm tabletop view", "@Image1 stands neatly beside a breakfast water glass on a sunlit counter", "quiet morning room tone"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "a hand picks up @Image1 cleanly from the dining table", "light pouch touch"],
+        ["70mm tight front close-up", "slow linear push-in onto the upright front label typography of @Image1", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "粒が大きかったり独特のにおいがあったりすると毎日飲むのが苦痛になる",
+        "ボトルがかさばると外泊や仕事先に持っていけず飲み忘れる"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "溶かす手間ゼロ・水と一緒にサッと続けられる粒タイプ編",
+          "demand_vs": "手間がかかったりかさばったりして途中で残してしまった前のサプリ",
+          "scene_summary": "コップ1杯の水でサッと飲める手軽さで毎日の習慣に定着した話",
+          "benefit_core": "水と一緒に手早く飲めて毎日の習慣に組み込みやすい",
+          "lines_3clip": [
+            "サプリって手間がかかったり出しにくかったりすると、途中で飲まなくなるよね。",
+            "これは朝のお水と一緒にサッと飲める粒タイプだから、無理なく毎日続けられてる。",
+            "毎日の習慣にしたい人は{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "混ぜる手間も洗い物もゼロ・水で5秒の朝ルーティン編",
+          "demand_vs": "粉を溶かしたりシェイカーを洗ったりする手間が続かなかった過去",
+          "scene_summary": "忙しい朝でも袋から出して水で飲むだけ5秒で完結する気楽さ",
+          "benefit_core": "溶かす手間も洗い物もなく水と一緒に5秒で終わる",
+          "lines_3clip": [
+            "粉を溶かすタイプで挫折した人ほど、粒で5秒で終わるこの気楽さは助かると思う。",
+            "朝コップの水と一緒にサッと飲むだけだから、どんなに忙しい日でも飛ばさない。",
+            "毎日欠かさず続いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "飲み忘れ防止・ダイニングやポーチにそのまま置ける編",
+          "demand_vs": "棚の奥にしまって存在ごと忘れていたボトル型サプリ",
+          "scene_summary": "スリムなパッケージで食卓やバッグに入れておけて飲み忘れが減った体験",
+          "benefit_core": "スリムで目に付く場所やポーチに置けて飲み忘れにくい",
+          "lines_3clip": [
+            "せっかく買っても、棚の奥にしまうと3日で飲み忘れちゃうことない？",
+            "これはスリムで食卓やポーチにそのまま入れておけるから、忘れず毎日続いてる。",
+            "続けやすさで選んでる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "1袋飲み切って切らさないようストックした継続編",
+          "demand_vs": "途中で余らせて賞味期限を切らしていた過去のサプリ",
+          "scene_summary": "初めて最後まで無理なく飲み切れて次の袋をリピートした本音",
+          "benefit_core": "クセがなく負担にならないから最後まで飲み切って続けられる",
+          "lines_3clip": [
+            "今までサプリ余らせがちだった私が、きれいに1袋飲み切ってリピートしたのがこれ。",
+            "毎日飲むものって、気負わずサッと飲めるサイズかどうかが一番大事なんだよね。",
+            "今は切らさず置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "出張や旅行にも袋ごと持っていけるスリム携帯編",
+          "demand_vs": "ピルケースに移し替えるのが面倒で外出日に途切れていた習慣",
+          "scene_summary": "チャック付きでそのままバッグのポケットに入れて持ち歩ける手軽さ",
+          "benefit_core": "移し替え不要でバッグにそのまま入れて外出先でも続けられる",
+          "lines_3clip": [
+            "ピルケースに移し替えるのって地味に面倒で、外出の日に途切れがちになるよね。",
+            "これなら袋のまま薄いポケットに入れて持っていけるから、どこでもペースが崩れない。",
+            "持ち歩きにも便利な{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "plug_in_powerbank": {
+      "label": "直挿しモバイルバッテリー・小型充電器（コード不要・片手操作 ※未確認LED/音捏造禁止）",
+      "proof_profile": "power_bank_gadget",
+      "rinse_mode": "n/a",
+      "detect_regex": "モバイルバッテリー|直挿し|コネクタ内蔵|Power Bank|小型充電器|[0-9]+mAh",
+      "exclude_regex": "ヘアアイロン|ストレートアイロン|ドライヤー",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
+      "shot_genre": "Vertical 9:16 modern lifestyle tech UGC photograph",
+      "kf1_subject": "a clean hand holding the exact compact charger from @Image1 with its built-in USB-C connector unfolded and ready (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched, occupying 40% of the upper-center safe zone) beside a small open daily bag and smartphone on one sunlit cafe table",
+      "kf1_evidence": "precise surface finish, authentic unfolded connector clearance detail, and natural contact shadows on the wooden cafe table",
+      "kf2_subject": "60mm close-up of @Image1 plugged cleanly into the bottom port of the smartphone held comfortably in one hand in the upper-center safe zone with zero dangling cables",
+      "kf2_evidence": "flush port fit and natural screen glass daylight reflection without invented glowing icons",
+      "kf3_subject": "hero close-up of @Image1 held upright in the upper-center safe zone above the same cafe table with sharp unaltered brand typography",
+      "kf3_evidence": "clean industrial edges and natural daylight falloff",
+      "context_rest": "the same minimalist sunlit wooden cafe table softly blurred at f/2.0, keeping the lower 35% table surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm tabletop close-up", "a hand picks up the compact @Image1 with its built-in connector unfolded ready from beside a small open bag on a sunlit cafe table in the upper-center safe zone", "light table pick-up"],
+        ["75mm macro close-up", "the unfolded built-in connector of @Image1 plugs cleanly into the bottom port of the smartphone", "quiet solid port connection"],
+        ["50mm POV hand view", "the connected phone and @Image1 sit balanced in one hand with zero dangling cords", "quiet room ambience"]
+      ],
+      "clip2_shots_3": [
+        ["35mm POV hand shot", "one thumb scrolls smoothly on the smartphone while @Image1 stays attached cleanly underneath", "light finger screen touch"],
+        ["65mm side-angle close-up", "close view of the neat built-in connector fit against the bottom of the phone", "quiet cafe room tone"],
+        ["50mm tabletop shot", "setting the phone and @Image1 down neatly together on the uncluttered wooden table", "gentle desk tap"]
+      ],
+      "clip3_shots_3": [
+        ["65mm side-angle macro", "close inspection of the built-in connector clearance against the bottom edge of the smartphone case before unplugging", "gentle port release"],
+        ["75mm front close-up", "tack-sharp focus on the upright front brand mark of @Image1", "quiet indoor ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "clean room tone"]
+      ],
+      "buying_objections": [
+        "小さいバッグの日に充電コードまで入れるとかさばって絡まる",
+        "直挿しタイプは手元が邪魔になったり厚いスマホケースに干渉しないか気になる"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "小さいバッグの日にコードごと省ける直挿し編",
+          "demand_vs": "スマホとバッテリーを2枚重ねで持ち長いコードが垂れていたストレス",
+          "scene_summary": "本体に端子が付いているからコード不要で、挿したまま片手で普通にスマホを触れる快適さ",
+          "benefit_core": "端子一体型でコードが垂れず片手でそのままスマホ操作できる",
+          "lines_3clip": [
+            "小さいバッグで出かける日、充電用の長いコードまで入れるの邪魔になるよね。",
+            "これは端子が本体に付いてるから、コードが垂れず片手でそのまま操作できる。",
+            "ケースの厚みや端子の形は、左下のカートから見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "コード忘れ事故ゼロ・ミニポーチ常備サイズ編",
+          "demand_vs": "バッテリーだけ持ってコードを忘れて充電できなかった外出日",
+          "scene_summary": "端子内蔵でミニポーチの隙間に収まり、コード忘れが起きない安心感",
+          "benefit_core": "ミニポーチに入る小型サイズでコード忘れの失敗が起きない",
+          "lines_3clip": [
+            "バッテリー持ってきたのに、コード忘れて充電できなかった日って一番へこむよね。",
+            "端子が一体になってるこのサイズなら、ミニポーチに入れっぱなしで単体ですぐ挿せる。",
+            "外出用の1軍にしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "外出先で残量10%・カバンの底からコード探す焦り解消編",
+          "demand_vs": "急いでいる時にカバンの中で絡まったコードを探す焦り",
+          "scene_summary": "ポケットから出して片手で挿すだけですぐ給電できるスマートさ",
+          "benefit_core": "カバンの中でコードを探さず片手ですぐ繋げる",
+          "lines_3clip": [
+            "外で充電減ってきた時、カバンの底から絡まったコード探すの地味に焦るよね。",
+            "これに変えてから、ポケットから出してそのまま下に挿すだけだから手元がもたつかない。",
+            "毎日持ち歩いてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "重くて家に置きっぱなしだった大容量からの乗り換え編",
+          "demand_vs": "重すぎて引き出しに眠っていた大容量バッテリー",
+          "scene_summary": "毎日苦にならずバッグに入れられる軽さだからこそ一番活躍している話",
+          "benefit_core": "重さが苦にならず毎日持ち歩けるからいざという時にちゃんと使える",
+          "lines_3clip": [
+            "大きいモバイルバッテリーって、重くて結局家の引き出しに眠りがちじゃない？",
+            "この小型サイズに変えてからは毎日カバンに入れっぱなしにできて、結果一番使ってる。",
+            "買い替えて正解だった{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "カフェの狭い机でもコードが広がらないスマート充電編",
+          "demand_vs": "狭いテーブルで長いコードがコップに当たりそうになる気遣い",
+          "scene_summary": "端子直挿しだから狭いデスクの上でも一切散らからない快適さ",
+          "benefit_core": "狭いテーブルの上でもコードが広がらず手元がスッキリ収まる",
+          "lines_3clip": [
+            "カフェの狭いテーブルで長い充電コード広げるの、周りに当たりそうで気を使うよね。",
+            "端子直挿しのこれならコードが一切広がらないし、使い終わったらそのままポーチに戻せる。",
+            "スマートに使える{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "cable_organizer": {
+      "label": "充電ケーブル・コード類（しなやかな取り回し ※未確認の磁力は捏造しない）",
+      "proof_profile": "power_bank_gadget",
+      "rinse_mode": "n/a",
+      "detect_regex": "充電ケーブル|マグネットケーブル|シリコンケーブル|ナイロンケーブル|編み込みケーブル|Type-?C\\s*ケーブル|USB(?:-?C)?\\s*ケーブル|Lightning\\s*ケーブル|ライトニング\\s*ケーブル|ケーブル|充電コード|コード(?!レス|不要|いらず)",
+      "exclude_regex": "コードレス|ヘアアイロン|ドライヤー|掃除機|モバイルバッテリー|Power Bank|ケーブル内蔵",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
+      "shot_genre": "Vertical 9:16 modern sunlit room tech UGC photograph",
+      "kf1_subject": "a clean hand holding the exact charging cable from @Image1 (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched, occupying 42% of the upper-center safe zone) above a tidy wooden table",
+      "kf1_evidence": "authentic cable jacket texture, clean connector strain-relief detail, and real contact shadows",
+      "kf2_subject": "60mm close-up of @Image1 plugged into a smartphone in the upper-center safe zone with a smooth relaxed slack loop resting naturally under gravity without stiff kinks",
+      "kf2_evidence": "supple tangle-free drape and realistic daylight highlights along the cable jacket",
+      "kf3_subject": "hero shot of @Image1 neatly looped beside its package in the upper-center safe zone with sharp unaltered brand lettering",
+      "kf3_evidence": "precision connector finish and realistic table contact shadow",
+      "context_rest": "a clean sunlit wooden table softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm POV shot", "one hand lifts the exact cable @Image1 smoothly in the upper-center safe zone with zero stiff kinks", "light cable lift"],
+        ["75mm macro close-up", "the connector tip of @Image1 plugs cleanly into a smartphone port", "crisp connector plug"],
+        ["50mm tabletop view", "a relaxed slack loop of @Image1 rests smoothly on the surface under gravity", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["35mm POV hand shot", "shifting the connected smartphone across the surface while a generous slack loop of @Image1 stays completely relaxed without pulling tight", "soft cable glide"],
+        ["50mm close-up", "two fingers glide smoothly along the supple cable jacket of @Image1 showing zero stiff kinks", "light jacket touch"],
+        ["70mm close-up", "slow linear push-in onto the reinforced connector neck and finish of @Image1", "quiet indoor ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm desk shot", "@Image1 sits looped cleanly beside a phone on a sunlit table", "gentle placement tap"],
+        ["75mm front close-up", "tack-sharp focus on the brand mark and connector of @Image1", "quiet room tone"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "硬いケーブルだと折りグセがついたり引っ張られたりしてストレスになる",
+        "カバンやベッド周りでコードが絡まって取り回しにくい"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "硬くて引っ張られる付属コードから変えて快適になった編",
+          "demand_vs": "折りグセがついて机やベッド周りで突っ張る硬いケーブル",
+          "scene_summary": "しなやかでクセがつきにくく、スマホを動かしてもスムーズに追従する快適さ",
+          "benefit_core": "折りグセがつきにくくしなやかで毎日の取り回しがラクになる",
+          "lines_3clip": [
+            "充電ケーブルなんてどれも同じだと思ってたけど、毎日触るものほど差が出るね。",
+            "これは変な折りグセがつきにくくてしなやかだから、スマホ動かしても突っ張らない。",
+            "普段使いをこれに変えた{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "ポーチから出した瞬間に絡まっていないストレスゼロ編",
+          "demand_vs": "カバンの中で他の荷物と知恵の輪みたいに絡まるコード",
+          "scene_summary": "サッと丸めてポーチに入れても絡まりにくく、出す時にすぐ使える手軽さ",
+          "benefit_core": "ポーチの中で絡まりにくく取り出してすぐ挿せる",
+          "lines_3clip": [
+            "出先で充電したい時に、カバンの中でコードが絡まってると地味にイラッとするよね。",
+            "これに変えてから、サッと扱えて絡まりにくいから出す時もスムーズ。",
+            "持ち歩き用にも推したい{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "デスクや枕元でコードが暴れないすっきり配線編",
+          "demand_vs": "机の上や枕元で硬く跳ねて邪魔になるケーブル",
+          "scene_summary": "重力で素直に落ち着くから机や枕元でも手元が邪魔にならない話",
+          "benefit_core": "手元で硬く跳ねずデスクや枕元でも素直にまとまる",
+          "lines_3clip": [
+            "机や枕元で充電コードが硬く跳ねて、手元に当たるの地味に邪魔じゃない？",
+            "これはしなやかに落ち着くから、充電しながらスマホ触る時も快適。",
+            "家用にも揃えた{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "1本試したら普通の硬いコードに戻れず買い足した編",
+          "demand_vs": "おまけで付いてきたバラバラの付属ケーブル",
+          "scene_summary": "1本だけ変えたら快適すぎて寝室用と外出用も揃えた本音",
+          "benefit_core": "毎日抜き差しする時のストレスが減り他の場所用も揃えたくなる",
+          "lines_3clip": [
+            "最初は1本だけ試したんだけど、快適すぎて結局ほかの部屋の分もこれに変えた。",
+            "毎日何回も触るコードって、しなやかで扱いやすいだけでこんなにストレス減るんだね。",
+            "定番にしてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "出かける前の片付けがサッと終わるポーチ収納編",
+          "demand_vs": "カフェやホテルを出る時にコードを無理やり押し込んでいた手間",
+          "scene_summary": "抜いて軽くまとめるだけでポケットにすっと収まる気持ちよさ",
+          "benefit_core": "抜いたあと軽くまとめるだけでポーチへ気持ちよく収まる",
+          "lines_3clip": [
+            "出先から帰る瞬間、硬いコードを丸めてポーチに押し込む時間って無駄だよね。",
+            "これなら抜いて軽くまとめるだけですっとポケットに収まるから、片付けが早い。",
+            "長さと色は{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "beauty_hair_appliance": {
+      "label": "ヘアアイロン・ドライヤー・小型美容家電（プレート/本体の取り回し実演）",
+      "proof_profile": "power_bank_gadget",
+      "rinse_mode": "n/a",
+      "detect_regex": "ヘアアイロン|ストレートアイロン|カールアイロン|コテ|ドライヤー|美顔器|ヒートブラシ",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "smartphone port", "coil"],
+      "shot_genre": "Vertical 9:16 sunlit Japanese dressing table UGC appliance photograph",
+      "kf1_subject": "a clean hand holding the exact styling appliance from @Image1 (keeping its exact body silhouette, plate/head geometry, color, and brand logo untouched, occupying 44% of the upper-center safe zone) above a tidy wooden vanity table",
+      "kf1_evidence": "smooth matte/ceramic housing finish, precise plate alignment, and natural contact shadows under morning window light",
+      "kf2_subject": "60mm close-up of a hand demonstrating the smooth plate open-and-close balance and lightweight grip of @Image1 in the upper-center safe zone",
+      "kf2_evidence": "clean plate edges meeting evenly and realistic daylight reflection along the barrel",
+      "kf3_subject": "hero shot of the exact @Image1 appliance resting neatly beside its heat pouch/box in the upper-center safe zone with sharp unaltered brand typography",
+      "kf3_evidence": "compact proportions and natural daylight falloff across the vanity",
+      "context_rest": "a bright minimalist Japanese vanity mirror counter softly blurred at f/2.0, keeping the lower 35% desk surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm vanity POV shot", "one hand picks up the exact appliance @Image1 effortlessly in the upper-center safe zone showing its balanced grip", "light clean pick-up"],
+        ["70mm close-up", "the hand gently closes and opens the smooth plates of @Image1 once showing seamless alignment", "soft damped plate touch"],
+        ["50mm medium view", "holding @Image1 comfortably at wrist level showing easy maneuverability", "quiet morning room tone"]
+      ],
+      "clip2_shots_3": [
+        ["60mm close-up", "@Image1 glides smoothly down a clean hair tress tip in one gentle snag-free pass", "silky smooth hair glide"],
+        ["35mm tabletop shot", "placing @Image1 neatly beside a compact pouch on the sunlit dressing table", "gentle vanity placement"],
+        ["70mm macro static view", "slow camera push-in onto the clean plate finish and body details of @Image1", "quiet room ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "a hand holds @Image1 showing its compact easy-to-store silhouette", "light hand movement"],
+        ["75mm front close-up", "tack-sharp focus on the upright brand mark of @Image1", "quiet indoor ambience"],
+        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "本体が重かったり大きすぎたりすると朝の支度で腕が疲れて出すのが億劫になる",
+        "プレートの引っかかりや前髪・毛先の小回りが効かないと失敗しやすい"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "小回りが効いて前髪や毛先でも引っかかりにくい朝のセット編",
+          "demand_vs": "本体が大きくて前髪や顔まわりで小回りが効かなかった前のアイロン",
+          "scene_summary": "手首を返しやすく毛先まですっと通せるから、朝の身支度がラクになった体験",
+          "benefit_core": "軽く小回りが効いて前髪や毛先まですっと通しやすい",
+          "lines_3clip": [
+            "朝のヘアセットって、本体が重かったり小回り効かないとそれだけで腕が疲れるよね。",
+            "これは手元で扱いやすくてすっと通せるから、顔まわりや毛先も整えやすい。",
+            "毎朝の支度で使ってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "コンパクトなのにしっかり挟めて持ち歩きにも便利な編",
+          "demand_vs": "コンパクト型は挟む力が弱くて使いにくいという先入観",
+          "scene_summary": "すっきりしたサイズ感なのにプレートがピタッと合って扱いやすい驚き",
+          "benefit_core": "すっきり扱えるサイズ感なのに毛束が逃げにくく整えやすい",
+          "lines_3clip": [
+            "扱いやすいサイズのアイロンって挟みにくいイメージがあったけど、これは違った。",
+            "プレートがピタッと合って毛先まで逃げにくいから、短時間でもきれいにまとまる。",
+            "サイズ感と詳細は{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "出すのが億劫にならない洗面台1軍スタイリング編",
+          "demand_vs": "出し入れが面倒で結局結んでごまかしていた忙しい朝",
+          "scene_summary": "サッと手に取ってすぐ整えられるから忙しい朝でもセットを諦めなくなった話",
+          "benefit_core": "サッと手に取って扱いやすく忙しい朝でも出し惜しみしない",
+          "lines_3clip": [
+            "時間がない朝って、重たいアイロンを棚から出すだけでちょっと億劫にならない？",
+            "これに変えてからはサッと手に取って手早く通せるから、バタバタする朝も助かってる。",
+            "朝の定番になった{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "古い重い機種から買い替えてもっと早く変えればよかった編",
+          "demand_vs": "何年も前の重くて引っかかりやすい旧機種を我慢して使っていた時間",
+          "scene_summary": "毎日使う道具だからこそ、手首のラクさと通りの良さで買い替えて正解だった本音",
+          "benefit_core": "手首への負担が少なく通りの滑らかさで毎日のセットが快適になる",
+          "lines_3clip": [
+            "壊れてないからって古いアイロン何年も使ってたんだけど、もっと早く変えればよかった。",
+            "手に持った時の軽さと毛先を通す時の滑らかさが違うだけで、朝の気分まで変わる。",
+            "買い替えてよかった{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "旅行や外出予定の日にもすっきり収納できる編",
+          "demand_vs": "旅行やジムの日に荷物がかさばって持っていくか迷うストレス",
+          "scene_summary": "洗面台の引き出しにも旅行バッグにもすっきり収まるサイズ感",
+          "benefit_core": "収納場所を取らず旅行や外出にもすっきり持っていける",
+          "lines_3clip": [
+            "洗面台の引き出しで場所を取らないし、泊まりの日にも持っていきやすいのがこれ。",
+            "手になじむサイズでサッと毛先を整えられるから、家でも外でも重宝してる。",
+            "毎日活躍してる{full_name}は、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "fabric_trimmer": {
+      "label": "毛玉取り・衣類ケアツール（斜光での毛玉→ひと撫で復活比較）",
+      "proof_profile": "fabric_cleaner_lint",
+      "rinse_mode": "n/a",
+      "detect_regex": "毛玉取り|毛玉クリーナー|毛玉|洋服ブラシ|リントクリーナー",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
+      "shot_genre": "Vertical 9:16 raking-light home care UGC photograph",
+      "kf1_subject": "a hand positioning the exact tool from @Image1 (keeping its exact body shape, mesh head, and color untouched, occupying 42% of the upper-center safe zone) at the edge of a pilled knit sweater sleeve",
+      "kf1_evidence": "raking side-window light throwing wool pills into clear relief alongside real contact shadow beneath the mesh head",
+      "kf2_subject": "65mm macro split-area view of the same sweater knit in the upper-center safe zone where the right half passed by @Image1 shows smooth restored yarn beside the fuzzy untreated left half",
+      "kf2_evidence": "individual knit loops visible under identical directional light without fabric damage",
+      "kf3_subject": "hero shot of @Image1 held upright in the upper-center safe zone beside the folded refreshed sweater",
+      "kf3_evidence": "clean mesh reflection and sharp unaltered product silhouette",
+      "context_rest": "a tidy sunlit Japanese living room table softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["75mm raking-light macro", "close-up of a worn knit sweater cuff covered in fuzz in the upper-center safe zone", "soft wool fabric touch"],
+        ["35mm medium-tight shot", "a hand glides @Image1 across the sweater in one steady straight pass", "gentle steady trimmer hum"],
+        ["80mm macro close-up", "a clean smooth lane of restored knit weave appears directly behind @Image1", "soft fabric glide"]
+      ],
+      "clip2_shots_3": [
+        ["75mm macro pan", "slow lateral pan comparing untreated pilled wool on the left vs smooth restored knit on the right", "quiet room tone"],
+        ["50mm close-up", "a hand opens the lint chamber of @Image1 showing collected fuzz inside", "crisp chamber click"],
+        ["50mm tactile shot", "fingers brush once across the restored sweater sleeve showing soft undamaged knit", "soft hand pat on knitwear"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium close-up", "a thumb switches @Image1 off cleanly in hand", "crisp button click"],
+        ["70mm front close-up", "slow linear push-in onto the upright front body of @Image1", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "安い毛玉取りは何度も往復させないと取れず生地を傷めそう",
+        "袖口の毛玉のせいで気に入っていたニットを着なくなるのがもったいない"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "部屋着行き寸前のニットがひと撫でで一軍に戻った編",
+          "demand_vs": "袖口の毛玉が気になってクローゼットに眠っていたニット",
+          "scene_summary": "力を入れずにひと撫で滑らせただけで編み目がすっきり整う快感",
+          "benefit_core": "力を入れず滑らせるだけで毛羽立ちが整いまた気持ちよく着られる",
+          "lines_3clip": [
+            "袖口の毛玉が目立って、もう部屋着かなと思ってたニットにこれ試したら復活した。",
+            "押しつけずにスーッとひと撫で滑らせるだけで、編み目が気持ちよく整うんだよね。",
+            "買い替える前に試してほしい{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "左右で見比べると一目瞭然・何往復もしなくて済む編",
+          "demand_vs": "小型の簡易タイプで何往復もして腕が疲れていた苦労",
+          "scene_summary": "半分だけかけて隣と比べた瞬間のくっきりした差",
+          "benefit_core": "何往復もこすらず短時間で均一にすっきり仕上がる",
+          "lines_3clip": [
+            "小さい毛玉取りで何往復もしてた頃の自分にこれ教えたい。半分比べると差がすぐ分かる。",
+            "軽く滑らせるだけでスイスイ整うから、1着まるごとやっても手が疲れにくい。",
+            "秋冬の必需品になってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "出かける直前に袖の毛玉に気づいても1分で整う朝編",
+          "demand_vs": "玄関の明るい光で毛玉に気づいて慌てて着替えた朝",
+          "scene_summary": "すぐ手に取れる場所に置いておけて出かける前の1分で袖口が整う安心感",
+          "benefit_core": "出かける前に気づいた袖や裾も1分でサッと清潔感を戻せる",
+          "lines_3clip": [
+            "出かける直前に明るい所で袖を見たら毛玉だらけで、慌てて着替えたことない？",
+            "これを手元に置いてからは、気になった所を数秒なでるだけで整うから焦らなくなった。",
+            "家に1台あると助かる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "簡易タイプで妥協していた人が最初からこれにすべきだった編",
+          "demand_vs": "途中でパワーが落ちて止まりやすかった簡易クリーナー",
+          "scene_summary": "引っかかりにくくゴミ捨ても簡単で最初からこれにすればよかった本音",
+          "benefit_core": "パワー負けせず引っかかりにくいから最後まで気持ちよく使える",
+          "lines_3clip": [
+            "今まで簡易タイプで十分だと思ってたけど、使ってみたら仕上がりの早さが全然違った。",
+            "生地に引っかかりにくいし、溜まった毛玉もパカッと開けてすぐ捨てられて気持ちいい。",
+            "衣替え前に持っておきたい{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "週末5分のニット手入れがクセになる気持ちよさ編",
+          "demand_vs": "衣類の手入れを後回しにしてくたびれさせていた習慣",
+          "scene_summary": "滑らせた跡がきれいになる快感でマフラーやコートまで整えたくなる体験",
+          "benefit_core": "撫でた瞬間に結果が見える気持ちよさで手入れが苦にならない",
+          "lines_3clip": [
+            "面倒くさがりなのに、滑らせた跡がきれいになるのが気持ちよくてつい他の服もかけちゃう。",
+            "週末の5分で手持ちのニットやマフラーが見違えるから、服が長持ちするんだよね。",
+            "服を大事に着たい人は{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "wipe_cloth_cleaner": {
+      "label": "掃除クロス・油汚れシート・クリーナー（ひと拭き前後比較）",
+      "proof_profile": "fabric_cleaner_lint",
+      "rinse_mode": "n/a",
+      "detect_regex": "拭き取りクロス|お掃除クロス|油汚れクロス|クロス|掃除シート|キッチンクリーナー|水垢|コンロ掃除|スポンジ",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "pipette", "chopsticks", "trimmer"],
+      "shot_genre": "Vertical 9:16 bright natural-light Japanese kitchen home-care UGC photograph",
+      "kf1_subject": "a clean hand holding the exact cloth/cleaner from @Image1 (keeping its exact weave texture, color, edge stitching, and package label untouched, occupying 44% of the upper-center safe zone) above a smudged kitchen counter surface",
+      "kf1_evidence": "distinct weave grain and side-light reflections showing smudges on the surface below",
+      "kf2_subject": "65mm macro split-line view in the upper-center safe zone where one straight pass of @Image1 leaves a clear streak-free lane beside the smudged untreated side",
+      "kf2_evidence": "crisp window reflection on the wiped half vs dull haze on the unwiped half under identical lighting",
+      "kf3_subject": "hero shot of the exact @Image1 item/package held upright in the upper-center safe zone above the clean counter",
+      "kf3_evidence": "sharp unaltered typography and clean surface reflection",
+      "context_rest": "a bright minimalist Japanese kitchen softly blurred behind, keeping the lower 35% counter space uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["65mm angled macro shot", "side window light shows cloudy smudges on a dark stovetop surface in the upper-center safe zone", "quiet kitchen ambience"],
+        ["35mm POV hand shot", "a hand wipes @Image1 across the surface in one straight stroke without scrubbing", "soft damp cloth glide"],
+        ["75mm macro close-up", "a clear streak-free lane appears immediately behind @Image1", "clean wipe sound"]
+      ],
+      "clip2_shots_3": [
+        ["60mm macro pan", "camera pans across the sharp boundary between the hazy left side and clean right side", "quiet room tone"],
+        ["35mm sink POV shot", "hands rinse @Image1 under running tap water and wring it cleanly", "brief water rinse"],
+        ["50mm close-up", "a dry finger touches the wiped glass showing zero sticky film", "light finger tap"]
+      ],
+      "clip3_shots_3": [
+        ["35mm kitchen shot", "a hand folds @Image1 neatly on the spotless counter", "soft cloth fold"],
+        ["70mm front close-up", "slow linear push-in onto the exact package/label of @Image1", "quiet indoor ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "拭いたあとに白い拭き筋や油の伸びが残って二度拭きするのが面倒",
+        "使い捨てシートだと1回の掃除で何枚も消費してしまう"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "二度拭きの白い筋が残らずひと撫ででスッキリ編",
+          "demand_vs": "拭いたあとに白い筋が残って二度拭きしていた前の布巾",
+          "scene_summary": "コンロ半分だけひと撫でした瞬間に境目がくっきり出る拭き取り力",
+          "benefit_core": "ゴシゴシこすらずひと撫でで白い拭き筋が残りにくい",
+          "lines_3clip": [
+            "ひと拭きでスッキリなんて半信半疑だったけど、コンロ半分だけ拭いたら境目がくっきり出た。",
+            "力を入れずスーッと滑らせるだけで、嫌な白い拭き筋が残らずサラッと仕上がる。",
+            "掃除のハードルが下がった{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "料理後のコンロリセットが30秒で終わる夜キッチン編",
+          "demand_vs": "洗剤をかけて二度拭きするのが面倒で翌日に回していた後片付け",
+          "scene_summary": "料理終わりにサッとひと拭きして水で流すだけで終わる気軽さ",
+          "benefit_core": "二度拭きの手間が減り料理後のリセットが30秒で終わる",
+          "lines_3clip": [
+            "料理あとのコンロ、二度拭きが面倒でつい翌日に回しちゃうことない？",
+            "これをキッチンに置いてからは、サッとひと拭きして軽く洗うだけだから30秒で終わる。",
+            "毎日気持ちよく使える{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "洗面台の鏡や蛇口の水滴跡がついで5秒でクリアになる編",
+          "demand_vs": "タオルやティッシュで拭くと繊維や曇りが残っていた鏡掃除",
+          "scene_summary": "手を洗ったついでに5秒なでるだけで毛羽が残らずピカッと整う習慣",
+          "benefit_core": "毛羽や拭き跡が残らず気づいた時に5秒で整う",
+          "lines_3clip": [
+            "鏡や蛇口の水滴跡って、ティッシュで拭くと繊維が残って逆にイラッとしない？",
+            "これでサッとなでると、毛羽も曇りも残らず一発でクリアになる。",
+            "洗面所にも買い足した{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "使い捨てシートを何枚も出していた頃の無駄が減った編",
+          "demand_vs": "1回の掃除で3〜4枚丸まって無くなっていた薄い使い捨てシート",
+          "scene_summary": "厚手で力が伝わりやすく1枚でスパッと拭き切れる満足感",
+          "benefit_core": "手に馴染んで1枚でしっかり拭き切れて繰り返し使える",
+          "lines_3clip": [
+            "今まで使い捨てシートを毎回何枚も出してたけど、これなら1枚でスパッと拭き切れる。",
+            "手に馴染んで力が伝わりやすいし、使ったあともサッと洗って絞るだけでほんとラク。",
+            "家のあちこちに置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "油汚れが固まる前に5秒でリセットできる習慣編",
+          "demand_vs": "汚れを溜めて週末に強い洗剤で格闘していた大掃除",
+          "scene_summary": "毎日のひと拭きが軽すぎて汚れを溜めなくなったキッチン体験",
+          "benefit_core": "毎日のひと拭きが手軽で汚れを溜めずにキレイを保てる",
+          "lines_3clip": [
+            "油汚れって固まってから落とすのが一番大変だから、その日のうちに5秒で拭くのが正解だった。",
+            "軽く撫でるだけでベタつきがスッと取れるから、後回しにしなくなってキッチンがずっと快適。",
+            "掃除嫌いに推したい{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "pouch_bag": {
+      "label": "ポーチ・バッグ・収納グッズ（ガバッと開いて立てて収まる実演）",
+      "proof_profile": "bag_storage",
+      "rinse_mode": "n/a",
+      "detect_regex": "ポーチ|トートバッグ|バッグ|リュック|財布|収納ケース|ガジェットポーチ|化粧ポーチ",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "trimmer"],
+      "shot_genre": "Vertical 9:16 natural-light lifestyle organization UGC photograph",
+      "kf1_subject": "the exact bag/pouch from @Image1 (keeping its exact fabric texture, color, hardware, and logo untouched, occupying 46% of the upper-center safe zone) unzipped wide open beside daily essentials on a wooden table",
+      "kf1_evidence": "crisp stitching grain, zipper teeth glint, and real contact shadows beneath each item",
+      "kf2_subject": "45-degree overhead close-up of daily items standing upright inside the compartments of @Image1 in the upper-center safe zone without bulging",
+      "kf2_evidence": "structured interior dividers holding shape and natural shadow depth inside pockets",
+      "kf3_subject": "hero shot of @Image1 zipped shut with a clean slim silhouette held in the upper-center safe zone",
+      "kf3_evidence": "true material drape, hardware reflection, and unaltered logo typography",
+      "context_rest": "a bright minimalist Japanese entryway softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm tabletop shot", "hands pull the zipper of @Image1 wide open in the upper-center safe zone beside daily essentials", "smooth zipper pull"],
+        ["50mm close-up", "a hand slots items neatly into the upright interior pockets of @Image1", "soft pocket placement"],
+        ["35mm overhead angle", "all essentials sit organized and visible at a glance inside @Image1", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["50mm close-up", "a hand zips @Image1 closed smoothly in one pull while the outer silhouette stays sleek", "crisp closing zip"],
+        ["35mm POV shot", "one hand pulls an item smoothly out of the quick-access pocket", "light fabric slide"],
+        ["35mm medium shot", "lifting @Image1 comfortably showing lightweight balance", "gentle fabric rustle"]
+      ],
+      "clip3_shots_3": [
+        ["75mm macro close-up", "slow push-in across the stitching, zipper hardware, and logo of @Image1", "subtle hardware clink"],
+        ["35mm front profile", "@Image1 stands upright on a sunlit counter keeping its clean shape", "quiet room ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "小物が底に沈んで毎回上からガサゴソ探してしまう",
+        "荷物を入れると丸くパンパンに膨れて不格好になりそう"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "ガバッと開いて立てて見える→カバンの中の迷子ゼロ編",
+          "demand_vs": "底に鍵やリップが沈んで毎回ガサゴソ探していた前のポーチ",
+          "scene_summary": "開けた瞬間に上から全部の位置が分かり1秒で取り出せる快感",
+          "benefit_core": "ガバッと開いて立てて収まるから中身を一目で取り出せる",
+          "lines_3clip": [
+            "ポーチの底でリップや鍵が迷子になって、毎回ガサゴソ探すの地味に焦るよね。",
+            "これに変えてから、開けると全部立てて見渡せるから1秒で目当ての物が取れる。",
+            "毎日持ち歩いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "しっかり入るのに閉めると膨らまずスリムに収まる編",
+          "demand_vs": "荷物を全部入れるとパンパンに丸く膨れる収納ポーチ",
+          "scene_summary": "縦仕切りで重ならないからファスナーを閉めても形がきれいなままの驚き",
+          "benefit_core": "縦仕切りで重ならないから閉めた時も膨らまずスリムに収まる",
+          "lines_3clip": [
+            "スリムに見えるポーチって実際どれくらい入るか気になったけど、余裕で収まった。",
+            "仕切りで縦に整理できるから中で重ならず、閉めた時もパンパンに膨らまない。",
+            "収納力で選んでる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "狭い洗面台やデスクでも倒れず自立する快適編",
+          "demand_vs": "置いた瞬間にクタッと倒れて中身が転がり出る柔らかいポーチ",
+          "scene_summary": "出先の狭いカウンターでもポンと置くだけで自立し片手で出し入れできる話",
+          "benefit_core": "置いた場所で自立するから狭い場所でも片手で出し入れできる",
+          "lines_3clip": [
+            "出先の狭い洗面台や机でポーチがクタッと倒れて、中身が出そうになるの困るよね。",
+            "これは置いたまま自立するから、片手でサッと出してそのまま戻せる。",
+            "使い勝手が良すぎる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "バッグを変える日の入れ替えが5秒で終わる忘れ物防止編",
+          "demand_vs": "バッグを変えるたびに前のポケットに忘れ物をしていた朝",
+          "scene_summary": "必需品の定位置がここにまとまり朝のバッグ入れ替えが5秒で終わる体験",
+          "benefit_core": "必需品が1つにまとまりバッグを変えても忘れ物が減る",
+          "lines_3clip": [
+            "予定に合わせてバッグ変えた日に限って、前のバッグに小物入れっぱなしで忘れがちだった。",
+            "よく使う一式をこのポーチにまとめてからは、朝これを移すだけ5秒で準備が終わる。",
+            "忘れ物減らしたい人は{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "よく使う1軍アイテムに片手1秒で届くスマート導線編",
+          "demand_vs": "毎回メインファスナーを開けて奥まで手を入れていた手間",
+          "scene_summary": "すぐ使う物と中にしまう物の仕分けがスムーズで移動中も迷わない体験",
+          "benefit_core": "仕切りで定位置が決まり移動中でも片手で迷わず取り出せる",
+          "lines_3clip": [
+            "移動中に小物出すたび、毎回チャック全開にして奥まで探すの面倒だったんだよね。",
+            "これなら定位置が仕切りで決まってるから、手元を見なくてもサッと取り出せる。",
+            "色や在庫は{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "apparel_wear": {
+      "label": "アパレル・衣類（パンツ・Tシャツ・トップス等の生地落ち感・ストレッチ実演）",
+      "proof_profile": "bag_storage",
+      "rinse_mode": "n/a",
+      "detect_regex": "ワイドパンツ|スラックス|パンツ|デニム|スカート|ワンピース|Tシャツ|カットソー|ブラウス|シャツ|カーディガン|パーカー|スウェット",
+      "exclude_regex": "毛玉取り",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet", "serum"],
+      "shot_genre": "Vertical 9:16 sunlit minimalist Japanese wardrobe UGC apparel photograph",
+      "kf1_subject": "clean hands holding the exact garment from @Image1 on a wooden hanger in the upper-center safe zone (keeping its exact fabric weave, color, cut silhouette, waistband/neckline, and stitching untouched, 46% occupancy)",
+      "kf1_evidence": "authentic fabric weave texture, natural vertical drape, and soft daylight folds without artificial stiffness",
+      "kf2_subject": "60mm close-up of hands gently stretching the fabric of @Image1 horizontally in the upper-center safe zone to demonstrate supple stretch recovery and opaque fabric density",
+      "kf2_evidence": "fine textile yarn grain, clean seam stitching, and natural shadow falloff",
+      "kf3_subject": "hero shot of the exact @Image1 garment neatly styled/hung in the upper-center safe zone showing its clean full silhouette",
+      "kf3_evidence": "true color fidelity and natural daylight across the fabric",
+      "context_rest": "a bright tidy Japanese bedroom wardrobe softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm wardrobe shot", "hands lift the exact garment @Image1 in the upper-center safe zone showing its smooth vertical fabric drape", "soft fabric rustle"],
+        ["70mm macro close-up", "close inspection of the clean fabric weave and neat seam stitching under morning window light", "gentle textile touch"],
+        ["50mm medium shot", "the fabric sways lightly and falls straight back into a wrinkle-resistant line", "quiet room tone"]
+      ],
+      "clip2_shots_3": [
+        ["60mm close-up", "two hands gently pull a section of @Image1 showing comfortable stretch and clean snap-back recovery", "subtle fabric stretch"],
+        ["50mm medium-tight view", "a hand smooths across the surface showing soft non-scratchy comfort", "soft hand brush on cloth"],
+        ["35mm tabletop shot", "folding @Image1 neatly on a sunlit wooden bench without bulky creasing", "gentle fold sound"]
+      ],
+      "clip3_shots_3": [
+        ["35mm full-hang shot", "holding @Image1 upright on its hanger showing the clean silhouette", "light hanger touch"],
+        ["70mm close-up", "slow linear push-in onto the waistband/collar detail and texture of @Image1", "quiet room ambience"],
+        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+      ],
+      "buying_objections": [
+        "通販の服は生地がペラペラだったり座った時に窮屈だったりしそう",
+        "洗濯や座りジワですぐだらしなく見える服は結局着なくなる"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "通販の服って生地薄そう→落ち感とラクさで週3着てる編",
+          "demand_vs": "写真だけ綺麗で届いたら生地が薄くてラインを拾った通販の失敗服",
+          "scene_summary": "手に取った時の生地の落ち感と、長時間座っても窮屈になりにくい快適さ",
+          "benefit_core": "生地の落ち感がきれいで窮屈感が少なく毎日手に取りやすい",
+          "lines_3clip": [
+            "通販で服買う時って、生地がペラペラじゃないかやっぱり気になるよね。",
+            "これは落ち感がきれいで、長時間座っても窮屈になりにくい。",
+            "最近こればかり着てる{full_name}、サイズ感は左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "きちんと見えるのに動きやすくて部屋着並みにラクな編",
+          "demand_vs": "きれいめに見せようとするとウエストや肩が苦しくなる服",
+          "scene_summary": "見た目はすっきり整うのにストレッチが効いて移動やデスクワークがラクなギャップ",
+          "benefit_core": "すっきり見えるシルエットなのにストレッチが効いて動きやすい",
+          "lines_3clip": [
+            "きちんと見える服って動きにくいイメージがあったけど、これはラクすぎて驚いた。",
+            "生地がほどよく伸びて戻りがいいから、たくさん歩く日もデスクの日もストレスがない。",
+            "色違いも検討してる{full_name}、左下から見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "朝クローゼットの前でコーデに迷わなくなった1着編",
+          "demand_vs": "朝何を着てもしっくりこなくて着替え直していた時間",
+          "scene_summary": "手持ちの服と合わせやすくシルエットがすぐ決まるから朝の準備が早くなった話",
+          "benefit_core": "手持ちの服と合わせやすくシルエットがすぐ決まって朝迷わない",
+          "lines_3clip": [
+            "出かける前のクローゼットで、何合わせてもしっくりこなくて焦る朝あるよね。",
+            "これはシルエットが素直にまとまるから、サッと合わせるだけで形になる。",
+            "朝の1軍になってる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "1着買って着回し力の高さで色違いも欲しくなった編",
+          "demand_vs": "買ったのに着心地が気になって年2回しか着なかった服",
+          "scene_summary": "結局ラクで形がきれいな服ばかり手に取るから一番出番が多くなった本音",
+          "benefit_core": "着心地とシルエットのバランスが良く洗濯後もすぐ手に取りたくなる",
+          "lines_3clip": [
+            "クローゼットに服たくさんあるのに、結局毎週手が伸びるのってこういうラクな1着なんだよね。",
+            "肌あたりが良くてシワも気になりにくいから、洗って乾いたらすぐまた着ちゃってる。",
+            "出番が一番多い{full_name}、カラー展開は左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "長時間移動や旅行にもシワを気にせず着ていける編",
+          "demand_vs": "電車や車の長時間移動でお腹まわりやシワが気になるストレス",
+          "scene_summary": "長時間座りっぱなしの日でも締めつけ感が少なく快適に過ごせる体験",
+          "benefit_core": "長時間座る移動日でも締めつけ感が少なく快適に過ごせる",
+          "lines_3clip": [
+            "移動が長い日って、締めつけがある服だと夕方どっと疲れちゃうよね。",
+            "これなら伸びが良くて座りっぱなしでもラクだから、旅行や予定の多い日に重宝してる。",
+            "着回しやすい{full_name}は、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "pet_care_goods": {
+      "label": "ペットケア・ペット用品（飼い主の手元でのテクスチャ確認 ※人間コスメ文脈厳禁）",
+      "proof_profile": "skincare_serum",
+      "rinse_mode": "leave_on",
+      "detect_regex": "犬用|猫用|ペット用|肉球クリーム|肉球ケア|愛犬|愛猫",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "chopsticks", "skillet", "makeup", "foundation"],
+      "shot_genre": "Vertical 9:16 warm natural-light Japanese home pet-care UGC photograph",
+      "kf1_subject": "a pet owner's clean hand holding the exact pet-care container from @Image1 (keeping its exact container shape, cap/lid, color, and printed label untouched, occupying 43% of the upper-center safe zone) beside a soft clean pet towel in a bright living room",
+      "kf1_evidence": "accurate container details and gentle contact shadows under warm window daylight",
+      "kf2_subject": "75mm macro view of the owner's clean fingertip checking a tiny amount of gentle balm/cream from @Image1 in the upper-center safe zone to show its smooth texture before pet care",
+      "kf2_evidence": "light smooth sheen without heavy sticky clumps",
+      "kf3_subject": "hero shot of the exact @Image1 pet-care item standing upright beside a clean pet walking pouch in the upper-center safe zone, front typography sharp and unaltered",
+      "kf3_evidence": "compact easy-open form and natural home daylight falloff",
+      "context_rest": "a clean sunlit Japanese wooden living room table softly out of focus, keeping the lower 35% uncluttered for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm living room POV", "a pet owner's hand opens the exact container @Image1 cleanly in the upper-center safe zone beside a soft pet towel", "gentle lid open"],
+        ["80mm macro close-up", "one clean fingertip takes a small dab from @Image1 to check the gentle smooth texture", "soft cream touch"],
+        ["60mm close-up", "rubbing two fingertips lightly shows a smooth soft texture ready for gentle pet care", "quiet home room tone"]
+      ],
+      "clip2_shots_3": [
+        ["50mm POV shot", "closing @Image1 easily with one hand after quick post-walk care readiness", "crisp cap close"],
+        ["35mm medium shot", "placing @Image1 neatly into an entryway pet-walk tote pocket beside a leash", "soft canvas pocket slide"],
+        ["70mm close-up", "slow linear push-in onto the upright front label of @Image1", "quiet indoor ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm tabletop shot", "@Image1 sits ready in the entryway care basket for daily post-walk routine", "gentle placement"],
+        ["75mm front close-up", "tack-sharp focus on the unaltered front label of @Image1", "quiet home ambience"],
+        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm natural room tone"]
+      ],
+      "buying_objections": [
+        "香りが強いとわんちゃん・ねこちゃんが嫌がって舐めてしまわないか心配",
+        "塗ったあとにベタつくとフローリングの床が滑ったり足跡がついたりして困る"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "散歩あとのケアでフローリングがベタつきにくい無香料編",
+          "demand_vs": "塗ったあと床にペタペタ足跡がついて滑るのが心配だった前のケア品",
+          "scene_summary": "散歩から帰って足を拭いたついでにサッとなじませてもベタつきにくい飼い主目線の安心感",
+          "benefit_core": "においが気にならずベタつきにくいから室内床でも使いやすい",
+          "lines_3clip": [
+            "うちの子用のケアって、塗ったあと床で滑ったりベタついたりしないか心配だよね。",
+            "これは少量ですっとなじんで広げやすいから、散歩帰りにも手早くケアできる。",
+            "散歩あとの習慣にしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "においに敏感な子でも手早くサッと終わるお散歩後30秒編",
+          "demand_vs": "香りがついていてフタを開けた瞬間に逃げられていたケア用品",
+          "scene_summary": "強い香りがなく伸びがいいから、じっと待つのが苦手な子でも短時間でケアが終わる話",
+          "benefit_core": "伸びがよく短時間でサッとなじむから毎日のケアが負担にならない",
+          "lines_3clip": [
+            "ケア用品って香りが強いと、フタを開けただけで嫌がっちゃう子も多いよね。",
+            "これは余計なにおいが気にならずスッと伸びるから、散歩帰りに手早くケアしてあげられる。",
+            "玄関に常備してる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "乾燥する季節の散歩帰り・玄関カゴ常備で忘れない編",
+          "demand_vs": "カサつきが気になりつつ棚にしまって塗り忘れていた日課",
+          "scene_summary": "お散歩バッグの横に置いて足を拭いた流れでサッと使える手軽さ",
+          "benefit_core": "手に取りやすく散歩帰りの足拭き後にそのままサッと使える",
+          "lines_3clip": [
+            "冬場やアスファルトの散歩帰り、足拭いたあとのカサつきって見てると気になるよね。",
+            "これを玄関のお散歩カゴに置いてからは、拭いた流れでサッと塗ってあげられるようになった。",
+            "飼い主仲間にも推してる{full_name}、左下から見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "ベタつくバームで挫折した飼い主がこれに落ち着いた編",
+          "demand_vs": "油分が重すぎてラグや床が汚れて使わなくなった過去のクリーム",
+          "scene_summary": "なじみの早さで結局これが一番続けやすかった飼い主の実感",
+          "benefit_core": "床やラグがベタつきにくく飼い主もストレスなく毎日続けられる",
+          "lines_3clip": [
+            "前に買ったケア品はベタベタして床に付くのが困ってやめたけど、これは毎日続いてる。",
+            "指で少しとって軽くなじませるだけで落ち着くから、室内でも気兼ねなく使えるんだよね。",
+            "リピートしてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "片手でサッと出してすぐしまえるお散歩ポーチ常備編",
+          "demand_vs": "両手が塞がりがちな散歩帰りに扱いにくい容器",
+          "scene_summary": "必要な分だけサッと出せてすぐフタを閉められる扱いやすさ",
+          "benefit_core": "少量ずつ出しやすくお散歩帰りのバタバタする時間でも扱いやすい",
+          "lines_3clip": [
+            "散歩帰りってリード外して足拭いてってバタバタするから、ケアは手早く済ませたいよね。",
+            "これなら欲しい分だけサッと出してすぐ使えるから、毎日の習慣にしやすい。",
+            "詳細は{full_name}、左下のカートから見てみて。"
+          ]
+        }
+      }
+    },
+    "tableware_mug_kitchen": {
+      "label": "マグカップ・タンブラー・食器・キッチン雑貨（持ち心地・注ぎ・テーブル佇まい）",
+      "proof_profile": "food_cooking",
+      "rinse_mode": "n/a",
+      "detect_regex": "マグカップ|タンブラー|コップ|グラス|食器|プレート|お茶碗|弁当箱|水筒|マイボトル|カトラリー",
+      "exclude_regex": "",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "serum"],
+      "shot_genre": "Vertical 9:16 warm natural-light Japanese kitchen & desk UGC photograph",
+      "kf1_subject": "a clean hand holding the exact cup/tableware from @Image1 comfortably by its handle/body in the upper-center safe zone (keeping its exact silhouette, rim thickness, handle proportion, color, and finish untouched, 44% occupancy) above a wooden table",
+      "kf1_evidence": "authentic ceramic/metal glaze texture, comfortable finger clearance, and grounded contact shadow under morning window light",
+      "kf2_subject": "60mm close-up of warm tea/coffee being poured cleanly into @Image1 resting on a wooden coaster in the upper-center safe zone",
+      "kf2_evidence": "gentle steam wisp, clean rim reflection, and stable base balance on the table",
+      "kf3_subject": "hero shot of the exact @Image1 item resting cleanly on a sunlit wooden desk in the upper-center safe zone",
+      "kf3_evidence": "true color glaze/finish and natural daylight falloff",
+      "context_rest": "a bright tidy Japanese dining/work table softly blurred behind, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["35mm tabletop POV", "one hand grasps the exact item @Image1 comfortably in the upper-center safe zone showing stable finger fit", "gentle ceramic/cup lift"],
+        ["65mm close-up", "warm drink pours smoothly into @Image1 on a wooden table without splashing", "calm liquid pour"],
+        ["50mm tight view", "gentle steam rises from @Image1 catching morning window light", "quiet morning ambience"]
+      ],
+      "clip2_shots_3": [
+        ["35mm desk POV shot", "lifting @Image1 smoothly with one hand beside a notebook and setting it back stably", "gentle coaster tap"],
+        ["70mm macro close-up", "close inspection of the smooth rim and clean surface finish of @Image1", "quiet room tone"],
+        ["35mm sink/rack view", "@Image1 sits neatly upright on a clean kitchen drying rack showing easy daily care", "quiet kitchen ambience"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "placing @Image1 at the center of a sunlit wooden table", "light table tap"],
+        ["75mm front close-up", "slow linear push-in onto the exact silhouette and finish of @Image1", "quiet room tone"],
+        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm room ambience"]
+      ],
+      "buying_objections": [
+        "見た目だけで選ぶと持ち手が狭かったり重すぎたりして結局使わなくなる",
+        "洗いにくかったり食洗機や棚に収まりにくい食器は出番が減る"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "見た目だけじゃなく持ちやすさと洗いやすさで毎日使ってる編",
+          "demand_vs": "デザインだけで買って持ちにくく棚の奥に眠っている食器",
+          "scene_summary": "手に持った時の安定感と後片付けのしやすさで結局毎日こればかり手に取る話",
+          "benefit_core": "手に馴染んで持ちやすく毎日の後片付けまでストレスがない",
+          "lines_3clip": [
+            "食器やカップって見た目だけで選ぶと、持ちにくくて結局棚の奥に眠りがちだよね。",
+            "これは指がすっと入って持ちやすいし、毎日洗う時も扱いやすくて出番が多い。",
+            "デスクでも食卓でも使ってる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "口当たりと置いた時の安定感でコーヒー時間が変わった編",
+          "demand_vs": "重すぎたり倒れやすかったりして気を使うカップ",
+          "scene_summary": "デスク横に置いた時の安定感と手に取った時のちょうどいい重み",
+          "benefit_core": "置いた時の安定感と口当たりが良くデスク横に安心して置ける",
+          "lines_3clip": [
+            "毎日使うカップ変えただけで、デスクの一息つく時間がこんなに快適になるとは思わなかった。",
+            "手に持った時のバランスがちょうどいいし、机に置いた時の安定感もあって使いやすい。",
+            "お気に入りになった{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "洗いにくくて手が届かないストレスがない毎日使い編",
+          "demand_vs": "底やフチが洗いにくくて茶渋が溜まりやすかった前の容器",
+          "scene_summary": "スポンジがすっと届いてすっきり洗えるから毎朝迷わず使える快適さ",
+          "benefit_core": "すっきり洗いやすく清潔に保てるから毎朝気持ちよく使える",
+          "lines_3clip": [
+            "せっかく可愛いカップ買っても、洗いにくい形だとだんだん使わなくなっちゃうよね。",
+            "これはすっきり洗えて後片付けがラクだから、忙しい朝でも迷わず手が伸びる。",
+            "毎日活躍してる{full_name}は、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "1個買ったら家族分も揃えたくなった一軍テーブルウェア編",
+          "demand_vs": "形がバラバラで棚の中でかさばっていた食器たち",
+          "scene_summary": "1個試しに買ったら使い勝手が良すぎて買い足したくなった本音",
+          "benefit_core": "棚にも収まりやすく使い勝手が良いので家族分も揃えたくなる",
+          "lines_3clip": [
+            "最初自分用に1個だけ買ったんだけど、使いやすすぎて結局もう1個買い足したくなった。",
+            "飽きのこない見た目でどんな飲み物にも合うし、棚に並べた時もすっきり収まる。",
+            "色やサイズは{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "朝の一杯から夜の白湯まで1日中これ1個で回る編",
+          "demand_vs": "用途ごとにコップを使い分けて洗い物が増えていたキッチン",
+          "scene_summary": "ちょうどいい容量で朝から夜までこれ1個で完結する手軽さ",
+          "benefit_core": "容量と形が絶妙で朝から夜までこれ1個で気持ちよく使える",
+          "lines_3clip": [
+            "朝の一杯から仕事中まで、最近はコップ何個も出さずにこれ1個で回してる。",
+            "多すぎず少なすぎないちょうどいいサイズ感で、洗い物も増えなくてほんと快適。",
+            "普段使いにおすすめな{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    },
+    "chilled_sweets_bakery": {
+      "label": "スイーツ・洋菓子・ベーカリー（お皿盛り付け・フォーク断面 ※加熱湯気・割り箸禁止）",
+      "proof_profile": "food_cooking",
+      "rinse_mode": "n/a",
+      "detect_regex": "ケーキ|チーズケーキ|タルト|プリン|スイーツ|デザート|アイス|マカロン|チョコ|クッキー|フィナンシェ|バウムクーヘン|食パン|クロワッサン|ベーグル",
+      "exclude_regex": "ワイドパンツ|パンツ|パンティ|パンプス|パンダ|パンケーキミックス粉のみ",
+      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet", "steaming", "steam", "sizzle"],
+      "shot_genre": "Vertical 9:16 appetizing natural-light Japanese cafe-table UGC photograph",
+      "kf1_subject": "the exact dessert/bakery package from @Image1 (keeping its exact box/bag design, colors, and printed typography untouched, occupying 43% of the upper-center safe zone) placed beside a cleanly plated serving on a ceramic dessert plate",
+      "kf1_evidence": "authentic crumb and cream texture, chilled firm cross-section edges, clean ceramic glaze reflection, and natural contact shadows on the wooden table",
+      "kf2_subject": "65mm macro close-up of a stainless dessert fork cutting cleanly into the plated serving in the upper-center safe zone with @Image1 visible softly behind",
+      "kf2_evidence": "rich clean cross-section texture on the fork tines and true-to-life natural daylight color",
+      "kf3_subject": "hero two-shot of the exact package from @Image1 beside the plated dessert in the upper-center safe zone",
+      "kf3_evidence": "crisp package print locked to @Image1 and natural afternoon window light",
+      "context_rest": "a tidy Japanese wooden dining table softly defocused at f/2.0, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "clip1_shots_3": [
+        ["65mm macro cold-open", "a stainless dessert fork cuts smoothly down through the plated dessert in the upper-center safe zone", "soft clean fork cut"],
+        ["35mm tabletop POV", "a hand presents the exact package @Image1 beside the ceramic dessert plate in natural window light", "gentle box touch"],
+        ["50mm tight plate view", "the fork lifts one clean bite-sized piece revealing the dense cross-section", "quiet room ambience"]
+      ],
+      "clip2_shots_3": [
+        ["80mm macro close-up", "close inspection of the smooth dense cross-section resting cleanly on the dessert fork", "quiet cafe room tone"],
+        ["35mm table view", "setting the fork gently on the plate rim beside a cup of black coffee", "subtle fork clink"],
+        ["50mm close-up", "steady view of the plated slice and @Image1 box in natural afternoon daylight", "warm indoor room tone"]
+      ],
+      "clip3_shots_3": [
+        ["35mm medium shot", "a hand holds the clean outer box/package @Image1 above the wooden table", "light package touch"],
+        ["75mm front close-up", "slow linear push-in onto the front typography of @Image1", "quiet room tone"],
+        ["35mm hero framing", "steady two-shot of @Image1 beside the plate in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+      ],
+      "buying_objections": [
+        "通販のスイーツやパンは写真より小さかったり食感が重すぎたりしないか気になる",
+        "食べたい分だけ手軽に解凍・切り分けできるか知りたい"
+      ],
+      "episodes": {
+        "skeptic_flip": {
+          "title": "通販スイーツって写真負けしそう→フォークを入れた断面で納得した編",
+          "demand_vs": "見た目は華やかでも中がスカスカだったり甘すぎたりするお取り寄せ",
+          "scene_summary": "お皿に出してフォークを入れた時の断面の詰まり具合と満足感",
+          "benefit_core": "自宅のお皿に出すだけでカフェみたいな満足感のある一皿になる",
+          "lines_3clip": [
+            "お取り寄せのスイーツって、写真ほどじゃないかもって少し迷わない？",
+            "これはフォークを入れた時の断面がしっかり詰まってて、ひと皿の満足感が高い。",
+            "おうちカフェ用に置いてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "gap_surprise": {
+          "title": "買いに行かなくても家でこのクオリティが出せるご褒美編",
+          "demand_vs": "週末にお店まで並んで持ち帰る手間",
+          "scene_summary": "家でコーヒーを淹れてお皿に出すだけでゆっくり味わえる午後の一息",
+          "benefit_core": "外に買いに出なくても自宅でゆっくり満足感のあるティータイムができる",
+          "lines_3clip": [
+            "お店まで買いに行く元気がない日でも、家にこれがあると一気に気分が上がる。",
+            "コーヒー淹れてお皿に出すだけで、落ち着いて味わえるご褒美の時間になるんだよね。",
+            "ストックしてる{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "morning_pain": {
+          "title": "急な来客や仕事終わりのひと息にサッと出せる常備編",
+          "demand_vs": "疲れた夜にコンビニスイーツを買いに出る面倒さ",
+          "scene_summary": "自宅にストックしておけるから食べたいタイミングで楽しめる気楽さ",
+          "benefit_core": "食べたい時に外へ買いに出ずお皿に出して楽しめる",
+          "lines_3clip": [
+            "仕事終わりに甘いもの食べたいけど、外に買いに出るのは面倒な夜あるよね。",
+            "これを家に置いておくと、自分のタイミングでゆっくり楽しめるから助かってる。",
+            "詳細は{full_name}、左下のカートから見てみて。"
+          ]
+        },
+        "stop_regret": {
+          "title": "一度食べ切って次のストックをすぐ頼んだリピート編",
+          "demand_vs": "1回で飽きてリピートしない珍しいだけのお菓子",
+          "scene_summary": "食べ切ったあとにまた食べたくなってリピートした本音",
+          "benefit_core": "飽きにくい味わいで何度でも食べたくなる満足感がある",
+          "lines_3clip": [
+            "お取り寄せって1回食べたら満足しがちだけど、これは食べ切ってまた頼みたくなった。",
+            "コーヒーにもお茶にも合わせやすくて、ひと息つく時間にぴったりなんだよね。",
+            "リピートしてる{full_name}、左下から見てみて。"
+          ]
+        },
+        "time_saving_hack": {
+          "title": "食べたい分だけお皿に出せるおうちストック編",
+          "demand_vs": "賞味期限に追われて急いで食べ切るホール菓子",
+          "scene_summary": "お皿に出してフォークでゆっくり味わえるちょうどいい手軽さ",
+          "benefit_core": "自宅で自分のペースに合わせてお皿に出して楽しめる",
+          "lines_3clip": [
+            "ホールのお菓子って急いで食べ切るのが大変なことあるよね。",
+            "これなら食べたい時にお皿へ出してゆっくり味わえるから、無理なく楽しめる。",
+            "お気に入りになった{full_name}、左下から見てみて。"
+          ]
+        }
+      }
+    }
+  }
+}
