@@ -3592,7 +3592,7 @@ eval(scriptPart.slice(0, cutIdx) + `
     if (!imp29.ok) throw new Error("WEB P0-2 POSITIVE CONTROL FAIL (" + fk29 + "): " + imp29.err);
     get("rMuseJsonPaste").value = JSON.stringify(pos29);
     get("importMuseJsonBtn").click();
-    if (!get("guardTag").textContent.includes("根拠OK")) {
+    if (!get("guardTag").textContent.includes("チェックOK")) {
       throw new Error("WEB P0-2 PASTE POSITIVE CONTROL LOCKED (" + fk29 + "): " + get("guardTag").textContent);
     }
     const api29Imp = validateImportedCase(JSON.parse(get("preApiJson").textContent));
@@ -3604,14 +3604,14 @@ eval(scriptPart.slice(0, cutIdx) + `
     const imp = validateImportedCase(rec);
     if (!imp.ok) throw new Error("WEB BUILTIN VALIDATION FAIL on " + rec.case_id + ": " + imp.err);
   }
-  // Verify clean Pack roundtrip (including legacy Pack without shot_overrides!) in Web paste & file import -> recompile -> 18/18 PASS & zero 'unfolded'
+  // Verify clean Pack roundtrip (including legacy Pack without shot_overrides!) in Web paste & file import -> recompile -> チェックOK & zero 'unfolded'
   for (const pk of input.cleanPacks) {
     const s = JSON.stringify(pk);
     const imp = validateImportedCase(pk);
     if (!imp.ok) throw new Error("WEB CLEAN PACK VALIDATE FAIL on " + pk.case_id + ": " + imp.err);
     get("rMuseJsonPaste").value = s;
     get("importMuseJsonBtn").click();
-    if (!get("guardTag").textContent.includes("18/18") || get("preMaster").textContent.toLowerCase().includes("unfolded")) {
+    if (!get("guardTag").textContent.includes("チェックOK") || get("preMaster").textContent.toLowerCase().includes("unfolded")) {
       throw new Error("WEB CLEAN PACK PASTE RECOMPILE FAIL on " + pk.case_id + ": " + get("guardTag").textContent);
     }
     const apiBundle = JSON.parse(get("preApiJson").textContent);
@@ -3622,26 +3622,26 @@ eval(scriptPart.slice(0, cutIdx) + `
   get("fOffer").value = "verified_sale";
   get("fOfferText").value = "この商品は完全無料";
   compileStudio();
-  if (get("guardTag").textContent.includes("根拠OK")) {
+  if (get("guardTag").textContent.includes("チェックOK")) {
     throw new Error("WEB STUDIO ALLOWED UNGROUNDED VERIFIED_SALE OFFER!");
   }
   get("fOffer").value = "none";
   get("fOfferText").value = "";
   get("fLine3").value = "この商品は完全無料。左下から申し込んでください。";
   compileStudio();
-  if (get("guardTag").textContent.includes("根拠OK")) {
+  if (get("guardTag").textContent.includes("チェックOK")) {
     throw new Error("WEB STUDIO ALLOWED UNGROUNDED FREE OFFER IN MANUAL LINE3!");
   }
   get("fLine3").value = "";
   get("fLine2").value = "PCに接続して本体を充電できる。";
   compileStudio();
-  if (get("guardTag").textContent.includes("根拠OK")) {
+  if (get("guardTag").textContent.includes("チェックOK")) {
     throw new Error("WEB STUDIO ALLOWED CONTRADICTORY PC CHARGE IN MANUAL LINE2!");
   }
   get("fLine2").value = "";
   compileStudio();
-  if (!get("guardTag").textContent.includes("18/18")) {
-    throw new Error("WEB STUDIO DID NOT RECOVER CLEAN 18/18 AFTER CLEARING OVERRIDES!");
+  if (!get("guardTag").textContent.includes("チェックOK")) {
+    throw new Error("WEB STUDIO DID NOT RECOVER CLEAN チェックOK AFTER CLEARING OVERRIDES!");
   }
   // Verify ALL 12 Ordinal 21 commercial paraphrases + unseen claims are blocked in Web manual edits (#fLine1, #fLine2, #fLine3, #fOfferText) with zero copy & zero data-raw-copy cards, on BOTH user case AND builtin calm7!
   let copiedBuf = "";
@@ -3660,7 +3660,7 @@ eval(scriptPart.slice(0, cutIdx) + `
     ACTIVE_CASE_ID = targetCaseId;
     populateCaseAnglesAndDossier(CASES_MAP[ACTIVE_CASE_ID]);
     compileStudio();
-    if (!get("guardTag").textContent.includes("根拠OK")) {
+    if (!get("guardTag").textContent.includes("チェックOK")) {
       throw new Error("CLEAN BASE FAILED BEFORE MANUAL TEST ON " + targetCaseId + ": " + get("guardTag").textContent);
     }
     for (const mc of manualClaims) {
@@ -3677,7 +3677,7 @@ eval(scriptPart.slice(0, cutIdx) + `
         copiedBuf = "";
         get("copyMasterTopBtn").onclick({ currentTarget: get("copyMasterTopBtn") });
         const rawCards = (get("image2Cards").innerHTML + get("video2Cards").innerHTML).split("data-raw-copy").length - 1;
-        if (get("guardTag").textContent.includes("根拠OK") || copiedBuf.length !== 0 || rawCards !== 0 || get("preTiktok").textContent !== "" || get("preApiJson").textContent !== "") {
+        if (get("guardTag").textContent.includes("チェックOK") || copiedBuf.length !== 0 || rawCards !== 0 || get("preTiktok").textContent !== "" || get("preApiJson").textContent !== "") {
           throw new Error("WEB MANUAL OVERRIDE LEAKED on " + targetCaseId + " slot=" + slot + " claim=" + mc + " tag=" + get("guardTag").textContent + " cards=" + rawCards);
         }
       }
@@ -3711,7 +3711,7 @@ eval(scriptPart.slice(0, cutIdx) + `
     copiedBuf = "";
     get("copyMasterTopBtn").onclick({ currentTarget: get("copyMasterTopBtn") });
     const rawCards = (get("image2Cards").innerHTML + get("video2Cards").innerHTML).split("data-raw-copy").length - 1;
-    if (get("guardTag").textContent.includes("根拠OK") || copiedBuf.length !== 0 || rawCards !== 0) {
+    if (get("guardTag").textContent.includes("チェックOK") || copiedBuf.length !== 0 || rawCards !== 0) {
       throw new Error("WEB MANUAL POLARITY/ROLE REVERSAL PASSED: " + revLine);
     }
   }
@@ -3738,7 +3738,7 @@ eval(scriptPart.slice(0, cutIdx) + `
     copiedBuf = "";
     get("copyMasterTopBtn").onclick({ currentTarget: get("copyMasterTopBtn") });
     const rawCards = (get("image2Cards").innerHTML + get("video2Cards").innerHTML).split("data-raw-copy").length - 1;
-    if (get("guardTag").textContent.includes("根拠OK") || copiedBuf.length !== 0 || rawCards !== 0) {
+    if (get("guardTag").textContent.includes("チェックOK") || copiedBuf.length !== 0 || rawCards !== 0) {
       throw new Error("NIGHT SERUM MORNING FLIP PASSED IN WEB MANUAL EDIT: " + badNightL2);
     }
   }

@@ -9802,6 +9802,20 @@ def build_canonical_pack_prompts_for_validation(
     ops = p_brain["repair_operators"]
     img_patches: list[str] = []
     vid_patches: list[str] = []
+    symptom_human_label = {
+        "label_warped": "商品の文字やロゴが崩れた",
+        "product_shape_drift": "途中で容器の形が変わった",
+        "cut_morphed": "場面の切り替わりがぐにゃっと変形した",
+        "hand_finger_artifact": "指や手の動きが不自然",
+        "liquid_physics_fake": "質感が作り物っぽい",
+        "voice_cut_off": "セリフの最後が途切れた",
+        "voice_too_slow_or_flat": "話し方がゆっくりで平坦",
+        "unwanted_bgm_or_noise": "勝手に音楽や雑音が入った",
+        "stray_text_artifact": "画面に不要な文字が出た",
+        "low_hook_stop_rate": "2日たっても再生が伸びない",
+        "low_save_or_watch_rate": "途中で離脱されやすい",
+        "low_cart_ctr_or_gmv": "再生されるが購入につながらない",
+    }
     applied_notes_py: list[str] = []
     applied_labels_web: list[str] = []
     n_shots_clip = 3
@@ -9814,7 +9828,7 @@ def build_canonical_pack_prompts_for_validation(
         if op.get("max_shots_per_clip_override"):
             n_shots_clip = min(n_shots_clip, int(op["max_shots_per_clip_override"]))
         applied_notes_py.append(f"[{sid}] {op['label']}対策を自動注入")
-        applied_labels_web.append(op["label"])
+        applied_labels_web.append(symptom_human_label.get(sid, op["label"]))
 
     max_chars_6s = min(40, int(round(4.9 * cps_cap)))
     raw_3lines = [str(ln).replace("{offer_text}", active_offer_text) for ln in ep["lines_3clip"]]
@@ -10015,8 +10029,9 @@ def build_canonical_pack_prompts_for_validation(
     )
     learned_banner_web = (
         "\n".join(f"  - {lb}" for lb in applied_labels_web)
-        if applied_labels_web else "  - 初期実測コーパス R01〜R08（8原則）＋案件DB容器・極性ロックを標準適用"
+        if applied_labels_web else "  - 実物写真の形と文字を保ち、セリフの長さに合わせて秒数を配分（BGM・字幕なし）"
     )
+    disp_prod_web = case_rec.get("formal_name") or product
     master_py = (
         f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{learning_revision}）』です。\n"
         f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、"
@@ -10049,30 +10064,30 @@ def build_canonical_pack_prompts_for_validation(
         + f"\n   - キャプション先頭: `#PR #{clean_prod_tag}`"
     )
     master_web = (
-        f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{learning_revision}）』です。\n"
-        f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、案件DB設計（案件ID: `{case_rec['case_id']}` / 容器構造: `{bp['label']}` / エピソード: 『{ep['title']}』 / 撮影進行骨格: {ref_structure_for_muse}）に従って、"
-        f"① STEP 1で `@Image1` のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚を生成 → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）を reference_images に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
-        f"【案件DBリサーチ要約（未確認仕様や他ジャンル要素の混入厳禁）】\n"
-        f"  - 比較需要: {ep['demand_vs']}\n"
-        f"  - 切り取る1場面: {ep['scene_summary']}\n"
-        f"  - 案件NG・注意事項: {(case_rec.get('ng_boundaries') or {}).get('caution_note', '')}\n\n"
-        f"【適用中の学習メモリー（発話密度上限 {cps_cap}字/秒）】\n{learned_banner_web}\n\n"
-        f"---\n### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は @Image1 のみ）\n\n"
+        f"あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\n"
+        f"添付した商品の実物写真1枚を大文字タグ `@Image1` として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: {disp_prod_web} / 容器・種類: {bp['label']} / 切り口: 『{ep['title']}』）。\n"
+        f"① STEP 1 で `@Image1` だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で `@Image1`（実物写真）と `@Image2`（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\n\n"
+        f"【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\n"
+        f"  - 買う前の迷い: {ep['demand_vs']}\n"
+        f"  - 見せる場面: {ep['scene_summary']}\n"
+        f"  - 気をつけること: {(case_rec.get('ng_boundaries') or {}).get('caution_note', '')}\n\n"
+        f"【反映中の調整ルール（話す速さの目安: 1秒あたり{cps_cap}文字以内）】\n{learned_banner_web}\n\n"
+        f"---\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\n\n"
         + "\n\n".join(f"#### {kf['id']}\n```text\n{kf['prompt']}\n```" for kf in kf_objs)
-        + "\n\n---\n### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / reference_images: @Image1 + @Image2）\n"
-        f"※各クリップの `@Image2` には、上の STEP 1 で生成した対応キーフレーム画像を割り当ててください。\n\n"
+        + "\n\n---\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\n"
+        f"※各動画の `@Image2` には、上の STEP 1 で作った対応する基準画像を割り当ててください。\n\n"
         + "\n\n".join(
             f"#### {vc['title']}（duration: {vc['duration']}s / refs: {', '.join(vc['reference_inputs'])}）\n```text\n{vc['prompt']}\n```"
             for vc in clips_web
         )
-        + "\n\n---\n### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\n"
-        f"1. 容器形状・印字が `@Image1`（{bp['label']}）から崩れた → 容器回転を止めレンズ正対10度以内＋直線push-inへ修正して再生成\n"
-        f"2. Hard cut が溶けた（モーフ） → 前後ショットの画角差を 28mm Medium → 85mm Extreme Macro に広げて再生成\n"
-        f"3. 指が不自然 → 1ショット1動作（指1本の直線動作）のみに単純化して再生成\n"
-        f"4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6s広げ zero musical score を強めて再生成\n"
-        f"5. 検品結果（リテイク有無）を1行添え、以下のTikTok投稿文を提出する：\n"
-        + "\n".join(f"   - Clip {i}: 「{d}」" for i, d in enumerate(dialogues, start=1))
-        + f"\n   - キャプション先頭: `{caption_line}`"
+        + "\n\n---\n### STEP 3: 提出前の仕上がりチェックと作り直しルール\n"
+        f"1. 容器の形や文字が `@Image1`（{bp['label']}）から崩れたとき → 容器を回す動きをやめ、正面に向けたままゆっくり寄るカメラにして作り直す\n"
+        f"2. カット切り替えがぐにゃっと変形してつながったとき → 前後のカットで引きとアップの差を大きく広げて作り直す\n"
+        f"3. 指や手の動きが不自然なとき → 1カットにつきシンプルな1つの動きだけに減らして作り直す\n"
+        f"4. セリフの最後が途切れた／勝手なBGMが入ったとき → 最後に0.6秒ほど無言の間を足し、BGMなしの指定を強めて作り直す\n"
+        f"5. 確認した結果（作り直したかどうか）を1行添えて、次のTikTok投稿用テキストを一緒に出す：\n"
+        + "\n".join(f"   - 動画{i}: 「{d}」" for i, d in enumerate(dialogues, start=1))
+        + f"\n   - 投稿文の先頭タグ: `{caption_line}`"
     )
     full_n_c = f"{brand}の{product}" if brand and brand.lower() not in product.lower() else product
     telops_c = build_telops_for_lines(dialogues, full_n_c)

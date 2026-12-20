@@ -47,18 +47,18 @@ const expandedLlms = rawLlms.replace(
 fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), expandedLlms, 'utf8');
 
 const DOCS = [
-  { id: 'llms', group: 'Muse 2 起動入口', title: 'llms.txt（案件自動リサーチ＆自己進化型マスター起動書 v7.4）', path: 'llms.txt', badge: 'v7.4入口', raw: expandedLlms },
-  { id: 'cases-db', group: 'Muse 2 起動入口', title: 'cases_db.v1.json（案件データベース初期正本）', path: 'data/cases_db.v1.json', badge: '案件DB', raw: '```json\n' + readContent('data/cases_db.v1.json') + '\n```' },
-  { id: 'research-brain', group: 'Muse 2 起動入口', title: 'auto_research_brain.v1.json（21種物理メカニック＆極性辞書）', path: 'data/auto_research_brain.v1.json', badge: '自動調査', raw: '```json\n' + readContent('data/auto_research_brain.v1.json') + '\n```' },
-  { id: 'prompt-brain', group: 'Muse 2 起動入口', title: 'muse2_prompt_brain.v1.json（実測8原則＆12症状修正辞書）', path: 'data/muse2_prompt_brain.v1.json', badge: '実測知見', raw: '```json\n' + readContent('data/muse2_prompt_brain.v1.json') + '\n```' },
-  { id: 'case-golden-plan', group: 'Muse 2 起動入口', title: 'Bad vs Good 対照ペア＆案件DB自動リサーチ実例集', path: 'cases/golden-plan-example.md', badge: '対照実例', raw: readContent('cases/golden-plan-example.md') },
-  { id: 'muse-space', group: 'Muse 2 起動入口', title: 'muse/SPACE_APP.md（案件DB＆学習メモリー内蔵 Spaces 設計書）', path: 'muse/SPACE_APP.md', badge: 'Spaces', raw: readContent('muse/SPACE_APP.md') },
-  { id: 'muse-skill', group: 'Muse 2 起動入口', title: 'muse/SKILL.md（自動リサーチ＋自己検品リテイクスキル）', path: 'muse/SKILL.md', badge: 'SKILL', raw: readContent('muse/SKILL.md') },
-  { id: 'script-muse-studio', group: '学習エンジン & DB', title: 'muse_studio.py（research / cases / compile / learn 統合エンジン v7.4）', path: 'scripts/muse_studio.py', badge: 'v7.4本丸', raw: '```python\n' + readContent('scripts/muse_studio.py') + '\n```' },
-  { id: 'core-00', group: '学習エンジン & DB', title: '00 共通マーケ原理・攻めの薬機法・48h/GMV 3段階PDCA', path: 'core/00-os-principles.md', badge: '原理', raw: readContent('core/00-os-principles.md') },
-  { id: 'winning-db-guide', group: '学習エンジン & DB', title: '実視聴252本 勝ち動画DB & 構造インデックス解説', path: 'index/winning-db-guide.md', badge: '252本DB', raw: readContent('index/winning-db-guide.md') },
-  { id: 'skill-01', group: 'PDCA・補助スクリプト', title: '01 商材リサーチ＆口コミからのベネフィット抽出原典', path: 'skills/01-onboarding.md', badge: '調査原典', raw: readContent('skills/01-onboarding.md') },
-  { id: 'skill-07', group: 'PDCA・補助スクリプト', title: '投稿後 48h / GMV ROI 振り返りプロトコル', path: 'skills/07-post-pdca.md', badge: '運用', raw: readContent('skills/07-post-pdca.md') },
+  { id: 'case-golden-plan', group: '基本の使い方と実例', title: '良い指示文と悪い指示文の比較・実例集', path: 'cases/golden-plan-example.md', badge: '実例', raw: readContent('cases/golden-plan-example.md') },
+  { id: 'core-00', group: '基本の使い方と実例', title: '売れる動画の基本ルールと薬機法の注意点', path: 'core/00-os-principles.md', badge: '基本', raw: readContent('core/00-os-principles.md') },
+  { id: 'winning-db-guide', group: '基本の使い方と実例', title: '伸びている実演動画252本の共通パターン', path: 'index/winning-db-guide.md', badge: '分析', raw: readContent('index/winning-db-guide.md') },
+  { id: 'skill-01', group: '商品の調べ方・投稿後の見直し', title: '商品説明や口コミから魅力を見つける手順', path: 'skills/01-onboarding.md', badge: '調べ方', raw: readContent('skills/01-onboarding.md') },
+  { id: 'skill-07', group: '商品の調べ方・投稿後の見直し', title: '投稿したあとの再生数・売上の見直し方', path: 'skills/07-post-pdca.md', badge: '見直し', raw: readContent('skills/07-post-pdca.md') },
+  { id: 'muse-space', group: 'Muse連携ガイド', title: 'Museの中に専用ツールを作る手順', path: 'muse/SPACE_APP.md', badge: '設定', raw: readContent('muse/SPACE_APP.md') },
+  { id: 'muse-skill', group: 'Muse連携ガイド', title: 'Museでの自動チェックと作り直しの仕組み', path: 'muse/SKILL.md', badge: '仕組み', raw: readContent('muse/SKILL.md') },
+  { id: 'llms', group: 'システム設定データ（開発・AI用）', title: 'AI読み込み用の全体設定テキスト', path: 'llms.txt', badge: 'AI用', raw: expandedLlms },
+  { id: 'cases-db', group: 'システム設定データ（開発・AI用）', title: '初期登録されている商品データ一覧', path: 'data/cases_db.v1.json', badge: 'データ', raw: '```json\n' + readContent('data/cases_db.v1.json') + '\n```' },
+  { id: 'research-brain', group: 'システム設定データ（開発・AI用）', title: '容器や商品の種類ごとの撮影ルール辞書', path: 'data/auto_research_brain.v1.json', badge: '辞書', raw: '```json\n' + readContent('data/auto_research_brain.v1.json') + '\n```' },
+  { id: 'prompt-brain', group: 'システム設定データ（開発・AI用）', title: 'よくある映像の崩れと直し方の辞書', path: 'data/muse2_prompt_brain.v1.json', badge: '辞書', raw: '```json\n' + readContent('data/muse2_prompt_brain.v1.json') + '\n```' },
+  { id: 'script-muse-studio', group: 'システム設定データ（開発・AI用）', title: '自動チェック・指示文作成プログラム', path: 'scripts/muse_studio.py', badge: 'コード', raw: '```python\n' + readContent('scripts/muse_studio.py') + '\n```' },
 ];
 
 const rawVideosDb = JSON.parse(readContent('data/winning_videos_100.json')).videos;
@@ -766,27 +766,27 @@ const html = `<!doctype html>
   <header class="top-shell">
     <div class="brand-cluster">
       <span class="brand-mark">MUSE 2 SHOP STUDIO</span>
-      <span class="brand-ver" id="topGenBadge">v7.4 · 案件DB連動</span>
+      <span class="brand-ver" id="topGenBadge">登録商品 2件</span>
     </div>
 
-    <nav class="nav-pill" role="tablist" aria-label="スタジオ画面切替">
-      <button class="nav-tab" role="tab" aria-selected="true" data-view="view-studio">案件DB＆プロンプトスタジオ</button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-view="view-spaces">Muse内アプリ化（Spaces）</button>
-      <button class="nav-tab" role="tab" aria-selected="false" data-view="view-docs">実測8原則・案件DB仕様書</button>
+    <nav class="nav-pill" role="tablist" aria-label="画面の切り替え">
+      <button class="nav-tab" role="tab" aria-selected="true" data-view="view-studio">動画の指示文を作る</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="view-spaces">Museに専用ツールを追加</button>
+      <button class="nav-tab" role="tab" aria-selected="false" data-view="view-docs">使い方・制作ルール</button>
     </nav>
 
     <div class="top-actions">
-      <a class="btn btn-compact" id="rawLlmsBtn" target="_blank" rel="noopener">llms.txt</a>
-      <button class="btn btn-primary btn-compact" style="border-radius:var(--radius-pill);height:38px;padding:0 16px;" id="copyMasterTopBtn">Muse一括実行文をコピー</button>
+      <a class="btn btn-compact" id="rawLlmsBtn" target="_blank" rel="noopener" title="AI読み込み用の設定テキストを開く">AI読込用テキスト</a>
+      <button class="btn btn-primary btn-compact" style="border-radius:var(--radius-pill);height:38px;padding:0 16px;" id="copyMasterTopBtn">Muse用の指示文をコピー</button>
     </div>
   </header>
 
   <main class="container">
     <section id="view-studio" class="view active">
       <div class="studio-intro">
-        <h1>案件を登録するだけで自動リサーチ。悩みやベネフィットを自分で考えずに出力する。</h1>
+        <h1>商品名や説明文を入れるだけで、台本と動画作成用の指示文がすぐ揃う。</h1>
         <p>
-          商品名・公開URL・商品文から自動リサーチして<strong>案件データベース（SKU単位）</strong>へ保存。21種の物理メカニック・述語単位の極性/禁止解析・発話文字数比例のショット尺配分・根拠必須ゲート（<code>readiness</code>）により、ど素人でも誤認や崩壊のない台本と <code>Muse Image 2</code> / <code>Muse Video 2</code> プロンプトを扱えます。
+          商品ページの文章や口コミを貼り付けると、商品の特徴や避けるべき表現を自動で整理して保存します。容器の形や使い方に合った映像の指示と、セリフの長さに合わせた秒数割りを自動で作るため、初めてでも迷わず <code>Meta Muse</code> で TikTok Shop 用の動画を作れます。
         </p>
       </div>
 
@@ -794,72 +794,72 @@ const html = `<!doctype html>
         <div>
           <div class="panel">
             <div class="panel-head">
-              <h2 class="panel-title">① 案件データベース（選ぶだけ）</h2>
+              <h2 class="panel-title">① 商品を選ぶ・新しく登録する</h2>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary btn-compact" id="toggleNewCaseBtn">＋ 新規案件を登録</button>
-                <button type="button" class="btn btn-compact" id="exportCasesBtn">追加案件JSON保存</button>
+                <button type="button" class="btn btn-primary btn-compact" id="toggleNewCaseBtn">＋ 商品を追加</button>
+                <button type="button" class="btn btn-compact" id="exportCasesBtn">追加した商品を保存</button>
                 <label class="btn btn-compact" style="cursor:pointer;margin:0;">
-                  読込<input type="file" id="importCasesInput" accept=".json" style="display:none;" />
+                  ファイル読込<input type="file" id="importCasesInput" accept=".json" style="display:none;" />
                 </label>
               </div>
             </div>
 
-            <div class="research-drawer" id="researchDrawer" aria-label="新規案件の自動リサーチ登録">
+            <div class="research-drawer" id="researchDrawer" aria-label="新しい商品の登録">
               <div class="drawer-head">
-                <span class="drawer-title">新規案件を自動リサーチして案件DBへ登録</span>
+                <span class="drawer-title">新しい商品を登録する</span>
                 <button type="button" class="btn btn-compact" style="height:28px;padding:0 10px;" id="closeDrawerBtn">閉じる</button>
               </div>
 
               <div class="field">
-                <label class="field-label" for="rProductInput">商品名（楽天・Amazon・Qoo10の長いタイトルや原文1行目でもOK）</label>
-                <input class="input" id="rProductInput" type="text" placeholder="例：LUMI クレンジングバーム / Anker Nano Power Bank" />
+                <label class="field-label" for="rProductInput">商品名（通販サイトの長い商品タイトルのままでもOK）</label>
+                <input class="input" id="rProductInput" type="text" placeholder="例：LUMI クレンジングバーム / Anker モバイルバッテリー" />
               </div>
 
               <div class="field">
-                <label class="field-label" for="rUrlInput">公開商品ページURL（任意）</label>
+                <label class="field-label" for="rUrlInput">商品ページのURL（任意）</label>
                 <input class="input" id="rUrlInput" type="url" placeholder="https://..." />
-                <div class="field-note">※公開ページのみ外部読取プロキシ（r.jina.ai）へURLを送信して本文を取得します。非公開・署名付きURLは自動遮断されます。</div>
+                <div class="field-note">※一般公開されているページのみ本文を自動で読み取ります。ログインが必要なページや読み込めないサイトの場合は、下の欄に説明文を貼り付けてください。</div>
               </div>
 
               <div class="field">
-                <label class="field-label" for="rRawInput">商品説明や口コミの貼り付け（任意・本文だけでも自動登録可能）</label>
-                <textarea class="textarea" id="rRawInput" placeholder="商品ページやレビューをそのまま貼り付けてください（否定口コミを肯定に捏造せず、実際の仕様と場面だけを抽出します）"></textarea>
+                <label class="field-label" for="rRawInput">商品の説明文や口コミ（ここへの貼り付けだけでも登録できます）</label>
+                <textarea class="textarea" id="rRawInput" placeholder="商品ページの紹介文や購入者のレビューをそのまま貼り付けてください。書かれている事実だけをもとに台本を作ります。"></textarea>
               </div>
 
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary" style="flex:1;" id="runAutoResearchBtn">自動リサーチして案件DBに登録</button>
-                <button type="button" class="btn btn-ink btn-compact" style="height:44px;" id="copyMuseResearchBtn">Muse Web検索で深掘り</button>
+                <button type="button" class="btn btn-primary" style="flex:1;" id="runAutoResearchBtn">内容を整理して登録する</button>
+                <button type="button" class="btn btn-ink btn-compact" style="height:44px;" id="copyMuseResearchBtn">Museで商品情報を調べる</button>
               </div>
 
               <div class="research-status" id="researchStatusBox" role="status" aria-live="polite"></div>
 
               <details class="adv-box" style="margin-top:10px;margin-bottom:0;background:var(--color-surface);">
-                <summary>Muse Web検索リサーチ結果のJSONを貼り付けて案件DBへ取込</summary>
+                <summary>Museで調べた結果を貼り付けて登録する</summary>
                 <div class="adv-inner">
-                  <textarea class="textarea" id="rMuseJsonPaste" placeholder="「Muse Web検索で深掘り」のプロンプトをMuseへ貼り、返ってきたJSONをここへ貼ってください"></textarea>
-                  <button type="button" class="btn btn-ink btn-compact" style="margin-top:8px;width:100%;" id="importMuseJsonBtn">検査して案件DBへ登録</button>
+                  <textarea class="textarea" id="rMuseJsonPaste" placeholder="「Museで商品情報を調べる」でコピーした文章をMuseに貼り、返ってきた結果をそのままここへ貼り付けてください"></textarea>
+                  <button type="button" class="btn btn-ink btn-compact" style="margin-top:8px;width:100%;" id="importMuseJsonBtn">内容を確認して登録する</button>
                 </div>
               </details>
             </div>
 
             <div class="field">
-              <label class="field-label" for="fCaseSelect">登録済み案件を選択（端末内キャッシュ＋初期検証DB）</label>
+              <label class="field-label" for="fCaseSelect">登録済みの商品を選ぶ</label>
               <select class="select" id="fCaseSelect"></select>
             </div>
 
             <div class="dossier-card" id="caseDossierCard">
               <div class="dossier-top">
                 <strong id="dosTitle">KINUI カームセブン</strong>
-                <span class="status-pill" id="dosStatusPill">一次検証済</span>
+                <span class="status-pill" id="dosStatusPill">確認済み</span>
               </div>
-              <div class="dossier-row"><strong>物理・実演ロック：</strong><span id="dosContainer"></span></div>
-              <div class="dossier-row"><strong>確定価格・容量：</strong><span id="dosFacts"></span></div>
-              <div class="dossier-row"><strong>NG境界・注意：</strong><span id="dosCaution"></span></div>
-              <div class="dossier-row" id="dosEvidenceWrap"><strong>リサーチ根拠：</strong><span id="dosEvidence"></span></div>
+              <div class="dossier-row"><strong>容器と使い方：</strong><span id="dosContainer"></span></div>
+              <div class="dossier-row"><strong>価格と内容量：</strong><span id="dosFacts"></span></div>
+              <div class="dossier-row"><strong>気をつけること：</strong><span id="dosCaution"></span></div>
+              <div class="dossier-row" id="dosEvidenceWrap"><strong>もとになった情報：</strong><span id="dosEvidence"></span></div>
             </div>
 
             <div class="field">
-              <label class="field-label" for="fAngle">切り口エピソードを選ぶ（反証のある場面は自動除外）</label>
+              <label class="field-label" for="fAngle">動画の切り口を選ぶ</label>
               <select class="select" id="fAngle"></select>
             </div>
 
@@ -869,66 +869,66 @@ const html = `<!doctype html>
             </div>
 
             <details class="adv-box">
-              <summary>詳細設定・台詞の手動微調整（上級者のみ・18項目監査つき）</summary>
+              <summary>動画の長さ・映り方・セリフを細かく調整する</summary>
               <div class="adv-inner">
                 <div class="field-grid-2">
                   <div class="field">
-                    <label class="field-label" for="fMode">動画尺・クリップ構成</label>
+                    <label class="field-label" for="fMode">動画の長さと作り方</label>
                     <select class="select" id="fMode">
-                      <option value="pro_3clip">Pro：6秒×3本＝18秒（比例尺配分）</option>
-                      <option value="fast_1clip">Fast：16秒一発生成（4カット比例配分）</option>
+                      <option value="pro_3clip">しっかり見せる：6秒×3本（計18秒・おすすめ）</option>
+                      <option value="fast_1clip">まとめて作る：16秒1本（4カット構成）</option>
                     </select>
                   </div>
                   <div class="field">
-                    <label class="field-label" for="fPersona">映像スタイル</label>
+                    <label class="field-label" for="fPersona">人物の映り方</label>
                     <select class="select" id="fPersona">
-                      <option value="faceless_hand">顔なし・手元実演POV（標準）</option>
-                      <option value="ugc_creator">クリエイターUGC＋手元接写</option>
+                      <option value="faceless_hand">顔出しなし・手元のみ（標準）</option>
+                      <option value="ugc_creator">人物あり＋手元のアップ</option>
                     </select>
                   </div>
                 </div>
 
                 <div class="field-grid-2">
                   <div class="field">
-                    <label class="field-label" for="fOffer">セール・特典モード</label>
+                    <label class="field-label" for="fOffer">セールや特典の案内</label>
                     <select class="select" id="fOffer">
-                      <option value="none">通常期（未確認セール遮断）</option>
-                      <option value="verified_sale">確定セール・特典あり</option>
+                      <option value="none">なし（通常の紹介）</option>
+                      <option value="verified_sale">あり（確認済みのセール・特典）</option>
                     </select>
                   </div>
                   <div class="field">
-                    <label class="field-label" for="fOfferText">確定セール・特典文言</label>
-                    <input class="input" id="fOfferText" type="text" placeholder="一次確認済みの表記のみ" />
+                    <label class="field-label" for="fOfferText">セール・特典の内容</label>
+                    <input class="input" id="fOfferText" type="text" placeholder="商品ページで確認できる特典や割引の内容" />
                   </div>
                 </div>
 
                 <div class="field">
-                  <label class="field-label" for="fLine1">Scene 1（0〜6秒）セリフ上書き</label>
-                  <input class="input" id="fLine1" type="text" placeholder="空欄なら案件DBの台詞を使用" />
+                  <label class="field-label" for="fLine1">前半（0〜6秒）のセリフを書き換える</label>
+                  <input class="input" id="fLine1" type="text" placeholder="空欄のままなら自動で作ったセリフを使います" />
                 </div>
                 <div class="field">
-                  <label class="field-label" for="fLine2">Scene 2（6〜12秒）セリフ上書き</label>
-                  <input class="input" id="fLine2" type="text" placeholder="空欄なら案件DBの台詞を使用" />
+                  <label class="field-label" for="fLine2">中盤（6〜12秒）のセリフを書き換える</label>
+                  <input class="input" id="fLine2" type="text" placeholder="空欄のままなら自動で作ったセリフを使います" />
                 </div>
                 <div class="field">
-                  <label class="field-label" for="fLine3">Scene 3（12〜18秒）セリフ上書き</label>
-                  <input class="input" id="fLine3" type="text" placeholder="空欄なら案件DBの台詞を使用" />
+                  <label class="field-label" for="fLine3">後半（12〜18秒）のセリフを書き換える</label>
+                  <input class="input" id="fLine3" type="text" placeholder="空欄のままなら自動で作ったセリフを使います" />
                 </div>
               </div>
             </details>
 
             <div id="guardBanner" class="guard-banner" role="status" aria-live="polite">
-              <span class="guard-tag" id="guardTag">18/18 PASS</span>
-              <div id="guardMsg">プロンプト10原則＋ショット発話密度＋台本品質8ゲートすべて通過。</div>
+              <span class="guard-tag" id="guardTag">チェックOK</span>
+              <div id="guardMsg">誇大表現や事実と違う内容がないか確認済みです。このままコピーして使えます。</div>
             </div>
           </div>
 
           <!-- PERSISTENT LEARNING LOOP PANEL -->
           <div class="panel">
             <div class="panel-head">
-              <h2 class="panel-title">③ 制作後フィードバック学習（観測事実ベース）</h2>
+              <h2 class="panel-title">③ 動画を作ったあとの改善メモ</h2>
               <div style="display:flex;gap:6px;">
-                <button type="button" class="btn btn-compact" id="exportMemBtn">学習JSON保存</button>
+                <button type="button" class="btn btn-compact" id="exportMemBtn">改善履歴を保存</button>
                 <label class="btn btn-compact" style="cursor:pointer;margin:0;">
                   読込<input type="file" id="importMemInput" accept=".json" style="display:none;" />
                 </label>
@@ -936,85 +936,85 @@ const html = `<!doctype html>
             </div>
 
             <div class="field">
-              <span class="field-label">実際に起きた崩れ・またはROI適合WINを選択</span>
+              <span class="field-label">作った動画で気になった点、または好評だった結果を選ぶ</span>
               <div class="preset-bar" id="symptomChips">
-                <button type="button" class="symptom-chip" data-sym="label_warped">ロゴ・文字が崩れた</button>
-                <button type="button" class="symptom-chip" data-sym="product_shape_drift">後半で容器が変形した</button>
-                <button type="button" class="symptom-chip" data-sym="cut_morphed">カットが溶けた（モーフ）</button>
-                <button type="button" class="symptom-chip" data-sym="hand_finger_artifact">指・手元が不自然</button>
-                <button type="button" class="symptom-chip" data-sym="liquid_physics_fake">質感がCGっぽい</button>
-                <button type="button" class="symptom-chip" data-sym="voice_cut_off">セリフ語尾が切れた</button>
-                <button type="button" class="symptom-chip" data-sym="unwanted_bgm_or_noise">勝手なBGMが鳴った</button>
-                <button type="button" class="symptom-chip" data-sym="low_hook_stop_rate">48h再生未達（200〜999再生）</button>
-                <button type="button" class="symptom-chip" data-sym="low_cart_ctr_or_gmv">カートが押されない</button>
-                <button type="button" class="symptom-chip win-chip" data-sym="__WIN__">勝ち出力ロック（注文2件+ / ROI適合）</button>
+                <button type="button" class="symptom-chip" data-sym="label_warped">商品の文字やロゴが崩れた</button>
+                <button type="button" class="symptom-chip" data-sym="product_shape_drift">途中で容器の形が変わった</button>
+                <button type="button" class="symptom-chip" data-sym="cut_morphed">場面の切り替わりがぐにゃっと変形した</button>
+                <button type="button" class="symptom-chip" data-sym="hand_finger_artifact">指や手の動きが不自然</button>
+                <button type="button" class="symptom-chip" data-sym="liquid_physics_fake">質感が作り物っぽい</button>
+                <button type="button" class="symptom-chip" data-sym="voice_cut_off">セリフの最後が途切れた</button>
+                <button type="button" class="symptom-chip" data-sym="unwanted_bgm_or_noise">勝手に音楽が入った</button>
+                <button type="button" class="symptom-chip" data-sym="low_hook_stop_rate">2日たっても再生が伸びない</button>
+                <button type="button" class="symptom-chip" data-sym="low_cart_ctr_or_gmv">再生されるが購入につながらない</button>
+                <button type="button" class="symptom-chip win-chip" data-sym="__WIN__">よく売れた・反応が良かった（この型を残す）</button>
               </div>
             </div>
 
             <div class="field">
-              <label class="field-label" for="fLearnNote">観測メモ（「切れなかった」「崩れなし」等の肯定メモは誤学習しません）</label>
-              <input class="input" id="fLearnNote" type="text" placeholder="例：ボトルを回すとロゴが甘くなった／正面固定が一番鮮明だった" />
+              <label class="field-label" for="fLearnNote">気づいたことのメモ（「問題なし」と書いても不具合として扱われません）</label>
+              <input class="input" id="fLearnNote" type="text" placeholder="例：容器を回すと文字がぼやけた／正面のまま見せるのが一番きれいだった" />
             </div>
 
             <div class="field">
-              <label class="field-label" for="fCustomRule">次回からこの商材に常時注入する英語プロンプト1文（任意）</label>
+              <label class="field-label" for="fCustomRule">次回からこの商品に毎回追加したい英語の指示（任意・上級者向け）</label>
               <input class="input" id="fCustomRule" type="text" placeholder="例：Hold container upright facing camera within 10 degrees." />
             </div>
 
-            <button type="button" class="btn btn-primary" style="width:100%;" id="applyLearnBtn">観測結果を学習メモリーに記録してプロンプトを更新</button>
+            <button type="button" class="btn btn-primary" style="width:100%;" id="applyLearnBtn">この内容を反映して指示文を調整する</button>
           </div>
         </div>
 
         <!-- RIGHT COLUMN -->
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">② 案件DB連動コンパイル出力（<span id="genTitleNum">Learn Rev #1</span>）</h2>
-            <button type="button" class="btn btn-primary btn-compact" id="copyActiveMasterBtn">Muse一括プロンプトをコピー</button>
+            <h2 class="panel-title">② 出来上がった指示文（<span id="genTitleNum">初期設定</span>）</h2>
+            <button type="button" class="btn btn-primary btn-compact" id="copyActiveMasterBtn">Muse用の指示文をコピー</button>
           </div>
 
           <div class="metrics-strip">
             <div class="metric-box">
-              <div class="metric-k">総尺 / カット構成</div>
-              <div class="metric-v" id="mShots">18s / 9 cuts</div>
+              <div class="metric-k">動画の長さ・カット数</div>
+              <div class="metric-v" id="mShots">18秒・9カット</div>
             </div>
             <div class="metric-box">
-              <div class="metric-k">最大ショット密度 / 上限</div>
-              <div class="metric-v" id="mDensity">7.8字/s (上限8.6)</div>
+              <div class="metric-k">話す速さの目安</div>
+              <div class="metric-v" id="mDensity">最大 7.8文字/秒</div>
             </div>
             <div class="metric-box">
-              <div class="metric-k">プロンプト＋台本18監査</div>
-              <div class="metric-v" id="mAudit">18/18 PASS</div>
+              <div class="metric-k">内容チェック</div>
+              <div class="metric-v" id="mAudit">問題なし</div>
             </div>
             <div class="metric-box">
-              <div class="metric-k">物理メカニックロック</div>
-              <div class="metric-v" id="mContainerTag">dropper_bottle</div>
+              <div class="metric-k">容器・商品の種類</div>
+              <div class="metric-v" id="mContainerTag">スポイト式ボトル</div>
             </div>
           </div>
 
           <div class="learned-strip" id="learnedStrip">
             <div class="learned-strip-head">
-              <span id="learnedHeaderTitle">現在自動適用されているルール（実測8原則 R01〜R08 ＋ 物理・極性ロック）</span>
-              <button type="button" class="btn btn-compact" style="height:28px;padding:0 10px;font-size:11.5px;" id="resetMemBtn">学習リセット</button>
+              <span id="learnedHeaderTitle">自動で反映されている崩れ防止ルール</span>
+              <button type="button" class="btn btn-compact" style="height:28px;padding:0 10px;font-size:11.5px;" id="resetMemBtn">調整を初期状態に戻す</button>
             </div>
             <div class="active-rule-pills" id="activeRulePills"></div>
           </div>
 
           <div class="db-match-box">
-            <div class="db-match-title" id="dbMatchHeader">実視聴252本DB 分析参照（他ジャンル名はMuse指示文へ混ぜず撮影骨格のみ転用）</div>
+            <div class="db-match-title" id="dbMatchHeader">伸びている実演動画の見せ方を参考にしています</div>
             <div class="db-ref-list" id="dbMatchList"></div>
           </div>
 
-          <div class="sub-tabs" role="tablist" aria-label="出力フォーマット切替">
-            <button type="button" class="sub-tab" role="tab" aria-selected="true" data-out="out-master">1. Muse一括貼り付け（検品基準付）</button>
-            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-image2">2. Muse Image 2（@Image1のみ参照）</button>
-            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-video2">3. Muse Video 2（比例尺セリフ同期）</button>
-            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-tiktok">4. TikTok投稿文 & API JSON</button>
+          <div class="sub-tabs" role="tablist" aria-label="出力の切り替え">
+            <button type="button" class="sub-tab" role="tab" aria-selected="true" data-out="out-master">1. まとめてMuseに貼る（一番かんたん）</button>
+            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-image2">2. 画像を1枚ずつ作る（Muse Image 2）</button>
+            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-video2">3. 動画を1本ずつ作る（Muse Video 2）</button>
+            <button type="button" class="sub-tab" role="tab" aria-selected="false" data-out="out-tiktok">4. 投稿用の文章・連携データ</button>
           </div>
 
           <div id="out-master" class="out-pane active">
             <div class="prompt-block">
               <div class="prompt-head">
-                <span class="prompt-label">Meta Muse に商品実物写真1枚（大文字 @Image1）を添えて貼るだけ</span>
+                <span class="prompt-label">Meta Muse に商品の実物写真を1枚添付して、下の文章をそのまま貼り付けてください</span>
                 <button type="button" class="btn btn-ink btn-compact" id="copyPreMasterBtn" data-copy-target="preMaster">コピー</button>
               </div>
               <pre class="prompt-pre" id="preMaster"></pre>
@@ -1027,18 +1027,23 @@ const html = `<!doctype html>
           <div id="out-tiktok" class="out-pane">
             <div class="prompt-block">
               <div class="prompt-head">
-                <span class="prompt-label">TikTok投稿用セリフ控え & #PRキャプション</span>
+                <span class="prompt-label">TikTok投稿用のセリフ控えとハッシュタグ</span>
                 <button type="button" class="btn btn-ink btn-compact" id="copyPreTiktokBtn" data-copy-target="preTiktok">コピー</button>
               </div>
               <pre class="prompt-pre" id="preTiktok"></pre>
             </div>
-            <div class="prompt-block">
-              <div class="prompt-head">
-                <span class="prompt-label">Meta Model API / fal.ai ペイロード JSON</span>
-                <button type="button" class="btn btn-compact" id="copyPreApiBtn" data-copy-target="preApiJson">JSONをコピー</button>
+            <details class="adv-box" style="margin-top:12px;margin-bottom:0;">
+              <summary>システム連携用データ（開発者向け）</summary>
+              <div class="adv-inner">
+                <div class="prompt-block" style="margin-bottom:0;">
+                  <div class="prompt-head">
+                    <span class="prompt-label">API連携・自動処理用データ</span>
+                    <button type="button" class="btn btn-compact" id="copyPreApiBtn" data-copy-target="preApiJson">データをコピー</button>
+                  </div>
+                  <pre class="prompt-pre" id="preApiJson"></pre>
+                </div>
               </div>
-              <pre class="prompt-pre" id="preApiJson"></pre>
-            </div>
+            </details>
           </div>
         </div>
       </div>
@@ -1046,29 +1051,29 @@ const html = `<!doctype html>
 
     <section id="view-spaces" class="view">
       <div class="studio-intro">
-        <h1>案件自動リサーチ＆案件DB内蔵の専用ミニアプリ（Space）を Muse 内に常駐させる。</h1>
+        <h1>Meta Muse の中に、いつでも使える商品動画作成ツールを追加する。</h1>
         <p>
-          下の1文を Meta Muse に貼るだけで、商品名やURLの入力から自動Web検索リサーチ→SKU単位の案件DB保存→18項目監査済み動画生成→学習進化まで回る <code>TikTok Shop Muse 2 Studio v7.4</code> がサイドバーにピン留めされます。
+          下の文章をコピーして Meta Muse に貼り付けるだけで、商品名やURLの入力から特徴の整理、画像・動画の作成、出来上がりのチェックまで進められる専用ツールをサイドバーに固定できます。
         </p>
       </div>
 
       <div class="spaces-layout">
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">1クリック：案件DB＆自動リサーチ内蔵 Muse Space 構築プロンプト</h2>
-            <button type="button" class="btn btn-primary btn-compact" data-copy-target="preSpaceInstall">Space構築文をコピー</button>
+            <h2 class="panel-title">Museの中に専用ツールを作るための指示文</h2>
+            <button type="button" class="btn btn-primary btn-compact" data-copy-target="preSpaceInstall">指示文をコピー</button>
           </div>
           <pre class="prompt-pre" id="preSpaceInstall"></pre>
           <div class="notice-bar">
-            <strong>端末内保存とチーム共有について：</strong>
-            Webスタジオで追加した新規案件はブラウザのローカルキャッシュ（初期配布DBとは分離管理）に保存されます。チームで共有する際は「追加案件JSON保存」で書き出し、「読込」で検査付き取り込みを行ってください。
+            <strong>データの保存とチームでの共有について：</strong>
+            この画面で追加した商品は、お使いのブラウザ内に保存されます。チームメンバーに共有するときは、左上の「追加した商品を保存」でファイルを書き出し、相手の画面の「ファイル読込」から読み込んでください。
           </div>
         </div>
 
         <div class="panel">
           <div class="panel-head">
-            <h2 class="panel-title">Muse チャット単発起動用（未登録商品の自動Webリサーチ→即動画化）</h2>
-            <button type="button" class="btn btn-ink btn-compact" data-copy-target="preQuickChat">起動1文をコピー</button>
+            <h2 class="panel-title">専用ツールを作らず、今のチャットですぐ1本作るための指示文</h2>
+            <button type="button" class="btn btn-ink btn-compact" data-copy-target="preQuickChat">指示文をコピー</button>
           </div>
           <pre class="prompt-pre" id="preQuickChat"></pre>
         </div>
@@ -1080,10 +1085,10 @@ const html = `<!doctype html>
         <aside class="panel" id="docSidebar"></aside>
         <article class="panel">
           <div class="panel-head">
-            <span class="mono-tag" id="docPathLabel">llms.txt</span>
+            <span class="mono-tag" id="docPathLabel">良い指示文と悪い指示文の比較・実例集</span>
             <div style="display:flex;gap:8px;">
-              <button type="button" class="btn btn-compact" id="copyDocRawBtn">Markdownをコピー</button>
-              <a class="btn btn-compact" id="openDocRawLink" target="_blank" rel="noopener">生ファイルを開く</a>
+              <button type="button" class="btn btn-compact" id="copyDocRawBtn">文章をコピー</button>
+              <a class="btn btn-compact" id="openDocRawLink" target="_blank" rel="noopener">元ファイルを開く</a>
             </div>
           </div>
           <div class="md-render" id="docRender"></div>
@@ -1093,8 +1098,8 @@ const html = `<!doctype html>
   </main>
 
   <footer class="site-footer">
-    <span>MUSE 2 SHOP STUDIO · Auto-Research & Self-Learning Engine v7.4</span>
-    <span>21 Physical Mechanics · Evidence & Polarity Gate · Proportional Shot Timing</span>
+    <span>MUSE 2 SHOP STUDIO｜TikTok Shop 動画作成サポートツール</span>
+    <span>商品の事実をもとに台本と画像・動画の指示文を作成</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -1119,12 +1124,12 @@ const html = `<!doctype html>
     ]);
 
     const ANGLES = {
-      skeptic_flip: { id: 'skeptic_flip', pattern: 'G04', label: '買う前の不安・思い込み反転型（G04）', lighting: 'Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese room' },
-      gap_surprise: { id: 'gap_surprise', pattern: 'G03', label: '見た目・変化ギャップ実感型（G03）', lighting: 'Crisp directional morning window light across a clean counter casting defined contact shadows, balanced by soft indoor ambient fill' },
-      morning_pain: { id: 'morning_pain', pattern: 'G07', label: '日常のイライラ場面ピンポイント解決型（G07）', lighting: 'Warm 8:00 AM natural window sunlight raking across a lived-in Japanese tabletop counter, organic shadow falloff, subtle CMOS sensor grain' },
-      stop_regret: { id: 'stop_regret', pattern: 'G10', label: '一度やめて戻った出戻りリピート本音型（G10）', lighting: 'Late-afternoon golden window light entering a tidy Japanese room shelf, true-to-life tones and restrained natural color' },
-      time_saving_hack: { id: 'time_saving_hack', pattern: 'G07', label: '迷いゼロ・ワンアクション時短習慣型（G07）', lighting: 'Bright natural daylight mixed with clean indoor illumination, high-contrast surface micro-detail, zero background clutter' },
-      sale_urgency: { id: 'sale_urgency', pattern: 'G23', label: '公式セール・確定特典決着型（G23）', lighting: 'Bright directional daylight highlighting the hero package and active texture proof with crisp specular contrast' },
+      skeptic_flip: { id: 'skeptic_flip', pattern: 'G04', label: '買う前の不安・思い込みが変わる切り口', lighting: 'Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese room' },
+      gap_surprise: { id: 'gap_surprise', pattern: 'G03', label: '見た目と実際の使い心地のギャップを見せる切り口', lighting: 'Crisp directional morning window light across a clean counter casting defined contact shadows, balanced by soft indoor ambient fill' },
+      morning_pain: { id: 'morning_pain', pattern: 'G07', label: '日常のちょっとした困りごとを解決する切り口', lighting: 'Warm 8:00 AM natural window sunlight raking across a lived-in Japanese tabletop counter, organic shadow falloff, subtle CMOS sensor grain' },
+      stop_regret: { id: 'stop_regret', pattern: 'G10', label: '一度やめて良さに気づき買い直した切り口', lighting: 'Late-afternoon golden window light entering a tidy Japanese room shelf, true-to-life tones and restrained natural color' },
+      time_saving_hack: { id: 'time_saving_hack', pattern: 'G07', label: '忙しい時でも迷わずサッと使える切り口', lighting: 'Bright natural daylight mixed with clean indoor illumination, high-contrast surface micro-detail, zero background clutter' },
+      sale_urgency: { id: 'sale_urgency', pattern: 'G23', label: '公式セール・特典がある時のお知らせ切り口', lighting: 'Bright directional daylight highlighting the hero package and active texture proof with crisp specular contrast' },
     };
 
     const PHARMA_RE = /治る|治す|治った|完治|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|加齢臭が消える|ニキビが治|毛穴が消|黒ずみが消|シミが消|肌荒れが治|皮膚病が治|貧血が治|痩せる|脂肪が燃える|病気が治|絶対|必ず|誰でも|一晩で|(効果|実感|満足|解決|改善)\\s*(100%|１００％)|(100%|１００％)\\s*(治|消|効|解決|改善|落ち)/;
@@ -1175,7 +1180,7 @@ const html = `<!doctype html>
         localStorage.setItem(MEM_STORAGE_KEY, JSON.stringify(mem));
         return true;
       } catch (e) {
-        showToast('ブラウザ保存容量の上限に達しました。学習JSONを書き出して保存してください。');
+        showToast('ブラウザの保存容量がいっぱいです。「改善履歴を保存」でファイルに保存してください。');
         return false;
       }
     }
@@ -1212,7 +1217,7 @@ const html = `<!doctype html>
         }));
         return true;
       } catch {
-        showToast('ブラウザ保存に失敗しました。「追加案件JSON保存」でファイル退避してください。');
+        showToast('ブラウザへの保存に失敗しました。「追加した商品を保存」でファイルに保存してください。');
         return false;
       }
     }
@@ -6910,6 +6915,21 @@ const html = `<!doctype html>
       };
     }
 
+    const SYMPTOM_HUMAN_LABEL = {
+      label_warped: '商品の文字やロゴが崩れた',
+      product_shape_drift: '途中で容器の形が変わった',
+      cut_morphed: '場面の切り替わりがぐにゃっと変形した',
+      hand_finger_artifact: '指や手の動きが不自然',
+      liquid_physics_fake: '質感が作り物っぽい',
+      voice_cut_off: 'セリフの最後が途切れた',
+      voice_too_slow_or_flat: '話し方がゆっくりで平坦',
+      unwanted_bgm_or_noise: '勝手に音楽や雑音が入った',
+      stray_text_artifact: '画面に不要な文字が出た',
+      low_hook_stop_rate: '2日たっても再生が伸びない',
+      low_save_or_watch_rate: '途中で離脱されやすい',
+      low_cart_ctr_or_gmv: '再生されるが購入につながらない',
+    };
+
     function buildCanonicalPackPromptsForValidation(caseRec, ep, angleId, mode, persona, offer, activeOfferText, activeRepairIds, cpsCap, learningRevision) {
       const product = caseRec.product;
       const brand = caseRec.brand || '';
@@ -6930,7 +6950,7 @@ const html = `<!doctype html>
         if (op.video2_patch) vidPatches.push(op.video2_patch);
         if (op.max_shots_per_clip_override) nShots = Math.min(nShots, Number(op.max_shots_per_clip_override));
         appliedNotesPy.push('[' + sid + '] ' + op.label + '対策を自動注入');
-        appliedLabelsWeb.push(op.label);
+        appliedLabelsWeb.push(SYMPTOM_HUMAN_LABEL[sid] || op.label);
       }
 
       const maxChars6s = Math.min(40, Math.round(4.9 * cpsCap));
@@ -7098,8 +7118,9 @@ const html = `<!doctype html>
         : '  - 初期実測コーパス R01〜R08（8原則）＋案件DB容器・極性ロックを標準適用';
       const learnedBannerWeb = appliedLabelsWeb.length
         ? appliedLabelsWeb.map((lb) => '  - ' + lb).join('\\n')
-        : '  - 初期実測コーパス R01〜R08（8原則）＋案件DB容器・極性ロックを標準適用';
+        : '  - 実物写真の形と文字を保ち、セリフの長さに合わせて秒数を配分（BGM・字幕なし）';
       const cautionStr = ((caseRec.ng_boundaries || {}).caution_note) || '';
+      const dispProdWeb = caseRec.formal_name || product;
 
       const masterPy =
         'あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #' + learningRevision + '）』です。\\n' +
@@ -7126,27 +7147,27 @@ const html = `<!doctype html>
         '\\n   - キャプション先頭: ' + BT + '#PR #' + cleanProdTag + BT;
 
       const masterWeb =
-        'あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #' + learningRevision + '）』です。\\n' +
-        'ユーザーが添付した商品実物写真1枚を厳密に大文字タグ ' + BT + '@Image1' + BT + ' としてロックし、案件DB設計（案件ID: ' + BT + caseRec.case_id + BT + ' / 容器構造: ' + BT + bp.label + BT + ' / エピソード: 『' + ep.title + '』 / 撮影進行骨格: ' + refStructureForMuse + '）に従って、' +
-        '① STEP 1で ' + BT + '@Image1' + BT + ' のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚を生成 → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）を reference_images に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
-        '【案件DBリサーチ要約（未確認仕様や他ジャンル要素の混入厳禁）】\\n' +
-        '  - 比較需要: ' + ep.demand_vs + '\\n' +
-        '  - 切り取る1場面: ' + ep.scene_summary + '\\n' +
-        '  - 案件NG・注意事項: ' + cautionStr + '\\n\\n' +
-        '【適用中の学習メモリー（発話密度上限 ' + cpsCap + '字/秒）】\\n' + learnedBannerWeb + '\\n\\n' +
-        '---\\n### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は @Image1 のみ）\\n\\n' +
+        'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
+        '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdWeb + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
+        '① STEP 1 で ' + BT + '@Image1' + BT + ' だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
+        '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
+        '  - 見せる場面: ' + ep.scene_summary + '\\n' +
+        '  - 気をつけること: ' + cautionStr + '\\n\\n' +
+        '【反映中の調整ルール（話す速さの目安: 1秒あたり' + cpsCap + '文字以内）】\\n' + learnedBannerWeb + '\\n\\n' +
+        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\\n\\n' +
         keyframes.map((k) => '#### ' + k.id + '\\n' + FENCE + 'text\\n' + k.prompt + '\\n' + FENCE).join('\\n\\n') +
-        '\\n\\n---\\n### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
-        '※各クリップの ' + BT + '@Image2' + BT + ' には、上の STEP 1 で生成した対応キーフレーム画像を割り当ててください。\\n\\n' +
+        '\\n\\n---\\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
+        '※各動画の ' + BT + '@Image2' + BT + ' には、上の STEP 1 で作った対応する基準画像を割り当ててください。\\n\\n' +
         clipsWeb.map((c) => '#### ' + c.title + '（duration: ' + c.duration + 's / refs: ' + c.refs.join(', ') + '）\\n' + FENCE + 'text\\n' + c.prompt + '\\n' + FENCE).join('\\n\\n') +
-        '\\n\\n---\\n### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\\n' +
-        '1. 容器形状・印字が ' + BT + '@Image1' + BT + '（' + bp.label + '）から崩れた → 容器回転を止めレンズ正対10度以内＋直線push-inへ修正して再生成\\n' +
-        '2. Hard cut が溶けた（モーフ） → 前後ショットの画角差を 28mm Medium → 85mm Extreme Macro に広げて再生成\\n' +
-        '3. 指が不自然 → 1ショット1動作（指1本の直線動作）のみに単純化して再生成\\n' +
-        '4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6s広げ zero musical score を強めて再生成\\n' +
-        '5. 検品結果（リテイク有無）を1行添え、以下のTikTok投稿文を提出する：\\n' +
-        dialogues.map((d, idx) => '   - Clip ' + (idx + 1) + ': 「' + d + '」').join('\\n') +
-        '\\n   - キャプション先頭: ' + BT + captionLine + BT;
+        '\\n\\n---\\n### STEP 3: 提出前の仕上がりチェックと作り直しルール\\n' +
+        '1. 容器の形や文字が ' + BT + '@Image1' + BT + '（' + bp.label + '）から崩れたとき → 容器を回す動きをやめ、正面に向けたままゆっくり寄るカメラにして作り直す\\n' +
+        '2. カット切り替えがぐにゃっと変形してつながったとき → 前後のカットで引きとアップの差を大きく広げて作り直す\\n' +
+        '3. 指や手の動きが不自然なとき → 1カットにつきシンプルな1つの動きだけに減らして作り直す\\n' +
+        '4. セリフの最後が途切れた／勝手なBGMが入ったとき → 最後に0.6秒ほど無言の間を足し、BGMなしの指定を強めて作り直す\\n' +
+        '5. 確認した結果（作り直したかどうか）を1行添えて、次のTikTok投稿用テキストを一緒に出す：\\n' +
+        dialogues.map((d, idx) => '   - 動画' + (idx + 1) + ': 「' + d + '」').join('\\n') +
+        '\\n   - 投稿文の先頭タグ: ' + BT + captionLine + BT;
 
       const fullNameC = (brand && !product.toLowerCase().includes(brand.toLowerCase())) ? (brand + 'の' + product) : product;
       const telopsC = buildTelopsForLinesJs(dialogues, fullNameC);
@@ -8837,6 +8858,82 @@ const html = `<!doctype html>
       return found;
     }
 
+    const ROLE_JP_MAP = {
+      apply_face: '顔になじませる',
+      bottle: '商品本体を見せる',
+      box_bottle: '外箱と本体を見せる',
+      box_lineup: 'パッケージを並べて見せる',
+      device_in_hand: '本体を手に持つ',
+      dispense_hand: '手に出す',
+      face_close: '肌元のアップ',
+      hand_after: 'なじんだ後の手元',
+      hand_before: '使う前の手元',
+      hand_compare: '左右で違いを見せる',
+      open_lid: 'ふたを開ける',
+      product_close: '商品のアップ',
+      product_cta: '商品を見せて購入案内',
+      readable_label: 'ラベル正面を見せる',
+      scoop: '指ですくう',
+      screen_active: '動作中の画面を見せる',
+      shop_cue: '購入リンクへ案内',
+      spray: '吹きかける',
+      spread_continuous: 'すっとなじませる',
+      spread_hand: '塗り広げる',
+      surface_after_same_area: '使った後の変化',
+      surface_before: '使う前の状態',
+      swatch_hand: '手元で色や質感を見せる',
+      texture_close: '質感のアップ',
+      tip_close: '先端のアップ',
+      tool_operating_on_surface: '実際に動かして使う',
+      touch_operate: '手元で操作する',
+      unbox: '箱から取り出す',
+      withdraw: '容器から取り出す',
+    };
+
+    function formatRoleChainJp(roles) {
+      return (roles || []).slice(0, 4).map((r) => ROLE_JP_MAP[r] || r).join(' → ');
+    }
+
+    function formatHumanStatusLabel(prov, isReady) {
+      if (!isReady) return '説明文の追加待ち';
+      const raw = String((prov && prov.status_label) || '');
+      if (raw.includes('口コミ集計593件')) return '確認済み（口コミ593件・参考動画266本）';
+      if (raw.includes('公開TikTok67本')) return '確認済み（参考動画67本・公式ルール反映）';
+      if (prov && prov.status === 'url_and_reviews_researched') return '商品ページと説明文から作成';
+      if (prov && prov.status === 'url_researched') return '商品ページから作成';
+      if (prov && prov.status === 'text_researched') return '商品説明・口コミから作成';
+      return raw
+        .replace(/一次検証済/g, '確認済み')
+        .replace(/原文リサーチ済/g, 'から作成')
+        .replace(/自動リサーチ済/g, 'から作成') || '登録済み';
+    }
+
+    function formatHumanFactsDisplay(facts) {
+      const pRaw = String((facts && facts.price_display) || '未確認');
+      const cRaw = String((facts && facts.capacity_display) || '未確認');
+      const pHuman = pRaw.includes('価格言及NG')
+        ? '価格の案内NG'
+        : (pRaw.startsWith('未確認') ? '価格の記載なし' : pRaw);
+      const cHuman = cRaw.startsWith('未確認') ? '内容量の記載なし' : cRaw;
+      return pHuman + ' ／ ' + cHuman;
+    }
+
+    function formatHumanCautionDisplay(caution) {
+      return String(caution || '')
+        .replace(/の台詞読み上げは離脱するため禁止/g, 'をセリフでそのまま読み上げるのは避ける')
+        .replace(/の台詞読み上げは禁止/g, 'をセリフでそのまま読み上げるのは避ける')
+        .replace(/の暗唱は禁止/g, 'をそのまま読み上げるのは避ける')
+        .replace(/仕様の暗唱/g, 'スペックの棒読み')
+        .replace(/シズル/g, 'おいしそうな見た目');
+    }
+
+    function formatHumanEvidenceSnippets(snips) {
+      return (snips || [])
+        .slice(0, 2)
+        .map((s) => String(s || '').replace(/^(?:仕様・観察原文|自動抽出特徴|保留理由)\s*[:：]\s*/, ''))
+        .join(' ／ ');
+    }
+
     function collectActiveLearnings(product, genre, angleId) {
       const pKey = (product || '').trim().toLowerCase();
       const activeIds = [];
@@ -8846,13 +8943,13 @@ const html = `<!doctype html>
       for (const [symId, cnt] of Object.entries(prodMap)) {
         if (cnt > 0 && OPS[symId] && !activeIds.includes(symId)) {
           activeIds.push(symId);
-          activeItems.push({ type: 'symptom', scope: 'product', id: symId, label: OPS[symId].label });
+          activeItems.push({ type: 'symptom', scope: 'product', id: symId, label: SYMPTOM_HUMAN_LABEL[symId] || OPS[symId].label });
         }
       }
       for (const [symId, cnt] of Object.entries(genreMap)) {
         if (cnt >= 2 && OPS[symId] && !activeIds.includes(symId)) {
           activeIds.push(symId);
-          activeItems.push({ type: 'symptom', scope: 'genre', id: symId, label: OPS[symId].label + '(ジャンル共通)' });
+          activeItems.push({ type: 'symptom', scope: 'genre', id: symId, label: (SYMPTOM_HUMAN_LABEL[symId] || OPS[symId].label) + '（同ジャンル共通）' });
         }
       }
       const imgPatches = [];
@@ -8871,7 +8968,7 @@ const html = `<!doctype html>
           const vr = cr.video2_rule || cr.rule || '';
           if (ir) imgPatches.push(ir);
           if (vr) vidPatches.push(vr);
-          activeItems.push({ type: 'custom', idx, label: '独自: ' + (cr.note || vr || ir).slice(0, 26) });
+          activeItems.push({ type: 'custom', idx, label: '追加指示: ' + (cr.note || vr || ir).slice(0, 26) });
         }
       });
       const wins = (MEMORY.winning_exemplars || []).filter((w) => w.genre === genre || (w.product || '').toLowerCase() === pKey);
@@ -8881,7 +8978,7 @@ const html = `<!doctype html>
         const wCps = lw.observed_cps || lw.suggested_cps_cap || lw.winning_cps || 7.6;
         vidPatches.push('Lock proven high-converting visual cadence from verified WIN run (' + lw.product + ', target ' + wCps + ' chars/s): open immediately on active tactile motion at t=0.0s and hold final product frame steady.');
         imgPatches.push('Apply proven WIN anchor framing: high-contrast tactile foreground clarity in the upper-center safe zone with clean uncluttered lower 35% cart margin.');
-        activeItems.push({ type: 'win', label: 'WIN構成ロック注入: ' + lw.product + ' (' + (lw.angle_id || lw.angle) + ')' });
+        activeItems.push({ type: 'win', label: '好評だった型を反映: ' + lw.product });
       }
       const delta = Number(((MEMORY.genre_pacing_delta || {})[genre]) || 0);
       const cpsCap = Math.max(6.2, Math.min(9.2, Number((8.6 + delta).toFixed(2))));
@@ -8917,21 +9014,21 @@ const html = `<!doctype html>
       const hasStale = Boolean(offer === 'verified_sale' && staleOfferText && verifiedOfferText && staleOfferText !== verifiedOfferText && joined.includes(staleOfferText));
       const errors = [];
       const g1 = !PHARMA_RE.test(joined);
-      if (!g1) errors.push('薬機法・誇大NG表現（「' + (joined.match(PHARMA_RE) || [''])[0] + '」）が含まれています。');
+      if (!g1) errors.push('薬機法や規約に触れるおそれがある表現（「' + (joined.match(PHARMA_RE) || [''])[0] + '」）が入っています。別の言い方に変えてください。');
       const g2 = !DISCLAIMER_RE.test(joined);
-      if (!g2) errors.push('「※個人の感想です」等の防御注記は禁止です。');
+      if (!g2) errors.push('「※個人の感想です」などの注記は入れられません。注記がなくても言える表現に変えてください。');
       const g3 = !hasStale && !OFFER_RE.test(scrubbed);
-      if (!g3) errors.push(hasStale ? '更新前の古い特典文言が残っています。' : '通常期に未確認のセール・割引表現が含まれています。');
+      if (!g3) errors.push(hasStale ? '変更前の古い特典の内容が残っています。' : '確認できていないセールや割引、価格の表現が入っています。');
       const g4 = bannedHits.length === 0;
-      if (!g4) errors.push('案件固有の禁止語（' + bannedHits.join('、') + '）が含まれています。');
+      if (!g4) errors.push('この商品で使えない言葉（' + bannedHits.join('、') + '）が入っています。');
       const g5 = !SPEC_RECIT_RE.test(joined) && !BROCHURE_RE.test(joined);
-      if (!g5) errors.push('成分数・フリー処方の暗唱、または「〜なのも嬉しい」等のカタログ説明調が含まれています。');
+      if (!g5) errors.push('成分の数を並べる説明や「〜なのも嬉しい」のような宣伝文句が入っています。実際に使った場面の話し言葉に変えてください。');
       const g6 = !HEARSAY_RE.test(joined);
-      if (!g6) errors.push('「口コミで〜」等の伝聞紹介ではなく一人称または視聴者場面にしてください。');
+      if (!g6) errors.push('「口コミで評判」のような人づての言い方ではなく、自分が使った感想として書いてください。');
       const g7 = lines.every((ln) => !WEAK_HOOK_RE.test(ln) && !CLICHE_END_RE.test(ln));
-      if (!g7) errors.push('動作実況または「〜なの。」語尾を検出しました。');
+      if (!g7) errors.push('「箱を開けて〜」のような動作の説明や、不自然な「〜なの。」という語尾が入っています。');
       const g8 = !EC_SPAM_RE.test(joined) && !joined.includes('【') && !joined.includes('】') && !joined.includes('{offer_text}');
-      if (!g8) errors.push('ECタイトルノイズまたは未置換タグが残っています。');
+      if (!g8) errors.push('通販サイト用の記号（【】や送料無料など）が残っています。');
       const passed = [g1, g2, g3, g4, g5, g6, g7, g8].filter(Boolean).length;
       return { passed, total: 8, errors };
     }
@@ -8973,7 +9070,7 @@ const html = `<!doctype html>
       const sel = document.getElementById('fCaseSelect');
       const cases = Object.values(CASES_MAP);
       sel.innerHTML = cases.map((c) => {
-        const readyTag = (c.readiness && c.readiness !== 'ready') ? ' [要根拠追加・出力ロック]' : '';
+        const readyTag = (c.readiness && c.readiness !== 'ready') ? '（説明文の追加が必要）' : '';
         const dispName = c.formal_name || ((c.brand ? (c.brand + ' ') : '') + c.product);
         return '<option value="' + escHtml(c.case_id) + '">' + escHtml(dispName + '（' + (c.category_label || '') + '）' + readyTag) + '</option>';
       }).join('');
@@ -8992,14 +9089,14 @@ const html = `<!doctype html>
 
       document.getElementById('dosTitle').textContent = caseRec.formal_name || ((caseRec.brand ? caseRec.brand + ' ' : '') + caseRec.product);
       const pill = document.getElementById('dosStatusPill');
-      pill.textContent = prov.status_label || '登録済';
+      pill.textContent = formatHumanStatusLabel(prov, isReady);
       pill.classList.toggle('is-hypo', !isReady || prov.status === 'category_archetype');
-      document.getElementById('dosContainer').textContent = mechObj ? mechObj.label : '未特定（本番出力ロック中）';
-      document.getElementById('dosFacts').textContent = (facts.price_display || '未確認') + ' / ' + (facts.capacity_display || '未確認');
-      document.getElementById('dosCaution').textContent = ng.caution_note || '';
+      document.getElementById('dosContainer').textContent = mechObj ? mechObj.label : '未確認（説明文を追加してください）';
+      document.getElementById('dosFacts').textContent = formatHumanFactsDisplay(facts);
+      document.getElementById('dosCaution').textContent = formatHumanCautionDisplay(ng.caution_note);
       const snips = prov.evidence_snippets || [];
       document.getElementById('dosEvidenceWrap').style.display = snips.length ? 'block' : 'none';
-      document.getElementById('dosEvidence').textContent = snips.slice(0, 2).join(' ／ ');
+      document.getElementById('dosEvidence').textContent = formatHumanEvidenceSnippets(snips);
 
       document.getElementById('fOfferText').value = facts.verified_offer_text || '';
       document.getElementById('fLine1').value = '';
@@ -9013,12 +9110,12 @@ const html = `<!doctype html>
       const winners = new Set(((MEMORY.product_winning_angles || {})[pKey]) || []);
       const epKeys = Object.keys(eps);
       if (!epKeys.length) {
-        angleSel.innerHTML = '<option value="">（商品特徴の追加後に生成されます）</option>';
+        angleSel.innerHTML = '<option value="">（商品の説明文を追加すると切り口が作られます）</option>';
         return;
       }
       angleSel.innerHTML = epKeys.map((aid) => {
         const ep = eps[aid];
-        const tag = winners.has(aid) ? ' ★WIN' : (retired.has(aid) ? ' [低再生退役]' : '');
+        const tag = winners.has(aid) ? ' ★好評' : (retired.has(aid) ? '（再生少なめ）' : '');
         return '<option value="' + escHtml(aid) + '">' + escHtml(ep.title + tag) + '</option>';
       }).join('');
       const rec = caseRec.recommended_angle || 'skeptic_flip';
@@ -9034,11 +9131,11 @@ const html = `<!doctype html>
         setCopyButtonsEnabled(false);
         banner.classList.remove('is-warn');
         banner.classList.add('is-error');
-        tag.textContent = 'INPUT ERROR';
-        msg.textContent = '直前の案件登録または取込がエラーで停止したため全コピーをロックしています（左の登録済み案件を選び直すか、入力を修正して再登録してください）：' + STUDIO_ERROR_LOCK;
-        document.getElementById('mAudit').textContent = 'INPUT ERROR';
+        tag.textContent = '要確認';
+        msg.textContent = '直前の商品登録または読み込みで問題が見つかったため、コピーを止めています。左の一覧から登録済みの商品を選び直すか、入力内容を見直してもう一度登録してください：' + STUDIO_ERROR_LOCK;
+        document.getElementById('mAudit').textContent = '要確認';
         document.getElementById('epLinesList').innerHTML = '';
-        document.getElementById('preMaster').textContent = '【入力エラーロック中】\\n' + STUDIO_ERROR_LOCK;
+        document.getElementById('preMaster').textContent = '【入力内容の確認が必要です】\\n' + STUDIO_ERROR_LOCK;
         document.getElementById('image2Cards').innerHTML = '';
         document.getElementById('video2Cards').innerHTML = '';
         document.getElementById('preTiktok').textContent = '';
@@ -9055,13 +9152,13 @@ const html = `<!doctype html>
         setCopyButtonsEnabled(false);
         banner.classList.remove('is-error');
         banner.classList.add('is-warn');
-        tag.textContent = 'LOCKED · 要根拠';
-        msg.textContent = '商品名だけでは何の商品か特定できないため、架空の美容液台本などの捏造を停止しています。「＋新規案件を登録」で商品特徴を1行足すか、Muse Web検索JSONを取り込んでください。';
-        document.getElementById('mAudit').textContent = 'LOCKED';
-        document.getElementById('mContainerTag').textContent = 'unknown';
-        document.getElementById('epMetaText').textContent = '商品種別・根拠待ち（未確定状態で完成稿は出力しません）';
+        tag.textContent = '説明文が不足';
+        msg.textContent = '商品名だけではどんな商品か判断できないため、想像で台本を作るのを止めています。「＋ 商品を追加」から特徴や口コミを1行以上入れるか、「Museで商品情報を調べる」を使ってください。';
+        document.getElementById('mAudit').textContent = '説明不足';
+        document.getElementById('mContainerTag').textContent = '未確認';
+        document.getElementById('epMetaText').textContent = '商品の特徴や使い方が確認できるまで、台本の作成を保留しています';
         document.getElementById('epLinesList').innerHTML = '';
-        document.getElementById('preMaster').textContent = '【出力ロック中】\\nこの案件（' + caseRec.product + '）はまだ商品種別・容器・使用法が確認できていません。\\n下のプロンプトを Meta Muse に貼って Web検索リサーチを実行し、返ってきたJSONを左パネルから取り込んでください：\\n\\n' + buildMuseDeepResearchPrompt(caseRec.product, '');
+        document.getElementById('preMaster').textContent = '【商品の説明文を追加してください】\\n「' + caseRec.product + '」はまだ容器の形や使い方が確認できていません。\\n下の文章を Meta Muse に貼り付けて商品情報を調べ、返ってきた結果を左側の「Museで調べた結果を貼り付けて登録する」に入れてください：\\n\\n' + buildMuseDeepResearchPrompt(caseRec.product, '');
         document.getElementById('image2Cards').innerHTML = '';
         document.getElementById('video2Cards').innerHTML = '';
         document.getElementById('preTiktok').textContent = '';
@@ -9087,7 +9184,7 @@ const html = `<!doctype html>
       let ungroundedOfferErr = '';
       if (offer === 'verified_sale' && activeOfferText) {
         if (!isVerifiedOfferGrounded(activeOfferText, caseSnipsForStudio, builtinIdForStudio, bannedTermsForOffer, targetCtxForStudio)) {
-          ungroundedOfferErr = '指定された特典・セール条件が案件DBの根拠原文で確認できないためコピーを停止しています。';
+          ungroundedOfferErr = '入力されたセール・特典の内容が元の商品説明に見当たらないため、コピーを止めています。';
         }
       }
 
@@ -9125,7 +9222,7 @@ const html = `<!doctype html>
       const warnings = [];
 
       if (angleId === 'sale_urgency' && offer !== 'verified_sale') {
-        warnings.push('通常期設定のため推奨エピソードへ切り替えました（特典編を出す時は詳細設定で「確定セール・特典あり」を選んでください）。');
+        warnings.push('通常の紹介モードになっているため、おすすめの切り口へ切り替えました（セールや特典を案内する場合は詳細調整で「あり」を選んでください）。');
         angleId = recAngle;
         if (eps[angleId]) document.getElementById('fAngle').value = angleId;
       }
@@ -9133,7 +9230,7 @@ const html = `<!doctype html>
       if (retiredAngles.has(angleId)) {
         const nextA = Object.keys(eps).find((a) => a !== 'sale_urgency' && !retiredAngles.has(a));
         if (nextA) {
-          warnings.push('学習メモリーにより低再生退役済みの切り口を避け、「' + eps[nextA].title + '」へ自動ローテーションしました。');
+          warnings.push('改善メモで再生数が伸びなかった切り口を避け、「' + eps[nextA].title + '」へ自動で切り替えました。');
           angleId = nextA;
           document.getElementById('fAngle').value = nextA;
         }
@@ -9151,9 +9248,9 @@ const html = `<!doctype html>
       if (!hasManualOverride && !ep.evidence_backed) {
         setCopyButtonsEnabled(false);
         banner.classList.add('is-warn');
-        tag.textContent = 'LOCKED · 根拠未確認';
-        msg.textContent = '選択されたエピソードはSKU別根拠が未確認のためコピー出力を停止しています。商品説明・口コミを1行以上追加してください。';
-        document.getElementById('mAudit').textContent = 'LOCKED';
+        tag.textContent = '説明文が不足';
+        msg.textContent = '選んだ切り口の裏付けとなる商品説明が足りないため、コピーを止めています。商品説明や口コミを1行以上追加してください。';
+        document.getElementById('mAudit').textContent = '説明不足';
         return;
       }
 
@@ -9165,8 +9262,8 @@ const html = `<!doctype html>
       const dialogues = baseLines.map((ln) => compressToBudget(ln, maxChars6s));
 
       document.getElementById('epMetaText').innerHTML =
-        '<strong>比較需要：</strong>' + escHtml(ep.demand_vs) + '<br />' +
-        '<strong>切り取る1場面：</strong>' + escHtml(ep.scene_summary);
+        '<strong>買う前の迷い：</strong>' + escHtml(ep.demand_vs) + '<br />' +
+        '<strong>動画で見せる場面：</strong>' + escHtml(ep.scene_summary);
       document.getElementById('epLinesList').innerHTML = dialogues.map((d) => '<li>' + escHtml(d) + '</li>').join('');
 
       const bannedTerms = ((caseRec.ng_boundaries || {}).banned_terms) || [];
@@ -9193,9 +9290,9 @@ const html = `<!doctype html>
       const shotGenreStr = kfOv.shot_genre || bp.shot_genre;
       const ctxRestStr = kfOv.context_rest || bp.context_rest;
       const kfSpecs = [
-        { id: 'KF1_hook_anchor', title: 'KF1 (0s 冒頭アンカー) · Muse Image 2 · 9:16 · 2K · @Image1のみ', subj: kfOv.kf1_subject || bp.kf1_subject, evid: kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence },
-        { id: 'KF2_proof_peak', title: 'KF2 (6s 物理変化ピーク) · Muse Image 2 · 9:16 · 2K · @Image1のみ', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
-        { id: 'KF3_hero_cta', title: 'KF3 (12s ヒーロー＆左下余白) · Muse Image 2 · 9:16 · 2K · @Image1のみ', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
+        { id: 'KF1_hook_anchor', title: '画像1（前半 0秒〜：使い始めの場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf1_subject || bp.kf1_subject, evid: kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence },
+        { id: 'KF2_proof_peak', title: '画像2（中盤 6秒〜：質感や使い心地を見せる場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
+        { id: 'KF3_hero_cta', title: '画像3（後半 12秒〜：商品パッケージを見せる場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
       ];
       const keyframes = kfSpecs.map((k) => {
         let pRaw = (
@@ -9293,6 +9390,7 @@ const html = `<!doctype html>
         clips = [{
           id: 'CLIP_ALL_16S',
           title: '16秒一発マルチショット（4カット比例配分 · reference_images一貫性ロック）',
+          uiTitle: '16秒まとめ動画（4カット構成・商品の実物写真と画像1を添付）',
           duration: 16,
           refs: ['@Image1 (商品実物写真)', '@Image2 (STEP 1のKF1_hook_anchor)'],
           timedShots: timedF,
@@ -9300,14 +9398,14 @@ const html = `<!doctype html>
         }];
       } else {
         const specs = [
-          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', 'KF1_hook_anchor', c1Src, dialogues[0]],
-          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', 'KF2_proof_peak', c2Src, dialogues[1]],
-          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', 'KF3_hero_cta', c3Src, dialogues[2]],
+          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', '動画1（前半 0〜6秒）：使い始めと見せ場（' + nShots + 'カット・実物写真と画像1を添付）', 'KF1_hook_anchor', c1Src, dialogues[0]],
+          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', '動画2（中盤 6〜12秒）：手元のアップと使い心地（' + nShots + 'カット・実物写真と画像2を添付）', 'KF2_proof_peak', c2Src, dialogues[1]],
+          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', '動画3（後半 12〜18秒）：商品パッケージと購入案内（' + nShots + 'カット・実物写真と画像3を添付）', 'KF3_hero_cta', c3Src, dialogues[2]],
         ];
-        clips = specs.map(([cid, title, kfId, rShots, dlg]) => {
+        clips = specs.map(([cid, title, uiTitle, kfId, rShots, dlg]) => {
           const ts = allocateTimedShots(rShots, dlg, nShots, 6.0, learned.cpsCap);
           return {
-            id: cid, title, duration: 6,
+            id: cid, title, uiTitle, duration: 6,
             refs: ['@Image1 (商品実物写真)', '@Image2 (STEP 1の' + kfId + ')'],
             timedShots: ts,
             prompt: renderTimedClip(ts, kfId),
@@ -9380,22 +9478,22 @@ const html = `<!doctype html>
       const allPass = totalPassed === 18 && visConsistency.ok && !ungroundedOfferErr && !manualGroundErr;
 
       setCopyButtonsEnabled(allPass);
-      document.getElementById('mAudit').textContent = '形式' + totalPassed + '/18 · ' + (allPass ? '根拠OK' : 'FAIL');
-      document.getElementById('mContainerTag').textContent = mechId;
-      document.getElementById('mShots').textContent = (mode === 'fast_1clip' ? 16 : 18) + 's / ' + (mode === 'fast_1clip' ? 4 : 3 * nShots) + ' cuts';
-      document.getElementById('mDensity').textContent = '最大 ' + maxShotCps.toFixed(1) + '字/s (上限' + learned.cpsCap.toFixed(1) + ')';
+      document.getElementById('mAudit').textContent = allPass ? '問題なし' : '要見直し';
+      document.getElementById('mContainerTag').textContent = bp.label.split('（')[0];
+      document.getElementById('mShots').textContent = (mode === 'fast_1clip' ? 16 : 18) + '秒・' + (mode === 'fast_1clip' ? 4 : 3 * nShots) + 'カット';
+      document.getElementById('mDensity').textContent = '最大 ' + maxShotCps.toFixed(1) + '文字/秒（目安' + learned.cpsCap.toFixed(1) + '以内）';
 
       if (!allPass) {
         banner.classList.add('is-error');
-        tag.textContent = '形式' + totalPassed + '/18 FAIL';
+        tag.textContent = '要見直し';
         const pErrs = [];
-        if (!shotPacingOk) pErrs.push('ショット発話密度が上限（' + learned.cpsCap + '字/秒）を超えています。セリフを短くしてください。');
-        if (!containerClean) pErrs.push('容器構造と矛盾する英語アクション語が検出されました。');
+        if (!shotPacingOk) pErrs.push('6秒に対してセリフが長すぎます（目安は1秒あたり' + learned.cpsCap + '文字以内）。途切れないよう少し短くしてください。');
+        if (!containerClean) pErrs.push('商品の容器と合わない動きが指示文に入っています。');
         if (!visConsistency.ok) pErrs.push(visConsistency.err);
         if (ungroundedOfferErr) pErrs.push(ungroundedOfferErr);
         if (manualGroundErr) pErrs.push(manualGroundErr);
-        msg.textContent = scriptAudit.errors.concat(pErrs).join(' ') + '（修正されるまでコピーを停止しています）';
-        document.getElementById('preMaster').textContent = '【出力ロック中（監査・根拠エラー）】\\n' + msg.textContent;
+        msg.textContent = scriptAudit.errors.concat(pErrs).join(' ') + '（直るまでコピーを止めています）';
+        document.getElementById('preMaster').textContent = '【セリフまたは条件の見直しが必要です】\\n' + msg.textContent;
         document.getElementById('image2Cards').innerHTML = '';
         document.getElementById('video2Cards').innerHTML = '';
         document.getElementById('preTiktok').textContent = '';
@@ -9403,23 +9501,24 @@ const html = `<!doctype html>
         return;
       } else {
         banner.classList.remove('is-error');
-        tag.textContent = '形式18/18 · 根拠OK';
+        tag.textContent = 'チェックOK';
         msg.textContent = warnings.length
           ? warnings.join(' ')
-          : '形式・規約18監査（プロンプト10原則＋発話密度上限内＋台本8ゲート）およびSKU別根拠照合すべて通過。';
+          : '誇大表現や事実と違う内容がないか確認済みです。このままコピーして使えます。';
       }
 
-      const revNum = Number(MEMORY.learning_events_count || 0) + 1;
-      document.getElementById('topGenBadge').textContent = 'v7.4 · DB ' + Object.keys(CASES_MAP).length + '件 · Rev #' + revNum;
-      document.getElementById('genTitleNum').textContent = 'Learn Rev #' + revNum;
+      const learnCount = Number(MEMORY.learning_events_count || 0);
+      const revNum = learnCount + 1;
+      document.getElementById('topGenBadge').textContent = '登録商品 ' + Object.keys(CASES_MAP).length + '件' + (learnCount > 0 ? ('・改善反映 ' + learnCount + '回') : '');
+      document.getElementById('genTitleNum').textContent = learnCount > 0 ? ('改善メモ ' + learnCount + '回反映中') : '初期設定';
 
       const pillsEl = document.getElementById('activeRulePills');
       const headTitle = document.getElementById('learnedHeaderTitle');
       if (!learned.activeItems.length) {
-        headTitle.textContent = '適用中のルール：実測8原則（R01〜R08）＋ 物理ロック（' + mechId + '）＋ 比例尺配分';
-        pillsEl.innerHTML = '<span class="rule-pill">STEP1 @Image1単独</span><span class="rule-pill">reference_images 一貫性</span><span class="rule-pill">文節保護＆比例尺</span><span class="rule-pill">BGM強制オフ</span><span class="rule-pill">極性反転防止</span>';
+        headTitle.textContent = '自動で反映されている崩れ防止ルール（' + bp.label.split('（')[0] + '向け）';
+        pillsEl.innerHTML = '<span class="rule-pill">実物写真の形・文字をキープ</span><span class="rule-pill">セリフの長さに合わせて秒数配分</span><span class="rule-pill">勝手なBGM・字幕を入れない</span><span class="rule-pill">容器に合った動きだけ指定</span><span class="rule-pill">書かれていない効果を作らない</span>';
       } else {
-        headTitle.textContent = '学習メモリー ' + learned.activeItems.length + '件を注入中（上限 ' + learned.cpsCap + '字/秒・1クリップ ' + nShots + 'カット）';
+        headTitle.textContent = '改善メモを ' + learned.activeItems.length + '件 反映中（話す速さ上限 ' + learned.cpsCap + '文字/秒・1本あたり ' + nShots + 'カット）';
         pillsEl.innerHTML = learned.activeItems.map((it) => {
           if (it.type === 'symptom') return '<span class="rule-pill">' + escHtml(it.label) + '<button type="button" class="rule-remove-btn" data-rm-sym="' + escHtml(it.id) + '" data-rm-scope="' + escHtml(it.scope) + '" title="解除">×</button></span>';
           if (it.type === 'custom') return '<span class="rule-pill">' + escHtml(it.label) + '<button type="button" class="rule-remove-btn" data-rm-custom="' + it.idx + '" title="解除">×</button></span>';
@@ -9432,69 +9531,66 @@ const html = `<!doctype html>
       const dbListEl = document.getElementById('dbMatchList');
       const dbHeaderEl = document.getElementById('dbMatchHeader');
       const profObj = DATA.proofProfiles[genre] || DATA.proofProfiles.skincare_serum;
-      let refStructureForMuse;
       if (dbMatches.some((m) => m.sameProd)) {
-        refStructureForMuse = '同一商材の上位構成（0.0-2.0s 実物提示 → 核心テクスチャ実演 → 正面ラベル＆左下余白ホールド）';
-        dbHeaderEl.textContent = '実視聴252本DBから同一商材の勝ち実演構造をロック中';
+        dbHeaderEl.textContent = 'よく見られている同じ商品の動画構成を参考にしています';
       } else if (dbMatches.length) {
-        refStructureForMuse = '252本DB構造移植（撮影進行骨格のみ転用: ' + dbMatches[0].matchedRoles.slice(0, 4).join(' → ') + '）';
-        dbHeaderEl.textContent = '実視聴252本DB 分析参照（異業種アカウント名はMuse指示文から除外し、撮影骨格のみ転用）';
+        dbHeaderEl.textContent = '伸びている実演動画（252本調査）の見せ方の流れを参考にしています';
       } else {
-        refStructureForMuse = '汎用勝ち骨格 ' + angle.pattern + ' × ' + profObj.label;
-        dbHeaderEl.textContent = '物理実証プロファイル × 全ジャンル汎用24型';
+        dbHeaderEl.textContent = 'この商品の種類に合った基本の見せ方を適用しています';
       }
       dbListEl.innerHTML = dbMatches.length ? dbMatches.map((m) =>
-        '<div class="db-ref-item"><span class="mono-tag">No.' + m.no + '</span>' +
-        (m.sameProd ? ('<strong>@' + escHtml(m.handle) + '</strong>') : '<span>構造参照</span>') +
-        '<span>' + m.views.toLocaleString() + '再生</span>' +
-        '<span style="color:var(--color-muted);">撮影骨格: ' + escHtml(m.matchedRoles.slice(0, 4).join(' → ')) + '</span></div>'
-      ).join('') : '<div class="db-ref-item"><span class="mono-tag">' + escHtml(angle.pattern) + '</span><strong>' + escHtml(profObj.label) + '</strong></div>';
+        '<div class="db-ref-item"><span class="mono-tag">参考 No.' + m.no + '</span>' +
+        (m.sameProd ? ('<strong>@' + escHtml(m.handle) + '</strong>') : '<span>近い構成</span>') +
+        '<span>' + m.views.toLocaleString() + '回再生</span>' +
+        '<span style="color:var(--color-muted);">流れ: ' + escHtml(formatRoleChainJp(m.matchedRoles)) + '</span></div>'
+      ).join('') : '<div class="db-ref-item"><strong>' + escHtml(profObj.label) + '</strong></div>';
 
       const cleanProdTag = product.replace(/[^A-Za-z0-9_０-９ぁ-んァ-ヶー一-龠々]+/g, '');
       const cleanBrandTag = brand.replace(/[^A-Za-z0-9_０-９ぁ-んァ-ヶー一-龠々]+/g, '');
       const captionLine = '#PR #' + cleanProdTag + (cleanBrandTag ? ' #' + cleanBrandTag : '');
       const learnedLogLines = learned.activeItems.length
         ? learned.activeItems.map((it) => '  - ' + it.label).join('\\n')
-        : '  - 初期実測コーパス R01〜R08（8原則）＋案件DB容器・極性ロックを標準適用';
+        : '  - 実物写真の形と文字を保ち、セリフの長さに合わせて秒数を配分（BGM・字幕なし）';
+      const dispProdStudio = caseRec.formal_name || product;
 
       const masterPrompt =
-        'あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #' + revNum + '）』です。\\n' +
-        'ユーザーが添付した商品実物写真1枚を厳密に大文字タグ ' + BT + '@Image1' + BT + ' としてロックし、案件DB設計（案件ID: ' + BT + caseRec.case_id + BT + ' / 容器構造: ' + BT + bp.label + BT + ' / エピソード: 『' + ep.title + '』 / 撮影進行骨格: ' + refStructureForMuse + '）に従って、' +
-        '① STEP 1で ' + BT + '@Image1' + BT + ' のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚を生成 → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）を reference_images に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
-        '【案件DBリサーチ要約（未確認仕様や他ジャンル要素の混入厳禁）】\\n' +
-        '  - 比較需要: ' + ep.demand_vs + '\\n' +
-        '  - 切り取る1場面: ' + ep.scene_summary + '\\n' +
-        '  - 案件NG・注意事項: ' + ((caseRec.ng_boundaries || {}).caution_note || '') + '\\n\\n' +
-        '【適用中の学習メモリー（発話密度上限 ' + learned.cpsCap + '字/秒）】\\n' + learnedLogLines + '\\n\\n' +
-        '---\\n### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は @Image1 のみ）\\n\\n' +
+        'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
+        '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdStudio + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
+        '① STEP 1 で ' + BT + '@Image1' + BT + ' だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
+        '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
+        '  - 見せる場面: ' + ep.scene_summary + '\\n' +
+        '  - 気をつけること: ' + ((caseRec.ng_boundaries || {}).caution_note || '') + '\\n\\n' +
+        '【反映中の調整ルール（話す速さの目安: 1秒あたり' + learned.cpsCap + '文字以内）】\\n' + learnedLogLines + '\\n\\n' +
+        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\\n\\n' +
         keyframes.map((k) => '#### ' + k.id + '\\n' + FENCE + 'text\\n' + k.prompt + '\\n' + FENCE).join('\\n\\n') +
-        '\\n\\n---\\n### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
-        '※各クリップの ' + BT + '@Image2' + BT + ' には、上の STEP 1 で生成した対応キーフレーム画像を割り当ててください。\\n\\n' +
+        '\\n\\n---\\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
+        '※各動画の ' + BT + '@Image2' + BT + ' には、上の STEP 1 で作った対応する基準画像を割り当ててください。\\n\\n' +
         clips.map((c) => '#### ' + c.title + '（duration: ' + c.duration + 's / refs: ' + c.refs.join(', ') + '）\\n' + FENCE + 'text\\n' + c.prompt + '\\n' + FENCE).join('\\n\\n') +
-        '\\n\\n---\\n### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\\n' +
-        '1. 容器形状・印字が ' + BT + '@Image1' + BT + '（' + bp.label + '）から崩れた → 容器回転を止めレンズ正対10度以内＋直線push-inへ修正して再生成\\n' +
-        '2. Hard cut が溶けた（モーフ） → 前後ショットの画角差を 28mm Medium → 85mm Extreme Macro に広げて再生成\\n' +
-        '3. 指が不自然 → 1ショット1動作（指1本の直線動作）のみに単純化して再生成\\n' +
-        '4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6s広げ zero musical score を強めて再生成\\n' +
-        '5. 検品結果（リテイク有無）を1行添え、以下のTikTok投稿文を提出する：\\n' +
-        dialogues.map((d, idx) => '   - Clip ' + (idx + 1) + ': 「' + d + '」').join('\\n') +
-        '\\n   - キャプション先頭: ' + BT + captionLine + BT;
+        '\\n\\n---\\n### STEP 3: 提出前の仕上がりチェックと作り直しルール\\n' +
+        '1. 容器の形や文字が ' + BT + '@Image1' + BT + '（' + bp.label + '）から崩れたとき → 容器を回す動きをやめ、正面に向けたままゆっくり寄るカメラにして作り直す\\n' +
+        '2. カット切り替えがぐにゃっと変形してつながったとき → 前後のカットで引きとアップの差を大きく広げて作り直す\\n' +
+        '3. 指や手の動きが不自然なとき → 1カットにつきシンプルな1つの動きだけに減らして作り直す\\n' +
+        '4. セリフの最後が途切れた／勝手なBGMが入ったとき → 最後に0.6秒ほど無言の間を足し、BGMなしの指定を強めて作り直す\\n' +
+        '5. 確認した結果（作り直したかどうか）を1行添えて、次のTikTok投稿用テキストを一緒に出す：\\n' +
+        dialogues.map((d, idx) => '   - 動画' + (idx + 1) + ': 「' + d + '」').join('\\n') +
+        '\\n   - 投稿文の先頭タグ: ' + BT + captionLine + BT;
 
       document.getElementById('preMaster').textContent = masterPrompt;
       document.getElementById('image2Cards').innerHTML = keyframes.map((k) =>
         '<div class="prompt-block"><div class="prompt-head"><span class="prompt-label">' + escHtml(k.title) + '</span>' +
-        '<button type="button" class="btn btn-compact" ' + (allPass ? '' : 'disabled ') + 'data-raw-copy="' + escHtml(k.prompt) + '">プロンプトをコピー</button></div>' +
+        '<button type="button" class="btn btn-compact" ' + (allPass ? '' : 'disabled ') + 'data-raw-copy="' + escHtml(k.prompt) + '">指示文をコピー</button></div>' +
         '<pre class="prompt-pre">' + escHtml(k.prompt) + '</pre></div>'
       ).join('');
       document.getElementById('video2Cards').innerHTML = clips.map((c) =>
-        '<div class="prompt-block"><div class="prompt-head"><span class="prompt-label">' + escHtml(c.title) + '</span>' +
-        '<button type="button" class="btn btn-compact" ' + (allPass ? '' : 'disabled ') + 'data-raw-copy="' + escHtml(c.prompt) + '">プロンプトをコピー</button></div>' +
+        '<div class="prompt-block"><div class="prompt-head"><span class="prompt-label">' + escHtml(c.uiTitle || c.title) + '</span>' +
+        '<button type="button" class="btn btn-compact" ' + (allPass ? '' : 'disabled ') + 'data-raw-copy="' + escHtml(c.prompt) + '">指示文をコピー</button></div>' +
         '<pre class="prompt-pre">' + escHtml(c.prompt) + '</pre></div>'
       ).join('');
       document.getElementById('preTiktok').textContent =
-        '# TikTok投稿用テキスト（動画内字幕焼き込みOFF・二重字幕ゼロ）\\n\\n' +
-        dialogues.map((d, idx) => '【Scene ' + (idx + 1) + '】\\n' + d).join('\\n\\n') +
-        '\\n\\n---\\n推奨キャプション先頭:\\n' + captionLine;
+        '# TikTok投稿用のセリフとハッシュタグ（動画内に字幕は入れていないため、必要ならTikTokアプリ側で追加してください）\\n\\n' +
+        dialogues.map((d, idx) => '【動画' + (idx + 1) + '】\\n' + d).join('\\n\\n') +
+        '\\n\\n---\\n投稿文の先頭タグ:\\n' + captionLine;
 
       document.getElementById('preApiJson').textContent = JSON.stringify({
         schema: 'muse2.api_bundle.v7.4',
@@ -9534,7 +9630,7 @@ const html = `<!doctype html>
       }, null, 2);
 
       document.querySelectorAll('[data-raw-copy]').forEach((b) => {
-        b.onclick = () => { if (!b.disabled && !STUDIO_ERROR_LOCK) copyText(b.getAttribute('data-raw-copy'), 'プロンプトをコピーしました'); };
+        b.onclick = () => { if (!b.disabled && !STUDIO_ERROR_LOCK) copyText(b.getAttribute('data-raw-copy'), '指示文をコピーしました'); };
       });
       document.querySelectorAll('[data-rm-sym]').forEach((b) => {
         b.onclick = () => {
@@ -9544,7 +9640,7 @@ const html = `<!doctype html>
           if (sc === 'product' && MEMORY.product_repairs[pKey]) delete MEMORY.product_repairs[pKey][sym];
           saveMemory(MEMORY);
           compileStudio();
-          showToast('学習ルールを1件解除しました');
+          showToast('改善メモの反映を1件外しました');
         };
       });
       document.querySelectorAll('[data-rm-custom]').forEach((b) => {
@@ -9552,7 +9648,7 @@ const html = `<!doctype html>
           MEMORY.custom_rules.splice(Number(b.getAttribute('data-rm-custom')), 1);
           saveMemory(MEMORY);
           compileStudio();
-          showToast('独自ルールを解除しました');
+          showToast('追加指示を解除しました');
         };
       });
     }
@@ -9636,7 +9732,7 @@ const html = `<!doctype html>
       }
 
       try {
-        stBox.textContent = '2/3 SKU識別・21種物理メカニック・述語極性判定・根拠ゲートを実行中...';
+        stBox.textContent = '2/3 商品の種類・容器の形・注意事項を整理中...';
         const newCase = buildCaseFromResearch(pIn, urlIn, rawIn, fetchedMd, fetchErr);
         STUDIO_ERROR_LOCK = '';
         let savedOk = true;
@@ -9651,17 +9747,17 @@ const html = `<!doctype html>
         compileStudio();
         const dispTitle = newCase.formal_name || newCase.product;
         if (!savedOk) {
-          stBox.textContent = 'メモリ反映のみ（ブラウザ保存失敗）：「' + dispTitle + '」（ID: ' + newCase.case_id + '）は保存容量上限等のため永続保存されていません。「追加案件JSON保存」でファイル退避してください。';
+          stBox.textContent = '画面には反映しましたが、ブラウザの保存容量上限のため保存できていません。「追加した商品を保存」でファイルに保存してください。';
         } else if (newCase.readiness === 'ready') {
-          stBox.textContent = '登録完了：「' + dispTitle + '」（ID: ' + newCase.case_id + '）を案件DBに保存しました。';
-          showToast('案件DBに「' + dispTitle + '」を登録しました');
+          stBox.textContent = '登録完了：「' + dispTitle + '」を登録しました。';
+          showToast('「' + dispTitle + '」を登録しました');
         } else {
-          stBox.textContent = '仮保存（出力ロック中）：「' + dispTitle + '」（ID: ' + newCase.case_id + '）は商品の具体的特徴・口コミ根拠が未確定のため、本番出力を停止しています。商品説明を1行足すか「Muse Web検索で深掘り」を実行してください。';
+          stBox.textContent = '下書き保存：「' + dispTitle + '」はまだ具体的な特徴や口コミが足りないため、台本の出力を保留しています。説明文を1行以上足すか「Museで商品情報を調べる」を使ってください。';
         }
       } catch (err) {
         const errTxt = err.message || String(err);
         STUDIO_ERROR_LOCK = errTxt;
-        stBox.textContent = '登録停止：' + errTxt;
+        stBox.textContent = '登録できませんでした：' + errTxt;
         compileStudio();
         showToast(errTxt);
       } finally {
@@ -9673,32 +9769,32 @@ const html = `<!doctype html>
       const pIn = document.getElementById('rProductInput').value.trim();
       const urlIn = document.getElementById('rUrlInput').value.trim();
       if (!pIn && !urlIn) {
-        showToast('商品名または公開URLを入力してから押してください');
+        showToast('商品名または商品ページのURLを入力してから押してください');
         return;
       }
       const safe = urlIn ? isSafePublicUrl(urlIn) : { ok: false, err: '' };
       if (urlIn && !safe.ok && !pIn) {
         const stBox = document.getElementById('researchStatusBox');
         stBox.classList.add('show');
-        stBox.textContent = 'URL遮断：' + safe.err + '（商品名を入力してから押してください）';
+        stBox.textContent = 'このURLは読み込めません：' + safe.err + '（商品名を入力してから押してください）';
         showToast(safe.err);
         return;
       }
-      copyText(buildMuseDeepResearchPrompt(pIn, safe.ok ? urlIn : ''), 'Muse Web検索リサーチ用プロンプトをコピーしました');
+      copyText(buildMuseDeepResearchPrompt(pIn, safe.ok ? urlIn : ''), 'Muse調査用の文章をコピーしました');
       const stBox = document.getElementById('researchStatusBox');
       stBox.classList.add('show');
       stBox.textContent = (urlIn && !safe.ok)
-        ? '※非公開または署名付きURLを除外して商品名のみでコピーしました。Meta Muse でWeb検索し、返ってきたJSONを下の取込欄に貼ってください。'
-        : 'コピー完了：Meta Muse に貼り付けてWeb検索リサーチを実行し、返ってきたJSONを下の取込欄に貼ってください。';
+        ? '※限定公開のURLを除いて商品名だけでコピーしました。Meta Muse に貼り付けて調べてもらい、返ってきた結果を下の欄に貼ってください。'
+        : 'コピー完了：Meta Muse に貼り付けて商品情報を調べてもらい、返ってきた結果を下の欄に貼り付けてください。';
     });
 
     document.getElementById('importMuseJsonBtn').addEventListener('click', () => {
       const raw = document.getElementById('rMuseJsonPaste').value.trim();
       const stBox = document.getElementById('researchStatusBox');
       if (!raw) {
-        STUDIO_ERROR_LOCK = 'Museが出力したJSONが未入力です';
+        STUDIO_ERROR_LOCK = 'Museで調べた結果がまだ貼り付けられていません';
         stBox.classList.add('show');
-        stBox.textContent = '取込停止：' + STUDIO_ERROR_LOCK;
+        stBox.textContent = '登録できませんでした：' + STUDIO_ERROR_LOCK;
         compileStudio();
         showToast(STUDIO_ERROR_LOCK);
         return;
@@ -9759,7 +9855,7 @@ const html = `<!doctype html>
           } else {
             document.getElementById('rMuseJsonPaste').value = '';
             document.getElementById('researchDrawer').classList.remove('open');
-            showToast('案件DB JSON（検証済 ' + cntR + '件' + (cntL > 0 ? ' / 根拠保留 ' + cntL + '件' : '') + '）を取り込みました');
+            showToast('商品データ ' + cntR + '件' + (cntL > 0 ? '（説明追加待ち ' + cntL + '件）' : '') + ' を登録しました');
           }
           return;
         }
@@ -9775,11 +9871,11 @@ const html = `<!doctype html>
             renderCaseSelector();
             compileStudio();
           } else {
-            STUDIO_ERROR_LOCK = checked.err + (existingReady ? '（既存の確定済案件は上書きせず保護しました）' : '');
+            STUDIO_ERROR_LOCK = checked.err + (existingReady ? '（登録済みの商品データは上書きせず保護しました）' : '');
             compileStudio();
           }
           stBox.classList.add('show');
-          stBox.textContent = '取込拒否（出力ロック）：' + checked.err;
+          stBox.textContent = '登録を保留しました：' + checked.err;
           showToast(checked.err);
           return;
         }
@@ -9795,11 +9891,11 @@ const html = `<!doctype html>
         compileStudio();
         document.getElementById('rMuseJsonPaste').value = '';
         document.getElementById('researchDrawer').classList.remove('open');
-        showToast(savedOk ? ('Museリサーチ案件「' + (validRec.formal_name || validRec.product) + '」を案件DBに登録しました') : 'メモリ上に反映しました（ブラウザ保存失敗のためJSON保存で退避してください）');
+        showToast(savedOk ? ('「' + (validRec.formal_name || validRec.product) + '」を登録しました') : '画面に反映しました（ブラウザに保存できなかったため「追加した商品を保存」で保存してください）');
       } catch {
-        STUDIO_ERROR_LOCK = '取込JSONの形式が不正です';
+        STUDIO_ERROR_LOCK = '貼り付けられたデータの形式を読み取れませんでした';
         stBox.classList.add('show');
-        stBox.textContent = '取込停止：' + STUDIO_ERROR_LOCK;
+        stBox.textContent = '登録できませんでした：' + STUDIO_ERROR_LOCK;
         compileStudio();
         showToast(STUDIO_ERROR_LOCK);
       }
@@ -9815,7 +9911,7 @@ const html = `<!doctype html>
       a.download = 'user_cases_db.json';
       a.click();
       URL.revokeObjectURL(a.href);
-      showToast('追加登録案件 ' + userList.length + '件 を書き出しました');
+      showToast('追加した商品 ' + userList.length + '件 をファイルに保存しました');
     });
 
     document.getElementById('importCasesInput').addEventListener('change', (ev) => {
@@ -9871,9 +9967,9 @@ const html = `<!doctype html>
           }
           renderCaseSelector();
           compileStudio();
-          showToast((savedOk ? '' : '[ブラウザ未保存] ') + '検証済 ' + cntReady + '件 / 根拠保留 ' + cntLocked + '件' + (cntRejectedExisting ? (' / 拒否保護 ' + cntRejectedExisting + '件') : '') + (skippedBuiltin ? ('（初期案件重複 ' + skippedBuiltin + '件除外）') : ''));
+          showToast((savedOk ? '' : '[ブラウザ未保存] ') + '登録完了 ' + cntReady + '件 / 説明追加待ち ' + cntLocked + '件' + (cntRejectedExisting ? (' / 見送り ' + cntRejectedExisting + '件') : '') + (skippedBuiltin ? ('（初期商品と重複 ' + skippedBuiltin + '件除外）') : ''));
         } catch {
-          STUDIO_ERROR_LOCK = '案件DB JSONの形式が不正です';
+          STUDIO_ERROR_LOCK = '読み込んだファイルの形式が正しくありません';
           compileStudio();
           showToast(STUDIO_ERROR_LOCK);
         }
@@ -9900,11 +9996,11 @@ const html = `<!doctype html>
 
       if (!syms.length && !isWin && !customRule) {
         if (note) {
-          showToast('肯定・観察メモを確認しました（失敗パッチの誤注入は行いません）');
+          showToast('メモを確認しました（問題なしの記録なので設定は変更していません）');
           document.getElementById('fLearnNote').value = '';
           return;
         }
-        showToast('学習する事象チップ・WIN、または英語ルールを指定してください');
+        showToast('気になった点のボタンを選ぶか、追加したい英語の指示を入力してください');
         return;
       }
 
@@ -9945,7 +10041,7 @@ const html = `<!doctype html>
       document.getElementById('fCustomRule').value = '';
       populateCaseAnglesAndDossier(caseRec);
       compileStudio();
-      showToast(memSaved ? ('Learn Rev #' + (MEMORY.learning_events_count + 1) + ' へプロンプトを更新しました') : 'メモリ上で更新しました（ブラウザ保存失敗のため学習JSON保存で退避してください）');
+      showToast(memSaved ? ('改善メモを反映して指示文を調整しました（' + MEMORY.learning_events_count + '回目）') : '画面上で更新しました（ブラウザに保存できなかったため「改善履歴を保存」で保存してください）');
     });
 
     document.getElementById('resetMemBtn').addEventListener('click', () => {
@@ -9953,7 +10049,7 @@ const html = `<!doctype html>
       saveMemory(MEMORY);
       populateCaseAnglesAndDossier(CASES_MAP[ACTIVE_CASE_ID]);
       compileStudio();
-      showToast('学習メモリーを初期状態に戻しました');
+      showToast('改善メモの調整を初期状態に戻しました');
     });
 
     document.getElementById('exportMemBtn').addEventListener('click', () => {
@@ -9975,9 +10071,9 @@ const html = `<!doctype html>
           saveMemory(MEMORY);
           populateCaseAnglesAndDossier(CASES_MAP[ACTIVE_CASE_ID]);
           compileStudio();
-          showToast('学習メモリーJSONを読み込みました');
+          showToast('改善履歴ファイルを読み込みました');
         } catch {
-          showToast('JSONファイルの形式が不正です');
+          showToast('ファイルの形式を読み取れませんでした');
         }
       };
       reader.readAsText(f);
@@ -9996,15 +10092,15 @@ const html = `<!doctype html>
         if (target) copyText(target.textContent, 'コピーしました');
       });
     });
-    document.getElementById('copyMasterTopBtn').onclick = (e) => { if (!e.currentTarget.disabled && !STUDIO_ERROR_LOCK) copyText(document.getElementById('preMaster').textContent, 'Muse一括実行文をコピーしました'); };
-    document.getElementById('copyActiveMasterBtn').onclick = (e) => { if (!e.currentTarget.disabled && !STUDIO_ERROR_LOCK) copyText(document.getElementById('preMaster').textContent, 'Muse一括実行文をコピーしました'); };
+    document.getElementById('copyMasterTopBtn').onclick = (e) => { if (!e.currentTarget.disabled && !STUDIO_ERROR_LOCK) copyText(document.getElementById('preMaster').textContent, 'Muse用の指示文をコピーしました'); };
+    document.getElementById('copyActiveMasterBtn').onclick = (e) => { if (!e.currentTarget.disabled && !STUDIO_ERROR_LOCK) copyText(document.getElementById('preMaster').textContent, 'Muse用の指示文をコピーしました'); };
     document.getElementById('rawLlmsBtn').href = PUBLIC_BASE + '/llms.txt';
 
     document.getElementById('preSpaceInstall').textContent =
-      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私のMuse内にピン留めできる専用ミニアプリ（Space）『TikTok Shop Muse 2 Studio v7.4』を作成してください。使う人はマーケティング素人のため「悩み・ベネフィット」の手入力欄は作らず、①【新規案件登録】商品名またはURLを入れるだけでWeb検索リサーチ（SKU固有ID・21種の物理メカニック・口コミ極性と留保否定・禁止事項の厳密保持・薬機法NG境界・1場面口語エピソード）を実行して案件DBへ保存し、根拠不明や苦情のみの時は捏造せず追加確認を求める機能、②【ワンクリック制作】案件DBから商品とエピソードを選び実物写真（大文字 @Image1）を添えるだけでSTEP 1（@Image1単独参照の2K 5-Beatキーフレーム）＋STEP 2（reference_images・文節保護＆比例尺セリフ帰属・BGMオフのMuse Video 2）を生成し検品リテイクする機能、③【観測事実ベースの学習メモリー】否定文誤学習を防ぎ、確定欠陥とROI適合WINから次回プロンプトを更新する機能を備えたワークベンチUIにしてください。';
+      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（@Image1のみ参照の基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
 
     document.getElementById('preQuickChat').textContent =
-      PUBLIC_BASE + '/llms.txt を読み、添付した商品実物写真を大文字 @Image1 としてロックして TikTok Shop 動画を生成してください。対象商品：【商品名または公開URL（未登録なら先にWeb検索で公式仕様・21種物理メカニック・実在口コミの肯定/否定極性・薬機法NG境界を自動リサーチして案件DB形式で整理すること。特定不能または根拠不足の場合は捏造せず確認すること）】。一番強い1場面エピソードで、STEP 1（@Image1のみ参照のMuse Image 2 2Kキーフレーム3枚）→ STEP 2（reference_images・文節保護比例尺セリフ・BGMオフのMuse Video 2 3本）を生成し、提出前に検品リテイクしてから出力してください。';
+      PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（@Image1のみ参照の Muse Image 2 基準画像3枚）→ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';
 
     function inlineMd(s) {
       let out = escHtml(s);
@@ -10014,7 +10110,8 @@ const html = `<!doctype html>
       return out;
     }
     function renderMd(md) {
-      const lines = md.replace(/\\r\\n/g, '\\n').split('\\n');
+      const cleanedMd = String(md || '').replace(/\\r\\n/g, '\\n').replace(/^---\\n[\\s\\S]*?\\n---\\n+/, '');
+      const lines = cleanedMd.split('\\n');
       let out = '';
       let i = 0;
       while (i < lines.length) {
@@ -10071,16 +10168,16 @@ const html = `<!doctype html>
     function selectDoc(id) {
       const doc = DATA.docs.find((d) => d.id === id) || DATA.docs[0];
       document.querySelectorAll('.doc-nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.doc === doc.id));
-      document.getElementById('docPathLabel').textContent = doc.path;
+      document.getElementById('docPathLabel').textContent = doc.title;
       document.getElementById('docRender').innerHTML = renderMd(doc.raw);
       document.getElementById('openDocRawLink').href = PUBLIC_BASE + '/' + doc.path;
-      document.getElementById('copyDocRawBtn').onclick = () => copyText(doc.raw, 'Markdownをコピーしました');
+      document.getElementById('copyDocRawBtn').onclick = () => copyText(doc.raw, '文章をコピーしました');
     }
     document.querySelectorAll('.doc-nav-btn').forEach((b) => b.addEventListener('click', () => selectDoc(b.dataset.doc)));
 
     renderCaseSelector();
     compileStudio();
-    selectDoc('llms');
+    selectDoc('case-golden-plan');
   </script>
 </body>
 </html>`;
