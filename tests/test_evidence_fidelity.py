@@ -2111,7 +2111,7 @@ def _run_tampered_import_tests() -> list[dict]:
                 "model": "muse-image-2",
                 "aspect_ratio": "9:16",
                 "resolution": "2k",
-                "reference_images": ["@Image1"],
+                "reference_images": [r.split(" ")[0] for r in k["reference_inputs"]],
                 "prompt": k["prompt"],
             }
             for k in base_nf_pb_pack["muse_image_2_keyframes"]

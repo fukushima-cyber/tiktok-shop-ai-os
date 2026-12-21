@@ -7,7 +7,7 @@
 ## 1. Muse に貼り付ける専用ツール作成用の文章
 
 ```text
-https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/cases_db.v1.json と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/auto_research_brain.v1.json と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/muse2_prompt_brain.v1.json を読み、私の Muse 内に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して公式仕様・容器の形・実際の口コミ・避けるべき表現を整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（@Image1のみ参照の Muse Image 2 基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画）を作成し、提出前に崩れを確認して作り直す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文へ自動で反映する機能を備えた、分かりやすい画面にしてください。
+https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/cases_db.v1.json と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/auto_research_brain.v1.json と https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/muse2_prompt_brain.v1.json を読み、私の Muse 内に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して公式仕様・容器の形・実際の口コミ・避けるべき表現を整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する Muse Image 2 基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画）を作成し、提出前に崩れを確認して作り直す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文へ自動で反映する機能を備えた、分かりやすい画面にしてください。
 ```
 
 ---

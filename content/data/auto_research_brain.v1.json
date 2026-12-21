@@ -47,50 +47,260 @@
   "legal_classes": {
     "pet_goods": {
       "label": "ペットケア・ペット用品",
-      "keywords": ["犬用", "猫用", "ペット用", "愛犬", "愛猫", "肉球", "ドッグ", "キャット", "わんちゃん", "ねこちゃん"],
-      "banned_terms": ["治る", "治す", "皮膚病が治る", "絶対", "必ず", "誰でも", "一晩で"],
+      "keywords": [
+        "犬用",
+        "猫用",
+        "ペット用",
+        "愛犬",
+        "愛猫",
+        "肉球",
+        "ドッグ",
+        "キャット",
+        "わんちゃん",
+        "ねこちゃん"
+      ],
+      "banned_terms": [
+        "治る",
+        "治す",
+        "皮膚病が治る",
+        "絶対",
+        "必ず",
+        "誰でも",
+        "一晩で"
+      ],
       "default_caution": "人間の化粧品（ファンデやメイク前等）の文脈を混ぜないこと。病気治療の断定は避け、飼い主がケアしてあげる時の使いやすさ・嫌がりにくさ1場面に絞る。"
     },
     "apparel_bag": {
       "label": "アパレル・衣類・バッグ・収納",
-      "keywords": ["ワイドパンツ", "パンツ", "ズボン", "スカート", "ワンピース", "Tシャツ", "シャツ", "ニット", "パーカー", "ジャケット", "コート", "ストレッチ", "着痩せ", "体型カバー", "ポーチ", "バッグ", "トート", "リュック", "財布", "仕切り"],
-      "banned_terms": ["痩せる", "5キロ痩せて見える保証", "絶対型崩れしない", "一生使える", "絶対", "必ず"],
+      "keywords": [
+        "ワイドパンツ",
+        "パンツ",
+        "ズボン",
+        "スカート",
+        "ワンピース",
+        "Tシャツ",
+        "シャツ",
+        "ニット",
+        "パーカー",
+        "ジャケット",
+        "コート",
+        "ストレッチ",
+        "着痩せ",
+        "体型カバー",
+        "ポーチ",
+        "バッグ",
+        "トート",
+        "リュック",
+        "財布",
+        "仕切り"
+      ],
+      "banned_terms": [
+        "痩せる",
+        "5キロ痩せて見える保証",
+        "絶対型崩れしない",
+        "一生使える",
+        "絶対",
+        "必ず"
+      ],
       "default_caution": "寸法の羅列は避け、着た時・荷物を入れた時のシルエットや動きやすさ1場面だけに絞る。"
     },
     "quasi_drug": {
       "label": "医薬部外品・薬用ケア",
-      "keywords": ["医薬部外品", "薬用", "有効成分"],
-      "banned_terms": ["治る", "治す", "完治", "消える", "消えた", "若返る", "絶対", "必ず", "誰でも", "一晩で"],
+      "keywords": [
+        "医薬部外品",
+        "薬用",
+        "有効成分"
+      ],
+      "banned_terms": [
+        "治る",
+        "治す",
+        "完治",
+        "消える",
+        "消えた",
+        "若返る",
+        "絶対",
+        "必ず",
+        "誰でも",
+        "一晩で"
+      ],
       "default_caution": "承認効能を超える『治る・消える』は禁止。有効成分名の暗唱は避け、毎日続けやすい使用感の1場面に絞る。"
     },
     "cosmetic": {
       "label": "化粧品・コスメ・パーソナルケア",
-      "keywords": ["美容液", "化粧水", "乳液", "クリーム", "クレンジング", "クレンジングバーム", "クレンジングオイル", "洗顔", "ハンドソープ", "ボディソープ", "パック", "シートマスク", "トナーパッド", "パッド", "セラム", "トナー", "リップ", "ティント", "ファンデ", "下地", "日焼け止め", "ヘアオイル", "ヘアミスト", "香水", "フレグランス", "練り香水", "コスメ", "スキンケア"],
-      "banned_terms": ["治る", "治す", "治った", "消える", "消えた", "若返る", "シワがなくなる", "シミが消える", "毛穴が消える", "黒ずみが消える", "ニキビが治る", "肌荒れが治る", "再生する", "絶対", "必ず", "誰でも", "一晩で"],
+      "keywords": [
+        "美容液",
+        "化粧水",
+        "乳液",
+        "クリーム",
+        "クレンジング",
+        "クレンジングバーム",
+        "クレンジングオイル",
+        "洗顔",
+        "ハンドソープ",
+        "ボディソープ",
+        "パック",
+        "シートマスク",
+        "トナーパッド",
+        "パッド",
+        "セラム",
+        "トナー",
+        "リップ",
+        "ティント",
+        "ファンデ",
+        "下地",
+        "日焼け止め",
+        "ヘアオイル",
+        "ヘアミスト",
+        "香水",
+        "フレグランス",
+        "練り香水",
+        "コスメ",
+        "スキンケア"
+      ],
+      "banned_terms": [
+        "治る",
+        "治す",
+        "治った",
+        "消える",
+        "消えた",
+        "若返る",
+        "シワがなくなる",
+        "シミが消える",
+        "毛穴が消える",
+        "黒ずみが消える",
+        "ニキビが治る",
+        "肌荒れが治る",
+        "再生する",
+        "絶対",
+        "必ず",
+        "誰でも",
+        "一晩で"
+      ],
       "default_caution": "成分数や『〇フリー』の台詞読み上げは禁止。洗い流す品と塗りっぱなしの品を混同せず、手触り・使う時間帯の快適さ1場面に絞る。"
     },
     "drink_supplement": {
       "label": "サプリメント・ドリンク・お茶・プロテイン",
-      "keywords": ["サプリメント", "サプリ", "粒", "カプセル", "錠剤", "鉄分", "プロテイン", "コラーゲン", "抹茶", "コーヒー", "紅茶", "ハーブティー", "青汁", "スムージー", "酵素", "粉末ドリンク"],
-      "banned_terms": ["痩せる", "飲むだけで痩せる", "治る", "病気が治る", "貧血が治る", "便秘が治る", "絶対", "必ず", "一晩で"],
+      "keywords": [
+        "サプリメント",
+        "サプリ",
+        "粒",
+        "カプセル",
+        "錠剤",
+        "鉄分",
+        "プロテイン",
+        "コラーゲン",
+        "抹茶",
+        "コーヒー",
+        "紅茶",
+        "ハーブティー",
+        "青汁",
+        "スムージー",
+        "酵素",
+        "粉末ドリンク"
+      ],
+      "banned_terms": [
+        "痩せる",
+        "飲むだけで痩せる",
+        "治る",
+        "病気が治る",
+        "貧血が治る",
+        "便秘が治る",
+        "絶対",
+        "必ず",
+        "一晩で"
+      ],
       "default_caution": "疾病治療・予防や『痩せる』等の断定、栄養成分表の暗唱は禁止。粒タイプと粉末タイプを正確に区別し、無理なく続けられる1場面に絞る。"
     },
     "food": {
       "label": "食品・冷凍グルメ・スイーツ",
-      "keywords": ["餃子", "焼売", "シュウマイ", "ハンバーグ", "唐揚げ", "冷凍食品", "冷凍餃子", "惣菜", "肉汁", "黒豚", "ラーメン", "パスタ", "食パン", "クロワッサン", "ベーグル", "スイーツ", "ケーキ", "お取り寄せグルメ"],
-      "banned_terms": ["痩せる", "脂肪が燃える", "病気が治る", "絶対", "必ず", "世界一"],
+      "keywords": [
+        "餃子",
+        "焼売",
+        "シュウマイ",
+        "ハンバーグ",
+        "唐揚げ",
+        "冷凍食品",
+        "冷凍餃子",
+        "惣菜",
+        "肉汁",
+        "黒豚",
+        "ラーメン",
+        "パスタ",
+        "食パン",
+        "クロワッサン",
+        "ベーグル",
+        "スイーツ",
+        "ケーキ",
+        "お取り寄せグルメ"
+      ],
+      "banned_terms": [
+        "痩せる",
+        "脂肪が燃える",
+        "病気が治る",
+        "絶対",
+        "必ず",
+        "世界一"
+      ],
       "default_caution": "調理手順（水あり/水なし等）は原文の事実どおりに扱い、勝手に『水なし』等を創作しない。湯気や断面のシズルと食卓の1場面に絞る。"
     },
     "gadget": {
       "label": "ガジェット・美容家電・スマホ周辺機器",
-      "keywords": ["ヘアアイロン", "ストレートアイロン", "カールアイロン", "ドライヤー", "美顔器", "モバイルバッテリー", "充電器", "充電ケーブル", "ケーブル", "マグネットケーブル", "USB-C", "Lightning", "mAh", "イヤホン", "スマホスタンド"],
-      "banned_terms": ["絶対に壊れない", "永久保証", "世界最速", "100%安全", "絶対", "必ず"],
+      "keywords": [
+        "ヘアアイロン",
+        "ストレートアイロン",
+        "カールアイロン",
+        "ドライヤー",
+        "美顔器",
+        "モバイルバッテリー",
+        "充電器",
+        "充電ケーブル",
+        "ケーブル",
+        "マグネットケーブル",
+        "USB-C",
+        "Lightning",
+        "mAh",
+        "イヤホン",
+        "スマホスタンド"
+      ],
+      "banned_terms": [
+        "絶対に壊れない",
+        "永久保証",
+        "世界最速",
+        "100%安全",
+        "絶対",
+        "必ず"
+      ],
       "default_caution": "仕様の暗唱や未確認のLED点灯・効果音・磁力の創作は禁止。実際に確認できる端子の形・コードの長さ・取り回しの1場面に絞る。"
     },
     "household": {
       "label": "食器・キッチン・掃除・衣類ケア・日用品",
-      "keywords": ["マグカップ", "タンブラー", "グラス", "食器", "皿", "フライパン", "包丁", "まな板", "クロス", "油汚れ", "掃除", "クリーナー", "洗剤", "スポンジ", "毛玉取り", "洋服ブラシ", "食洗機"],
-      "banned_terms": ["100%落ちる", "何でも消える", "二度と汚れない", "永久に使える", "絶対", "必ず"],
+      "keywords": [
+        "マグカップ",
+        "タンブラー",
+        "グラス",
+        "食器",
+        "皿",
+        "フライパン",
+        "包丁",
+        "まな板",
+        "クロス",
+        "油汚れ",
+        "掃除",
+        "クリーナー",
+        "洗剤",
+        "スポンジ",
+        "毛玉取り",
+        "洋服ブラシ",
+        "食洗機"
+      ],
+      "banned_terms": [
+        "100%落ちる",
+        "何でも消える",
+        "二度と汚れない",
+        "永久に使える",
+        "絶対",
+        "必ず"
+      ],
       "default_caution": "特許構造などの説明は省き、手に持った時の使いやすさやひと拭きでの変化1場面に絞る。"
     }
   },
@@ -101,29 +311,73 @@
       "rinse_mode": "leave_on",
       "detect_regex": "スポイト|アンプル|滴下|導入美容液|美容液|セラム",
       "exclude_regex": "洗い流|すすぐ|すすいで|クレンジング|ソープ|洗顔|犬用|猫用|ペット",
-      "forbidden_words": ["spray", "nozzle", "atomizer", "chopsticks", "skillet", "zipper", "trimmer"],
-      "shot_genre": "Vertical 9:16 candid iPhone 16 Pro UGC product photograph",
-      "kf1_subject": "a clean hand lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) on a pale stone washbasin",
-      "kf1_evidence": "serum coating the pipette tip with a defined liquid meniscus matching the actual bottle contents, real contact shadows beneath the base, and natural refraction",
-      "kf2_subject": "extreme 85mm macro view of the back of a clean hand in the upper-center safe zone alongside @Image1 in soft background, with one neat serum drop poised on bare skin",
-      "kf2_evidence": "fine unretouched skin texture, crisp specular window highlight on the drop dome, and natural surface tension before spreading",
-      "kf3_subject": "hero shot of the exact bottle from @Image1 held steady in the upper-center safe zone (x: 15%–85%, y: 20%–62%), keeping all printed label typography sharp and unaltered",
-      "kf3_evidence": "realistic finger contact shadows against the bottle surface and natural daylight reflection",
-      "context_rest": "a minimalist Japanese washroom softly out of focus at f/2.0, leaving deliberate uncluttered surface space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "spray",
+        "nozzle",
+        "atomizer",
+        "chopsticks",
+        "skillet",
+        "zipper",
+        "trimmer"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus with zero artificial portrait blur)",
+      "kf1_subject": "a natural unretouched hand already mid-motion lifting the glass dropper straight out of the exact bottle from @Image1 (keeping its exact bottle geometry, cap proportion, color, and printed front typography untouched) in the upper-center frame above a lived-in ceramic washbasin",
+      "kf1_evidence": "viscous serum clinging to the pipette tip with a real liquid meniscus, visible fine natural skin micro-grain and knuckle creases on the fingers, damp cotton hand towel edge nearby, and crisp contact shadow on the porcelain rim",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of the back of an unretouched hand in the upper-center frame with @Image1 standing recognizably on the washstand behind, one fresh serum drop resting on bare skin just before spreading",
+      "kf2_evidence": "real skin micro-texture and fine vellus hairs, slightly clipped window highlight on the drop dome, natural liquid surface tension, and honest mobile auto-exposure",
+      "kf3_subject": "casual chest-height handheld mobile view of a hand holding the exact bottle from @Image1 upright in the upper-center frame, keeping every printed character and label color sharp and unaltered",
+      "kf3_evidence": "natural finger grip pressure, real skin creases, subtle glass reflection of the room window, and grounded shadow across the counter",
+      "context_rest": "a lived-in Japanese apartment washstand with mirror edge, ceramic basin, and toothbrush tumbler recognizably in deep natural focus behind, camera angled slightly downward leaving bare counter space across the lower third of the frame",
       "clip1_shots_3": [
-        ["28mm medium tabletop close-up", "a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone", "crisp cap release"],
-        ["extreme 85mm macro close-up", "the pipette tip places a single drop onto bare back-of-hand skin with natural gravity", "delicate wet drop landing"],
-        ["tight 60mm macro static shot", "the hand tilts slightly toward window light catching a clean specular highlight on the drop", "quiet morning room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with subtle organic wrist sway",
+          "starting already mid-motion as a natural hand twists and lifts the dropper straight out of the exact bottle @Image1 above the lived-in washbasin",
+          "crisp glass pipette stem clinking lightly against bottle neck rim and subtle sleeve rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle moved near the hand with slight autofocus settle",
+          "the pipette tip releases a single glistening drop onto bare unretouched back-of-hand skin under real gravity",
+          "delicate wet drop landing on skin and quiet breath"
+        ],
+        [
+          "casual angled handheld mobile view with gentle breathing micro-drift",
+          "the hand tilts naturally toward side window light so the drop catches a bright specular highlight without sliding off",
+          "faint apartment washroom air and subtle skin shift"
+        ]
       ],
       "clip2_shots_3": [
-        ["extreme 85mm macro close-up", "one index fingertip glides in one straight stroke across the drop, spreading it into a thin even film", "soft wet serum glide on skin"],
-        ["50mm medium-tight hand view", "the skin tilts gently toward side window daylight showing a calm hydrated sheen", "subtle natural hand movement"],
-        ["85mm macro static close-up", "one clean fingertip touches the skin once and lifts cleanly away without sticky stringing", "light clean finger tap"]
+        [
+          "close palm-distance 24mm handheld mobile view with organic finger micro-tremor",
+          "starting mid-touch as one index fingertip glides in one relaxed stroke across the drop, spreading it into a thin sheer layer over real natural skin micro-grain",
+          "soft wet serum glide across bare skin"
+        ],
+        [
+          "chest-height downward first-person mobile POV with natural wrist sway",
+          "the hand turns casually toward the bright window showing a calm hydrated sheen with zero artificial plastic gloss",
+          "light cotton cuff rustle as the wrist turns"
+        ],
+        [
+          "close handheld mobile inspection angle with subtle breathing motion",
+          "one clean fingertip taps the hydrated skin once and lifts away cleanly with zero sticky stringing",
+          "crisp damp fingertip tap and release on skin"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium tabletop shot", "a hand picks up the exact bottle @Image1 cleanly from the vanity counter", "gentle bottle lift"],
-        ["70mm tight front close-up", "slow linear camera push-in onto the upright front label of @Image1 facing the lens within 10 degrees", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm natural room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV",
+          "starting mid-reach as a hand picks up the exact bottle @Image1 casually from beside the washbasin mirror",
+          "porcelain base lift click on the washstand counter"
+        ],
+        [
+          "close handheld mobile front view brought smoothly toward @Image1 with slight organic hand sway",
+          "holding @Image1 upright facing the lens within 10 degrees so the exact printed label typography stays tack-sharp",
+          "subtle finger grip shift on the bottle surface"
+        ],
+        [
+          "casual eye-to-chest handheld mobile framing angled slightly downward",
+          "holding @Image1 steady in the upper-center frame with open washstand counter surface across the lower third",
+          "natural close-mic room air and light sleeve movement"
+        ]
       ],
       "buying_objections": [
         "とろみがある美容液は表面がペタついて次の支度まで待たされる",
@@ -194,29 +448,73 @@
       "rinse_mode": "wash_off",
       "detect_regex": "クレンジングオイル|クレンジングバーム|クレンジング|ハンドソープ|泡洗顔|洗顔フォーム|洗顔料|ボディソープ|洗い流す|すすぐ|すすいで|泡切れ",
       "exclude_regex": "洗い流さない",
-      "forbidden_words": ["spray", "atomizer", "chopsticks", "skillet", "zipper", "pocket", "wristwatch"],
-      "shot_genre": "Vertical 9:16 bright natural-light Japanese washbasin UGC photograph",
-      "kf1_subject": "clean hands dispensing product from the exact container in @Image1 (keeping its exact bottle/jar shape, cap/pump/lid geometry, color, and front label typography untouched, occupying 44% of the upper-center safe zone) beside a clean ceramic washbasin",
-      "kf1_evidence": "authentic cleansing texture (oil, soft balm, or dense foam matching the product type) with crisp daylight reflection and grounded contact shadows",
-      "kf2_subject": "75mm close-up of hands gently massaging and rinsing the cleanser under clear running tap water over the washbasin in the upper-center safe zone, with @Image1 standing dry on the counter behind",
-      "kf2_evidence": "clean water droplets rinsing away smoothly without greasy film, natural skin texture under morning window light",
-      "kf3_subject": "hero shot of the exact @Image1 container standing upright beside a clean folded hand towel in the upper-center safe zone, front typography sharp and unaltered",
-      "kf3_evidence": "fresh washroom atmosphere and realistic contact shadow on the stone counter",
-      "context_rest": "a bright minimalist Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "spray",
+        "atomizer",
+        "chopsticks",
+        "skillet",
+        "zipper",
+        "pocket",
+        "wristwatch"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural washroom focus with zero fake bokeh)",
+      "kf1_subject": "unretouched hands already mid-action dispensing cleanser from the exact container in @Image1 (keeping its exact bottle or jar shape, pump or lid geometry, color, and front label typography untouched) in the upper-center frame over a lived-in ceramic washbasin",
+      "kf1_evidence": "real cleansing texture matching the product with honest window reflection, stray water droplets on the porcelain sink rim, visible finger knuckle creases, and grounded contact shadows",
+      "kf2_subject": "close handheld 24mm mobile angle of hands rinsing the cleanser under real running tap water in the upper-center frame while @Image1 sits dry on the washstand shelf recognizably behind",
+      "kf2_evidence": "splashing tap water stream, tiny clear droplets beading on bare unretouched skin with zero greasy film, and slight highlight clipping on wet porcelain",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 container standing upright beside a casually draped cotton hand towel in the upper-center frame with unaltered printed typography",
+      "kf3_evidence": "damp sink counter texture, real towel fabric weave, and natural mixed window and vanity bulb lighting",
+      "context_rest": "a lived-in Japanese apartment washroom with faucet, tile seam, and mirror corner in deep natural smartphone focus, angled slightly downward so open counter space fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium washbasin shot", "clean hands take a measured amount from the exact container @Image1 in the upper-center safe zone", "clean dispense or lid open sound"],
-        ["75mm macro close-up", "the cleanser spreads effortlessly across the back of the hand with zero harsh tugging", "soft smooth texture glide"],
-        ["50mm washbasin POV", "hands massage gently in one calm circular pass ready for rinsing", "quiet washroom ambience"]
+        [
+          "24mm chest-height downward handheld mobile POV with organic wrist sway",
+          "starting mid-motion as clean hands take a measured amount from the exact container @Image1 beside the lived-in ceramic sink",
+          "crisp pump press or lid pop and damp porcelain echo"
+        ],
+        [
+          "close palm-distance handheld mobile view with slight natural camera drift",
+          "spreading the cleanser effortlessly across bare back-of-hand skin in one relaxed pass with zero harsh tugging",
+          "soft wet cleanser glide over skin"
+        ],
+        [
+          "casual downward washbasin mobile POV with subtle body weight shift",
+          "hands massage gently in one unhurried circular motion over the sink bowl",
+          "light wet skin massage sound and faucet drip"
+        ]
       ],
       "clip2_shots_3": [
-        ["60mm close-up", "clear running tap water rinses across the hand, washing the cleanser away cleanly in seconds", "gentle running water rinse"],
-        ["75mm macro view", "fresh water droplets bead cleanly on refreshed bare skin with zero slimy residue", "light water drip"],
-        ["35mm medium shot", "hands pat dry once lightly with a clean white towel", "soft cotton towel pat"]
+        [
+          "close angled handheld mobile shot over the ceramic basin with natural micro-jitter",
+          "clear running tap water splashes across the hand, rinsing the cleanser away cleanly within seconds",
+          "lively running tap water splashing against skin and ceramic basin"
+        ],
+        [
+          "close palm-distance handheld mobile inspection with slight autofocus settle",
+          "turning off the tap as fresh water droplets bead cleanly on bare skin with zero slimy residue",
+          "faucet lever shut click and two water drops hitting sink"
+        ],
+        [
+          "24mm chest-height first-person mobile POV",
+          "hands pat dry once casually against a soft white cotton hand towel hanging beside the sink",
+          "soft absorbent cotton towel pat and fabric rustle"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "@Image1 sits neatly beside the clean washbasin ready for daily use", "quiet room tone"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1 facing the lens squarely", "quiet indoor ambience"],
-        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile shot with subtle organic sway",
+          "a hand sets the dry @Image1 container neatly back onto the washstand shelf beside the mirror",
+          "solid container base tap on ceramic counter"
+        ],
+        [
+          "close handheld mobile front view moving naturally toward @Image1",
+          "holding the phone steady in front of @Image1 within 10 degrees so all printed label characters read crisply",
+          "subtle handheld clothes rustle"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "keeping @Image1 clear in the upper-center frame while bare washstand counter fills the lower third",
+          "natural untreated bathroom room air"
+        ]
       ],
       "buying_objections": [
         "洗い流す時にいつまでもヌルつきが残って何度もすすぐのがストレス",
@@ -287,29 +585,73 @@
       "rinse_mode": "leave_on",
       "detect_regex": "ポンプ|ワンプッシュ|ディスペンサー|乳液|ボディミルク|ヘアオイル",
       "exclude_regex": "ハンドソープ|ボディソープ|クレンジング|洗い流|すすぐ|泡切れ",
-      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet", "zipper"],
-      "shot_genre": "Vertical 9:16 candid iPhone 16 Pro UGC washroom photograph",
-      "kf1_subject": "a clean hand pressing the pump head of the exact bottle from @Image1 (keeping its exact bottle geometry, pump nozzle, color, and front label typography untouched, occupying 44% of the upper-center safe zone) on a sunlit washbasin",
-      "kf1_evidence": "smooth lotion/oil dispensing cleanly onto the other hand, crisp highlight along the bottle shoulder, and grounded contact shadow",
-      "kf2_subject": "extreme 80mm macro view of the dispensed texture resting on bare back-of-hand skin in the upper-center safe zone with @Image1 visible softly behind",
-      "kf2_evidence": "authentic unretouched skin grain and natural sheen catching morning window light",
-      "kf3_subject": "hero shot of the exact pump bottle from @Image1 standing upright in the upper-center safe zone with sharp unaltered front label typography",
-      "kf3_evidence": "clean pump neck geometry and realistic daylight reflection on the counter",
-      "context_rest": "a bright minimalist Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "spray",
+        "atomizer",
+        "chopsticks",
+        "skillet",
+        "zipper"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus without artificial portrait blur)",
+      "kf1_subject": "an unretouched hand already mid-press on the pump head of the exact bottle from @Image1 (keeping its exact bottle geometry, pump neck, color, and front label typography untouched) in the upper-center frame on a lived-in washstand",
+      "kf1_evidence": "smooth lotion or oil emerging from the nozzle onto the palm, visible natural skin micro-grain and finger creases, real mirror edge reflection, and grounded contact shadow",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of the dispensed texture on bare back-of-hand skin in the upper-center frame with @Image1 standing recognizably on the counter behind",
+      "kf2_evidence": "unretouched skin grain, natural window highlight roll-off on the fresh sheen, and honest smartphone color balance",
+      "kf3_subject": "casual chest-height handheld mobile shot of the exact pump bottle from @Image1 standing upright in the upper-center frame with sharp unaltered front label typography",
+      "kf3_evidence": "accurate pump head silhouette, everyday washstand items in natural background depth, and real counter reflection",
+      "context_rest": "a lived-in Japanese home washstand with cotton towel edge and ceramic counter in deep natural smartphone focus, tilted slightly downward so open counter surface fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium tabletop close-up", "one index finger presses the pump of @Image1 cleanly once in the upper-center safe zone", "crisp smooth pump press"],
-        ["extreme 85mm macro close-up", "a neat measured amount dispenses smoothly onto bare hand skin", "soft dispense sound"],
-        ["60mm tight macro view", "the hand tilts slightly toward window daylight catching a clean sheen", "quiet morning room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist micro-sway",
+          "starting mid-motion as one index finger presses the pump of @Image1 once on the lived-in washstand",
+          "damped plastic pump press click and subtle sleeve rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus adjustment",
+          "a neat measured amount lands smoothly onto bare unretouched hand skin",
+          "soft wet lotion dispense onto skin"
+        ],
+        [
+          "casual angled handheld mobile view with natural breathing sway",
+          "tilting the hand slightly toward the window so natural light catches the fresh texture",
+          "faint indoor room air and light wrist movement"
+        ]
       ],
       "clip2_shots_3": [
-        ["extreme 85mm macro close-up", "one fingertip spreads the texture in a single smooth stroke across bare skin", "silky glide on skin"],
-        ["50mm medium-tight hand view", "the skin settles into a fresh hydrated finish under natural side daylight", "subtle hand movement"],
-        ["80mm macro static shot", "a clean finger touches the skin once and lifts away without tackiness", "light finger release"]
+        [
+          "close palm-distance 24mm handheld mobile view with subtle hand micro-drift",
+          "starting mid-glide as fingertips spread the texture in one relaxed stroke across bare skin",
+          "silky wet glide across natural skin"
+        ],
+        [
+          "chest-height downward first-person mobile POV",
+          "the skin settles into a calm hydrated finish under natural window and room light without plastic shine",
+          "soft cotton sleeve movement"
+        ],
+        [
+          "close handheld mobile inspection angle",
+          "one clean fingertip taps the skin once and lifts cleanly away with zero sticky pull",
+          "light damp skin tap and clean release"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "a hand places @Image1 neatly beside the mirror ready for one-handed use", "gentle bottle tap"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1", "quiet washroom ambience"],
-        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "a hand sets @Image1 casually beside the washstand mirror within easy one-handed reach",
+          "gentle bottle base tap on counter"
+        ],
+        [
+          "close handheld mobile front angle brought smoothly near @Image1",
+          "keeping the upright front label of @Image1 facing the phone lens squarely with sharp printed text",
+          "subtle handheld grip adjustment"
+        ],
+        [
+          "casual downward-tilted handheld mobile framing",
+          "@Image1 stands clearly in the upper-center frame leaving open washstand counter across the lower third",
+          "natural untreated room tone and faint breath"
+        ]
       ],
       "buying_objections": [
         "忙しい時間帯にフタを開け閉めして量を調整するのが面倒",
@@ -379,29 +721,72 @@
       "rinse_mode": "leave_on",
       "detect_regex": "チューブ|ハンドクリーム|アイクリーム|日焼け止め|UVクリーム|保湿クリーム|ジェルクリーム",
       "exclude_regex": "犬用|猫用|ペット|肉球|洗顔|洗い流",
-      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet"],
-      "shot_genre": "Vertical 9:16 natural-light smartphone UGC skincare photograph",
-      "kf1_subject": "a clean hand squeezing a neat pearl-sized amount from the exact tube in @Image1 (keeping its exact tube shape, cap proportion, color, and front typography untouched, occupying 44% of the upper-center safe zone)",
-      "kf1_evidence": "smooth cream emerging cleanly from the nozzle tip with subtle finger contact shadows",
-      "kf2_subject": "85mm macro view of the cream half-glided across bare back-of-hand skin in the upper-center safe zone with @Image1 resting beside it",
-      "kf2_evidence": "unretouched skin texture transitioning smoothly from cream to natural moisture without white streaks",
-      "kf3_subject": "hero shot of the exact tube from @Image1 held upright in the upper-center safe zone with sharp unaltered label lettering",
-      "kf3_evidence": "clean tube surface reflection and grounded finger contact shadows",
-      "context_rest": "a sunlit Japanese desk softly out of focus at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "spray",
+        "atomizer",
+        "chopsticks",
+        "skillet"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus with zero artificial bokeh)",
+      "kf1_subject": "unretouched hands already mid-squeeze dispensing a pearl-sized dab from the exact tube in @Image1 (keeping its exact tube silhouette, cap geometry, color, and printed typography untouched) in the upper-center frame above a lived-in wooden table",
+      "kf1_evidence": "natural thumb pressure indenting the supple tube body slightly, smooth cream emerging at the tip, visible knuckle creases, and real table shadow",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of the cream half-blended across bare back-of-hand skin in the upper-center frame with @Image1 resting on the wooden table behind",
+      "kf2_evidence": "real unretouched natural skin micro-grain transitioning smoothly into a calm moisturized sheen with zero chalky white streaks",
+      "kf3_subject": "casual chest-height handheld mobile view of a hand holding the exact tube from @Image1 upright in the upper-center frame with sharp unaltered label lettering",
+      "kf3_evidence": "honest matte or satin tube reflection, real finger contact shadows, and lived-in room depth behind",
+      "context_rest": "a lived-in Japanese wooden desk with window curtain edge and everyday pouch recognizably in deep natural focus behind, angled slightly downward so bare tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium close-up", "a hand opens the cap of the exact tube @Image1 in the upper-center safe zone", "crisp cap open"],
-        ["extreme 85mm macro close-up", "gentle squeeze dispenses a neat pearl-sized dab onto bare back-of-hand skin", "soft cream squeeze"],
-        ["65mm tight close-up", "the cream holds its neat shape cleanly on skin under window daylight", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-action as hands flip or twist open the cap of the exact tube @Image1 above a lived-in wooden table",
+          "crisp plastic cap snap open and sleeve rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "gentle finger squeeze dispenses a neat pearl-sized dab directly onto bare back-of-hand skin",
+          "soft tube squeeze and quiet cream dab contact"
+        ],
+        [
+          "casual close handheld mobile view with subtle breathing drift",
+          "the dispensed cream holds its clean shape on natural skin under window light",
+          "faint room air and subtle hand shift"
+        ]
       ],
       "clip2_shots_3": [
-        ["extreme 85mm macro close-up", "one index finger glides in a single straight pass, blending the cream smoothly", "smooth cream blend"],
-        ["50mm medium-tight view", "the hand tilts toward daylight revealing an even non-greasy finish", "subtle hand movement"],
-        ["80mm macro static close-up", "one fingertip taps the blended area once showing a comfortable finish", "clean fingertip tap"]
+        [
+          "close palm-distance 24mm handheld mobile view with natural micro-sway",
+          "starting mid-stroke as one index finger blends the cream smoothly across bare skin in a single easy pass",
+          "smooth cream rub across skin"
+        ],
+        [
+          "chest-height downward mobile POV",
+          "turning the hand casually toward the window revealing an even comfortable finish without greasy glare",
+          "light clothes rustle"
+        ],
+        [
+          "close handheld mobile inspection angle",
+          "one fingertip touches the blended skin lightly and lifts away cleanly without residue",
+          "crisp skin tap and finger release"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm POV shot", "a hand slips the slim tube @Image1 neatly into a compact daily pouch", "soft pouch slide"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front typography of @Image1", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone with open lower 35% cart space", "natural room tone"]
+        [
+          "24mm first-person handheld mobile POV",
+          "a hand slips the slim tube @Image1 partway into a casual canvas daily pouch on the table then lifts it slightly to show the front",
+          "soft canvas pouch fabric rub and zipper touch"
+        ],
+        [
+          "close handheld mobile front angle brought near @Image1 with organic wrist steadiness",
+          "keeping the upright front typography of @Image1 facing the phone lens within 10 degrees",
+          "light finger grip shift on the tube"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame with open wooden tabletop across the lower third",
+          "natural close-mic room tone"
+        ]
       ],
       "buying_objections": [
         "クリームは塗ったあと重くてスマホや服に触れないのが苦手",
@@ -471,29 +856,74 @@
       "rinse_mode": "leave_on",
       "detect_regex": "練り香水|丸缶|固形バーム|マルチバーム|ヘアバーム|センスウェア",
       "exclude_regex": "クレンジング|洗い流|すすぐ|洗顔",
-      "forbidden_words": ["dropper", "pipette", "spray", "spritz", "atomizer", "nozzle", "mist", "chopsticks"],
-      "shot_genre": "Vertical 9:16 candid natural-light smartphone UGC tabletop photograph",
-      "kf1_subject": "clean hands resting beside the exact flat round tin/jar from @Image1 (keeping its exact container geometry, lid emblem, color, and printed typography untouched, occupying 43% of the upper-center safe zone) on a wooden dresser",
-      "kf1_evidence": "accurate matte/metallic container finish, crisp lid edge detail, and real contact shadows under directional window light",
-      "kf2_subject": "extreme 80mm macro view of one index fingertip holding a trace of smooth solid balm above the open @Image1 container in the upper-center safe zone",
-      "kf2_evidence": "smooth solid balm surface inside the open container with a subtle natural sheen and unretouched skin grain on the fingertip",
-      "kf3_subject": "hero two-shot of the exact closed @Image1 container and outer box held upright in the upper-center safe zone with sharp unaltered brand typography",
-      "kf3_evidence": "true-to-life material finish and natural daylight falloff",
-      "context_rest": "a tidy sunlit wooden desk softly defocused at f/2.0, leaving the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "spray",
+        "spritz",
+        "atomizer",
+        "nozzle",
+        "mist",
+        "chopsticks"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus with zero studio bokeh)",
+      "kf1_subject": "natural unretouched hands already lifting the lid off the exact flat round tin or jar from @Image1 (keeping its exact container geometry, lid emblem, color, and printed typography untouched) in the upper-center frame above a lived-in wooden dresser",
+      "kf1_evidence": "true metallic or matte tin finish, crisp lid rim, smooth untouched solid balm visible inside, and real finger knuckle texture under side window light",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of one index fingertip picking up a trace of smooth solid balm above the open @Image1 tin in the upper-center frame",
+      "kf2_evidence": "subtle balm indentation where the finger touched, unretouched skin ridge detail on the fingertip, and honest smartphone auto-exposure",
+      "kf3_subject": "casual chest-height handheld mobile two-shot of the exact closed @Image1 tin held beside its outer box in the upper-center frame with sharp unaltered brand typography",
+      "kf3_evidence": "natural hand grip, real wristwatch and shirt cuff edge nearby, and grounded shadows on the wooden surface",
+      "context_rest": "a lived-in Japanese wooden dresser with everyday keys, watch tray, and window curtain recognizably in deep natural focus behind, tilted slightly downward so bare wood fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium tabletop close-up", "hands lift the lid straight off the exact flat container in @Image1 in the upper-center safe zone, revealing the smooth solid balm", "gentle lid lift"],
-        ["extreme 85mm macro close-up", "one clean index fingertip touches the balm surface lightly, picking up a small trace", "soft balm touch"],
-        ["60mm tight close-up", "the fingertip holds the smooth balm cleanly under directional window light", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with slight organic wrist sway",
+          "starting mid-motion as hands lift the lid straight off the exact flat round container @Image1 on a lived-in wooden dresser, revealing smooth solid balm",
+          "crisp metal or jar lid slide-off click and shirt cuff rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle moved near the open tin with subtle autofocus settle",
+          "one clean index fingertip swirls lightly once across the solid balm surface to pick up a small controlled amount",
+          "soft wax balm rub under fingertip"
+        ],
+        [
+          "casual close handheld mobile view with natural breathing sway",
+          "tilting the fingertip slightly toward window light showing the thin smooth balm trace without clumps",
+          "faint indoor room air and wrist shift"
+        ]
       ],
       "clip2_shots_3": [
-        ["75mm macro close-up", "in one calm stroke, the fingertip applies a small trace of the solid balm onto a clean inner wrist", "soft skin contact"],
-        ["50mm tabletop shot", "a hand places the lid smoothly back onto @Image1 on the wooden tabletop without mess", "gentle lid close"],
-        ["65mm close-up", "the wrist rests naturally beside a wristwatch at desk distance", "quiet indoor ambience"]
+        [
+          "close handheld 24mm mobile angle near the wrist with organic micro-jitter",
+          "starting mid-touch as the fingertip glides a small trace of solid balm onto a clean inner wrist beside a casual wristwatch",
+          "soft skin-on-skin rub and faint watch strap movement"
+        ],
+        [
+          "chest-height downward first-person mobile POV",
+          "pressing the lid smoothly back onto @Image1 on the wooden dresser with zero mess or residue",
+          "solid metal tin lid close click on wood"
+        ],
+        [
+          "casual arm-distance handheld mobile view",
+          "lowering the wrist naturally at desk distance showing a clean matte skin finish",
+          "subtle cotton sleeve rustle"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "a hand places @Image1 neatly beside its box on a sunlit wooden counter", "gentle placement tap"],
-        ["75mm tight front close-up", "slow linear camera push-in onto the upright lid emblem and typography of @Image1", "quiet room tone"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart space open", "natural room ambience"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "a hand picks up @Image1 casually from beside its outer box on the wooden dresser",
+          "light tin tap against wooden surface"
+        ],
+        [
+          "close handheld mobile front view brought smoothly toward @Image1",
+          "holding @Image1 upright within 10 degrees of the lens so the lid emblem and printed typography stay tack-sharp",
+          "subtle finger grip shift on metal edge"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden dresser surface across the lower third",
+          "natural close-mic room air"
+        ]
       ],
       "buying_objections": [
         "スプレー式は周りに飛び散ったりつけすぎたりして職場で浮きそう",
@@ -563,29 +993,72 @@
       "rinse_mode": "leave_on",
       "detect_regex": "ミスト|スプレー|アトマイザー|オードトワレ|オーデコロン|ヘアミスト|寝癖直し",
       "exclude_regex": "練り香水|丸缶|バーム",
-      "forbidden_words": ["dropper", "pipette", "scoop", "chopsticks", "skillet", "zipper"],
-      "shot_genre": "Vertical 9:16 backlit natural-light UGC product photograph",
-      "kf1_subject": "a clean hand holding the exact spray bottle from @Image1 upright in the upper-center safe zone (keeping its exact bottle silhouette, nozzle, and front typography untouched, 42% occupancy) against warm morning sunbeams",
-      "kf1_evidence": "crisp nozzle geometry, clean bottle surface, and real finger contact shadows",
-      "kf2_subject": "50mm close-up of @Image1 in the upper-center safe zone mid-spritz releasing an ultra-fine cloud of micro-droplets in directional sunlight",
-      "kf2_evidence": "fine micro-mist particles catching backlight evenly without heavy wet drips",
-      "kf3_subject": "hero shot of @Image1 held upright in the upper-center safe zone, front label sharp and unaltered",
-      "kf3_evidence": "true-to-scale bottle proportions and realistic contact shadow on a wooden dresser",
-      "context_rest": "a tidy Japanese vanity softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "scoop",
+        "chopsticks",
+        "skillet",
+        "zipper"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus and authentic window backlight)",
+      "kf1_subject": "an unretouched hand holding the exact spray bottle from @Image1 upright in the upper-center frame (keeping its exact bottle silhouette, nozzle geometry, color, and front typography untouched) with index finger poised on the nozzle near a bright window",
+      "kf1_evidence": "accurate nozzle cap and dip-tube detail, real natural skin micro-grain on the hand, slightly blown-out sheer window curtain highlight behind, and natural glass refraction",
+      "kf2_subject": "close handheld 24mm mobile view of @Image1 in the upper-center frame mid-spritz releasing a fine cloud of micro-droplets caught in side window light",
+      "kf2_evidence": "delicate airborne micro-mist dispersing naturally without heavy wet drips or fake CGI smoke",
+      "kf3_subject": "casual chest-height handheld mobile view of @Image1 held upright in the upper-center frame above a wooden vanity with sharp unaltered front label typography",
+      "kf3_evidence": "true bottle scale in a human hand, real finger contact shadows, and lived-in room reflections",
+      "context_rest": "a lived-in Japanese bedroom vanity with mirror frame, hairbrush, and sunlit curtain recognizably in deep natural focus behind, angled slightly downward so bare wooden counter fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm backlit medium close-up", "one index finger presses the nozzle of @Image1 once in the upper-center safe zone, releasing fine mist", "crisp atomizer spritz"],
-        ["85mm macro close-up", "fine micro-mist disperses softly in mid-air without heavy droplets", "delicate mist hiss"],
-        ["35mm tabletop view", "a hand holds @Image1 upright on a sunlit dresser showing its clean label", "light bottle touch"]
+        [
+          "24mm chest-height handheld mobile shot angled across window light with subtle wrist sway",
+          "starting mid-press as one index finger pushes the nozzle of @Image1 once, releasing a fine mist plume",
+          "crisp mechanical atomizer spritz click and fine mist burst"
+        ],
+        [
+          "close handheld mobile angle tracking the mist in natural side window light",
+          "ultra-fine micro-droplets hang briefly and disperse cleanly in the air with zero heavy dripping",
+          "soft airy mist hiss fading into room air"
+        ],
+        [
+          "casual downward first-person mobile POV",
+          "lowering @Image1 casually in hand above the wooden vanity showing its unaltered front label",
+          "light finger grip shift on bottle"
+        ]
       ],
       "clip2_shots_3": [
-        ["50mm medium-tight shot", "fine mist settles evenly from 20cm away without wet clumps", "soft airy spritz"],
-        ["28mm POV shot", "a hand slips @Image1 smoothly into a compact everyday bag pocket", "soft bag lining rustle"],
-        ["65mm close-up", "slow linear push-in onto the upright bottle @Image1 catching window light", "quiet room tone"]
+        [
+          "chest-height handheld mobile POV with organic micro-bobbing",
+          "a quick even spritz from @Image1 settles softly across sleeve or skin from arm distance without wet patches",
+          "short crisp spritz sound"
+        ],
+        [
+          "24mm first-person downward mobile POV",
+          "slipping the compact bottle @Image1 smoothly into an open everyday canvas tote inner pocket",
+          "canvas bag lining rustle and bottle slide"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1 on the vanity",
+          "holding @Image1 upright facing the lens squarely under natural window light",
+          "gentle bottle base tap on wood"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm backlit close-up", "one clean final spritz from @Image1 into warm sunbeams", "clean atomizer spritz"],
-        ["75mm macro front view", "tack-sharp focus on the upright front label of @Image1", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile shot",
+          "a hand picks up @Image1 cleanly from the lived-in wooden vanity",
+          "light wood pick-up sound"
+        ],
+        [
+          "close handheld mobile front view with subtle organic hand sway",
+          "keeping the upright front typography of @Image1 sharp and squarely readable to the phone camera",
+          "faint sleeve fabric movement"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving open wooden vanity surface across the lower third",
+          "natural untreated indoor room air"
+        ]
       ],
       "buying_objections": [
         "ミストの粒が粗いと1か所だけビシャッと濡れて崩れる",
@@ -655,29 +1128,71 @@
       "rinse_mode": "leave_on",
       "detect_regex": "リップ|ティント|グロス|口紅|アイシャドウ|チーク|コンシーラー|マスカラ|ハイライト",
       "exclude_regex": "リップサイズ",
-      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "trimmer"],
-      "shot_genre": "Vertical 9:16 candid smartphone UGC cosmetic photograph",
-      "kf1_subject": "a clean hand opening the exact cosmetic item from @Image1 (keeping its exact case geometry, shade color, and brand lettering untouched, occupying 42% of the upper-center safe zone) to reveal the applicator tip",
-      "kf1_evidence": "pigment sheen on the applicator tip, crisp highlight on the case edge, and real contact shadows",
-      "kf2_subject": "65mm macro view of a fresh single-stroke swatch on bare inner-wrist skin in the upper-center safe zone with @Image1 held beside it",
-      "kf2_evidence": "unretouched skin texture visible beneath the even pigment film and clean reflection edge",
-      "kf3_subject": "hero close-up of the exact cosmetic case from @Image1 held upright in the upper-center safe zone with sharp unaltered brand typography",
-      "kf3_evidence": "accurate color fidelity and natural contact shadows across the palm",
-      "context_rest": "a sunlit Japanese dressing table softly defocused behind, leaving uncluttered negative space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "chopsticks",
+        "skillet",
+        "trimmer"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus and true ungraded daylight color)",
+      "kf1_subject": "unretouched hands already mid-motion pulling the applicator wand or cap from the exact cosmetic item in @Image1 (keeping its exact tube or case geometry, shade color, and brand lettering untouched) in the upper-center frame above a lived-in vanity desk",
+      "kf1_evidence": "real pigment texture on the applicator tip, crisp case rim reflection, visible finger skin creases, and casual makeup pouch corner in background",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of a fresh single-stroke swatch on bare inner-wrist skin in the upper-center frame with @Image1 held right beside the wrist",
+      "kf2_evidence": "real natural skin micro-grain and fine wrist lines visible through the pigment layer, honest window highlight edge, and zero beauty-filter smoothing",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact cosmetic case from @Image1 held upright in the upper-center frame with sharp unaltered brand typography",
+      "kf3_evidence": "true shade fidelity under ungraded daylight and real contact shadows across the palm",
+      "context_rest": "a lived-in Japanese bedroom dressing table with hand mirror, cotton pads jar, and window curtain recognizably in deep natural focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium close-up", "a hand pulls the applicator smoothly out of @Image1 in the upper-center safe zone", "crisp cosmetic cap pop"],
-        ["extreme 70mm macro close-up", "the applicator glides one clean swatch stroke across bare inner-wrist skin", "smooth velvet swipe"],
-        ["60mm macro static view", "the wrist tilts slightly toward window daylight showing true-to-life color payoff", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with subtle organic sway",
+          "starting mid-pull as hands draw the applicator smoothly out of the exact case @Image1 above a lived-in vanity table",
+          "soft vacuum pop of cosmetic wand leaving tube and sleeve rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle near the wrist with slight autofocus settle",
+          "the applicator glides one clean unhurried swatch stroke across bare unretouched inner-wrist skin",
+          "quiet velvety applicator swipe on skin"
+        ],
+        [
+          "casual close handheld mobile view with gentle wrist turn",
+          "tilting the inner wrist toward the window so natural light reveals the true pigment color and texture",
+          "faint clothing rustle as the arm turns"
+        ]
       ],
       "clip2_shots_3": [
-        ["70mm macro close-up", "one fingertip softly blends the outer edge of the swatch in one smooth pass", "soft skin blend"],
-        ["35mm medium-tight view", "a clean white tissue presses once lightly onto the set swatch and lifts cleanly", "delicate tissue touch"],
-        ["60mm macro close-up", "slow wrist tilt catching natural daylight across the finish", "quiet room ambience"]
+        [
+          "close palm-distance 24mm handheld mobile view with natural micro-jitter",
+          "one clean fingertip gently taps and blends the outer edge of the wrist swatch in one natural motion",
+          "light skin-on-skin patting sound"
+        ],
+        [
+          "chest-height downward first-person mobile POV",
+          "pressing a folded corner of plain white facial tissue once onto the set swatch and lifting it away cleanly",
+          "crisp dry paper tissue touch and lift"
+        ],
+        [
+          "close handheld mobile angle",
+          "turning the wrist slightly under natural window light showing the smooth even finish on real skin grain",
+          "subtle breath and quiet room air"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "a hand slips the compact @Image1 into an open mini makeup pouch", "soft pouch touch"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front label of @Image1", "subtle case click"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm first-person handheld mobile POV",
+          "clicking @Image1 shut and holding it beside a small open makeup pouch on the vanity desk",
+          "crisp plastic cap click shut"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1",
+          "holding @Image1 upright within 10 degrees of the phone lens so the brand lettering stays tack-sharp",
+          "light finger grip shift"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare vanity desk surface across the lower third",
+          "natural untreated room tone"
+        ]
       ],
       "buying_objections": [
         "写真だと綺麗でも肌に乗せると浮いたりムラになったりしそう",
@@ -747,29 +1262,72 @@
       "rinse_mode": "leave_on",
       "detect_regex": "トナーパッド|拭き取りパッド|パッド|シートマスク|フェイスパック|マスクパック|ピンセット付",
       "exclude_regex": "マウスパッド|膝パッド",
-      "forbidden_words": ["dropper", "pipette", "spray", "atomizer", "chopsticks", "skillet"],
-      "shot_genre": "Vertical 9:16 natural-light smartphone UGC skincare photograph",
-      "kf1_subject": "clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while lifting one single essence-moistened pad with slim tweezers",
-      "kf1_evidence": "clean cotton pad weave glistening with moisture without messy dripping, grounded contact shadows on the washbasin",
-      "kf2_subject": "80mm macro view of one textured pad resting gently on bare back-of-hand skin in the upper-center safe zone with @Image1 behind",
-      "kf2_evidence": "soft embossed cotton fibers against unretouched skin leaving a calm hydrated sheen",
-      "kf3_subject": "hero shot of the exact closed @Image1 container held upright in the upper-center safe zone with sharp unaltered label typography",
-      "kf3_evidence": "clean lid reflection and realistic finger contact shadows",
-      "context_rest": "a tidy sunlit Japanese washroom counter softly blurred at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "spray",
+        "atomizer",
+        "chopsticks",
+        "skillet"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural washroom focus with zero fake portrait blur)",
+      "kf1_subject": "unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while lifting one moistened cotton pad with slim tweezers above a lived-in washstand",
+      "kf1_evidence": "embossed wet cotton weave glistening with essence without messy dripping, visible finger skin texture, mirror edge behind, and real contact shadows",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of one textured moist pad resting on bare back-of-hand skin in the upper-center frame with @Image1 sitting open on the counter behind",
+      "kf2_evidence": "fine wet cotton fibers meeting unretouched natural skin micro-grain under honest morning window light",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact closed @Image1 container held upright in the upper-center frame with sharp unaltered label typography",
+      "kf3_evidence": "clean lid snap geometry, real finger grip shadows, and lived-in washstand depth behind",
+      "context_rest": "a lived-in Japanese apartment washstand with ceramic sink rim, folded towel, and mirror corner in deep natural smartphone focus, angled slightly downward so bare counter space fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm medium tabletop shot", "with @Image1 open in the upper-center safe zone, hands use slim tweezers to lift one single pad cleanly", "clean pad lift"],
-        ["extreme 85mm macro close-up", "close view of the moist textured pad surface catching morning window light", "subtle moist cotton touch"],
-        ["60mm tight close-up", "the pad touches down gently onto bare back-of-hand skin", "soft cotton contact"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-action with @Image1 open on the lived-in washstand as hands use slim tweezers to lift one moistened pad cleanly from the stack",
+          "light tweezers click and damp cotton peel sound"
+        ],
+        [
+          "close palm-distance handheld mobile angle moved near the pad with slight autofocus settle",
+          "tilting the moist embossed pad slightly toward window light showing its soaked cotton weave",
+          "subtle wet essence glisten and sleeve rustle"
+        ],
+        [
+          "close downward handheld mobile view",
+          "laying the moist pad gently onto bare unretouched back-of-hand skin",
+          "soft damp cotton landing on skin"
+        ]
       ],
       "clip2_shots_3": [
-        ["80mm macro close-up", "one gentle straight pass of the pad across bare skin leaves a calm hydrated sheen", "soft gentle cotton wipe"],
-        ["50mm medium-tight view", "the skin tilts toward morning daylight showing a smooth non-sticky surface", "quiet room tone"],
-        ["75mm macro static shot", "one clean fingertip touches the refreshed skin lightly and lifts away cleanly", "light clean finger tap"]
+        [
+          "close palm-distance 24mm handheld mobile view with natural micro-sway",
+          "starting mid-wipe as fingers glide the moist pad in one gentle straight pass across bare skin",
+          "soft damp cotton wipe across skin"
+        ],
+        [
+          "chest-height downward first-person mobile POV",
+          "lifting the pad away and tilting the hand toward window light to show a calm hydrated sheen without sticky residue",
+          "faint wrist turn and cotton sleeve rustle"
+        ],
+        [
+          "close handheld mobile inspection angle",
+          "one dry fingertip taps the refreshed skin lightly and lifts away cleanly",
+          "crisp light finger tap on hydrated skin"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "a hand closes the lid of @Image1 neatly on the vanity shelf", "crisp lid close"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front label typography of @Image1", "quiet indoor ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "snapping the lid of @Image1 shut cleanly on the washstand counter with one hand",
+          "crisp plastic lid snap shut"
+        ],
+        [
+          "close handheld mobile front view brought smoothly toward @Image1",
+          "holding @Image1 upright facing the phone lens squarely so all printed label text stays sharp",
+          "subtle finger grip shift on container"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare washstand counter across the lower third",
+          "natural untreated apartment room air"
+        ]
       ],
       "buying_objections": [
         "朝のメイク前に塗るとベタついて下地やファンデがよれそう",
@@ -839,29 +1397,71 @@
       "rinse_mode": "n/a",
       "detect_regex": "餃子|焼売|シュウマイ|ハンバーグ|唐揚げ|からあげ|から揚げ|黒豚|冷凍餃子|冷凍食品|惣菜|チャーハン|焼肉|ステーキ",
       "exclude_regex": "ワイドパンツ|パンツ|パンティ|パンプス|パンダ|フライパンのみ|ケーキ|チーズケーキ|タルト|プリン|アイス|マカロン|チョコ|クッキー|スイーツ|デザート",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "vanity"],
-      "shot_genre": "Vertical 9:16 appetizing natural-light Japanese kitchen UGC photograph",
-      "kf1_subject": "the exact food package from @Image1 (keeping its exact bag/box design, colors, and printed title untouched, occupying 44% of the upper-center safe zone) held beside freshly plated pieces on a warm ceramic dish",
-      "kf1_evidence": "authentic cooked surface texture, real contact shadows on the wooden counter, and subtle rising white steam",
-      "kf2_subject": "65mm macro close-up of freshly heated food on a ceramic plate being split open by wooden chopsticks in the upper-center safe zone with @Image1 visible behind",
-      "kf2_evidence": "cooked cross-section inside, appetizing surface texture, and wisps of white steam catching natural kitchen light",
-      "kf3_subject": "hero two-shot of the exact package from @Image1 held beside the steaming plated dish in the upper-center safe zone",
-      "kf3_evidence": "natural window highlights on the ceramic rim and crisp package print locked to @Image1",
-      "context_rest": "a warm Japanese wooden dining table softly defocused, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "vanity"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep home-kitchen focus and honest mixed stove-and-window light)",
+      "kf1_subject": "a natural hand holding the exact food package from @Image1 in the upper-center frame (keeping its exact bag or box design, colors, and printed title untouched) beside freshly cooked steaming pieces on an everyday ceramic plate",
+      "kf1_evidence": "uneven real golden-brown sear marks, translucent wisps of hot white steam, wooden chopsticks on a ceramic rest, and grounded shadows on the wooden dining table",
+      "kf2_subject": "close handheld 24mm mobile angle of wooden chopsticks splitting one freshly heated piece open on the ceramic dish in the upper-center frame with @Image1 resting on the table behind",
+      "kf2_evidence": "juicy cooked interior cross-section, real steam rising against kitchen window light, and natural glistening ceramic glaze",
+      "kf3_subject": "casual chest-height handheld mobile two-shot of the exact package from @Image1 held beside the steaming plated dish in the upper-center frame",
+      "kf3_evidence": "crisp unaltered package typography locked to @Image1 and real home dining table textures",
+      "context_rest": "a lived-in Japanese home dining table and kitchen counter behind with rice bowl edge, placemats, and daylight window recognizably in deep natural focus, angled slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["65mm macro cold-open", "wooden chopsticks lift one freshly heated steaming piece from a ceramic dish in the upper-center safe zone", "appetizing food lift"],
-        ["28mm kitchen POV shot", "a hand holds the exact package @Image1 beside the plated ceramic dish in natural kitchen light", "clean pouch rustle"],
-        ["50mm tight dish view", "rising white steam drifts across the freshly finished dish", "gentle steam ambience"]
+        [
+          "close handheld 24mm mobile angle over the dining table with organic wrist micro-sway",
+          "starting mid-lift as wooden chopsticks pick up one freshly cooked steaming piece from an everyday ceramic plate",
+          "crisp chopstick grip and faint residual sizzle with rising steam"
+        ],
+        [
+          "24mm chest-height first-person kitchen mobile POV",
+          "a hand brings the exact food package @Image1 into view beside the steaming ceramic plate under natural home kitchen light",
+          "crisp food pouch crinkle in hand"
+        ],
+        [
+          "close angled handheld mobile view with subtle breathing drift",
+          "thin white steam curls naturally upward from the browned crust on the ceramic dish",
+          "gentle home kitchen hood hum and plate settle"
+        ]
       ],
       "clip2_shots_3": [
-        ["85mm extreme macro close-up", "wooden chopsticks split the food cleanly in half, revealing the warm cooked interior cross-section", "crisp appetizing split sound"],
-        ["50mm close-up", "chopsticks lift the cross-section half slightly closer to the lens with steam rising", "subtle ceramic plate clink"],
-        ["35mm dining table shot", "a freshly plated serving sits ready on a sunlit wooden dining table", "warm kitchen room tone"]
+        [
+          "close palm-distance 24mm handheld mobile shot with slight autofocus settle",
+          "starting mid-press as wooden chopsticks split the hot piece cleanly in half on the plate, revealing the steaming cooked cross-section inside",
+          "crisp crust split crunch and soft juicy interior separation"
+        ],
+        [
+          "close handheld mobile POV lifting the piece slightly",
+          "chopsticks raise one steaming half slightly toward the camera lens showing real texture and rising vapor",
+          "light wooden chopsticks tap against ceramic dish rim"
+        ],
+        [
+          "24mm chest-height dining table mobile POV",
+          "setting the piece back onto the plate on the lived-in wooden table ready to eat",
+          "ceramic plate clink and quiet dining room air"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "a hand holds the tidy package @Image1 showing easy home storage", "crisp package touch"],
-        ["70mm front close-up", "slow linear push-in onto the front package typography of @Image1", "quiet dining room tone"],
-        ["35mm hero framing", "steady two-shot of @Image1 beside the dish in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+        [
+          "24mm chest-height first-person mobile POV",
+          "a hand holds up the package @Image1 casually above the dining table showing its real bag or box proportions",
+          "light plastic or paper package rustle"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "keeping the front printed title and graphics of @Image1 squarely facing the phone lens and tack-sharp",
+          "subtle finger grip shift on package"
+        ],
+        [
+          "casual downward-angled handheld mobile two-shot",
+          "holding @Image1 steady in the upper-center frame beside the plated dish while open wooden tabletop fills the lower third",
+          "warm lived-in home kitchen room air"
+        ]
       ],
       "buying_objections": [
         "お取り寄せや冷凍は写真だけ豪華で実際はパサついていそう",
@@ -931,29 +1531,72 @@
       "rinse_mode": "n/a",
       "detect_regex": "プロテイン|抹茶|青汁|スムージー|粉末|パウダー|シェイカー|溶ける|インスタントコーヒー|ココア",
       "exclude_regex": "[0-9０-９]+\\s*粒|錠剤|カプセル|タブレット",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "skillet", "chopsticks"],
-      "shot_genre": "Vertical 9:16 sunlit Japanese kitchen counter UGC beverage photograph",
-      "kf1_subject": "the exact package/pouch from @Image1 (keeping its exact pouch/canister shape, color, and front typography untouched, occupying 44% of the upper-center safe zone) beside a clear glass cup on a wooden counter",
-      "kf1_evidence": "fine powder detail, crisp glass rim refraction, and real contact shadows under morning window light",
-      "kf2_subject": "65mm macro view of liquid swirling smoothly inside the clear glass in the upper-center safe zone with @Image1 behind and zero dry clumps",
-      "kf2_evidence": "uniform liquid dispersion and bright natural window caustics on the wooden table",
-      "kf3_subject": "hero two-shot of @Image1 held upright beside the finished glass drink in the upper-center safe zone",
-      "kf3_evidence": "sharp unaltered package typography and clean glass surface sheen",
-      "context_rest": "a bright minimalist Japanese kitchen counter softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "skillet",
+        "chopsticks"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep home-kitchen focus with natural window highlights)",
+      "kf1_subject": "a natural hand holding the exact pouch or canister from @Image1 in the upper-center frame (keeping its exact package shape, colors, and front typography untouched) beside an everyday clear drinking glass on a wooden kitchen counter",
+      "kf1_evidence": "fine dry powder grain on a teaspoon, honest glass rim refraction, real kitchen window reflection, and grounded shadows on wood",
+      "kf2_subject": "close handheld 24mm mobile view of liquid swirling smoothly inside the clear glass in the upper-center frame with @Image1 standing recognizably on the counter behind and zero dry clumps",
+      "kf2_evidence": "natural vortex dispersion, tiny air micro-bubbles along the glass wall, and bright window light caustics on the wooden counter",
+      "kf3_subject": "casual chest-height handheld mobile two-shot of @Image1 held upright beside the freshly mixed glass drink in the upper-center frame",
+      "kf3_evidence": "sharp unaltered package typography locked to @Image1 and condensation sheen on the clear glass",
+      "context_rest": "a lived-in Japanese home kitchen counter with kettle corner, dish cloth, and bright morning window recognizably in deep natural focus behind, tilted slightly downward so bare wooden counter fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm tabletop close-up", "a hand holds the exact package @Image1 beside a clear glass in the upper-center safe zone", "clean pouch touch"],
-        ["75mm macro close-up", "one measured spoonful enters the glass as water pours smoothly over it", "refreshing liquid pour"],
-        ["60mm tight glass view", "the powder disperses smoothly in a clean swirl under morning sunlight", "gentle liquid swirl"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-motion holding the exact package @Image1 beside a clear glass on the lived-in wooden kitchen counter",
+          "crisp pouch or lid touch and subtle sleeve rustle"
+        ],
+        [
+          "close handheld mobile angle near the glass with slight autofocus settle",
+          "a spoon tips one measured scoop of powder into the glass as clear water pours smoothly from a pitcher or cup",
+          "steady water pour splashing softly into glass"
+        ],
+        [
+          "close angled handheld mobile view with natural micro-drift",
+          "the powder dissolves into the swirling water under bright kitchen window light without dry pockets",
+          "gentle liquid swirl inside glass"
+        ]
       ],
       "clip2_shots_3": [
-        ["75mm macro close-up", "a slender spoon stirs once smoothly, showing a lump-free drink", "delicate spoon clink in glass"],
-        ["35mm POV shot", "a hand lifts the finished glass toward the window showing its smooth texture", "quiet morning kitchen ambience"],
-        ["50mm close-up", "setting the glass down cleanly beside @Image1 with zero powder mess", "gentle glass tap"]
+        [
+          "close palm-distance 24mm handheld mobile view",
+          "starting mid-stir as a stainless teaspoon stirs twice briskly inside the glass, revealing a smooth lump-free drink",
+          "crisp metallic spoon clinking lightly against clear glass wall"
+        ],
+        [
+          "24mm chest-height first-person mobile POV",
+          "lifting the mixed glass slightly toward the kitchen window light to check its smooth uniform consistency",
+          "glass base lift from wooden counter"
+        ],
+        [
+          "casual downward handheld mobile shot",
+          "setting the glass cleanly back down beside @Image1 with zero spilled powder on the counter",
+          "solid glass base tap on wood"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "a hand closes the top of @Image1 cleanly on the counter", "crisp seal close"],
-        ["70mm front close-up", "slow linear push-in onto the upright front label of @Image1", "quiet room tone"],
-        ["35mm hero framing", "steady two-shot of @Image1 and glass in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "fingers press the top zip or lid of @Image1 shut cleanly on the kitchen counter",
+          "crisp resealable pouch zip or lid snap"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1",
+          "holding @Image1 upright within 10 degrees of the phone lens so every printed character stays sharp",
+          "light pouch crinkle in hand"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "keeping @Image1 and the glass in the upper-center frame while bare wooden counter fills the lower third",
+          "natural lived-in home kitchen air"
+        ]
       ],
       "buying_objections": [
         "粉末ドリンクはコップの底でダマになって溶け残るのが嫌",
@@ -1023,29 +1666,76 @@
       "rinse_mode": "n/a",
       "detect_regex": "[0-9０-９]*\\s*粒|錠剤|カプセル|タブレット|サプリメント|サプリ|鉄分|葉酸|ビタミン粒",
       "exclude_regex": "粉末|パウダー|シェイカー|溶かす",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "skillet", "chopsticks", "powder", "stir", "dissolve", "milk"],
-      "shot_genre": "Vertical 9:16 clean morning dining table smartphone UGC photograph",
-      "kf1_subject": "the exact supplement pouch/bottle from @Image1 (keeping its exact package geometry, zip/cap, colors, and front typography untouched, occupying 43% of the upper-center safe zone) held beside a clear glass of still water on a wooden table",
-      "kf1_evidence": "crisp printed package surface, clear water refraction, and natural contact shadows under morning daylight",
-      "kf2_subject": "75mm close-up of a clean dry palm in the upper-center safe zone holding the measured daily solid tablets from @Image1 beside @Image1 and a glass of still water",
-      "kf2_evidence": "true-to-life smooth dry solid tablet texture and natural unretouched palm lines in morning window light",
-      "kf3_subject": "hero shot of the exact closed @Image1 package standing upright in the upper-center safe zone beside the water glass, front typography sharp and unaltered",
-      "kf3_evidence": "slim portable package silhouette and natural daylight falloff",
-      "context_rest": "a bright minimalist Japanese dining table softly blurred at f/2.0, keeping the lower 35% tabletop uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "skillet",
+        "chopsticks",
+        "powder",
+        "stir",
+        "dissolve",
+        "milk"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep dining-room focus without fake portrait blur)",
+      "kf1_subject": "an unretouched hand holding the exact supplement pouch or bottle from @Image1 in the upper-center frame (keeping its exact package geometry, zip or cap, colors, and front typography untouched) beside a plain glass of still water on a lived-in dining table",
+      "kf1_evidence": "natural matte or glossy pouch crinkle, clear still water meniscus in the glass, real finger skin creases, and morning window light across the wood grain",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of an unretouched dry palm in the upper-center frame holding a couple of solid tablets from @Image1, with @Image1 and the water glass visible on the table behind",
+      "kf2_evidence": "authentic palm life-lines and natural skin micro-grain, dry pressed tablet or capsule surface with clean smooth edges, and honest smartphone auto-exposure",
+      "kf3_subject": "casual chest-height handheld mobile shot of the closed @Image1 package held upright beside the water glass in the upper-center frame with sharp unaltered front typography",
+      "kf3_evidence": "true slim package proportions in a real human hand and natural daylight shadow falloff",
+      "context_rest": "a lived-in Japanese apartment dining table with mug coaster, small tray, and bright window curtain recognizably in deep natural focus behind, angled slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm tabletop close-up", "hands open the top seal of the exact package @Image1 in the upper-center safe zone beside a glass of water", "crisp pouch zip open"],
-        ["75mm macro close-up", "dry solid tablets from @Image1 tip neatly onto a clean dry palm", "light dry tablet tap"],
-        ["50mm POV shot", "one hand picks up the glass of clear still water ready for a quick morning routine", "gentle glass lift"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-action as fingers pull open the top seal of the exact package @Image1 beside a glass of still water on the dining table",
+          "crisp plastic zip-seal open sound"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "tipping the measured daily dry solid tablets neatly from @Image1 onto an open unretouched palm",
+          "light dry tap of tablets landing on palm skin"
+        ],
+        [
+          "casual downward first-person mobile POV",
+          "the other hand reaches for the glass of clear still water on the wooden table",
+          "fingers grasping glass and light coaster tap"
+        ]
       ],
       "clip2_shots_3": [
-        ["60mm close-up", "a hand presses the resealable zip of @Image1 shut cleanly in one pinch", "crisp pouch seal"],
-        ["35mm POV shot", "slipping the slim @Image1 pouch into an everyday commuter bag pocket so it is never forgotten", "soft bag pocket slide"],
-        ["50mm tabletop view", "@Image1 stands neatly beside a breakfast water glass on a sunlit counter", "quiet morning room tone"]
+        [
+          "close handheld 24mm mobile shot with natural micro-sway",
+          "pinching and sliding the resealable zip of @Image1 shut cleanly in one quick pass",
+          "distinct zip-track seal slide"
+        ],
+        [
+          "24mm first-person downward mobile POV",
+          "slipping the slim @Image1 pouch smoothly into the inner pocket of an everyday canvas commuter tote hanging on a chair",
+          "canvas tote fabric rustle and pouch slide"
+        ],
+        [
+          "casual chest-height mobile view of the dining table",
+          "@Image1 rests neatly beside the water glass in natural window light",
+          "gentle pouch tap on wooden tabletop"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "a hand picks up @Image1 cleanly from the dining table", "light pouch touch"],
-        ["70mm tight front close-up", "slow linear push-in onto the upright front label typography of @Image1", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV",
+          "picking up @Image1 casually from the wooden dining table with one hand",
+          "light pouch crinkle on pick-up"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "holding @Image1 upright facing the phone lens within 10 degrees so the printed front label stays tack-sharp",
+          "subtle finger grip shift"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden tabletop across the lower third",
+          "natural untreated apartment room air"
+        ]
       ],
       "buying_objections": [
         "粒が大きかったり独特のにおいがあったりすると毎日飲むのが苦痛になる",
@@ -1115,29 +1805,72 @@
       "rinse_mode": "n/a",
       "detect_regex": "モバイルバッテリー|直挿し|コネクタ内蔵|Power Bank|小型充電器|[0-9]+mAh",
       "exclude_regex": "ヘアアイロン|ストレートアイロン|ドライヤー",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
-      "shot_genre": "Vertical 9:16 modern lifestyle tech UGC photograph",
-      "kf1_subject": "a clean hand holding the exact compact charger from @Image1 with its built-in USB-C connector unfolded and ready (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched, occupying 40% of the upper-center safe zone) beside a small open daily bag and smartphone on one sunlit cafe table",
-      "kf1_evidence": "precise surface finish, authentic unfolded connector clearance detail, and natural contact shadows on the wooden cafe table",
-      "kf2_subject": "60mm close-up of @Image1 plugged cleanly into the bottom port of the smartphone held comfortably in one hand in the upper-center safe zone with zero dangling cables",
-      "kf2_evidence": "flush port fit and natural screen glass daylight reflection without invented glowing icons",
-      "kf3_subject": "hero close-up of @Image1 held upright in the upper-center safe zone above the same cafe table with sharp unaltered brand typography",
-      "kf3_evidence": "clean industrial edges and natural daylight falloff",
-      "context_rest": "the same minimalist sunlit wooden cafe table softly blurred at f/2.0, keeping the lower 35% table surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "chopsticks",
+        "skillet"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep cafe-table focus with zero artificial portrait bokeh)",
+      "kf1_subject": "an unretouched hand holding the exact compact charger from @Image1 with its built-in USB-C connector unfolded and ready in the upper-center frame (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched) beside a small open daily bag and smartphone on a wooden cafe table",
+      "kf1_evidence": "real finger skin texture, honest scuff-free matte casing reflection, built-in unfolded connector clearance, paper coffee napkin edge nearby, and natural window shadow",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of @Image1 plugged directly into the bottom port of a smartphone held casually in one hand in the upper-center frame with zero dangling cords",
+      "kf2_evidence": "flush physical port connection, natural window reflection on the dark phone glass without invented glowing graphics, and relaxed one-handed finger grip",
+      "kf3_subject": "casual chest-height handheld mobile view of @Image1 held upright in the upper-center frame above the same wooden cafe table with sharp unaltered brand typography",
+      "kf3_evidence": "compact pocketable scale in a real human palm and ungraded window daylight falloff",
+      "context_rest": "a lived-in wooden cafe window counter with ceramic cup saucer and city street blur outside the glass in natural smartphone depth, angled slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm tabletop close-up", "a hand picks up the compact @Image1 with its built-in connector unfolded ready from beside a small open bag on a sunlit cafe table in the upper-center safe zone", "light table pick-up"],
-        ["75mm macro close-up", "the unfolded built-in connector of @Image1 plugs cleanly into the bottom port of the smartphone", "quiet solid port connection"],
-        ["50mm POV hand view", "the connected phone and @Image1 sit balanced in one hand with zero dangling cords", "quiet room ambience"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-reach as a hand picks up the compact @Image1 with its built-in connector unfolded ready from beside a small open bag on a sunlit wooden cafe table",
+          "light plastic casing pick-up tap on wood and bag fabric rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "lining up and clicking the unfolded built-in connector of @Image1 directly into the bottom port of the smartphone",
+          "crisp solid USB-C port click"
+        ],
+        [
+          "casual chest-height first-person mobile hand view",
+          "holding the smartphone and attached @Image1 comfortably in one hand with zero dangling cables",
+          "natural finger grip shift on phone case"
+        ]
       ],
       "clip2_shots_3": [
-        ["35mm POV hand shot", "one thumb scrolls smoothly on the smartphone while @Image1 stays attached cleanly underneath", "light finger screen touch"],
-        ["65mm side-angle close-up", "close view of the neat built-in connector fit against the bottom of the phone", "quiet cafe room tone"],
-        ["50mm tabletop shot", "setting the phone and @Image1 down neatly together on the uncluttered wooden table", "gentle desk tap"]
+        [
+          "24mm first-person downward mobile POV with subtle handheld bobbing",
+          "one thumb scrolls casually on the smartphone while @Image1 stays flush and lightweight underneath",
+          "soft thumb swipe on glass and faint cafe room murmur"
+        ],
+        [
+          "close side-angle handheld mobile inspection",
+          "tilting the phone slightly to show the snug built-in connector clearance against the bottom of the phone case",
+          "light finger tap on charger housing"
+        ],
+        [
+          "chest-height downward mobile POV",
+          "setting the connected smartphone and @Image1 down casually together on the wooden table",
+          "gentle phone and charger tap on wooden counter"
+        ]
       ],
       "clip3_shots_3": [
-        ["65mm side-angle macro", "close inspection of the built-in connector clearance against the bottom edge of the smartphone case before unplugging", "gentle port release"],
-        ["75mm front close-up", "tack-sharp focus on the upright front brand mark of @Image1", "quiet indoor ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "clean room tone"]
+        [
+          "close handheld 24mm mobile angle",
+          "pulling @Image1 smoothly straight out of the bottom smartphone port with one hand",
+          "clean port unplug click"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1 with subtle wrist sway",
+          "holding @Image1 upright facing the lens squarely so the printed brand mark stays tack-sharp",
+          "subtle finger grip adjustment"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden cafe table surface across the lower third",
+          "natural cafe window room air"
+        ]
       ],
       "buying_objections": [
         "小さいバッグの日に充電コードまで入れるとかさばって絡まる",
@@ -1207,29 +1940,72 @@
       "rinse_mode": "n/a",
       "detect_regex": "充電ケーブル|マグネットケーブル|シリコンケーブル|ナイロンケーブル|編み込みケーブル|Type-?C\\s*ケーブル|USB(?:-?C)?\\s*ケーブル|Lightning\\s*ケーブル|ライトニング\\s*ケーブル|ケーブル|充電コード|コード(?!レス|不要|いらず)",
       "exclude_regex": "コードレス|ヘアアイロン|ドライヤー|掃除機|モバイルバッテリー|Power Bank|ケーブル内蔵",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
-      "shot_genre": "Vertical 9:16 modern sunlit room tech UGC photograph",
-      "kf1_subject": "a clean hand holding the exact charging cable from @Image1 (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched, occupying 42% of the upper-center safe zone) above a tidy wooden table",
-      "kf1_evidence": "authentic cable jacket texture, clean connector strain-relief detail, and real contact shadows",
-      "kf2_subject": "60mm close-up of @Image1 plugged into a smartphone in the upper-center safe zone with a smooth relaxed slack loop resting naturally under gravity without stiff kinks",
-      "kf2_evidence": "supple tangle-free drape and realistic daylight highlights along the cable jacket",
-      "kf3_subject": "hero shot of @Image1 neatly looped beside its package in the upper-center safe zone with sharp unaltered brand lettering",
-      "kf3_evidence": "precision connector finish and realistic table contact shadow",
-      "context_rest": "a clean sunlit wooden table softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "chopsticks",
+        "skillet"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep natural room focus without fake bokeh)",
+      "kf1_subject": "an unretouched hand holding the exact charging cable from @Image1 in the upper-center frame (keeping its exact outer sheath texture, connector housing, color, and brand mark untouched) above a lived-in wooden work table",
+      "kf1_evidence": "supple cable jacket weave or matte finish, strain-relief collar detail, visible finger knuckle creases, and real window light contact shadow on wood",
+      "kf2_subject": "close palm-distance handheld mobile view of @Image1 plugged into a smartphone in the upper-center frame with a relaxed slack loop resting naturally on the wooden table under gravity without stiff kinks",
+      "kf2_evidence": "honest tangle-free drape across wood grain and natural window highlights along the cable jacket",
+      "kf3_subject": "casual chest-height handheld mobile view of @Image1 loosely coiled beside its package in the upper-center frame with sharp unaltered brand lettering",
+      "kf3_evidence": "clean connector housing finish and real tabletop shadows under ungraded daylight",
+      "context_rest": "a lived-in Japanese wooden desk with notebook edge, pen tray, and sunlit curtain recognizably in deep natural focus behind, tilted slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm POV shot", "one hand lifts the exact cable @Image1 smoothly in the upper-center safe zone with zero stiff kinks", "light cable lift"],
-        ["75mm macro close-up", "the connector tip of @Image1 plugs cleanly into a smartphone port", "crisp connector plug"],
-        ["50mm tabletop view", "a relaxed slack loop of @Image1 rests smoothly on the surface under gravity", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-motion as one hand lifts and uncoils the exact cable @Image1 smoothly above a lived-in wooden desk with zero stiff memory kinks",
+          "soft cable jacket slide across wood"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "plugging the connector tip of @Image1 cleanly into a smartphone charging port in hand",
+          "crisp solid USB-C port click"
+        ],
+        [
+          "casual downward handheld mobile view",
+          "letting a relaxed slack loop of @Image1 settle naturally onto the wooden desk surface under gravity",
+          "soft supple cord settle on wood"
+        ]
       ],
       "clip2_shots_3": [
-        ["35mm POV hand shot", "shifting the connected smartphone across the surface while a generous slack loop of @Image1 stays completely relaxed without pulling tight", "soft cable glide"],
-        ["50mm close-up", "two fingers glide smoothly along the supple cable jacket of @Image1 showing zero stiff kinks", "light jacket touch"],
-        ["70mm close-up", "slow linear push-in onto the reinforced connector neck and finish of @Image1", "quiet indoor ambience"]
+        [
+          "24mm first-person downward mobile POV with subtle breathing drift",
+          "sliding the connected smartphone casually across the desk while the slack loop of @Image1 follows smoothly without pulling tight",
+          "gentle cable glide on wooden desk"
+        ],
+        [
+          "close palm-distance handheld mobile inspection",
+          "two fingers pinch and run lightly along the supple cable jacket of @Image1 showing flexible bend recovery",
+          "soft finger friction along braided or silicone sheath"
+        ],
+        [
+          "close handheld mobile angle near the connector neck",
+          "flexing the reinforced connector collar slightly in hand to show solid strain-relief build",
+          "light finger tap on connector housing"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm desk shot", "@Image1 sits looped cleanly beside a phone on a sunlit table", "gentle placement tap"],
-        ["75mm front close-up", "tack-sharp focus on the brand mark and connector of @Image1", "quiet room tone"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "gathering @Image1 into a neat easy loop beside the smartphone on the wooden desk",
+          "soft cord loop tap on wood"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "holding the connector and brand mark of @Image1 squarely toward the lens in sharp focus",
+          "subtle sleeve rustle"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden desk surface across the lower third",
+          "natural untreated room air"
+        ]
       ],
       "buying_objections": [
         "硬いケーブルだと折りグセがついたり引っ張られたりしてストレスになる",
@@ -1299,29 +2075,72 @@
       "rinse_mode": "n/a",
       "detect_regex": "ヘアアイロン|ストレートアイロン|カールアイロン|コテ|ドライヤー|美顔器|ヒートブラシ",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "smartphone port", "coil"],
-      "shot_genre": "Vertical 9:16 sunlit Japanese dressing table UGC appliance photograph",
-      "kf1_subject": "a clean hand holding the exact styling appliance from @Image1 (keeping its exact body silhouette, plate/head geometry, color, and brand logo untouched, occupying 44% of the upper-center safe zone) above a tidy wooden vanity table",
-      "kf1_evidence": "smooth matte/ceramic housing finish, precise plate alignment, and natural contact shadows under morning window light",
-      "kf2_subject": "60mm close-up of a hand demonstrating the smooth plate open-and-close balance and lightweight grip of @Image1 in the upper-center safe zone",
-      "kf2_evidence": "clean plate edges meeting evenly and realistic daylight reflection along the barrel",
-      "kf3_subject": "hero shot of the exact @Image1 appliance resting neatly beside its heat pouch/box in the upper-center safe zone with sharp unaltered brand typography",
-      "kf3_evidence": "compact proportions and natural daylight falloff across the vanity",
-      "context_rest": "a bright minimalist Japanese vanity mirror counter softly blurred at f/2.0, keeping the lower 35% desk surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "chopsticks",
+        "skillet",
+        "smartphone port",
+        "coil"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep dressing-room focus with zero artificial portrait blur)",
+      "kf1_subject": "an unretouched hand lifting the exact styling appliance from @Image1 in the upper-center frame (keeping its exact body silhouette, plate or head geometry, color, and brand logo untouched) in front of a lived-in vanity mirror table",
+      "kf1_evidence": "true matte or ceramic housing finish, even plate gap alignment, real finger grip creases, and honest window plus vanity light reflections",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of a hand gently pressing the plates or head of @Image1 together in the upper-center frame to show smooth balance and lightweight wrist control",
+      "kf2_evidence": "clean plate edges meeting flush and real unretouched hand skin texture under directional daylight",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 appliance resting beside its pouch or box in the upper-center frame with sharp unaltered brand typography",
+      "kf3_evidence": "true compact scale against everyday vanity items and natural tabletop shadow falloff",
+      "context_rest": "a lived-in Japanese apartment dressing table with mirror frame, hair clip tray, and window curtain recognizably in deep natural focus behind, angled slightly downward so bare wooden vanity counter fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm vanity POV shot", "one hand picks up the exact appliance @Image1 effortlessly in the upper-center safe zone showing its balanced grip", "light clean pick-up"],
-        ["70mm close-up", "the hand gently closes and opens the smooth plates of @Image1 once showing seamless alignment", "soft damped plate touch"],
-        ["50mm medium view", "holding @Image1 comfortably at wrist level showing easy maneuverability", "quiet morning room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-reach as one hand picks up the exact styling appliance @Image1 from a lived-in wooden vanity table showing effortless wrist balance",
+          "light appliance lift off wooden vanity and sleeve rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "gently closing and releasing the smooth plates of @Image1 once in hand to show clean damped alignment",
+          "soft damped ceramic plate touch"
+        ],
+        [
+          "casual chest-height handheld mobile view",
+          "rotating the wrist slightly while holding @Image1 comfortably without cord tangle",
+          "subtle grip shift on matte handle"
+        ]
       ],
       "clip2_shots_3": [
-        ["60mm close-up", "@Image1 glides smoothly down a clean hair tress tip in one gentle snag-free pass", "silky smooth hair glide"],
-        ["35mm tabletop shot", "placing @Image1 neatly beside a compact pouch on the sunlit dressing table", "gentle vanity placement"],
-        ["70mm macro static view", "slow camera push-in onto the clean plate finish and body details of @Image1", "quiet room ambience"]
+        [
+          "close handheld 24mm mobile angle with natural micro-bobbing",
+          "starting mid-pass as @Image1 glides smoothly down a clean hair tress end in one snag-free downward motion",
+          "soft silky hair glide across smooth plates"
+        ],
+        [
+          "24mm chest-height downward mobile POV",
+          "setting @Image1 down neatly beside a heat pouch on the vanity counter",
+          "solid gentle placement tap on wood"
+        ],
+        [
+          "close handheld mobile inspection angle",
+          "moving the phone closer to show the clean smooth plate surface and housing seam of @Image1",
+          "faint indoor room air and breath"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "a hand holds @Image1 showing its compact easy-to-store silhouette", "light hand movement"],
-        ["75mm front close-up", "tack-sharp focus on the upright brand mark of @Image1", "quiet indoor ambience"],
-        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "holding @Image1 upright in one hand to show its slim easy-to-pack silhouette",
+          "light hand grip sound"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1",
+          "keeping the printed brand logo on @Image1 facing the phone lens squarely in crisp focus",
+          "subtle clothes rustle"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare vanity desk space across the lower third",
+          "natural untreated bedroom air"
+        ]
       ],
       "buying_objections": [
         "本体が重かったり大きすぎたりすると朝の支度で腕が疲れて出すのが億劫になる",
@@ -1391,29 +2210,72 @@
       "rinse_mode": "n/a",
       "detect_regex": "毛玉取り|毛玉クリーナー|毛玉|洋服ブラシ|リントクリーナー",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet"],
-      "shot_genre": "Vertical 9:16 raking-light home care UGC photograph",
-      "kf1_subject": "a hand positioning the exact tool from @Image1 (keeping its exact body shape, mesh head, and color untouched, occupying 42% of the upper-center safe zone) at the edge of a pilled knit sweater sleeve",
-      "kf1_evidence": "raking side-window light throwing wool pills into clear relief alongside real contact shadow beneath the mesh head",
-      "kf2_subject": "65mm macro split-area view of the same sweater knit in the upper-center safe zone where the right half passed by @Image1 shows smooth restored yarn beside the fuzzy untreated left half",
-      "kf2_evidence": "individual knit loops visible under identical directional light without fabric damage",
-      "kf3_subject": "hero shot of @Image1 held upright in the upper-center safe zone beside the folded refreshed sweater",
-      "kf3_evidence": "clean mesh reflection and sharp unaltered product silhouette",
-      "context_rest": "a tidy sunlit Japanese living room table softly out of focus, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "chopsticks",
+        "skillet"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep living-room focus and raking side-window light)",
+      "kf1_subject": "an unretouched hand placing the exact fabric tool from @Image1 in the upper-center frame (keeping its exact body shape, mesh foil head, color, and logo untouched) onto a visibly pilled knit sweater sleeve spread on a wooden table",
+      "kf1_evidence": "low-angle side window light throwing tiny wool pills into sharp relief, real metal mesh holes on @Image1, and natural hand skin creases",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of the knit sweater sleeve in the upper-center frame where the right lane passed by @Image1 shows smooth restored knit yarn right beside the fuzzy pilled left side",
+      "kf2_evidence": "individual wool knit loops crisp and undamaged under identical raking window light",
+      "kf3_subject": "casual chest-height handheld mobile view of @Image1 held upright in the upper-center frame beside the neatly smoothed sweater sleeve",
+      "kf3_evidence": "clean metallic mesh reflection, unaltered housing typography, and real knitwear texture behind",
+      "context_rest": "a lived-in Japanese apartment living room table with knit cardigan, lint tray, and sunlit window edge recognizably in deep natural focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["75mm raking-light macro", "close-up of a worn knit sweater cuff covered in fuzz in the upper-center safe zone", "soft wool fabric touch"],
-        ["35mm medium-tight shot", "a hand glides @Image1 across the sweater in one steady straight pass", "gentle steady trimmer hum"],
-        ["80mm macro close-up", "a clean smooth lane of restored knit weave appears directly behind @Image1", "soft fabric glide"]
+        [
+          "close palm-distance 24mm handheld mobile angle in raking window light",
+          "starting with a hand smoothing out a fuzzy pilled knit sweater cuff flat on the wooden table",
+          "dry wool knitwear brush under palm"
+        ],
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "gliding @Image1 steadily in one straight pass across the pilled sweater sleeve without pressing hard",
+          "crisp steady rotary trimmer buzz trimming fuzz cleanly"
+        ],
+        [
+          "close handheld mobile inspection moved near the knit surface",
+          "revealing a smooth restored lane of clean knit loops directly behind the mesh head of @Image1",
+          "soft stainless mesh glide over wool"
+        ]
       ],
       "clip2_shots_3": [
-        ["75mm macro pan", "slow lateral pan comparing untreated pilled wool on the left vs smooth restored knit on the right", "quiet room tone"],
-        ["50mm close-up", "a hand opens the lint chamber of @Image1 showing collected fuzz inside", "crisp chamber click"],
-        ["50mm tactile shot", "fingers brush once across the restored sweater sleeve showing soft undamaged knit", "soft hand pat on knitwear"]
+        [
+          "close handheld 24mm mobile lateral sweep with subtle finger micro-sway",
+          "moving the phone slightly sideways across the clear border between fuzzy pilled wool on the left and smooth restored knit on the right",
+          "light wool sleeve touch"
+        ],
+        [
+          "chest-height downward mobile POV",
+          "popping open the lint catcher cover of @Image1 to show real collected lint fluff inside",
+          "crisp plastic compartment click open"
+        ],
+        [
+          "close handheld mobile tactile view",
+          "brushing fingers once across the restored sweater sleeve showing soft undamaged yarn",
+          "soft hand pat on refreshed knitwear"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium close-up", "a thumb switches @Image1 off cleanly in hand", "crisp button click"],
-        ["70mm front close-up", "slow linear push-in onto the upright front body of @Image1", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "a thumb clicks the power switch of @Image1 off cleanly in hand",
+          "distinct tactile switch click and motor spin-down"
+        ],
+        [
+          "close handheld mobile front view brought near @Image1",
+          "holding @Image1 upright facing the phone lens squarely so its exact mesh head and body stay tack-sharp",
+          "subtle grip shift"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame beside the sweater while open wooden table fills the lower third",
+          "natural untreated living room air"
+        ]
       ],
       "buying_objections": [
         "安い毛玉取りは何度も往復させないと取れず生地を傷めそう",
@@ -1483,29 +2345,70 @@
       "rinse_mode": "n/a",
       "detect_regex": "拭き取りクロス|お掃除クロス|油汚れクロス|クロス|掃除シート|キッチンクリーナー|水垢|コンロ掃除|スポンジ",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "pipette", "chopsticks", "trimmer"],
-      "shot_genre": "Vertical 9:16 bright natural-light Japanese kitchen home-care UGC photograph",
-      "kf1_subject": "a clean hand holding the exact cloth/cleaner from @Image1 (keeping its exact weave texture, color, edge stitching, and package label untouched, occupying 44% of the upper-center safe zone) above a smudged kitchen counter surface",
-      "kf1_evidence": "distinct weave grain and side-light reflections showing smudges on the surface below",
-      "kf2_subject": "65mm macro split-line view in the upper-center safe zone where one straight pass of @Image1 leaves a clear streak-free lane beside the smudged untreated side",
-      "kf2_evidence": "crisp window reflection on the wiped half vs dull haze on the unwiped half under identical lighting",
-      "kf3_subject": "hero shot of the exact @Image1 item/package held upright in the upper-center safe zone above the clean counter",
-      "kf3_evidence": "sharp unaltered typography and clean surface reflection",
-      "context_rest": "a bright minimalist Japanese kitchen softly blurred behind, keeping the lower 35% counter space uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "chopsticks",
+        "trimmer"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep home-kitchen focus and angled window reflection)",
+      "kf1_subject": "an unretouched hand holding the exact cleaning cloth or sheet from @Image1 in the upper-center frame (keeping its exact weave texture, edge stitching, color, and package label untouched) poised over a smudged kitchen counter surface",
+      "kf1_evidence": "visible microfiber or sheet weave grain, real cooking oil or fingerprint haze catching side window glare on the counter, and natural hand skin texture",
+      "kf2_subject": "close palm-distance 24mm handheld mobile split-line view in the upper-center frame where one single wipe of @Image1 leaves a crisp reflection lane right beside the dull smudged surface",
+      "kf2_evidence": "honest window frame reflection on the wiped half versus cloudy grease haze on the untouched half under the same light",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 item or package held upright in the upper-center frame above the clean kitchen counter",
+      "kf3_evidence": "sharp unaltered package print or cloth weave edge and real kitchen daylight reflections",
+      "context_rest": "a lived-in Japanese home kitchen with sink faucet, spice rack corner, and bright window recognizably in deep natural focus behind, angled slightly downward so clean counter space fills the lower third of the frame",
       "clip1_shots_3": [
-        ["65mm angled macro shot", "side window light shows cloudy smudges on a dark stovetop surface in the upper-center safe zone", "quiet kitchen ambience"],
-        ["35mm POV hand shot", "a hand wipes @Image1 across the surface in one straight stroke without scrubbing", "soft damp cloth glide"],
-        ["75mm macro close-up", "a clear streak-free lane appears immediately behind @Image1", "clean wipe sound"]
+        [
+          "close angled 24mm handheld mobile shot catching window glare",
+          "tilting the phone slightly over a smudged dark stovetop or counter edge so everyday smudges show clearly in reflection",
+          "subtle handheld movement and kitchen room air"
+        ],
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-wipe as one hand draws @Image1 across the smudged area in a single light pass without scrubbing",
+          "soft damp microfiber or sheet wipe friction across smooth surface"
+        ],
+        [
+          "close palm-distance handheld mobile inspection",
+          "lifting @Image1 to reveal a clean streak-free reflective lane right beside the unwiped edge",
+          "clean cloth lift and faint sleeve rustle"
+        ]
       ],
       "clip2_shots_3": [
-        ["60mm macro pan", "camera pans across the sharp boundary between the hazy left side and clean right side", "quiet room tone"],
-        ["35mm sink POV shot", "hands rinse @Image1 under running tap water and wring it cleanly", "brief water rinse"],
-        ["50mm close-up", "a dry finger touches the wiped glass showing zero sticky film", "light finger tap"]
+        [
+          "close handheld 24mm mobile lateral move with subtle wrist drift",
+          "panning slightly across the sharp dividing line between the dull smudged side and crisp wiped reflection",
+          "quiet breath and subtle grip shift"
+        ],
+        [
+          "24mm kitchen sink first-person mobile POV",
+          "rinsing or folding @Image1 quickly by hand with zero hassle",
+          "brief tap water rinse and damp cloth squeeze"
+        ],
+        [
+          "close handheld mobile view",
+          "tapping one dry fingertip onto the wiped counter surface showing zero sticky film",
+          "crisp dry squeak-free finger tap on clean counter"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm kitchen shot", "a hand folds @Image1 neatly on the spotless counter", "soft cloth fold"],
-        ["70mm front close-up", "slow linear push-in onto the exact package/label of @Image1", "quiet indoor ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "picking up the clean @Image1 package or folded cloth neatly above the spotless kitchen counter",
+          "soft cloth fold or pouch rustle"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "keeping the exact label typography or weave texture of @Image1 facing the phone lens in crisp focus",
+          "light hand shift"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving clean open counter surface across the lower third",
+          "natural lived-in home kitchen air"
+        ]
       ],
       "buying_objections": [
         "拭いたあとに白い拭き筋や油の伸びが残って二度拭きするのが面倒",
@@ -1575,29 +2478,71 @@
       "rinse_mode": "n/a",
       "detect_regex": "ポーチ|トートバッグ|バッグ|リュック|財布|収納ケース|ガジェットポーチ|化粧ポーチ",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "pipette", "chopsticks", "skillet", "trimmer"],
-      "shot_genre": "Vertical 9:16 natural-light lifestyle organization UGC photograph",
-      "kf1_subject": "the exact bag/pouch from @Image1 (keeping its exact fabric texture, color, hardware, and logo untouched, occupying 46% of the upper-center safe zone) unzipped wide open beside daily essentials on a wooden table",
-      "kf1_evidence": "crisp stitching grain, zipper teeth glint, and real contact shadows beneath each item",
-      "kf2_subject": "45-degree overhead close-up of daily items standing upright inside the compartments of @Image1 in the upper-center safe zone without bulging",
-      "kf2_evidence": "structured interior dividers holding shape and natural shadow depth inside pockets",
-      "kf3_subject": "hero shot of @Image1 zipped shut with a clean slim silhouette held in the upper-center safe zone",
-      "kf3_evidence": "true material drape, hardware reflection, and unaltered logo typography",
-      "context_rest": "a bright minimalist Japanese entryway softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "chopsticks",
+        "skillet",
+        "trimmer"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep apartment-room focus without fake portrait blur)",
+      "kf1_subject": "unretouched hands pulling open the zipper of the exact pouch or bag from @Image1 in the upper-center frame (keeping its exact fabric grain, color, zipper hardware, and brand tag untouched) beside everyday carry items on a wooden table",
+      "kf1_evidence": "real stitching thread texture, metallic zipper teeth glint, visible finger creases, and honest contact shadows under window light",
+      "kf2_subject": "close downward 24mm handheld mobile view into the wide-open compartments of @Image1 in the upper-center frame with daily essentials standing upright and organized without bulging",
+      "kf2_evidence": "crisp interior divider seams holding their structure and real shadow depth inside pockets",
+      "kf3_subject": "casual chest-height handheld mobile view of @Image1 zipped shut with a neat slim profile held in the upper-center frame",
+      "kf3_evidence": "natural fabric drape, unaltered brand logo or tag, and real human hand grip scale",
+      "context_rest": "a lived-in Japanese apartment wooden table near an entryway shelf with keys and daylight window recognizably in deep natural focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm tabletop shot", "hands pull the zipper of @Image1 wide open in the upper-center safe zone beside daily essentials", "smooth zipper pull"],
-        ["50mm close-up", "a hand slots items neatly into the upright interior pockets of @Image1", "soft pocket placement"],
-        ["35mm overhead angle", "all essentials sit organized and visible at a glance inside @Image1", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-pull as hands unzip @Image1 wide open on a lived-in wooden table beside everyday items",
+          "crisp metallic zipper track pull and fabric rustle"
+        ],
+        [
+          "close downward handheld mobile angle over the open mouth of @Image1",
+          "slotting everyday essentials upright one-by-one into the structured inner pockets of @Image1",
+          "soft fabric pocket slide and light item tap"
+        ],
+        [
+          "casual angled handheld mobile view with subtle breathing sway",
+          "tilting @Image1 slightly to show every stored item standing upright and visible at a glance",
+          "light nylon or canvas lining shift"
+        ]
       ],
       "clip2_shots_3": [
-        ["50mm close-up", "a hand zips @Image1 closed smoothly in one pull while the outer silhouette stays sleek", "crisp closing zip"],
-        ["35mm POV shot", "one hand pulls an item smoothly out of the quick-access pocket", "light fabric slide"],
-        ["35mm medium shot", "lifting @Image1 comfortably showing lightweight balance", "gentle fabric rustle"]
+        [
+          "close handheld 24mm mobile shot with natural micro-drift",
+          "pulling the zipper of @Image1 smoothly shut in one effortless motion while the outer shape stays slim and unbulged",
+          "smooth closing zipper zip and hardware click"
+        ],
+        [
+          "24mm first-person downward mobile POV",
+          "unzipping partway and pulling one item straight out with two fingers without digging around",
+          "quick short zip and clean item grab"
+        ],
+        [
+          "chest-height handheld mobile view",
+          "lifting @Image1 casually by hand showing its lightweight everyday carry balance",
+          "soft bag strap or body rustle"
+        ]
       ],
       "clip3_shots_3": [
-        ["75mm macro close-up", "slow push-in across the stitching, zipper hardware, and logo of @Image1", "subtle hardware clink"],
-        ["35mm front profile", "@Image1 stands upright on a sunlit counter keeping its clean shape", "quiet room ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "natural room tone"]
+        [
+          "close palm-distance handheld mobile inspection moving across @Image1",
+          "showing the exact stitching, zipper pull hardware, and unaltered brand mark of @Image1 up close",
+          "faint metallic zipper pull clink"
+        ],
+        [
+          "24mm chest-height handheld mobile shot",
+          "setting @Image1 upright on the sunlit wooden table where it stands neatly on its own",
+          "soft padded base settle on wood"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden tabletop across the lower third",
+          "natural untreated apartment room air"
+        ]
       ],
       "buying_objections": [
         "小物が底に沈んで毎回上からガサゴソ探してしまう",
@@ -1667,29 +2612,73 @@
       "rinse_mode": "n/a",
       "detect_regex": "ワイドパンツ|スラックス|パンツ|デニム|スカート|ワンピース|Tシャツ|カットソー|ブラウス|シャツ|カーディガン|パーカー|スウェット",
       "exclude_regex": "毛玉取り",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet", "serum"],
-      "shot_genre": "Vertical 9:16 sunlit minimalist Japanese wardrobe UGC apparel photograph",
-      "kf1_subject": "clean hands holding the exact garment from @Image1 on a wooden hanger in the upper-center safe zone (keeping its exact fabric weave, color, cut silhouette, waistband/neckline, and stitching untouched, 46% occupancy)",
-      "kf1_evidence": "authentic fabric weave texture, natural vertical drape, and soft daylight folds without artificial stiffness",
-      "kf2_subject": "60mm close-up of hands gently stretching the fabric of @Image1 horizontally in the upper-center safe zone to demonstrate supple stretch recovery and opaque fabric density",
-      "kf2_evidence": "fine textile yarn grain, clean seam stitching, and natural shadow falloff",
-      "kf3_subject": "hero shot of the exact @Image1 garment neatly styled/hung in the upper-center safe zone showing its clean full silhouette",
-      "kf3_evidence": "true color fidelity and natural daylight across the fabric",
-      "context_rest": "a bright tidy Japanese bedroom wardrobe softly blurred behind, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "chopsticks",
+        "skillet",
+        "serum"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep bedroom focus and natural window daylight)",
+      "kf1_subject": "natural unretouched hands holding up the exact garment from @Image1 on a wooden hanger in the upper-center frame (keeping its exact fabric weave, color, cut silhouette, neckline or waistband, and stitching untouched) near a bedroom mirror and window",
+      "kf1_evidence": "honest textile yarn weave, natural gravity drape with soft real cloth folds, and ungraded daylight color fidelity",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of two unretouched hands gently stretching a section of the @Image1 fabric horizontally in the upper-center frame to show supple recovery and opaque weave density",
+      "kf2_evidence": "individual knit or woven threads, neat seam stitching, and real finger contact shadows without artificial sheen",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 garment held cleanly in the upper-center frame showing its true everyday silhouette and unaltered color",
+      "kf3_evidence": "natural cloth weight and soft daylight falloff across the surface",
+      "context_rest": "a lived-in Japanese apartment bedroom with full-length mirror edge, wooden floor, and sheer window curtain recognizably in deep natural focus behind, angled slightly downward so open floor or bench space fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm wardrobe shot", "hands lift the exact garment @Image1 in the upper-center safe zone showing its smooth vertical fabric drape", "soft fabric rustle"],
-        ["70mm macro close-up", "close inspection of the clean fabric weave and neat seam stitching under morning window light", "gentle textile touch"],
-        ["50mm medium shot", "the fabric sways lightly and falls straight back into a wrinkle-resistant line", "quiet room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-lift as a hand raises the exact garment @Image1 on a wooden hanger near a sunlit bedroom window so the fabric drapes naturally",
+          "soft cloth movement rustle and wooden hanger tap"
+        ],
+        [
+          "close palm-distance handheld mobile angle moved near the fabric with slight autofocus settle",
+          "tilting the cloth edge toward window light to reveal the fine weave grain and clean seam stitching of @Image1",
+          "gentle fingertip brush across textile weave"
+        ],
+        [
+          "casual arm-distance handheld mobile shot",
+          "giving the garment a light shake so it settles smoothly straight down without stiff creasing",
+          "airy fabric sway and settle"
+        ]
       ],
       "clip2_shots_3": [
-        ["60mm close-up", "two hands gently pull a section of @Image1 showing comfortable stretch and clean snap-back recovery", "subtle fabric stretch"],
-        ["50mm medium-tight view", "a hand smooths across the surface showing soft non-scratchy comfort", "soft hand brush on cloth"],
-        ["35mm tabletop shot", "folding @Image1 neatly on a sunlit wooden bench without bulky creasing", "gentle fold sound"]
+        [
+          "close handheld 24mm mobile view with subtle micro-sway",
+          "two hands gently stretch the waistband or body fabric of @Image1 and release it, showing smooth snap-back recovery",
+          "soft elastic textile stretch and release"
+        ],
+        [
+          "chest-height downward first-person mobile POV",
+          "an open palm glides casually across the fabric surface showing soft non-scratchy everyday comfort",
+          "smooth palm brush over cloth"
+        ],
+        [
+          "24mm handheld mobile view over a wooden bench",
+          "folding @Image1 casually in half showing neat wrinkle-resistant drape",
+          "soft cloth fold pat"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm full-hang shot", "holding @Image1 upright on its hanger showing the clean silhouette", "light hanger touch"],
-        ["70mm close-up", "slow linear push-in onto the waistband/collar detail and texture of @Image1", "quiet room ambience"],
-        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "natural room tone"]
+        [
+          "24mm chest-height handheld mobile shot",
+          "lifting @Image1 upright again to show its clean overall cut and true color in window light",
+          "light wooden hanger lift"
+        ],
+        [
+          "close handheld mobile view brought smoothly near the collar or waistband of @Image1",
+          "keeping the exact construction details and texture of @Image1 sharp in the phone lens",
+          "subtle hand grip shift on fabric"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving open floor or bench surface across the lower third",
+          "natural untreated bedroom room air"
+        ]
       ],
       "buying_objections": [
         "通販の服は生地がペラペラだったり座った時に窮屈だったりしそう",
@@ -1759,29 +2748,71 @@
       "rinse_mode": "leave_on",
       "detect_regex": "犬用|猫用|ペット用|肉球クリーム|肉球ケア|愛犬|愛猫",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "chopsticks", "skillet", "makeup", "foundation"],
-      "shot_genre": "Vertical 9:16 warm natural-light Japanese home pet-care UGC photograph",
-      "kf1_subject": "a pet owner's clean hand holding the exact pet-care container from @Image1 (keeping its exact container shape, cap/lid, color, and printed label untouched, occupying 43% of the upper-center safe zone) beside a soft clean pet towel in a bright living room",
-      "kf1_evidence": "accurate container details and gentle contact shadows under warm window daylight",
-      "kf2_subject": "75mm macro view of the owner's clean fingertip checking a tiny amount of gentle balm/cream from @Image1 in the upper-center safe zone to show its smooth texture before pet care",
-      "kf2_evidence": "light smooth sheen without heavy sticky clumps",
-      "kf3_subject": "hero shot of the exact @Image1 pet-care item standing upright beside a clean pet walking pouch in the upper-center safe zone, front typography sharp and unaltered",
-      "kf3_evidence": "compact easy-open form and natural home daylight falloff",
-      "context_rest": "a clean sunlit Japanese wooden living room table softly out of focus, keeping the lower 35% uncluttered for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "chopsticks",
+        "skillet",
+        "makeup",
+        "foundation"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep home living-room focus without fake bokeh)",
+      "kf1_subject": "a pet owner's unretouched hand opening the exact pet-care container from @Image1 in the upper-center frame (keeping its exact container shape, cap or lid, color, and printed label untouched) beside a folded cotton pet towel in a lived-in living room",
+      "kf1_evidence": "accurate container geometry, real skin texture on the owner's fingers, soft cotton towel weave, and warm afternoon window light",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of the owner's clean fingertip checking a tiny amount of gentle pet balm or care texture from @Image1 in the upper-center frame with @Image1 visible behind",
+      "kf2_evidence": "smooth non-greasy sheen on real skin grain without sticky clumps",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 pet-care container standing upright beside a canvas dog-walk tote in the upper-center frame with sharp unaltered front label typography",
+      "kf3_evidence": "compact one-handed container proportions and natural living-room shadow falloff",
+      "context_rest": "a lived-in Japanese home wooden floor and low living-room table with pet leash hook and sunlit curtain recognizably in deep natural focus behind, tilted slightly downward so bare wooden table fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm living room POV", "a pet owner's hand opens the exact container @Image1 cleanly in the upper-center safe zone beside a soft pet towel", "gentle lid open"],
-        ["80mm macro close-up", "one clean fingertip takes a small dab from @Image1 to check the gentle smooth texture", "soft cream touch"],
-        ["60mm close-up", "rubbing two fingertips lightly shows a smooth soft texture ready for gentle pet care", "quiet home room tone"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-action as a pet owner's hand opens the exact container @Image1 beside a soft pet towel on a low wooden living-room table",
+          "gentle cap or lid open click and towel rustle"
+        ],
+        [
+          "close palm-distance handheld mobile angle with slight autofocus settle",
+          "one clean fingertip touches a tiny dab from @Image1 to check its smooth gentle consistency before pet care",
+          "soft balm or cream touch on fingertip"
+        ],
+        [
+          "close handheld mobile view with subtle breathing drift",
+          "rubbing thumb and index finger lightly together showing a calm non-sticky finish",
+          "quiet skin rub and faint home room air"
+        ]
       ],
       "clip2_shots_3": [
-        ["50mm POV shot", "closing @Image1 easily with one hand after quick post-walk care readiness", "crisp cap close"],
-        ["35mm medium shot", "placing @Image1 neatly into an entryway pet-walk tote pocket beside a leash", "soft canvas pocket slide"],
-        ["70mm close-up", "slow linear push-in onto the upright front label of @Image1", "quiet indoor ambience"]
+        [
+          "24mm first-person downward mobile POV",
+          "closing @Image1 easily with one hand after quick post-walk care readiness",
+          "crisp cap snap shut"
+        ],
+        [
+          "chest-height handheld mobile shot near the entryway",
+          "slipping @Image1 neatly into the outer pocket of a canvas pet-walk tote bag beside a folded leash",
+          "canvas pocket slide and faint metal leash clip clink"
+        ],
+        [
+          "close handheld mobile view on the low table",
+          "setting @Image1 upright beside the clean pet towel in warm window light",
+          "gentle container base tap on wood"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm tabletop shot", "@Image1 sits ready in the entryway care basket for daily post-walk routine", "gentle placement"],
-        ["75mm front close-up", "tack-sharp focus on the unaltered front label of @Image1", "quiet home ambience"],
-        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm natural room tone"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "picking up @Image1 casually in one hand showing its compact easy-grip size",
+          "light container pick-up touch"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "holding @Image1 upright within 10 degrees of the phone lens so the printed label stays tack-sharp",
+          "subtle finger grip shift"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "holding @Image1 steady in the upper-center frame leaving bare wooden table surface across the lower third",
+          "warm lived-in home room air"
+        ]
       ],
       "buying_objections": [
         "香りが強いとわんちゃん・ねこちゃんが嫌がって舐めてしまわないか心配",
@@ -1851,29 +2882,71 @@
       "rinse_mode": "n/a",
       "detect_regex": "マグカップ|タンブラー|コップ|グラス|食器|プレート|お茶碗|弁当箱|水筒|マイボトル|カトラリー",
       "exclude_regex": "",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "serum"],
-      "shot_genre": "Vertical 9:16 warm natural-light Japanese kitchen & desk UGC photograph",
-      "kf1_subject": "a clean hand holding the exact cup/tableware from @Image1 comfortably by its handle/body in the upper-center safe zone (keeping its exact silhouette, rim thickness, handle proportion, color, and finish untouched, 44% occupancy) above a wooden table",
-      "kf1_evidence": "authentic ceramic/metal glaze texture, comfortable finger clearance, and grounded contact shadow under morning window light",
-      "kf2_subject": "60mm close-up of warm tea/coffee being poured cleanly into @Image1 resting on a wooden coaster in the upper-center safe zone",
-      "kf2_evidence": "gentle steam wisp, clean rim reflection, and stable base balance on the table",
-      "kf3_subject": "hero shot of the exact @Image1 item resting cleanly on a sunlit wooden desk in the upper-center safe zone",
-      "kf3_evidence": "true color glaze/finish and natural daylight falloff",
-      "context_rest": "a bright tidy Japanese dining/work table softly blurred behind, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "serum"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep kitchen-and-desk focus with zero studio bokeh)",
+      "kf1_subject": "an unretouched hand grasping the exact cup or tableware item from @Image1 comfortably by its handle or body in the upper-center frame (keeping its exact silhouette, rim thickness, handle proportion, color, and glaze untouched) above a lived-in wooden table",
+      "kf1_evidence": "honest ceramic or metal surface glaze, natural finger clearance through the handle, real knuckle skin creases, and morning window contact shadow",
+      "kf2_subject": "close handheld 24mm mobile view of warm coffee or tea pouring from a home kettle or carafe into @Image1 resting on a wooden coaster in the upper-center frame",
+      "kf2_evidence": "thin natural steam wisp, liquid ripple reflection against the inner rim of @Image1, and steady base balance",
+      "kf3_subject": "casual chest-height handheld mobile view of the exact @Image1 item sitting cleanly on a sunlit wooden desk in the upper-center frame",
+      "kf3_evidence": "true glaze color fidelity and natural ungraded daylight shadow across the wood grain",
+      "context_rest": "a lived-in Japanese home wooden work/dining table with open notebook corner, spoon, and sunlit window recognizably in deep natural focus behind, angled slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["35mm tabletop POV", "one hand grasps the exact item @Image1 comfortably in the upper-center safe zone showing stable finger fit", "gentle ceramic/cup lift"],
-        ["65mm close-up", "warm drink pours smoothly into @Image1 on a wooden table without splashing", "calm liquid pour"],
-        ["50mm tight view", "gentle steam rises from @Image1 catching morning window light", "quiet morning ambience"]
+        [
+          "24mm chest-height first-person handheld mobile POV with organic wrist sway",
+          "starting mid-reach as one hand grasps the exact item @Image1 comfortably on a wooden table, showing stable finger fit and balanced weight",
+          "light ceramic or cup lift off wooden coaster"
+        ],
+        [
+          "close handheld mobile angle near the rim with slight autofocus settle",
+          "pouring warm tea or coffee smoothly into @Image1 on the wooden table without splashing",
+          "warm liquid pour filling cup cleanly"
+        ],
+        [
+          "casual close handheld mobile view with subtle breathing sway",
+          "thin natural steam rises softly from the rim of @Image1 against morning window light",
+          "gentle coaster settle tap and quiet room air"
+        ]
       ],
       "clip2_shots_3": [
-        ["35mm desk POV shot", "lifting @Image1 smoothly with one hand beside a notebook and setting it back stably", "gentle coaster tap"],
-        ["70mm macro close-up", "close inspection of the smooth rim and clean surface finish of @Image1", "quiet room tone"],
-        ["35mm sink/rack view", "@Image1 sits neatly upright on a clean kitchen drying rack showing easy daily care", "quiet kitchen ambience"]
+        [
+          "24mm first-person desk mobile POV with natural micro-drift",
+          "lifting @Image1 casually with one hand beside an open notebook and setting it back down stably on the coaster",
+          "soft ceramic base clink onto wooden coaster"
+        ],
+        [
+          "close palm-distance handheld mobile inspection",
+          "tilting the phone closer to show the smooth rounded rim and true glaze texture of @Image1",
+          "subtle hand movement and sleeve rustle"
+        ],
+        [
+          "24mm kitchen counter handheld mobile shot",
+          "@Image1 sits upright on an everyday kitchen drying rack showing effortless daily care",
+          "faint kitchen dish-rack tap and room air"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "placing @Image1 at the center of a sunlit wooden table", "light table tap"],
-        ["75mm front close-up", "slow linear push-in onto the exact silhouette and finish of @Image1", "quiet room tone"],
-        ["35mm hero framing", "steady framing of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "warm room ambience"]
+        [
+          "24mm chest-height handheld mobile POV",
+          "setting @Image1 casually onto the sunlit wooden table with one hand",
+          "solid gentle cup tap on wood"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "keeping the exact silhouette, handle proportion, and finish of @Image1 squarely in sharp focus",
+          "light clothes rustle"
+        ],
+        [
+          "casual downward-angled handheld mobile framing",
+          "keeping @Image1 clear in the upper-center frame while bare wooden tabletop fills the lower third",
+          "natural untreated home room air"
+        ]
       ],
       "buying_objections": [
         "見た目だけで選ぶと持ち手が狭かったり重すぎたりして結局使わなくなる",
@@ -1943,29 +3016,75 @@
       "rinse_mode": "n/a",
       "detect_regex": "ケーキ|チーズケーキ|タルト|プリン|スイーツ|デザート|アイス|マカロン|チョコ|クッキー|フィナンシェ|バウムクーヘン|食パン|クロワッサン|ベーグル",
       "exclude_regex": "ワイドパンツ|パンツ|パンティ|パンプス|パンダ|パンケーキミックス粉のみ",
-      "forbidden_words": ["dropper", "pipette", "washbasin", "skin pores", "chopsticks", "skillet", "steaming", "steam", "sizzle"],
-      "shot_genre": "Vertical 9:16 appetizing natural-light Japanese cafe-table UGC photograph",
-      "kf1_subject": "the exact dessert/bakery package from @Image1 (keeping its exact box/bag design, colors, and printed typography untouched, occupying 43% of the upper-center safe zone) placed beside a cleanly plated serving on a ceramic dessert plate",
-      "kf1_evidence": "authentic crumb and cream texture, chilled firm cross-section edges, clean ceramic glaze reflection, and natural contact shadows on the wooden table",
-      "kf2_subject": "65mm macro close-up of a stainless dessert fork cutting cleanly into the plated serving in the upper-center safe zone with @Image1 visible softly behind",
-      "kf2_evidence": "rich clean cross-section texture on the fork tines and true-to-life natural daylight color",
-      "kf3_subject": "hero two-shot of the exact package from @Image1 beside the plated dessert in the upper-center safe zone",
-      "kf3_evidence": "crisp package print locked to @Image1 and natural afternoon window light",
-      "context_rest": "a tidy Japanese wooden dining table softly defocused at f/2.0, leaving uncluttered tabletop space across the lower 35% for TikTok Shop UI",
+      "forbidden_words": [
+        "dropper",
+        "pipette",
+        "washbasin",
+        "skin pores",
+        "chopsticks",
+        "skillet",
+        "steaming",
+        "steam",
+        "sizzle"
+      ],
+      "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep home cafe-table focus without fake portrait blur)",
+      "kf1_subject": "a natural hand placing the exact dessert or bakery package from @Image1 in the upper-center frame (keeping its exact box or bag design, colors, and printed typography untouched) beside a chilled plated serving on an everyday ceramic dessert plate",
+      "kf1_evidence": "real pastry crumb or chilled cream grain, firm clean slice edges chilled and clean-cut, honest ceramic glaze reflection, and natural window shadow on wood",
+      "kf2_subject": "close palm-distance 24mm handheld mobile view of a stainless dessert fork pressing cleanly down through the plated serving in the upper-center frame with @Image1 visible on the wooden table behind",
+      "kf2_evidence": "dense chilled cross-section layers clinging naturally to the fork tines under ungraded afternoon window light",
+      "kf3_subject": "casual chest-height handheld mobile two-shot of the exact package from @Image1 held beside the plated dessert in the upper-center frame",
+      "kf3_evidence": "crisp unaltered package typography locked to @Image1 and lived-in home table textures",
+      "context_rest": "a lived-in Japanese wooden dining table with coffee mug corner, paper napkin, and afternoon window light recognizably in deep natural focus behind, tilted slightly downward so bare wooden tabletop fills the lower third of the frame",
       "clip1_shots_3": [
-        ["65mm macro cold-open", "a stainless dessert fork cuts smoothly down through the plated dessert in the upper-center safe zone", "soft clean fork cut"],
-        ["35mm tabletop POV", "a hand presents the exact package @Image1 beside the ceramic dessert plate in natural window light", "gentle box touch"],
-        ["50mm tight plate view", "the fork lifts one clean bite-sized piece revealing the dense cross-section", "quiet room ambience"]
+        [
+          "close palm-distance 24mm handheld mobile angle with organic wrist micro-sway",
+          "starting mid-press as a stainless dessert fork cuts smoothly down through the chilled plated serving on a ceramic dessert plate",
+          "soft fork tine slice through dense pastry and light ceramic contact"
+        ],
+        [
+          "24mm chest-height first-person handheld mobile POV",
+          "a hand brings the exact outer box or package @Image1 into view beside the dessert plate in afternoon window light",
+          "crisp paper box or wrapper touch"
+        ],
+        [
+          "close handheld mobile angle near the fork",
+          "lifting one neat bite-sized piece on the dessert fork to show the rich clean cross-section",
+          "faint metallic fork lift and subtle breath"
+        ]
       ],
       "clip2_shots_3": [
-        ["80mm macro close-up", "close inspection of the smooth dense cross-section resting cleanly on the dessert fork", "quiet cafe room tone"],
-        ["35mm table view", "setting the fork gently on the plate rim beside a cup of black coffee", "subtle fork clink"],
-        ["50mm close-up", "steady view of the plated slice and @Image1 box in natural afternoon daylight", "warm indoor room tone"]
+        [
+          "close palm-distance 24mm handheld mobile inspection with slight autofocus settle",
+          "tilting the fork slightly toward window light so the real crumb and cream texture shows clearly without artificial gloss",
+          "subtle wrist shift and sleeve rustle"
+        ],
+        [
+          "24mm chest-height dining table mobile POV",
+          "resting the fork gently on the ceramic plate rim beside a cup of black coffee",
+          "crisp stainless fork clink against ceramic plate rim"
+        ],
+        [
+          "casual angled handheld mobile view",
+          "holding steady on the plated slice and @Image1 package on the lived-in wooden table",
+          "natural afternoon room air"
+        ]
       ],
       "clip3_shots_3": [
-        ["35mm medium shot", "a hand holds the clean outer box/package @Image1 above the wooden table", "light package touch"],
-        ["75mm front close-up", "slow linear push-in onto the front typography of @Image1", "quiet room tone"],
-        ["35mm hero framing", "steady two-shot of @Image1 beside the plate in the upper-center safe zone leaving the lower 35% open", "warm room ambience"]
+        [
+          "24mm chest-height first-person mobile POV",
+          "picking up the clean outer package @Image1 casually above the wooden table",
+          "light cardboard or pouch pick-up sound"
+        ],
+        [
+          "close handheld mobile front view brought smoothly near @Image1",
+          "holding @Image1 upright within 10 degrees of the phone lens so all printed typography stays tack-sharp",
+          "subtle finger grip shift"
+        ],
+        [
+          "casual downward-angled handheld mobile two-shot",
+          "keeping @Image1 and the plated dessert in the upper-center frame while bare wooden tabletop fills the lower third",
+          "warm untreated home room air"
+        ]
       ],
       "buying_objections": [
         "通販のスイーツやパンは写真より小さかったり食感が重すぎたりしないか気になる",

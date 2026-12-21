@@ -142,42 +142,42 @@ ANGLE_ARCHETYPES: dict[str, dict[str, Any]] = {
         "universal_pattern": "G04",
         "label": "買う前の不安・思い込み反転型（G04）",
         "hook_formula": "買う前に迷う最大の懸念や日常の詰まりから入り実演で解決を見せる",
-        "lighting": "Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese room",
+        "lighting": "Natural morning side-window daylight with slight mobile auto-exposure highlight roll-off on the sheer curtain edge, mixed with cool indoor apartment room bounce and honest ungraded color",
     },
     "gap_surprise": {
         "id": "gap_surprise",
         "universal_pattern": "G03",
         "label": "見た目・変化ギャップ実感型（G03）",
         "hook_formula": "第一印象の見た目と実際の使用感のギャップで指を止める",
-        "lighting": "Crisp directional morning window light across a clean counter casting defined contact shadows, balanced by soft indoor ambient fill",
+        "lighting": "Crisp morning window daylight across an everyday lived-in counter with real contact shadow falloff, subtle mobile HDR shadow detail, and true-to-life ungraded color",
     },
     "morning_pain": {
         "id": "morning_pain",
         "universal_pattern": "G07",
         "label": "日常のイライラ場面ピンポイント解決型（G07）",
         "hook_formula": "誰もが経験した具体的な時間帯・場所のストレスから入る",
-        "lighting": "Warm 8:00 AM natural window sunlight raking across a lived-in Japanese tabletop counter, organic shadow falloff, subtle CMOS sensor grain",
+        "lighting": "Warm morning window sunlight raking across a lived-in Japanese home counter, natural shadow gradient, slight highlight clipping on bright window edges, and fine raw mobile sensor grain",
     },
     "stop_regret": {
         "id": "stop_regret",
         "universal_pattern": "G10",
         "label": "一度やめて戻った出戻りリピート本音型（G10）",
         "hook_formula": "一度離れたり他を試して結局これに戻った実体験で信頼を取る",
-        "lighting": "Late-afternoon golden window light entering a tidy Japanese room shelf, true-to-life tones and restrained natural color",
+        "lighting": "Late-afternoon slanting window light entering a lived-in Japanese apartment room mixed with warm indoor household bulb bounce, true ungraded mobile camera colors",
     },
     "time_saving_hack": {
         "id": "time_saving_hack",
         "universal_pattern": "G07",
         "label": "迷いゼロ・ワンアクション時短習慣型（G07）",
         "hook_formula": "面倒だった複数工程がこれ1つで完結する気持ちよさを見せる",
-        "lighting": "Bright natural daylight mixed with clean indoor illumination, high-contrast surface micro-detail, zero background clutter",
+        "lighting": "Bright everyday window daylight mixed with practical indoor ceiling illumination, deep natural room clarity, and unretouched surface micro-detail",
     },
     "sale_urgency": {
         "id": "sale_urgency",
         "universal_pattern": "G23",
         "label": "公式セール・期間限定特典決着型（G23・一次確認時のみ）",
         "hook_formula": "一次確認済みの特典・セール条件と実演を同時に提示する",
-        "lighting": "Bright directional daylight highlighting the hero package and active texture proof with crisp specular contrast",
+        "lighting": "Direct natural window daylight highlighting the real package surface and active texture with honest mobile camera dynamic range",
     },
 }
 
@@ -6636,17 +6636,17 @@ def analyze_evidence_polarity_and_episodes(
         )
         if not has_tweezers_doc:
             result["keyframe_overrides"]["kf1_subject"] = (
-                "clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone "
-                "(keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) "
-                "while clean fingers lift one single essence-moistened pad"
+                "unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame "
+                "(keeping its exact container geometry, color, and front label typography untouched) "
+                "while clean fingers lift one moistened cotton pad above a lived-in washstand"
             )
             result["shot_overrides"]["clip1_shots_3"] = [
-                ["35mm medium tabletop shot", "with @Image1 open in the upper-center safe zone, clean fingers lift one single pad cleanly", "clean pad lift"],
-                ["extreme 85mm macro close-up", "close view of the moist textured pad surface catching morning window light", "subtle moist cotton touch"],
-                ["60mm tight close-up", "the pad touches down gently onto bare back-of-hand skin", "soft cotton contact"],
+                ["24mm chest-height first-person handheld mobile POV with organic wrist sway", "starting mid-action with @Image1 open on the lived-in washstand as clean fingers lift one moistened pad cleanly from the stack", "damp cotton pad peel and subtle sleeve rustle"],
+                ["close palm-distance handheld mobile angle moved near the pad with slight autofocus settle", "tilting the moist textured pad surface slightly toward morning window light", "subtle wet cotton touch"],
+                ["close downward handheld mobile view", "laying the moist pad gently onto bare unretouched back-of-hand skin", "soft damp cotton landing on skin"],
             ]
 
-    evening_lamp_lighting = "Warm quiet evening indoor bedroom lamp light casting soft natural shadows across a tidy bedside counter"
+    evening_lamp_lighting = "Warm quiet evening indoor bedroom lamp light casting soft natural shadows across a lived-in bedside table with subtle raw mobile low-light sensor grain"
 
     # --- Predicate-Level Morning Prohibition vs Concrete Morning Defect Experience vs Morning Positive ---
     morning_prohibited = bool(
@@ -6676,35 +6676,35 @@ def analyze_evidence_polarity_and_episodes(
         if explicit_night_usage and not neg_sents:
             result["lighting_override"] = evening_lamp_lighting
             result["keyframe_overrides"] = {
-                "shot_genre": "Vertical 9:16 candid indoor-lamp smartphone UGC skincare photograph",
+                "shot_genre": "Raw unedited vertical 9:16 indoor-lamp mobile camera-roll frame (24mm native wide-angle lens, deep natural bedroom focus without fake portrait blur)",
                 "kf3_evidence": "realistic finger contact shadows against the container surface under warm evening indoor lamp reflection",
-                "context_rest": "a quiet Japanese bedroom bedside counter softly out of focus at f/2.0 under warm indoor lamp light, leaving uncluttered space across the lower 35% for TikTok Shop UI",
+                "context_rest": "a lived-in Japanese bedroom bedside table under warm indoor lamp light with pillow corner in natural smartphone focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame",
             }
             if mech_id == "sheet_mask_pad":
                 has_night_tweezers = "ピンセット" in corr_ev and not bool(re.search(r"ピンセット[はをがも]?\s*(?:使わ|使いません|不要|なし|ない)", clean_ev))
                 act_p = "ピンセットで1枚取ってひと拭きするだけ" if has_night_tweezers else "1枚取って優しくひと拭きするだけ"
                 lift_act_en = (
-                    "with @Image1 open in the upper-center safe zone under warm indoor lamp light, clean hands use slim tweezers to lift one single pad"
+                    "starting mid-action with @Image1 open under warm indoor lamp light as clean hands use slim tweezers to lift one moistened pad"
                     if has_night_tweezers
-                    else "with @Image1 open in the upper-center safe zone under warm indoor lamp light, clean fingers lift one single moistened pad cleanly"
+                    else "starting mid-action with @Image1 open under warm indoor lamp light as clean fingers lift one moistened pad cleanly"
                 )
                 if not has_night_tweezers:
-                    result["keyframe_overrides"]["kf1_subject"] = "clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while clean fingers lift one single essence-moistened pad"
+                    result["keyframe_overrides"]["kf1_subject"] = "unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while clean fingers lift one moistened cotton pad under warm indoor lamp light"
                 result["shot_overrides"] = {
                     "clip1_shots_3": [
-                        ["35mm evening tabletop shot", lift_act_en, "clean pad lift"],
-                        ["85mm macro close-up", "close view of the moist textured pad surface catching warm evening lamp light", "subtle moist cotton touch"],
-                        ["60mm close-up", "the pad touches down gently onto bare back-of-hand skin", "soft cotton contact"],
+                        ["24mm chest-height first-person evening handheld mobile POV with organic wrist sway", lift_act_en, "damp cotton pad lift and sleeve rustle"],
+                        ["close palm-distance handheld mobile angle with slight autofocus settle", "tilting the moist textured pad surface under warm evening lamp light", "subtle wet cotton touch"],
+                        ["close downward handheld mobile view", "laying the pad gently onto bare unretouched back-of-hand skin", "soft damp cotton landing on skin"],
                     ],
                     "clip2_shots_3": [
-                        ["80mm macro close-up", "one gentle straight pass of the pad across bare skin under warm evening lamp light", "soft gentle cotton wipe"],
-                        ["50mm medium-tight view", "the refreshed skin rests calmly under warm indoor bedroom light", "quiet evening room tone"],
-                        ["75mm macro static shot", "placing the closed @Image1 container neatly on the bedside shelf", "crisp lid close"],
+                        ["close palm-distance 24mm handheld mobile view with natural micro-sway", "gliding the moist pad in one gentle straight pass across bare skin under warm evening lamp light", "soft damp cotton wipe across skin"],
+                        ["chest-height downward first-person mobile POV", "the refreshed skin settles calmly under warm indoor bedroom light", "light loungewear sleeve rustle"],
+                        ["24mm bedside handheld mobile shot", "snapping the lid of @Image1 shut neatly on the bedside table", "crisp plastic lid snap shut"],
                     ],
                     "clip3_shots_3": [
-                        ["35mm bedside shot", "a hand holds the closed @Image1 container on the quiet evening counter", "gentle container touch"],
-                        ["70mm tight front close-up", "slow linear push-in onto the upright front label typography of @Image1", "quiet evening room tone"],
-                        ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open", "calm indoor ambience"],
+                        ["24mm chest-height handheld mobile POV", "picking up the closed @Image1 container casually beside the warm bedside lamp", "light container lift off wood"],
+                        ["close handheld mobile front view brought smoothly near @Image1", "keeping the upright front label typography of @Image1 facing the phone lens squarely in sharp focus", "subtle finger grip shift"],
+                        ["casual downward-angled handheld mobile framing", "holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third", "quiet untreated evening bedroom air"],
                     ],
                 }
                 night_lines = [
@@ -6729,19 +6729,19 @@ def analyze_evidence_polarity_and_episodes(
                 if mech_id == "dropper_bottle":
                     result["shot_overrides"] = {
                         "clip1_shots_3": [
-                            ["35mm evening tabletop close-up", "a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone under warm indoor lamp light", "crisp dropper cap lift"],
-                            ["85mm macro close-up", "the pipette tip places one single drop onto bare back-of-hand skin", "soft liquid drop"],
-                            ["60mm close-up", "the drop rests cleanly on skin under warm evening indoor lamp light", "quiet evening room tone"],
+                            ["24mm chest-height evening first-person handheld mobile POV with organic wrist sway", "starting mid-motion as a natural hand lifts the dropper straight out of the exact bottle @Image1 under warm indoor lamp light", "crisp glass pipette clink against bottle rim"],
+                            ["close palm-distance handheld mobile angle with slight autofocus settle", "the pipette tip releases one single drop onto bare unretouched back-of-hand skin", "soft liquid drop landing on skin"],
+                            ["casual close handheld mobile view with subtle breathing drift", "the drop rests cleanly on natural skin under warm evening indoor lamp light", "faint evening bedroom air and wrist shift"],
                         ],
                         "clip2_shots_3": [
-                            ["85mm macro close-up", "one index fingertip spreads the drop gently across back-of-hand skin under warm lamp light", "soft serum spread"],
-                            ["55mm hand view", "the skin rests calmly under warm evening indoor lamp light", "quiet indoor ambience"],
-                            ["50mm bedside shot", "setting @Image1 back onto a tidy bedside tray", "gentle glass placement"],
+                            ["close palm-distance 24mm handheld mobile view with natural micro-sway", "one index fingertip glides in one relaxed stroke across the drop under warm lamp light", "soft wet serum glide on skin"],
+                            ["chest-height downward first-person mobile POV", "turning the hand slightly under warm evening indoor lamp light showing a calm finish", "soft loungewear sleeve rustle"],
+                            ["24mm bedside handheld mobile shot", "setting @Image1 back onto a lived-in wooden bedside tray", "gentle glass base tap on wood"],
                         ],
                         "clip3_shots_3": [
-                            ["35mm bedside shot", "a hand picks up the exact bottle @Image1 cleanly beside the bedside lamp", "gentle bottle touch"],
-                            ["75mm front close-up", "slow linear camera push-in onto the upright front label of @Image1", "quiet evening room tone"],
-                            ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "calm indoor ambience"],
+                            ["24mm chest-height handheld mobile POV", "picking up the exact bottle @Image1 casually beside the warm bedside lamp", "light bottle lift tap"],
+                            ["close handheld mobile front view brought smoothly near @Image1", "holding @Image1 upright within 10 degrees of the phone lens so the printed label stays tack-sharp", "subtle finger grip shift"],
+                            ["casual downward-angled handheld mobile framing", "holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third", "quiet untreated evening room air"],
                         ],
                     }
                 night_lines = [
@@ -6792,28 +6792,28 @@ def analyze_evidence_polarity_and_episodes(
         result["cautions"].append("口コミで『朝メイク前はファンデがよれる・ベタつきが残る』と報告されているため朝訴求を禁止し、個人の夜使用体験と室内夜照明に限定しました。")
         result["lighting_override"] = evening_lamp_lighting
         result["keyframe_overrides"] = {
-            "shot_genre": "Vertical 9:16 candid indoor-lamp iPhone 16 Pro UGC product photograph",
-            "kf1_subject": "a clean hand lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) above a tidy bedside tray",
-            "kf2_evidence": "fine unretouched skin texture, warm evening indoor lamp highlight on the milky-white drop dome, and natural surface tension before spreading",
+            "shot_genre": "Raw unedited vertical 9:16 indoor-lamp mobile camera-roll frame (24mm native wide-angle lens, deep natural bedroom focus without fake portrait blur)",
+            "kf1_subject": "an unretouched hand already mid-motion lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched) in the upper-center frame above a lived-in bedside tray",
+            "kf2_evidence": "natural unretouched skin micro-grain, warm evening indoor lamp highlight on the milky-white drop dome, and natural surface tension before spreading",
             "kf3_evidence": "realistic finger contact shadows against the bottle surface and warm evening indoor lamp reflection",
-            "context_rest": "a quiet Japanese bedroom bedside table softly out of focus at f/2.0 under warm lamp light, leaving uncluttered surface space across the lower 35% for TikTok Shop UI",
+            "context_rest": "a lived-in Japanese bedroom bedside table under warm lamp light with crumpled cotton bedding edge in natural smartphone focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame",
         }
         drop_adj = "milky-white" if has_milky_fact else "serum"
         result["shot_overrides"] = {
             "clip1_shots_3": [
-                ["35mm evening tabletop close-up", "a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone under warm indoor lamp light", "crisp dropper cap lift"],
-                ["85mm macro close-up", f"the pipette tip places a {drop_adj} drop onto bare back-of-hand skin", "soft liquid drop"],
-                ["60mm close-up", f"the {drop_adj} drop rests on skin under warm evening indoor lamp light", "quiet bedroom room tone"],
+                ["24mm chest-height evening first-person handheld mobile POV with organic wrist sway", "starting mid-motion as a hand lifts the dropper straight out of the exact bottle @Image1 under warm indoor lamp light", "crisp glass pipette clink against bottle rim"],
+                ["close palm-distance handheld mobile angle with slight autofocus settle", f"the pipette tip releases a {drop_adj} drop onto bare unretouched back-of-hand skin", "soft liquid drop landing on skin"],
+                ["casual close handheld mobile view with subtle breathing drift", f"the {drop_adj} drop rests on natural skin under warm evening indoor lamp light", "faint evening bedroom air and wrist shift"],
             ],
             "clip2_shots_3": [
-                ["85mm macro close-up", "one index fingertip spreads the drop gently across back-of-hand skin in one calm stroke", "soft serum spread"],
-                ["55mm hand view", "the skin surface catches warm evening lamp light", "quiet indoor ambience"],
-                ["50mm bedside shot", "setting @Image1 back onto a tidy bedside night-care tray", "gentle glass placement"],
+                ["close palm-distance 24mm handheld mobile view with natural micro-sway", "one index fingertip spreads the drop gently across back-of-hand skin in one calm stroke", "soft wet serum glide on skin"],
+                ["chest-height downward first-person mobile POV", "the skin surface catches warm evening lamp light naturally", "soft loungewear sleeve rustle"],
+                ["24mm bedside handheld mobile shot", "setting @Image1 back onto a lived-in wooden bedside night-care tray", "gentle glass base tap on wood"],
             ],
             "clip3_shots_3": [
-                ["35mm bedside shot", "a hand picks up the exact bottle @Image1 cleanly beside the bedside lamp", "gentle bottle touch"],
-                ["75mm front close-up", "slow linear camera push-in onto the upright front label of @Image1", "quiet evening room tone"],
-                ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "calm indoor ambience"],
+                ["24mm chest-height handheld mobile POV", "picking up the exact bottle @Image1 casually beside the warm bedside lamp", "light bottle lift tap"],
+                ["close handheld mobile front view brought smoothly near @Image1", "holding @Image1 upright within 10 degrees of the phone lens so the printed label stays tack-sharp", "subtle finger grip shift"],
+                ["casual downward-angled handheld mobile framing", "holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third", "quiet untreated evening room air"],
             ],
         }
         result["custom_episodes"] = {
@@ -6864,11 +6864,11 @@ def analyze_evidence_polarity_and_episodes(
             if is_pad:
                 has_tweezers = bool(re.search(r"ピンセット(?:で|を?使(?:っ|い|う)|付き|付属)", joined_pos_and_fact)) and not bool(re.search(r"ピンセット[はをがも]?\s*(?:使わ|使いません|不要|なし|ない)", clean_ev))
                 if not has_tweezers:
-                    result["keyframe_overrides"]["kf1_subject"] = "clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while clean fingers lift one single essence-moistened pad"
+                    result["keyframe_overrides"]["kf1_subject"] = "unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while clean fingers lift one moistened cotton pad above a lived-in washstand"
                     result["shot_overrides"]["clip1_shots_3"] = [
-                        ["35mm medium tabletop shot", "with @Image1 open in the upper-center safe zone, clean fingers lift one single pad cleanly", "clean pad lift"],
-                        ["extreme 85mm macro close-up", "close view of the moist textured pad surface catching morning window light", "subtle moist cotton touch"],
-                        ["60mm tight close-up", "the pad touches down gently onto bare back-of-hand skin", "soft cotton contact"],
+                        ["24mm chest-height first-person handheld mobile POV with organic wrist sway", "starting mid-action with @Image1 open on the lived-in washstand as clean fingers lift one moistened pad cleanly from the stack", "damp cotton pad peel and subtle sleeve rustle"],
+                        ["close palm-distance handheld mobile angle moved near the pad with slight autofocus settle", "tilting the moist textured pad surface slightly toward morning window light", "subtle wet cotton touch"],
+                        ["close downward handheld mobile view", "laying the moist pad gently onto bare unretouched back-of-hand skin", "soft damp cotton landing on skin"],
                     ]
                 has_wipe = bool(re.search(r"ひと拭き|拭き取(?:り|っ|る|れ)|拭(?:き(?:ます|ました)|いて|くと|けば|ける)", joined_pos_and_fact)) and not bool(re.search(r"拭(?:か(?:ない|ず|ないで)|き取ら(?:ない|ず|ないで)|きません)", clean_ev))
                 act_phrase = (
@@ -6977,9 +6977,9 @@ def analyze_evidence_polarity_and_episodes(
                 who = "これなら"
             spread_part = f"{foam_noun}が指の間まで広がって" if has_between_fingers else f"{foam_noun}でそのまま洗えて"
             result["shot_overrides"]["clip1_shots_3"] = [
-                ["35mm washbasin POV", "a hand presses the pump head of the exact bottle @Image1 once in the upper-center safe zone, dispensing plump dense white foam", "crisp foam pump press"],
-                ["75mm macro close-up", "soft dense white foam spreads smoothly between fingers with zero manual lathering needed", "soft foam spread"],
-                ["50mm sink close-up", "lukewarm running water rinses the white foam cleanly off the hands in seconds", "clean water rinse"],
+                ["24mm chest-height washstand handheld mobile POV with organic wrist sway", "starting mid-press as a hand pushes the pump head of the exact bottle @Image1 once over the ceramic sink, dispensing plump dense white foam", "crisp foam pump press and sink porcelain echo"],
+                ["close palm-distance handheld mobile angle with slight autofocus settle", "soft dense white foam spreads smoothly between wet fingers with zero manual lathering needed", "soft dense foam cushion rub"],
+                ["close angled handheld mobile view over the basin", "lukewarm running tap water splashes across the hands, rinsing the white foam cleanly away in seconds", "lively tap water splash and rinse"],
             ]
             result["custom_episodes"]["skeptic_flip"] = {
                 "angle_id": "skeptic_flip",
@@ -6999,9 +6999,9 @@ def analyze_evidence_polarity_and_episodes(
             has_pump_oil = bool(re.search(r"ポンプ|プッシュ", joined_pos_and_fact + full_name))
             oil_act = "ポンプを押してそのまま使えて" if has_pump_oil else "そのまま手にとって使えて"
             result["shot_overrides"]["clip1_shots_3"] = [
-                ["35mm bathroom washbasin POV", "lightly wet hands press the pump of the exact bottle @Image1 in the upper-center safe zone, dispensing golden cleansing oil", "smooth pump press"],
-                ["75mm macro close-up", "the oil glides smoothly across wet back-of-hand skin without heavy friction", "soft liquid glide"],
-                ["50mm sink view", "lukewarm water rinses the emulsified oil cleanly away", "gentle water rinse"],
+                ["24mm chest-height bathroom washstand handheld mobile POV", "starting mid-press as wet hands push the pump of the exact bottle @Image1 once, dispensing golden cleansing oil", "damped pump press and water drip"],
+                ["close palm-distance handheld mobile angle with natural micro-sway", "the oil glides effortlessly across wet back-of-hand skin without heavy friction", "silky wet oil glide on skin"],
+                ["close angled handheld mobile view over the ceramic basin", "lukewarm running tap water rinses the emulsified oil cleanly off the hand", "running tap water splash and clean rinse"],
             ]
             result["custom_episodes"]["skeptic_flip"] = {
                 "angle_id": "skeptic_flip",
@@ -7021,9 +7021,9 @@ def analyze_evidence_polarity_and_episodes(
             balm_noun = "白いバーム" if re.search(r"白いバーム|白色のバーム", joined_pos_and_fact) else "バーム"
             balm_cta_pre = "夜の洗顔前に使ってる" if "夜" in joined_pos_and_fact else "洗い流しやすい"
             result["shot_overrides"]["clip1_shots_3"] = [
-                ["35mm washbasin tabletop shot", "clean hands open the jar @Image1 in the upper-center safe zone and lift a neat scoop of white balm using the small spatula", "gentle lid and spatula scoop"],
-                ["80mm macro close-up", "the white balm melts smoothly across dry back-of-hand skin in one gentle stroke", "soft balm melt"],
-                ["50mm sink close-up", "lukewarm water rinses the balm cleanly off the skin", "gentle water rinse"],
+                ["24mm chest-height washstand handheld mobile POV with organic wrist sway", "starting mid-scoop as clean hands open the jar @Image1 and lift a neat scoop of white balm with the small spatula", "jar lid touch and crisp spatula scoop"],
+                ["close palm-distance handheld mobile angle with slight autofocus settle", "the white balm melts smoothly across dry back-of-hand skin in one relaxed stroke", "soft melting balm rub on skin"],
+                ["close angled handheld mobile view over the ceramic basin", "lukewarm running tap water rinses the melted balm cleanly off the skin", "running tap water splash and clean rinse"],
             ]
             result["custom_episodes"]["skeptic_flip"] = {
                 "angle_id": "skeptic_flip",
@@ -7227,28 +7227,28 @@ def analyze_evidence_polarity_and_episodes(
             sheath_en = "braided outer weave" if is_braided else "supple cable jacket"
             # Synchronize BOTH Step 1 Keyframes AND Step 2 Video Clips to bedroom bedside nightstand!
             result["keyframe_overrides"] = {
-                "shot_genre": "Vertical 9:16 modern bedroom bedside tech UGC photograph",
-                "kf1_subject": "a clean hand holding the exact long charging cable from @Image1 (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched, occupying 42% of the upper-center safe zone) beside a bedroom pillow and nightstand",
-                "kf2_subject": "60mm close-up of @Image1 plugged into a smartphone on a clean bedsheet in the upper-center safe zone with a generous relaxed slack loop draping loosely from the bedside nightstand under gravity",
-                "kf2_evidence": f"supple tangle-free drape across the bedsheet and realistic indoor highlights along the {sheath_en}",
-                "kf3_subject": "hero shot of @Image1 neatly looped beside a smartphone on the bedroom nightstand in the upper-center safe zone with sharp unaltered brand lettering",
-                "kf3_evidence": "precision connector finish and realistic nightstand contact shadow",
-                "context_rest": "a tidy Japanese bedroom nightstand and clean bedsheet softly out of focus at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI",
+                "shot_genre": "Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep lived-in bedroom focus without fake portrait blur)",
+                "kf1_subject": "an unretouched hand holding the exact long charging cable from @Image1 in the upper-center frame (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched) beside a crumpled cotton pillow and bedside nightstand",
+                "kf2_subject": "close palm-distance handheld mobile view of @Image1 plugged into a smartphone on a lived-in cotton bedsheet in the upper-center frame with a generous relaxed slack loop draping loosely from the bedside nightstand under gravity",
+                "kf2_evidence": f"supple tangle-free drape across the cotton bedsheet folds and honest room light along the {sheath_en}",
+                "kf3_subject": "casual chest-height handheld mobile view of @Image1 loosely coiled beside a smartphone on the bedroom nightstand in the upper-center frame with sharp unaltered brand lettering",
+                "kf3_evidence": "clean connector housing finish and real nightstand contact shadow",
+                "context_rest": "a lived-in Japanese bedroom nightstand and cotton bedsheet in deep natural smartphone focus behind, tilted slightly downward so bare sheet or wood fills the lower third of the frame",
             }
             result["shot_overrides"]["clip1_shots_3"] = [
-                ["35mm bedroom bedside POV", "a hand plugs the exact long cable @Image1 into a smartphone beside a bedside pillow in the upper-center safe zone", "crisp connector plug"],
-                ["50mm bedside shot", "a generous relaxed slack loop of @Image1 drapes loosely from the nightstand to the bed with zero tension", "soft fabric rustle"],
-                ["70mm close-up", f"close view of the {sheath_en} resting slack across the clean bedsheet", "quiet bedroom tone"],
+                ["24mm chest-height first-person bedroom handheld mobile POV with organic wrist sway", "starting mid-motion as a hand plugs the exact long cable @Image1 into a smartphone beside a cotton pillow on the bed", "crisp USB-C connector click and cotton sheet rustle"],
+                ["casual wide downward handheld mobile view", "showing a generous relaxed slack loop of @Image1 draping loosely from the nightstand onto the bedsheet with zero tension", "soft cord settle across bedsheet"],
+                ["close palm-distance handheld mobile inspection", f"moving the phone closer to the {sheath_en} resting slack across the lived-in cotton bedsheet", "faint linen fabric rustle"],
             ]
             result["shot_overrides"]["clip2_shots_3"] = [
-                ["35mm POV hand shot", "shifting the connected smartphone sideways across the pillow as if turning over in bed while plenty of @Image1 slack remains loose and un-pulled", "soft sheet movement"],
-                ["50mm bedside angle", "wide hand view confirming the wall/nightstand side of @Image1 stays completely relaxed without pulling tight", "quiet room ambience"],
-                ["75mm macro close-up", f"close inspection of the reinforced connector neck and {sheath_en} of @Image1", "quiet room tone"],
+                ["24mm first-person bed handheld mobile POV with natural body-roll sway", "shifting the connected smartphone sideways across the pillow as if rolling over in bed while plenty of @Image1 slack stays loose and un-pulled", "crumpled cotton duvet and pillow sheet rustle"],
+                ["casual angled handheld mobile view toward the nightstand", "confirming the nightstand side of @Image1 stays completely relaxed with zero taut pulling", "light cord slide on wood"],
+                ["close palm-distance handheld mobile angle", f"inspecting the reinforced connector neck and {sheath_en} of @Image1 in hand", "light finger tap on connector collar"],
             ]
             result["shot_overrides"]["clip3_shots_3"] = [
-                ["35mm bedside nightstand shot", "@Image1 rests neatly looped beside a smartphone on the bedside nightstand", "gentle placement tap"],
-                ["75mm front close-up", f"tack-sharp focus on the connector housing and {sheath_en} of @Image1", "quiet bedroom tone"],
-                ["35mm hero framing", "steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open", "calm room ambience"],
+                ["24mm chest-height handheld mobile POV", "setting @Image1 loosely coiled beside the smartphone on the wooden bedside nightstand", "gentle cord and phone tap on wood"],
+                ["close handheld mobile front view brought smoothly near @Image1", f"keeping the connector housing, brand mark, and {sheath_en} of @Image1 squarely sharp in the phone lens", "subtle sleeve rustle"],
+                ["casual downward-angled handheld mobile framing", "holding @Image1 steady in the upper-center frame leaving bare nightstand surface across the lower third", "natural untreated bedroom room air"],
             ]
             result["custom_episodes"]["skeptic_flip"] = {
                 "angle_id": "skeptic_flip",
@@ -7303,12 +7303,12 @@ def analyze_evidence_polarity_and_episodes(
         if not non_case_neg and ok_direct_pb:
             conn_word = "折りたたみ端子が本体に付いてる" if is_fold_pb else "端子が本体に付いてる"
             if not is_fold_pb:
-                result["keyframe_overrides"]["kf1_subject"] = "a clean hand holding the exact compact charger from @Image1 with its built-in USB-C connector ready (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched, occupying 40% of the upper-center safe zone) beside a small open daily bag and smartphone on one sunlit cafe table"
-                result["keyframe_overrides"]["kf1_evidence"] = "precise surface finish, authentic built-in connector clearance detail, and natural contact shadows on the wooden cafe table"
+                result["keyframe_overrides"]["kf1_subject"] = "an unretouched hand holding the exact compact charger from @Image1 with its built-in USB-C connector ready in the upper-center frame (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched) beside a small open daily bag and smartphone on a wooden cafe table"
+                result["keyframe_overrides"]["kf1_evidence"] = "real finger skin micro-grain, honest matte casing reflection, built-in connector clearance detail, paper coffee napkin corner nearby, and natural window shadow on wood"
                 result["shot_overrides"]["clip1_shots_3"] = [
-                    ["35mm tabletop close-up", "a hand picks up the compact @Image1 with its built-in connector ready from beside a small open bag on a sunlit cafe table in the upper-center safe zone", "light table pick-up"],
-                    ["75mm macro close-up", "the built-in connector of @Image1 plugs cleanly into the bottom port of the smartphone", "quiet solid port connection"],
-                    ["50mm POV hand view", "the connected phone and @Image1 sit balanced in one hand with zero dangling cords", "quiet room ambience"],
+                    ["24mm chest-height first-person handheld mobile POV with organic wrist sway", "starting mid-reach as a hand picks up the compact @Image1 with its built-in connector ready from beside a small open bag on a sunlit wooden cafe table", "light casing pick-up tap on wood and bag fabric rustle"],
+                    ["close palm-distance handheld mobile angle with slight autofocus settle", "lining up and clicking the built-in connector of @Image1 directly into the bottom port of the smartphone", "crisp solid USB-C port click"],
+                    ["casual chest-height first-person mobile hand view", "holding the smartphone and attached @Image1 comfortably in one hand with zero dangling cords", "natural finger grip shift on phone case"],
                 ]
             thick_label = "極端に厚いケースは" if has_extreme_thick else "厚いケースだと"
             cta_line = (
@@ -9770,6 +9770,45 @@ def derive_canonical_visual_state(
     )
 
 
+def resolve_creator_persona_description(target_actor: str, hand_actor: str, persona: str) -> str:
+    if persona == "faceless_hand":
+        return (
+            f"first-person downward handheld mobile POV filmed one-handed at chest height by the person actually using it, "
+            f"featuring {hand_actor} with unretouched natural skin micro-grain, subtle knuckle creases, and casual everyday sleeve cuff (strictly neck-down POV, zero face in frame)"
+        )
+    if target_actor == "male_hand":
+        creator_desc = "a real Japanese man in his late 20s in casual lived-in homewear shirt with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions"
+    elif target_actor == "female_hand":
+        creator_desc = "a real Japanese woman in her mid-20s in casual lived-in knit homewear with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions"
+    else:
+        creator_desc = "a real Japanese creator in their mid-20s in casual lived-in everyday homewear with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions"
+    return f"candid arm's-length handheld mobile camera framing featuring {creator_desc} alongside {hand_actor}, subtle organic camera bobbing and natural weight shift"
+
+
+KF1_ANCHOR_ID = "KF1_hook_anchor"
+
+
+def keyframe_reference_inputs(kf_id: str) -> list[str]:
+    """KF1 uses only the product photo; KF2/KF3 also attach the generated KF1 so person, hands and room stay identical."""
+    if kf_id == KF1_ANCHOR_ID:
+        return ["@Image1 (商品実物写真)"]
+    return ["@Image1 (商品実物写真)", f"@Image2 (STEP 1の{KF1_ANCHOR_ID})"]
+
+
+def keyframe_continuity_clause(kf_id: str, persona: str) -> str:
+    if kf_id == KF1_ANCHOR_ID:
+        return ""
+    if persona == "faceless_hand":
+        return (
+            " Continuity with @Image2 (the KF1 frame from Step 1): the same hand, skin tone, nail shape, sleeve cuff, "
+            "room, and lighting; only the action and camera distance change."
+        )
+    return (
+        " Continuity with @Image2 (the KF1 frame from Step 1): the exact same person with identical face, hairstyle, "
+        "and outfit, in the same room and lighting; only the action and camera distance change."
+    )
+
+
 def build_canonical_pack_prompts_for_validation(
     case_rec: dict[str, Any],
     ep: dict[str, Any],
@@ -9844,14 +9883,10 @@ def build_canonical_pack_prompts_for_validation(
     tex_detail = vis_ov.get("texture_visual") or ""
     cable_note = vis_ov.get("cable_behavior") or ""
 
-    persona_clause = (
-        f"strictly face-less POV featuring {hand_actor} (only hands and wrists enter the frame, zero face)"
-        if persona == "faceless_hand"
-        else f"authentic Japanese UGC creator framing featuring {hand_actor} with natural unretouched skin texture"
-    )
+    persona_clause = resolve_creator_persona_description(case_rec.get("target_actor") or "neutral_hand", hand_actor, persona)
     label_lock_clause = "Preserve all printed label typography, emblem geometry, and colors exactly as shown in @Image1 without inventing or altering any characters."
-    pkg_clause = f" Package visual lock: {pkg_detail}." if pkg_detail else ""
-    tex_clause = f" Formula/material detail: {tex_detail}." if tex_detail else ""
+    pkg_clause = f" Exact package appearance: {pkg_detail}." if pkg_detail else ""
+    tex_clause = f" Physical material texture: {tex_detail}." if tex_detail else ""
     cable_clause = f" {cable_note}" if cable_note else ""
     img_extra = (" " + " ".join(img_patches)) if img_patches else ""
     vid_extra = (" " + " ".join(vid_patches)) if vid_patches else ""
@@ -9866,21 +9901,21 @@ def build_canonical_pack_prompts_for_validation(
     kf_objs: list[dict[str, Any]] = []
     for kf_id, subj, evid in kf_defs:
         raw_kf = (
-            f"{shot_genre_str} featuring {subj}, {persona_clause}. "
+            f"{shot_genre_str} featuring {subj}, {persona_clause}.{keyframe_continuity_clause(kf_id, persona)} "
             f"{label_lock_clause}{pkg_clause} "
             f"Physical details show {evid}. "
             f"Grounded in {ctx_rest_str}. "
-            f"{lighting_str}, subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.{img_extra}"
+            f"{lighting_str}, ungraded smartphone auto-exposure, fine raw mobile sensor grain, zero beauty-filter smoothing, no floating text overlays, no watermarks.{img_extra}"
         )
         if is_evening_mode:
             raw_kf = sanitize_daylight_for_evening(raw_kf)
-        kf_objs.append({"id": kf_id, "prompt": strip_slop_buzzwords(raw_kf)})
+        kf_objs.append({"id": kf_id, "reference_inputs": keyframe_reference_inputs(kf_id), "prompt": strip_slop_buzzwords(raw_kf)})
 
-    voice_profile = "consistent single adult Japanese speaker across all scenes, close-mic dry room acoustics, brisk natural conversational TikTok delivery"
+    voice_profile = "single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish"
     delivery_tag = (
-        f"accompanied by a clear off-screen Japanese voiceover ({voice_profile}) saying"
+        f"accompanied by a natural close-mic off-screen Japanese voice ({voice_profile}) saying"
         if persona == "faceless_hand"
-        else f"with natural Japanese creator vocal delivery ({voice_profile}) saying"
+        else f"with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync ({voice_profile}) saying"
     )
     clip1_shots_src = shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"]
     clip2_shots_src = shot_ov.get("clip2_shots_3") or bp["clip2_shots_3"]
@@ -9909,17 +9944,18 @@ def build_canonical_pack_prompts_for_validation(
             cam_head = (cam_scale[:1].upper() + cam_scale[1:]) if web_case else cam_scale.capitalize()
             prefix = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam_head}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
             cl = st["clause"]
-            dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (clean tactile visual & Foley hold, zero speech)"
+            dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)"
             shot_blocks.append(f"{prefix} {st['action']}{dlg_part}.")
             foley_list.append(st["foley"])
         p_head = (persona_clause[:1].upper() + persona_clause[1:]) if web_case else persona_clause.capitalize()
         header = (
-            f"Vertical 9:16 UGC product video referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
-            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as scene lighting and framing anchor). "
+            f"Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) "
+            f"referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
+            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as lived-in scene lighting and framing anchor). "
             f"{p_head}.{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
         )
         audio_tail = (
-            f"Audio: {', '.join(foley_list)}, crisp close-mic Japanese vocal track, "
+            f"Audio: {', '.join(foley_list)}, raw close-mic untreated room acoustics, natural Japanese vocal track, "
             f"no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.{vid_extra}"
         )
         raw_full = header + "\n\n" + "\n".join(shot_blocks) + "\n\n" + audio_tail
@@ -10036,7 +10072,7 @@ def build_canonical_pack_prompts_for_validation(
         f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{learning_revision}）』です。\n"
         f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、"
         f"案件DB設計（案件ID: `{case_rec['case_id']}` / 容器構造: `{bp['label']}` / エピソード: 『{ep['title']}』 / 撮影進行骨格: {ref_structure_for_muse}）に従って、"
-        f"① STEP 1で `@Image1` のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚（KF1〜KF3）を生成 → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
+        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
         f"【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\n"
         f"  - 比較需要: {ep['demand_vs']}\n"
         f"  - 切り取る1場面: {ep['scene_summary']}\n"
@@ -10044,7 +10080,7 @@ def build_canonical_pack_prompts_for_validation(
         f"【適用中の学習メモリー（発話密度上限 {cps_cap}字/秒）】\n"
         f"{learned_banner_py}\n\n"
         f"---\n"
-        f"### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は `@Image1` のみ）\n\n"
+        f"### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / KF1は `@Image1` のみ、KF2・KF3は `@Image1` + 生成済みKF1を `@Image2` として参照）\n\n"
         + "\n\n".join(f"#### {kf['id']}\n```text\n{kf['prompt']}\n```" for kf in kf_objs)
         + "\n\n---\n"
         f"### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / `reference_images`: `@Image1` + `@Image2`）\n"
@@ -10056,7 +10092,7 @@ def build_canonical_pack_prompts_for_validation(
         + "\n\n---\n"
         f"### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\n"
         f"1. 容器形状・印字が `@Image1`（{bp['label']}）から変形・文字化けした → 容器回転を止めレンズ正対（10度以内）＋直線push-inへ修正して再生成\n"
-        f"2. Hard cut が溶けた（モーフ） → 前後ショットの焦点距離差を `28mm Medium → 85mm Extreme Macro` に広げて再生成\n"
+        f"2. Hard cut が溶けた（モーフ） → 前後ショットのカメラ距離と角度の差を `胸の高さの手持ち引き → 手のひら距離の手持ちアップ` に広げて再生成\n"
         f"3. 指・手元が不自然 → 1ショット1動作（指1本の直線動作）に単純化して再生成\n"
         f"4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6秒広げ `no background music, zero musical score` を強めて再生成\n"
         f"5. 検品結果（リテイク回数と確認項目）を1行添え、以下のTikTok投稿用テキストを一緒に出力する：\n"
@@ -10066,13 +10102,13 @@ def build_canonical_pack_prompts_for_validation(
     master_web = (
         f"あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\n"
         f"添付した商品の実物写真1枚を大文字タグ `@Image1` として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: {disp_prod_web} / 容器・種類: {bp['label']} / 切り口: 『{ep['title']}』）。\n"
-        f"① STEP 1 で `@Image1` だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で `@Image1`（実物写真）と `@Image2`（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\n\n"
+        f"① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は `@Image1` だけを参照、画像2・3は `@Image1` と出来上がった画像1を `@Image2` として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で `@Image1`（実物写真）と `@Image2`（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\n\n"
         f"【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\n"
         f"  - 買う前の迷い: {ep['demand_vs']}\n"
         f"  - 見せる場面: {ep['scene_summary']}\n"
         f"  - 気をつけること: {(case_rec.get('ng_boundaries') or {}).get('caution_note', '')}\n\n"
         f"【反映中の調整ルール（話す速さの目安: 1秒あたり{cps_cap}文字以内）】\n{learned_banner_web}\n\n"
-        f"---\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\n\n"
+        f"---\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 画像1は実物写真 @Image1 だけを添付、画像2・3は実物写真と出来上がった画像1を @Image2 として添付）\n\n"
         + "\n\n".join(f"#### {kf['id']}\n```text\n{kf['prompt']}\n```" for kf in kf_objs)
         + "\n\n---\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\n"
         f"※各動画の `@Image2` には、上の STEP 1 で作った対応する基準画像を割り当ててください。\n\n"
@@ -11295,7 +11331,7 @@ def validate_imported_case(case_rec: dict[str, Any], r_brain: dict[str, Any] | N
                     or k_item.get("model") != "muse-image-2"
                     or k_item.get("aspect_ratio") != "9:16"
                     or k_item.get("resolution") != "2k"
-                    or k_item.get("reference_inputs") != ["@Image1 (商品実物写真)"]
+                    or k_item.get("reference_inputs") != keyframe_reference_inputs(ck["id"])
                     or k_item.get("prompt") != ck["prompt"]
                 ):
                     return _reject(f"muse_image_2_keyframes[{idx_k}] の必須属性またはプロンプトが正規定義と一致しません（改ざん検出）。")
@@ -11311,7 +11347,7 @@ def validate_imported_case(case_rec: dict[str, Any], r_brain: dict[str, Any] | N
                     or ir_item.get("model") != "muse-image-2"
                     or ir_item.get("aspect_ratio") != "9:16"
                     or ir_item.get("resolution") != "2k"
-                    or ir_item.get("reference_images") != ["@Image1"]
+                    or ir_item.get("reference_images") != [r.split(" ")[0] for r in keyframe_reference_inputs(ck["id"])]
                     or ir_item.get("prompt") != ck["prompt"]
                 ):
                     return _reject(f"muse_image_2_requests[{idx_k}] の必須属性・参照画像・プロンプトが正規定義と一致しません（改ざん検出）。")
@@ -11395,7 +11431,7 @@ def validate_imported_case(case_rec: dict[str, Any], r_brain: dict[str, Any] | N
             p_brain,
         )
         p_aud_chk = audit_compiled_prompts(
-            [{"prompt": k["prompt"]} for k in canon_chk["keyframes"]],
+            [{"prompt": k["prompt"], "reference_inputs": k["reference_inputs"]} for k in canon_chk["keyframes"]],
             [{"prompt": c["prompt"], "timed_shots": c["timed_shots"], "reference_inputs": c["reference_inputs"]} for c in canon_chk["clips_py"]],
             cps_cap=8.6,
             forbidden_container_words=canon_chk["forbidden_words"],
@@ -12122,8 +12158,13 @@ def sanitize_daylight_for_evening(text: str) -> str:
     replacements = [
         (r"\bnatural-light\b", "indoor-lamp"),
         (r"\bsunlit\b", "warm-lit"),
+        (r"\bmorning\s+side-window\s+daylight\b", "warm evening bedside lamp light"),
+        (r"\bmorning\s+window\s+daylight\b", "warm evening indoor lamp light"),
+        (r"\bmorning\s+window\s+sunlight\b", "warm evening indoor lamp light"),
         (r"\bmorning\s+daylight\b", "warm evening indoor lamp light"),
         (r"\bafternoon\s+daylight\b", "warm evening indoor lamp light"),
+        (r"\bnatural\s+window\s+daylight\b", "warm evening indoor lamp light"),
+        (r"\bwindow\s+daylight\b", "warm evening indoor lamp light"),
         (r"\bnatural\s+daylight\b", "warm evening indoor lamp"),
         (r"\bdaylight\b", "warm evening lamp light"),
         (r"\bmorning\s+window\s+light\b", "warm evening indoor lamp light"),
@@ -12171,11 +12212,15 @@ def audit_compiled_prompts(
             if st.get("cps", 0.0) > cps_cap:
                 shot_pacing_ok = False
 
-    safe_zone_re = re.compile(r"lower[\s\-]35%|upper[\s\-]center(?:al)?\s+safe\s+zone", re.I)
+    safe_zone_re = re.compile(r"lower[\s\-](?:35%|third|foreground)|upper[\s\-]center", re.I)
 
     checks: dict[str, bool] = {
         "case_sensitive_Image1_bound_and_no_unattached_Image2_in_step1": (
-            all("@Image1" in k["prompt"] and "@Image2" not in k["prompt"] for k in keyframes)
+            all(
+                "@Image1" in k["prompt"]
+                and ("@Image2" in k["prompt"]) == any(str(r).startswith("@Image2") for r in (k.get("reference_inputs") or []))
+                for k in keyframes
+            )
             and all("@Image1" in c["prompt"] and "@Image2" in c["prompt"] for c in clips)
         ),
         "no_lowercase_image_tag_bug": "@image" not in all_prompt_text,
@@ -12386,34 +12431,30 @@ def compile_muse2_pack(
     tex_detail = vis_ov.get("texture_visual") or ""
     cable_note = vis_ov.get("cable_behavior") or ""
 
-    persona_clause = (
-        f"strictly face-less POV featuring {hand_actor} (only hands and wrists enter the frame, zero face)"
-        if persona == "faceless_hand"
-        else f"authentic Japanese UGC creator framing featuring {hand_actor} with natural unretouched skin texture"
-    )
+    persona_clause = resolve_creator_persona_description(case_rec.get("target_actor") or "neutral_hand", hand_actor, persona)
     label_lock_clause = "Preserve all printed label typography, emblem geometry, and colors exactly as shown in @Image1 without inventing or altering any characters."
-    pkg_clause = f" Package visual lock: {pkg_detail}." if pkg_detail else ""
-    tex_clause = f" Formula/material detail: {tex_detail}." if tex_detail else ""
+    pkg_clause = f" Exact package appearance: {pkg_detail}." if pkg_detail else ""
+    tex_clause = f" Physical material texture: {tex_detail}." if tex_detail else ""
     cable_clause = f" {cable_note}" if cable_note else ""
     img_extra = (" " + " ".join(learned["image2_patches"])) if learned["image2_patches"] else ""
     vid_extra = (" " + " ".join(learned["video2_patches"])) if learned["video2_patches"] else ""
 
-    # Step 1: Muse Image 2 Keyframes (ONLY @Image1 referenced — never unattached @Image2!)
+    # Step 1: Muse Image 2 Keyframes (KF1 = @Image1 only; KF2/KF3 also attach the generated KF1 as @Image2 for identity/room continuity)
     shot_genre_str = kf_ov.get("shot_genre") or bp["shot_genre"]
     ctx_rest_str = kf_ov.get("context_rest") or bp["context_rest"]
     kf_defs = [
-        ("KF1_hook_anchor", ["@Image1 (商品実物写真)"], kf_ov.get("kf1_subject") or bp["kf1_subject"], kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
-        ("KF2_proof_peak", ["@Image1 (商品実物写真)"], kf_ov.get("kf2_subject") or bp["kf2_subject"], kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
-        ("KF3_hero_cta", ["@Image1 (商品実物写真)"], kf_ov.get("kf3_subject") or bp["kf3_subject"], kf_ov.get("kf3_evidence") or bp["kf3_evidence"]),
+        ("KF1_hook_anchor", keyframe_reference_inputs("KF1_hook_anchor"), kf_ov.get("kf1_subject") or bp["kf1_subject"], kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
+        ("KF2_proof_peak", keyframe_reference_inputs("KF2_proof_peak"), kf_ov.get("kf2_subject") or bp["kf2_subject"], kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
+        ("KF3_hero_cta", keyframe_reference_inputs("KF3_hero_cta"), kf_ov.get("kf3_subject") or bp["kf3_subject"], kf_ov.get("kf3_evidence") or bp["kf3_evidence"]),
     ]
     image2_keyframes: list[dict[str, Any]] = []
     for kf_id, refs, subj, evid in kf_defs:
         raw_kf = (
-            f"{shot_genre_str} featuring {subj}, {persona_clause}. "
+            f"{shot_genre_str} featuring {subj}, {persona_clause}.{keyframe_continuity_clause(kf_id, persona)} "
             f"{label_lock_clause}{pkg_clause} "
             f"Physical details show {evid}. "
             f"Grounded in {ctx_rest_str}. "
-            f"{lighting_str}, subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.{img_extra}"
+            f"{lighting_str}, ungraded smartphone auto-exposure, fine raw mobile sensor grain, zero beauty-filter smoothing, no floating text overlays, no watermarks.{img_extra}"
         )
         if is_evening_mode:
             raw_kf = sanitize_daylight_for_evening(raw_kf)
@@ -12429,11 +12470,11 @@ def compile_muse2_pack(
 
     # Step 2: Muse Video 2 Multi-Shot Director Prompts (Clause-safe + Proportional timing)
     n_shots_clip = learned["max_shots_per_clip"]
-    voice_profile = "consistent single adult Japanese speaker across all scenes, close-mic dry room acoustics, brisk natural conversational TikTok delivery"
+    voice_profile = "single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish"
     delivery_tag = (
-        f"accompanied by a clear off-screen Japanese voiceover ({voice_profile}) saying"
+        f"accompanied by a natural close-mic off-screen Japanese voice ({voice_profile}) saying"
         if persona == "faceless_hand"
-        else f"with natural Japanese creator vocal delivery ({voice_profile}) saying"
+        else f"with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync ({voice_profile}) saying"
     )
 
     clip1_shots_src = shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"]
@@ -12463,17 +12504,18 @@ def compile_muse2_pack(
             phys_act = st["action"]
             cl = st["clause"]
             prefix = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam_scale.capitalize()}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
-            dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (clean tactile visual & Foley hold, zero speech)"
+            dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)"
             shot_blocks.append(f"{prefix} {phys_act}{dlg_part}.")
             foley_list.append(st["foley"])
 
         header = (
-            f"Vertical 9:16 UGC product video referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
-            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as scene lighting and framing anchor). "
+            f"Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) "
+            f"referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
+            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as lived-in scene lighting and framing anchor). "
             f"{persona_clause.capitalize()}.{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
         )
         audio_tail = (
-            f"Audio: {', '.join(foley_list)}, crisp close-mic Japanese vocal track, "
+            f"Audio: {', '.join(foley_list)}, raw close-mic untreated room acoustics, natural Japanese vocal track, "
             f"no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.{vid_extra}"
         )
         return strip_slop_buzzwords(header + "\n\n" + "\n".join(shot_blocks) + "\n\n" + audio_tail)
@@ -12614,7 +12656,7 @@ def compile_muse2_pack(
         f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{gen_num}）』です。\n"
         f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、"
         f"案件DB設計（案件ID: `{case_rec['case_id']}` / 容器構造: `{bp['label']}` / エピソード: 『{ep['title']}』 / 撮影進行骨格: {ref_structure_for_muse}）に従って、"
-        f"① STEP 1で `@Image1` のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚（KF1〜KF3）を生成 → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
+        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
         f"【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\n"
         f"  - 比較需要: {ep['demand_vs']}\n"
         f"  - 切り取る1場面: {ep['scene_summary']}\n"
@@ -12622,7 +12664,7 @@ def compile_muse2_pack(
         f"【適用中の学習メモリー（発話密度上限 {learned['chars_per_sec_cap']}字/秒）】\n"
         f"{learned_banner}\n\n"
         f"---\n"
-        f"### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は `@Image1` のみ）\n\n"
+        f"### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / KF1は `@Image1` のみ、KF2・KF3は `@Image1` + 生成済みKF1を `@Image2` として参照）\n\n"
         + "\n\n".join(f"#### {kf['id']}\n```text\n{kf['prompt']}\n```" for kf in image2_keyframes)
         + "\n\n---\n"
         f"### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / `reference_images`: `@Image1` + `@Image2`）\n"
@@ -12634,7 +12676,7 @@ def compile_muse2_pack(
         + "\n\n---\n"
         f"### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\n"
         f"1. 容器形状・印字が `@Image1`（{bp['label']}）から変形・文字化けした → 容器回転を止めレンズ正対（10度以内）＋直線push-inへ修正して再生成\n"
-        f"2. Hard cut が溶けた（モーフ） → 前後ショットの焦点距離差を `28mm Medium → 85mm Extreme Macro` に広げて再生成\n"
+        f"2. Hard cut が溶けた（モーフ） → 前後ショットのカメラ距離と角度の差を `胸の高さの手持ち引き → 手のひら距離の手持ちアップ` に広げて再生成\n"
         f"3. 指・手元が不自然 → 1ショット1動作（指1本の直線動作）に単純化して再生成\n"
         f"4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6秒広げ `no background music, zero musical score` を強めて再生成\n"
         f"5. 検品結果（リテイク回数と確認項目）を1行添え、以下のTikTok投稿用テキストを一緒に出力する：\n"

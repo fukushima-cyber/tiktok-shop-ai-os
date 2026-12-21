@@ -1124,12 +1124,12 @@ const html = `<!doctype html>
     ]);
 
     const ANGLES = {
-      skeptic_flip: { id: 'skeptic_flip', pattern: 'G04', label: '買う前の不安・思い込みが変わる切り口', lighting: 'Directional morning daylight from a side window slightly clipping specular highlights on the active surface, balanced by cool ambient room bounce in a minimalist Japanese room' },
-      gap_surprise: { id: 'gap_surprise', pattern: 'G03', label: '見た目と実際の使い心地のギャップを見せる切り口', lighting: 'Crisp directional morning window light across a clean counter casting defined contact shadows, balanced by soft indoor ambient fill' },
-      morning_pain: { id: 'morning_pain', pattern: 'G07', label: '日常のちょっとした困りごとを解決する切り口', lighting: 'Warm 8:00 AM natural window sunlight raking across a lived-in Japanese tabletop counter, organic shadow falloff, subtle CMOS sensor grain' },
-      stop_regret: { id: 'stop_regret', pattern: 'G10', label: '一度やめて良さに気づき買い直した切り口', lighting: 'Late-afternoon golden window light entering a tidy Japanese room shelf, true-to-life tones and restrained natural color' },
-      time_saving_hack: { id: 'time_saving_hack', pattern: 'G07', label: '忙しい時でも迷わずサッと使える切り口', lighting: 'Bright natural daylight mixed with clean indoor illumination, high-contrast surface micro-detail, zero background clutter' },
-      sale_urgency: { id: 'sale_urgency', pattern: 'G23', label: '公式セール・特典がある時のお知らせ切り口', lighting: 'Bright directional daylight highlighting the hero package and active texture proof with crisp specular contrast' },
+      skeptic_flip: { id: 'skeptic_flip', pattern: 'G04', label: '買う前の不安・思い込みが変わる切り口', lighting: 'Natural morning side-window daylight with slight mobile auto-exposure highlight roll-off on the sheer curtain edge, mixed with cool indoor apartment room bounce and honest ungraded color' },
+      gap_surprise: { id: 'gap_surprise', pattern: 'G03', label: '見た目と実際の使い心地のギャップを見せる切り口', lighting: 'Crisp morning window daylight across an everyday lived-in counter with real contact shadow falloff, subtle mobile HDR shadow detail, and true-to-life ungraded color' },
+      morning_pain: { id: 'morning_pain', pattern: 'G07', label: '日常のちょっとした困りごとを解決する切り口', lighting: 'Warm morning window sunlight raking across a lived-in Japanese home counter, natural shadow gradient, slight highlight clipping on bright window edges, and fine raw mobile sensor grain' },
+      stop_regret: { id: 'stop_regret', pattern: 'G10', label: '一度やめて良さに気づき買い直した切り口', lighting: 'Late-afternoon slanting window light entering a lived-in Japanese apartment room mixed with warm indoor household bulb bounce, true ungraded mobile camera colors' },
+      time_saving_hack: { id: 'time_saving_hack', pattern: 'G07', label: '忙しい時でも迷わずサッと使える切り口', lighting: 'Bright everyday window daylight mixed with practical indoor ceiling illumination, deep natural room clarity, and unretouched surface micro-detail' },
+      sale_urgency: { id: 'sale_urgency', pattern: 'G23', label: '公式セール・特典がある時のお知らせ切り口', lighting: 'Direct natural window daylight highlighting the real package surface and active texture with honest mobile camera dynamic range' },
     };
 
     const PHARMA_RE = /治る|治す|治った|完治|消える|消えた|若返る|シワがなくなる|毛が生える|体臭が消える|加齢臭が消える|ニキビが治|毛穴が消|黒ずみが消|シミが消|肌荒れが治|皮膚病が治|貧血が治|痩せる|脂肪が燃える|病気が治|絶対|必ず|誰でも|一晩で|(効果|実感|満足|解決|改善)\\s*(100%|１００％)|(100%|１００％)\\s*(治|消|効|解決|改善|落ち)/;
@@ -4464,16 +4464,16 @@ const html = `<!doctype html>
       if (mechId === 'sheet_mask_pad') {
         const hasTweezersDoc = /ピンセット(?:で|を?使(?:っ|い|う)|付き|付属)/.test(joinedPos) && !/ピンセット[はをがも]?\\s*(?:使わ|使いません|不要|なし|ない)/.test(cleanEv);
         if (!hasTweezersDoc) {
-          res.kfOv.kf1_subject = 'clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while clean fingers lift one single essence-moistened pad';
+          res.kfOv.kf1_subject = 'unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while clean fingers lift one moistened cotton pad above a lived-in washstand';
           res.shotOv.clip1_shots_3 = [
-            ['35mm medium tabletop shot', 'with @Image1 open in the upper-center safe zone, clean fingers lift one single pad cleanly', 'clean pad lift'],
-            ['extreme 85mm macro close-up', 'close view of the moist textured pad surface catching morning window light', 'subtle moist cotton touch'],
-            ['60mm tight close-up', 'the pad touches down gently onto bare back-of-hand skin', 'soft cotton contact'],
+            ['24mm chest-height first-person handheld mobile POV with organic wrist sway', 'starting mid-action with @Image1 open on the lived-in washstand as clean fingers lift one moistened pad cleanly from the stack', 'damp cotton pad peel and subtle sleeve rustle'],
+            ['close palm-distance handheld mobile angle moved near the pad with slight autofocus settle', 'tilting the moist textured pad surface slightly toward morning window light', 'subtle wet cotton touch'],
+            ['close downward handheld mobile view', 'laying the moist pad gently onto bare unretouched back-of-hand skin', 'soft damp cotton landing on skin'],
           ];
         }
       }
 
-      const eveningLighting = 'Warm quiet evening indoor bedroom lamp light casting soft natural shadows across a tidy bedside counter';
+      const eveningLighting = 'Warm quiet evening indoor bedroom lamp light casting soft natural shadows across a lived-in bedside table with subtle raw mobile low-light sensor grain';
       const morningProhibited = /(朝|メイク前|日中)[^。！？!?\\n]{0,22}(使用しないで|使わないで|使えません|使えない|使用できません|使用できない|(?:使う|使用する)ことは?でき|おやめ|避けて|控えて|禁止|不可|不向き|向きません|向かない|向いてい|おすすめしません|推奨しません)/.test(joinedProhib);
       const morningComplaint = /(朝|メイク前|ファンデ)[^。！？!?\\n]{0,42}(よれ(?:ます|まし|た|て|る|やす)|ヨレ(?:ます|まし|た|て|る|やす)|崩れ(?:ます|まし|た|て|る|やす)|(?:ベタ|べた|ペタ)つ(?:きが残|きます|きまし|いた)|困り|困っ)|夜しか使え/.test(joinedNeg);
       const explicitNightUsage = (/夜(?:しか|は|に|用|の|だけ).{0,20}(?:使|塗|ケア|ひと拭き|拭き|[1一]滴|なじま)|夜に使用|夜はスポイト/.test(corrEv)) && !(/夜[^。！？!?\\n]{0,24}(?:使用しないで|使わないで|ないで|(?<!しか)使えません|(?<!しか)使えない|使用できません|禁止|不可|不向き|荒れ|かゆ|ピリつ|ヒリヒリ|ダメ|NG|失敗)/.test(cleanEv));
@@ -4485,35 +4485,35 @@ const html = `<!doctype html>
         if (explicitNightUsage && !negSents.length) {
           res.lightOv = eveningLighting;
           res.kfOv = {
-            shot_genre: 'Vertical 9:16 candid indoor-lamp smartphone UGC skincare photograph',
+            shot_genre: 'Raw unedited vertical 9:16 indoor-lamp mobile camera-roll frame (24mm native wide-angle lens, deep natural bedroom focus without fake portrait blur)',
             kf3_evidence: 'realistic finger contact shadows against the container surface under warm evening indoor lamp reflection',
-            context_rest: 'a quiet Japanese bedroom bedside counter softly out of focus at f/2.0 under warm indoor lamp light, leaving uncluttered space across the lower 35% for TikTok Shop UI',
+            context_rest: 'a lived-in Japanese bedroom bedside table under warm indoor lamp light with pillow corner in natural smartphone focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame',
           };
           let nightLines;
           if (mechId === 'sheet_mask_pad') {
             const hasNightTweezers = corrEv.includes('ピンセット') && !/ピンセット[はをがも]?\\s*(?:使わ|使いません|不要|なし|ない)/.test(cleanEv);
             const actP = hasNightTweezers ? 'ピンセットで1枚取ってひと拭きするだけ' : '1枚取って優しくひと拭きするだけ';
             const liftActEn = hasNightTweezers
-              ? 'with @Image1 open in the upper-center safe zone under warm indoor lamp light, clean hands use slim tweezers to lift one single pad'
-              : 'with @Image1 open in the upper-center safe zone under warm indoor lamp light, clean fingers lift one single moistened pad cleanly';
+              ? 'starting mid-action with @Image1 open under warm indoor lamp light as clean hands use slim tweezers to lift one moistened pad'
+              : 'starting mid-action with @Image1 open under warm indoor lamp light as clean fingers lift one moistened pad cleanly';
             if (!hasNightTweezers) {
-              res.kfOv.kf1_subject = 'clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while clean fingers lift one single essence-moistened pad';
+              res.kfOv.kf1_subject = 'unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while clean fingers lift one moistened cotton pad under warm indoor lamp light';
             }
             res.shotOv = {
               clip1_shots_3: [
-                ['35mm evening tabletop shot', liftActEn, 'clean pad lift'],
-                ['85mm macro close-up', 'close view of the moist textured pad surface catching warm evening lamp light', 'subtle moist cotton touch'],
-                ['60mm close-up', 'the pad touches down gently onto bare back-of-hand skin', 'soft cotton contact'],
+                ['24mm chest-height first-person evening handheld mobile POV with organic wrist sway', liftActEn, 'damp cotton pad lift and sleeve rustle'],
+                ['close palm-distance handheld mobile angle with slight autofocus settle', 'tilting the moist textured pad surface under warm evening lamp light', 'subtle wet cotton touch'],
+                ['close downward handheld mobile view', 'laying the pad gently onto bare unretouched back-of-hand skin', 'soft damp cotton landing on skin'],
               ],
               clip2_shots_3: [
-                ['80mm macro close-up', 'one gentle straight pass of the pad across bare skin under warm evening lamp light', 'soft gentle cotton wipe'],
-                ['50mm medium-tight view', 'the refreshed skin rests calmly under warm indoor bedroom light', 'quiet evening room tone'],
-                ['75mm macro static shot', 'placing the closed @Image1 container neatly on the bedside shelf', 'crisp lid close'],
+                ['close palm-distance 24mm handheld mobile view with natural micro-sway', 'gliding the moist pad in one gentle straight pass across bare skin under warm evening lamp light', 'soft damp cotton wipe across skin'],
+                ['chest-height downward first-person mobile POV', 'the refreshed skin settles calmly under warm indoor bedroom light', 'light loungewear sleeve rustle'],
+                ['24mm bedside handheld mobile shot', 'snapping the lid of @Image1 shut neatly on the bedside table', 'crisp plastic lid snap shut'],
               ],
               clip3_shots_3: [
-                ['35mm bedside shot', 'a hand holds the closed @Image1 container on the quiet evening counter', 'gentle container touch'],
-                ['70mm tight front close-up', 'slow linear push-in onto the upright front label typography of @Image1', 'quiet evening room tone'],
-                ['35mm hero framing', 'steady hold of @Image1 in the upper-center safe zone leaving the lower 35% open', 'calm indoor ambience'],
+                ['24mm chest-height handheld mobile POV', 'picking up the closed @Image1 container casually beside the warm bedside lamp', 'light container lift off wood'],
+                ['close handheld mobile front view brought smoothly near @Image1', 'keeping the upright front label typography of @Image1 facing the phone lens squarely in sharp focus', 'subtle finger grip shift'],
+                ['casual downward-angled handheld mobile framing', 'holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third', 'quiet untreated evening bedroom air'],
               ],
             };
             nightLines = [
@@ -4528,19 +4528,19 @@ const html = `<!doctype html>
             if (mechId === 'dropper_bottle') {
               res.shotOv = {
                 clip1_shots_3: [
-                  ['35mm evening tabletop close-up', 'a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone under warm indoor lamp light', 'crisp dropper cap lift'],
-                  ['85mm macro close-up', 'the pipette tip places one single drop onto bare back-of-hand skin', 'soft liquid drop'],
-                  ['60mm close-up', 'the drop rests cleanly on skin under warm evening indoor lamp light', 'quiet evening room tone'],
+                  ['24mm chest-height evening first-person handheld mobile POV with organic wrist sway', 'starting mid-motion as a natural hand lifts the dropper straight out of the exact bottle @Image1 under warm indoor lamp light', 'crisp glass pipette clink against bottle rim'],
+                  ['close palm-distance handheld mobile angle with slight autofocus settle', 'the pipette tip releases one single drop onto bare unretouched back-of-hand skin', 'soft liquid drop landing on skin'],
+                  ['casual close handheld mobile view with subtle breathing drift', 'the drop rests cleanly on natural skin under warm evening indoor lamp light', 'faint evening bedroom air and wrist shift'],
                 ],
                 clip2_shots_3: [
-                  ['85mm macro close-up', 'one index fingertip spreads the drop gently across back-of-hand skin under warm lamp light', 'soft serum spread'],
-                  ['55mm hand view', 'the skin rests calmly under warm evening indoor lamp light', 'quiet indoor ambience'],
-                  ['50mm bedside shot', 'setting @Image1 back onto a tidy bedside tray', 'gentle glass placement'],
+                  ['close palm-distance 24mm handheld mobile view with natural micro-sway', 'one index fingertip glides in one relaxed stroke across the drop under warm lamp light', 'soft wet serum glide on skin'],
+                  ['chest-height downward first-person mobile POV', 'turning the hand slightly under warm evening indoor lamp light showing a calm finish', 'soft loungewear sleeve rustle'],
+                  ['24mm bedside handheld mobile shot', 'setting @Image1 back onto a lived-in wooden bedside tray', 'gentle glass base tap on wood'],
                 ],
                 clip3_shots_3: [
-                  ['35mm bedside shot', 'a hand picks up the exact bottle @Image1 cleanly beside the bedside lamp', 'gentle bottle touch'],
-                  ['75mm front close-up', 'slow linear camera push-in onto the upright front label of @Image1', 'quiet evening room tone'],
-                  ['35mm hero framing', 'steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open', 'calm indoor ambience'],
+                  ['24mm chest-height handheld mobile POV', 'picking up the exact bottle @Image1 casually beside the warm bedside lamp', 'light bottle lift tap'],
+                  ['close handheld mobile front view brought smoothly near @Image1', 'holding @Image1 upright within 10 degrees of the phone lens so the printed label stays tack-sharp', 'subtle finger grip shift'],
+                  ['casual downward-angled handheld mobile framing', 'holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third', 'quiet untreated evening room air'],
                 ],
               };
             }
@@ -4584,27 +4584,27 @@ const html = `<!doctype html>
         res.cautions.push('口コミで『朝メイク前はファンデがよれる・ベタつきが残る』と報告されているため朝訴求を禁止し、個人の夜使用体験と室内夜照明に限定しました。');
         res.lightOv = eveningLighting;
         res.kfOv = {
-          shot_genre: 'Vertical 9:16 candid indoor-lamp iPhone 16 Pro UGC product photograph',
-          kf1_subject: 'a clean hand lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched, occupying 44% of the upper-center safe zone) above a tidy bedside tray',
-          kf2_evidence: 'fine unretouched skin texture, warm evening indoor lamp highlight on the milky-white drop dome, and natural surface tension before spreading',
+          shot_genre: 'Raw unedited vertical 9:16 indoor-lamp mobile camera-roll frame (24mm native wide-angle lens, deep natural bedroom focus without fake portrait blur)',
+          kf1_subject: 'an unretouched hand already mid-motion lifting the dropper from the exact bottle in @Image1 (keeping its exact bottle geometry, cap proportion, color, and front label typography untouched) in the upper-center frame above a lived-in bedside tray',
+          kf2_evidence: 'natural unretouched skin micro-grain, warm evening indoor lamp highlight on the milky-white drop dome, and natural surface tension before spreading',
           kf3_evidence: 'realistic finger contact shadows against the bottle surface and warm evening indoor lamp reflection',
-          context_rest: 'a quiet Japanese bedroom bedside table softly out of focus at f/2.0 under warm lamp light, leaving uncluttered surface space across the lower 35% for TikTok Shop UI',
+          context_rest: 'a lived-in Japanese bedroom bedside table under warm lamp light with crumpled cotton bedding edge in natural smartphone focus behind, tilted slightly downward so bare tabletop fills the lower third of the frame',
         };
         res.shotOv = {
           clip1_shots_3: [
-            ['35mm evening tabletop close-up', 'a hand lifts the dropper straight up from the exact bottle in @Image1 in the upper-center safe zone under warm indoor lamp light', 'crisp dropper cap lift'],
-            ['85mm macro close-up', 'the pipette tip places a ' + dropAdj + ' drop onto bare back-of-hand skin', 'soft liquid drop'],
-            ['60mm close-up', 'the ' + dropAdj + ' drop rests on skin under warm evening indoor lamp light', 'quiet bedroom room tone'],
+            ['24mm chest-height evening first-person handheld mobile POV with organic wrist sway', 'starting mid-motion as a hand lifts the dropper straight out of the exact bottle @Image1 under warm indoor lamp light', 'crisp glass pipette clink against bottle rim'],
+            ['close palm-distance handheld mobile angle with slight autofocus settle', 'the pipette tip releases a ' + dropAdj + ' drop onto bare unretouched back-of-hand skin', 'soft liquid drop landing on skin'],
+            ['casual close handheld mobile view with subtle breathing drift', 'the ' + dropAdj + ' drop rests on natural skin under warm evening indoor lamp light', 'faint evening bedroom air and wrist shift'],
           ],
           clip2_shots_3: [
-            ['85mm macro close-up', 'one index fingertip spreads the drop gently across back-of-hand skin in one calm stroke', 'soft serum spread'],
-            ['55mm hand view', 'the skin surface catches warm evening lamp light', 'quiet indoor ambience'],
-            ['50mm bedside shot', 'setting @Image1 back onto a tidy bedside night-care tray', 'gentle glass placement'],
+            ['close palm-distance 24mm handheld mobile view with natural micro-sway', 'one index fingertip spreads the drop gently across back-of-hand skin in one calm stroke', 'soft wet serum glide on skin'],
+            ['chest-height downward first-person mobile POV', 'the skin surface catches warm evening lamp light naturally', 'soft loungewear sleeve rustle'],
+            ['24mm bedside handheld mobile shot', 'setting @Image1 back onto a lived-in wooden bedside night-care tray', 'gentle glass base tap on wood'],
           ],
           clip3_shots_3: [
-            ['35mm bedside shot', 'a hand picks up the exact bottle @Image1 cleanly beside the bedside lamp', 'gentle bottle touch'],
-            ['75mm front close-up', 'slow linear camera push-in onto the upright front label of @Image1', 'quiet evening room tone'],
-            ['35mm hero framing', 'steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open', 'calm indoor ambience'],
+            ['24mm chest-height handheld mobile POV', 'picking up the exact bottle @Image1 casually beside the warm bedside lamp', 'light bottle lift tap'],
+            ['close handheld mobile front view brought smoothly near @Image1', 'holding @Image1 upright within 10 degrees of the phone lens so the printed label stays tack-sharp', 'subtle finger grip shift'],
+            ['casual downward-angled handheld mobile framing', 'holding @Image1 steady in the upper-center frame leaving bare bedside table surface across the lower third', 'quiet untreated evening room air'],
           ],
         };
         res.customEps = {
@@ -4640,11 +4640,11 @@ const html = `<!doctype html>
           if (isPad) {
             const hasTweezers = /ピンセット(?:で|を?使(?:っ|い|う)|付き|付属)/.test(joinedPos) && !/ピンセット[はをがも]?\\s*(?:使わ|使いません|不要|なし|ない)/.test(cleanEv);
             if (!hasTweezers) {
-              res.kfOv.kf1_subject = 'clean hands holding the exact open container/pack from @Image1 in the upper-center safe zone (keeping its exact tub/pouch geometry, color, and front label typography untouched, 45% occupancy) while clean fingers lift one single essence-moistened pad';
+              res.kfOv.kf1_subject = 'unretouched hands holding the exact open tub or pack from @Image1 in the upper-center frame (keeping its exact container geometry, color, and front label typography untouched) while clean fingers lift one moistened cotton pad above a lived-in washstand';
               res.shotOv.clip1_shots_3 = [
-                ['35mm medium tabletop shot', 'with @Image1 open in the upper-center safe zone, clean fingers lift one single pad cleanly', 'clean pad lift'],
-                ['extreme 85mm macro close-up', 'close view of the moist textured pad surface catching morning window light', 'subtle moist cotton touch'],
-                ['60mm tight close-up', 'the pad touches down gently onto bare back-of-hand skin', 'soft cotton contact'],
+                ['24mm chest-height first-person handheld mobile POV with organic wrist sway', 'starting mid-action with @Image1 open on the lived-in washstand as clean fingers lift one moistened pad cleanly from the stack', 'damp cotton pad peel and subtle sleeve rustle'],
+                ['close palm-distance handheld mobile angle moved near the pad with slight autofocus settle', 'tilting the moist textured pad surface slightly toward morning window light', 'subtle wet cotton touch'],
+                ['close downward handheld mobile view', 'laying the moist pad gently onto bare unretouched back-of-hand skin', 'soft damp cotton landing on skin'],
               ];
             }
             const hasWipe = /ひと拭き|拭き取(?:り|っ|る|れ)|拭(?:き(?:ます|ました)|いて|くと|けば|ける)/.test(joinedPos) && !/拭(?:か(?:ない|ず|ないで)|き取ら(?:ない|ず|ないで)|きません)/.test(cleanEv);
@@ -4716,9 +4716,9 @@ const html = `<!doctype html>
           const who = (hasChild && hasOneHand) ? '子どもでも片手で押すだけで' : (hasOneHand ? '片手でポンと押すだけで' : (/ポンプ|押す|押せ|プッシュ/.test(joinedPos + fullName) ? 'ポンプを押すだけで' : 'これなら'));
           const spreadPart = hasBetweenFingers ? (foamNoun + 'が指の間まで広がって') : (foamNoun + 'でそのまま洗えて');
           res.shotOv.clip1_shots_3 = [
-            ['35mm washbasin POV', 'a hand presses the pump head of the exact bottle @Image1 once in the upper-center safe zone, dispensing plump dense white foam', 'crisp foam pump press'],
-            ['75mm macro close-up', 'soft dense white foam spreads smoothly between fingers with zero manual lathering needed', 'soft foam spread'],
-            ['50mm sink close-up', 'lukewarm running water rinses the white foam cleanly off the hands in seconds', 'clean water rinse'],
+            ['24mm chest-height washstand handheld mobile POV with organic wrist sway', 'starting mid-press as a hand pushes the pump head of the exact bottle @Image1 once over the ceramic sink, dispensing plump dense white foam', 'crisp foam pump press and sink porcelain echo'],
+            ['close palm-distance handheld mobile angle with slight autofocus settle', 'soft dense white foam spreads smoothly between wet fingers with zero manual lathering needed', 'soft dense foam cushion rub'],
+            ['close angled handheld mobile view over the basin', 'lukewarm running tap water splashes across the hands, rinsing the white foam cleanly away in seconds', 'lively tap water splash and rinse'],
           ];
           res.customEps.skeptic_flip = {
             angle_id: 'skeptic_flip', evidence_backed: true,
@@ -4737,9 +4737,9 @@ const html = `<!doctype html>
           const hasPumpOil = /ポンプ|プッシュ/.test(joinedPos + fullName);
           const oilAct = hasPumpOil ? 'ポンプを押してそのまま使えて' : 'そのまま手にとって使えて';
           res.shotOv.clip1_shots_3 = [
-            ['35mm bathroom washbasin POV', 'lightly wet hands press the pump of the exact bottle @Image1 in the upper-center safe zone, dispensing golden cleansing oil', 'smooth pump press'],
-            ['75mm macro close-up', 'the oil glides smoothly across wet back-of-hand skin without heavy friction', 'soft liquid glide'],
-            ['50mm sink view', 'lukewarm water rinses the emulsified oil cleanly away', 'gentle water rinse'],
+            ['24mm chest-height bathroom washstand handheld mobile POV', 'starting mid-press as wet hands push the pump of the exact bottle @Image1 once, dispensing golden cleansing oil', 'damped pump press and water drip'],
+            ['close palm-distance handheld mobile angle with natural micro-sway', 'the oil glides effortlessly across wet back-of-hand skin without heavy friction', 'silky wet oil glide on skin'],
+            ['close angled handheld mobile view over the ceramic basin', 'lukewarm running tap water rinses the emulsified oil cleanly off the hand', 'running tap water splash and clean rinse'],
           ];
           res.customEps.skeptic_flip = {
             angle_id: 'skeptic_flip', evidence_backed: true,
@@ -4758,9 +4758,9 @@ const html = `<!doctype html>
           const balmNoun = /白いバーム|白色のバーム/.test(joinedPos) ? '白いバーム' : 'バーム';
           const balmCtaPre = joinedPos.includes('夜') ? '夜の洗顔前に使ってる' : '洗い流しやすい';
           res.shotOv.clip1_shots_3 = [
-            ['35mm washbasin tabletop shot', 'clean hands open the jar @Image1 in the upper-center safe zone and lift a neat scoop of white balm using the small spatula', 'gentle lid and spatula scoop'],
-            ['80mm macro close-up', 'the white balm melts smoothly across dry back-of-hand skin in one gentle stroke', 'soft balm melt'],
-            ['50mm sink close-up', 'lukewarm water rinses the balm cleanly off the skin', 'gentle water rinse'],
+            ['24mm chest-height washstand handheld mobile POV with organic wrist sway', 'starting mid-scoop as clean hands open the jar @Image1 and lift a neat scoop of white balm with the small spatula', 'jar lid touch and crisp spatula scoop'],
+            ['close palm-distance handheld mobile angle with slight autofocus settle', 'the white balm melts smoothly across dry back-of-hand skin in one relaxed stroke', 'soft melting balm rub on skin'],
+            ['close angled handheld mobile view over the ceramic basin', 'lukewarm running tap water rinses the melted balm cleanly off the skin', 'running tap water splash and clean rinse'],
           ];
           res.customEps.skeptic_flip = {
             angle_id: 'skeptic_flip', evidence_backed: true,
@@ -4884,28 +4884,28 @@ const html = `<!doctype html>
           const ctaMat = (matWord && !fullName.includes(matWord)) ? ('寝室用の' + matWord + 'コードなら') : '寝室用の長いコードなら';
           const sheathEn = isBraided ? 'braided outer weave' : 'supple cable jacket';
           res.kfOv = {
-            shot_genre: 'Vertical 9:16 modern bedroom bedside tech UGC photograph',
-            kf1_subject: 'a clean hand holding the exact long charging cable from @Image1 (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched, occupying 42% of the upper-center safe zone) beside a bedroom pillow and nightstand',
-            kf2_subject: '60mm close-up of @Image1 plugged into a smartphone on a clean bedsheet in the upper-center safe zone with a generous relaxed slack loop draping loosely from the bedside nightstand under gravity',
-            kf2_evidence: 'supple tangle-free drape across the bedsheet and realistic indoor highlights along the ' + sheathEn,
-            kf3_subject: 'hero shot of @Image1 neatly looped beside a smartphone on the bedroom nightstand in the upper-center safe zone with sharp unaltered brand lettering',
-            kf3_evidence: 'precision connector finish and realistic nightstand contact shadow',
-            context_rest: 'a tidy Japanese bedroom nightstand and clean bedsheet softly out of focus at f/2.0, keeping the lower 35% surface uncluttered for TikTok Shop UI',
+            shot_genre: 'Raw unedited vertical 9:16 mobile camera-roll frame (24mm native wide-angle lens, deep lived-in bedroom focus without fake portrait blur)',
+            kf1_subject: 'an unretouched hand holding the exact long charging cable from @Image1 in the upper-center frame (keeping its exact cable outer sheath texture, connector housing, color, and brand mark untouched) beside a crumpled cotton pillow and bedside nightstand',
+            kf2_subject: 'close palm-distance handheld mobile view of @Image1 plugged into a smartphone on a lived-in cotton bedsheet in the upper-center frame with a generous relaxed slack loop draping loosely from the bedside nightstand under gravity',
+            kf2_evidence: 'supple tangle-free drape across the cotton bedsheet folds and honest room light along the ' + sheathEn,
+            kf3_subject: 'casual chest-height handheld mobile view of @Image1 loosely coiled beside a smartphone on the bedroom nightstand in the upper-center frame with sharp unaltered brand lettering',
+            kf3_evidence: 'clean connector housing finish and real nightstand contact shadow',
+            context_rest: 'a lived-in Japanese bedroom nightstand and cotton bedsheet in deep natural smartphone focus behind, tilted slightly downward so bare sheet or wood fills the lower third of the frame',
           };
           res.shotOv.clip1_shots_3 = [
-            ['35mm bedroom bedside POV', 'a hand plugs the exact long cable @Image1 into a smartphone beside a bedside pillow in the upper-center safe zone', 'crisp connector plug'],
-            ['50mm bedside shot', 'a generous relaxed slack loop of @Image1 drapes loosely from the nightstand to the bed with zero tension', 'soft fabric rustle'],
-            ['70mm close-up', 'close view of the ' + sheathEn + ' resting slack across the clean bedsheet', 'quiet bedroom tone'],
+            ['24mm chest-height first-person bedroom handheld mobile POV with organic wrist sway', 'starting mid-motion as a hand plugs the exact long cable @Image1 into a smartphone beside a cotton pillow on the bed', 'crisp USB-C connector click and cotton sheet rustle'],
+            ['casual wide downward handheld mobile view', 'showing a generous relaxed slack loop of @Image1 draping loosely from the nightstand onto the bedsheet with zero tension', 'soft cord settle across bedsheet'],
+            ['close palm-distance handheld mobile inspection', 'moving the phone closer to the ' + sheathEn + ' resting slack across the lived-in cotton bedsheet', 'faint linen fabric rustle'],
           ];
           res.shotOv.clip2_shots_3 = [
-            ['35mm POV hand shot', 'shifting the connected smartphone sideways across the pillow as if turning over in bed while plenty of @Image1 slack remains loose and un-pulled', 'soft sheet movement'],
-            ['50mm bedside angle', 'wide hand view confirming the wall/nightstand side of @Image1 stays completely relaxed without pulling tight', 'quiet room ambience'],
-            ['75mm macro close-up', 'close inspection of the reinforced connector neck and ' + sheathEn + ' of @Image1', 'quiet room tone'],
+            ['24mm first-person bed handheld mobile POV with natural body-roll sway', 'shifting the connected smartphone sideways across the pillow as if rolling over in bed while plenty of @Image1 slack stays loose and un-pulled', 'crumpled cotton duvet and pillow sheet rustle'],
+            ['casual angled handheld mobile view toward the nightstand', 'confirming the nightstand side of @Image1 stays completely relaxed with zero taut pulling', 'light cord slide on wood'],
+            ['close palm-distance handheld mobile angle', 'inspecting the reinforced connector neck and ' + sheathEn + ' of @Image1 in hand', 'light finger tap on connector collar'],
           ];
           res.shotOv.clip3_shots_3 = [
-            ['35mm bedside nightstand shot', '@Image1 rests neatly looped beside a smartphone on the bedside nightstand', 'gentle placement tap'],
-            ['75mm front close-up', 'tack-sharp focus on the connector housing and ' + sheathEn + ' of @Image1', 'quiet bedroom tone'],
-            ['35mm hero framing', 'steady hold of @Image1 in the upper-center safe zone leaving the lower 35% cart area open', 'calm room ambience'],
+            ['24mm chest-height handheld mobile POV', 'setting @Image1 loosely coiled beside the smartphone on the wooden bedside nightstand', 'gentle cord and phone tap on wood'],
+            ['close handheld mobile front view brought smoothly near @Image1', 'keeping the connector housing, brand mark, and ' + sheathEn + ' of @Image1 squarely sharp in the phone lens', 'subtle sleeve rustle'],
+            ['casual downward-angled handheld mobile framing', 'holding @Image1 steady in the upper-center frame leaving bare nightstand surface across the lower third', 'natural untreated bedroom room air'],
           ];
           res.customEps.skeptic_flip = {
             angle_id: 'skeptic_flip', evidence_backed: true,
@@ -4950,12 +4950,12 @@ const html = `<!doctype html>
         if (!nonCaseNeg && pbCheck.ok) {
           const connW = pbCheck.isFolding ? '折りたたみ端子が本体に付いてる' : '端子が本体に付いてる';
           if (!pbCheck.isFolding) {
-            res.kfOv.kf1_subject = 'a clean hand holding the exact compact charger from @Image1 with its built-in USB-C connector ready (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched, occupying 40% of the upper-center safe zone) beside a small open daily bag and smartphone on one sunlit cafe table';
-            res.kfOv.kf1_evidence = 'precise surface finish, authentic built-in connector clearance detail, and natural contact shadows on the wooden cafe table';
+            res.kfOv.kf1_subject = 'an unretouched hand holding the exact compact charger from @Image1 with its built-in USB-C connector ready in the upper-center frame (keeping its exact body dimensions, connector geometry, matte finish, and brand mark untouched) beside a small open daily bag and smartphone on a wooden cafe table';
+            res.kfOv.kf1_evidence = 'real finger skin micro-grain, honest matte casing reflection, built-in connector clearance detail, paper coffee napkin corner nearby, and natural window shadow on wood';
             res.shotOv.clip1_shots_3 = [
-              ['35mm tabletop close-up', 'a hand picks up the compact @Image1 with its built-in connector ready from beside a small open bag on a sunlit cafe table in the upper-center safe zone', 'light table pick-up'],
-              ['75mm macro close-up', 'the built-in connector of @Image1 plugs cleanly into the bottom port of the smartphone', 'quiet solid port connection'],
-              ['50mm POV hand view', 'the connected phone and @Image1 sit balanced in one hand with zero dangling cords', 'quiet room ambience'],
+              ['24mm chest-height first-person handheld mobile POV with organic wrist sway', 'starting mid-reach as a hand picks up the compact @Image1 with its built-in connector ready from beside a small open bag on a sunlit wooden cafe table', 'light casing pick-up tap on wood and bag fabric rustle'],
+              ['close palm-distance handheld mobile angle with slight autofocus settle', 'lining up and clicking the built-in connector of @Image1 directly into the bottom port of the smartphone', 'crisp solid USB-C port click'],
+              ['casual chest-height first-person mobile hand view', 'holding the smartphone and attached @Image1 comfortably in one hand with zero dangling cords', 'natural finger grip shift on phone case'],
             ];
           }
           const thickLabel = hasExtreme ? '極端に厚いケースは' : '厚いケースだと';
@@ -6930,6 +6930,26 @@ const html = `<!doctype html>
       low_cart_ctr_or_gmv: '再生されるが購入につながらない',
     };
 
+    function resolveCreatorPersonaDescriptionJs(targetActor, handActor, persona) {
+      if (persona === 'faceless_hand') {
+        return 'first-person downward handheld mobile POV filmed one-handed at chest height by the person actually using it, featuring ' + handActor + ' with unretouched natural skin micro-grain, subtle knuckle creases, and casual everyday sleeve cuff (strictly neck-down POV, zero face in frame)';
+      }
+      const creatorDesc = targetActor === 'male_hand'
+        ? 'a real Japanese man in his late 20s in casual lived-in homewear shirt with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions'
+        : (targetActor === 'female_hand'
+          ? 'a real Japanese woman in her mid-20s in casual lived-in knit homewear with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions'
+          : 'a real Japanese creator in their mid-20s in casual lived-in everyday homewear with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions');
+      return "candid arm's-length handheld mobile camera framing featuring " + creatorDesc + ' alongside ' + handActor + ', subtle organic camera bobbing and natural weight shift';
+    }
+    function keyframeReferenceInputsJs(kfId) {
+      return kfId === 'KF1_hook_anchor' ? ['@Image1 (商品実物写真)'] : ['@Image1 (商品実物写真)', '@Image2 (STEP 1のKF1_hook_anchor)'];
+    }
+    function keyframeContinuityClauseJs(kfId, persona) {
+      if (kfId === 'KF1_hook_anchor') return '';
+      if (persona === 'faceless_hand') return ' Continuity with @Image2 (the KF1 frame from Step 1): the same hand, skin tone, nail shape, sleeve cuff, room, and lighting; only the action and camera distance change.';
+      return ' Continuity with @Image2 (the KF1 frame from Step 1): the exact same person with identical face, hairstyle, and outfit, in the same room and lighting; only the action and camera distance change.';
+    }
+
     function buildCanonicalPackPromptsForValidation(caseRec, ep, angleId, mode, persona, offer, activeOfferText, activeRepairIds, cpsCap, learningRevision) {
       const product = caseRec.product;
       const brand = caseRec.brand || '';
@@ -6962,12 +6982,10 @@ const html = `<!doctype html>
       const lightingStr = caseRec.lighting_override || angle.lighting;
       const isEveningMode = Boolean(caseRec.lighting_override) && /\\b(?:evening|night)\\b/i.test(lightingStr);
       const handActor = visOv.hand_actor || 'a clean natural Japanese hand';
-      const pkgClause = visOv.package_visual ? (' Package visual lock: ' + visOv.package_visual + '.') : '';
-      const texClause = visOv.texture_visual ? (' Formula/material detail: ' + visOv.texture_visual + '.') : '';
+      const pkgClause = visOv.package_visual ? (' Exact package appearance: ' + visOv.package_visual + '.') : '';
+      const texClause = visOv.texture_visual ? (' Physical material texture: ' + visOv.texture_visual + '.') : '';
       const cableClause = visOv.cable_behavior ? (' ' + visOv.cable_behavior) : '';
-      const personaClause = persona === 'faceless_hand'
-        ? ('strictly face-less POV featuring ' + handActor + ' (only hands and wrists enter the frame, zero face)')
-        : ('authentic Japanese UGC creator framing featuring ' + handActor + ' with natural unretouched skin texture');
+      const personaClause = resolveCreatorPersonaDescriptionJs(caseRec.target_actor || 'neutral_hand', handActor, persona);
       const labelLock = 'Preserve all printed label typography, emblem geometry, and colors exactly as shown in @Image1 without inventing or altering any characters.';
       const imgExtra = imgPatches.length ? (' ' + imgPatches.join(' ')) : '';
       const vidExtra = vidPatches.length ? (' ' + vidPatches.join(' ')) : '';
@@ -6981,20 +6999,20 @@ const html = `<!doctype html>
       ];
       const keyframes = kfSpecs.map((k) => {
         let pRaw = (
-          shotGenreStr + ' featuring ' + k.subj + ', ' + personaClause + '. ' +
+          shotGenreStr + ' featuring ' + k.subj + ', ' + personaClause + '.' + keyframeContinuityClauseJs(k.id, persona) + ' ' +
           labelLock + pkgClause + ' ' +
           'Physical details show ' + k.evid + '. ' +
           'Grounded in ' + ctxRestStr + '. ' +
-          lightingStr + ', subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.' + imgExtra
+          lightingStr + ', ungraded smartphone auto-exposure, fine raw mobile sensor grain, zero beauty-filter smoothing, no floating text overlays, no watermarks.' + imgExtra
         );
         if (isEveningMode) pRaw = sanitizeDaylightForEvening(pRaw);
-        return { id: k.id, prompt: stripSlopBuzzwordsJs(pRaw).replace(/\\s{2,}/g, ' ').trim() };
+        return { id: k.id, reference_inputs: keyframeReferenceInputsJs(k.id), prompt: stripSlopBuzzwordsJs(pRaw).replace(/\\s{2,}/g, ' ').trim() };
       });
 
-      const voiceProf = 'consistent single adult Japanese speaker across all scenes, close-mic dry room acoustics, brisk natural conversational TikTok delivery';
+      const voiceProf = 'single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish';
       const deliveryTag = persona === 'faceless_hand'
-        ? ('accompanied by a clear off-screen Japanese voiceover (' + voiceProf + ') saying')
-        : ('with natural Japanese creator vocal delivery (' + voiceProf + ') saying');
+        ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
+        : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
 
       let c1Src = shotOv.clip1_shots_3 || bp.clip1_shots_3;
       let c2Src = shotOv.clip2_shots_3 || bp.clip2_shots_3;
@@ -7017,12 +7035,12 @@ const html = `<!doctype html>
           const pref = st.index === 1
             ? ('Shot 1 (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): ' + camH + ',')
             : ('Shot ' + st.index + ' (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): Hard cut to ' + st.camera + ',');
-          const dPart = st.clause ? (', ' + deliveryTag + ': "' + st.clause + '"') : ' (clean tactile visual & Foley hold, zero speech)';
+          const dPart = st.clause ? (', ' + deliveryTag + ': "' + st.clause + '"') : ' (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)';
           return pref + ' ' + st.action + dPart + '.';
         });
         const pH = isWebCase ? webCap(personaClause) : pyCap(personaClause);
-        const head = 'Vertical 9:16 UGC product video referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as scene lighting and framing anchor). ' + pH + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
-        const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', crisp close-mic Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
+        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as lived-in scene lighting and framing anchor). ' + pH + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
+        const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', raw close-mic untreated room acoustics, natural Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
         const full = head + '\\n\\n' + blocks.join('\\n') + '\\n\\n' + tail;
         return isWebCase ? full : stripSlopBuzzwordsJs(full);
       }
@@ -7126,20 +7144,20 @@ const html = `<!doctype html>
         'あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #' + learningRevision + '）』です。\\n' +
         'ユーザーが添付した商品実物写真1枚を厳密に大文字タグ ' + BT + '@Image1' + BT + ' としてロックし、' +
         '案件DB設計（案件ID: ' + BT + caseRec.case_id + BT + ' / 容器構造: ' + BT + bp.label + BT + ' / エピソード: 『' + ep.title + '』 / 撮影進行骨格: ' + refStructureForMuse + '）に従って、' +
-        '① STEP 1で ' + BT + '@Image1' + BT + ' のみを参照して Muse Image 2（9:16・2K）キーフレーム3枚（KF1〜KF3）を生成 → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）の2枚を ' + BT + 'reference_images' + BT + ' に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
+        '① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は ' + BT + '@Image1' + BT + ' のみ参照、KF2・KF3は ' + BT + '@Image1' + BT + ' と生成済みKF1（' + BT + '@Image2' + BT + '）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）の2枚を ' + BT + 'reference_images' + BT + ' に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
         '【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\\n' +
         '  - 比較需要: ' + ep.demand_vs + '\\n' +
         '  - 切り取る1場面: ' + ep.scene_summary + '\\n' +
         '  - 案件NG・注意事項: ' + cautionStr + '\\n\\n' +
         '【適用中の学習メモリー（発話密度上限 ' + cpsCap + '字/秒）】\\n' + learnedBannerPy + '\\n\\n' +
-        '---\\n### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / 入力参照は ' + BT + '@Image1' + BT + ' のみ）\\n\\n' +
+        '---\\n### STEP 1: Muse Image 2 キーフレーム生成（9:16 / 2K / KF1は ' + BT + '@Image1' + BT + ' のみ、KF2・KF3は ' + BT + '@Image1' + BT + ' + 生成済みKF1を ' + BT + '@Image2' + BT + ' として参照）\\n\\n' +
         keyframes.map((k) => '#### ' + k.id + '\\n' + FENCE + 'text\\n' + k.prompt + '\\n' + FENCE).join('\\n\\n') +
         '\\n\\n---\\n### STEP 2: Muse Video 2 マルチショット動画生成（9:16 / 720p / ' + BT + 'reference_images' + BT + ': ' + BT + '@Image1' + BT + ' + ' + BT + '@Image2' + BT + '）\\n' +
         '※各クリップの ' + BT + '@Image2' + BT + ' には、上の STEP 1 で生成した対応キーフレーム画像を割り当ててください。\\n\\n' +
         clipsPy.map((c) => '#### ' + c.title + '（duration: ' + c.duration + 's / refs: ' + c.refs.join(', ') + '）\\n' + FENCE + 'text\\n' + c.prompt + '\\n' + FENCE).join('\\n\\n') +
         '\\n\\n---\\n### STEP 3: 提出前のマルチモーダル検品＆リテイク基準\\n' +
         '1. 容器形状・印字が ' + BT + '@Image1' + BT + '（' + bp.label + '）から変形・文字化けした → 容器回転を止めレンズ正対（10度以内）＋直線push-inへ修正して再生成\\n' +
-        '2. Hard cut が溶けた（モーフ） → 前後ショットの焦点距離差を ' + BT + '28mm Medium → 85mm Extreme Macro' + BT + ' に広げて再生成\\n' +
+        '2. Hard cut が溶けた（モーフ） → 前後ショットのカメラ距離と角度の差を ' + BT + '胸の高さの手持ち引き → 手のひら距離の手持ちアップ' + BT + ' に広げて再生成\\n' +
         '3. 指・手元が不自然 → 1ショット1動作（指1本の直線動作）に単純化して再生成\\n' +
         '4. セリフ語尾切れ / BGM混入 → 末尾無言ホールド尺を0.6秒広げ ' + BT + 'no background music, zero musical score' + BT + ' を強めて再生成\\n' +
         '5. 検品結果（リテイク回数と確認項目）を1行添え、以下のTikTok投稿用テキストを一緒に出力する：\\n' +
@@ -7149,13 +7167,13 @@ const html = `<!doctype html>
       const masterWeb =
         'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
         '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdWeb + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
-        '① STEP 1 で ' + BT + '@Image1' + BT + ' だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
         '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
         '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
         '  - 見せる場面: ' + ep.scene_summary + '\\n' +
         '  - 気をつけること: ' + cautionStr + '\\n\\n' +
         '【反映中の調整ルール（話す速さの目安: 1秒あたり' + cpsCap + '文字以内）】\\n' + learnedBannerWeb + '\\n\\n' +
-        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\\n\\n' +
+        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 画像1は実物写真 @Image1 だけを添付、画像2・3は実物写真と出来上がった画像1を @Image2 として添付）\\n\\n' +
         keyframes.map((k) => '#### ' + k.id + '\\n' + FENCE + 'text\\n' + k.prompt + '\\n' + FENCE).join('\\n\\n') +
         '\\n\\n---\\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
         '※各動画の ' + BT + '@Image2' + BT + ' には、上の STEP 1 で作った対応する基準画像を割り当ててください。\\n\\n' +
@@ -8310,7 +8328,7 @@ const html = `<!doctype html>
               || kItem.model !== 'muse-image-2'
               || kItem.aspect_ratio !== '9:16'
               || kItem.resolution !== '2k'
-              || canonicalJsonStr(kItem.reference_inputs) !== canonicalJsonStr(['@Image1 (商品実物写真)'])
+              || canonicalJsonStr(kItem.reference_inputs) !== canonicalJsonStr(keyframeReferenceInputsJs(ck.id))
               || kItem.prompt !== ck.prompt
             ) {
               return reject('muse_image_2_keyframes[' + ik + '] の必須属性またはプロンプトが正規定義と一致しません（改ざん検出）');
@@ -8328,7 +8346,7 @@ const html = `<!doctype html>
               || irItem.model !== 'muse-image-2'
               || irItem.aspect_ratio !== '9:16'
               || irItem.resolution !== '2k'
-              || canonicalJsonStr(irItem.reference_images) !== canonicalJsonStr(['@Image1'])
+              || canonicalJsonStr(irItem.reference_images) !== canonicalJsonStr(keyframeReferenceInputsJs(ck.id).map((r) => r.split(' ')[0]))
               || irItem.prompt !== ck.prompt
             ) {
               return reject('muse_image_2_requests[' + ik + '] の必須属性・参照画像・プロンプトが正規定義と一致しません（改ざん検出）');
@@ -9038,8 +9056,13 @@ const html = `<!doctype html>
       const pairs = [
         [/\\bnatural-light\\b/gi, 'indoor-lamp'],
         [/\\bsunlit\\b/gi, 'warm-lit'],
+        [/\\bmorning\\s+side-window\\s+daylight\\b/gi, 'warm evening bedside lamp light'],
+        [/\\bmorning\\s+window\\s+daylight\\b/gi, 'warm evening indoor lamp light'],
+        [/\\bmorning\\s+window\\s+sunlight\\b/gi, 'warm evening indoor lamp light'],
         [/\\bmorning\\s+daylight\\b/gi, 'warm evening indoor lamp light'],
         [/\\bafternoon\\s+daylight\\b/gi, 'warm evening indoor lamp light'],
+        [/\\bnatural\\s+window\\s+daylight\\b/gi, 'warm evening indoor lamp light'],
+        [/\\bwindow\\s+daylight\\b/gi, 'warm evening indoor lamp light'],
         [/\\bnatural\\s+daylight\\b/gi, 'warm evening indoor lamp'],
         [/\\bdaylight\\b/gi, 'warm evening lamp light'],
         [/\\bmorning\\s+window\\s+light\\b/gi, 'warm evening indoor lamp light'],
@@ -9275,43 +9298,41 @@ const html = `<!doctype html>
       const lightingStr = caseRec.lighting_override || angle.lighting;
       const isEveningMode = Boolean(caseRec.lighting_override) && /\\b(?:evening|night)\\b/i.test(lightingStr);
       const handActor = visOv.hand_actor || 'a clean natural Japanese hand';
-      const pkgClause = visOv.package_visual ? (' Package visual lock: ' + visOv.package_visual + '.') : '';
-      const texClause = visOv.texture_visual ? (' Formula/material detail: ' + visOv.texture_visual + '.') : '';
+      const pkgClause = visOv.package_visual ? (' Exact package appearance: ' + visOv.package_visual + '.') : '';
+      const texClause = visOv.texture_visual ? (' Physical material texture: ' + visOv.texture_visual + '.') : '';
       const cableClause = visOv.cable_behavior ? (' ' + visOv.cable_behavior) : '';
 
-      const personaClause = persona === 'faceless_hand'
-        ? ('strictly face-less POV featuring ' + handActor + ' (only hands and wrists enter the frame, zero face)')
-        : ('authentic Japanese UGC creator framing featuring ' + handActor + ' with natural unretouched skin texture');
+      const personaClause = resolveCreatorPersonaDescriptionJs(caseRec.target_actor || 'neutral_hand', handActor, persona);
       const labelLock = 'Preserve all printed label typography, emblem geometry, and colors exactly as shown in @Image1 without inventing or altering any characters.';
       const imgExtra = learned.imgPatches.length ? (' ' + learned.imgPatches.join(' ')) : '';
       const vidExtra = learned.vidPatches.length ? (' ' + learned.vidPatches.join(' ')) : '';
 
-      // Step 1: Muse Image 2 Keyframes (ONLY @Image1 referenced!)
+      // Step 1: Muse Image 2 Keyframes (KF1 = @Image1 only; KF2/KF3 also attach the generated KF1 as @Image2)
       const shotGenreStr = kfOv.shot_genre || bp.shot_genre;
       const ctxRestStr = kfOv.context_rest || bp.context_rest;
       const kfSpecs = [
         { id: 'KF1_hook_anchor', title: '画像1（前半 0秒〜：使い始めの場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf1_subject || bp.kf1_subject, evid: kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence },
-        { id: 'KF2_proof_peak', title: '画像2（中盤 6秒〜：質感や使い心地を見せる場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
-        { id: 'KF3_hero_cta', title: '画像3（後半 12秒〜：商品パッケージを見せる場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
+        { id: 'KF2_proof_peak', title: '画像2（中盤 6秒〜：質感や使い心地を見せる場面）・縦長 9:16・商品の実物写真と出来上がった画像1を添付', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
+        { id: 'KF3_hero_cta', title: '画像3（後半 12秒〜：商品パッケージを見せる場面）・縦長 9:16・商品の実物写真と出来上がった画像1を添付', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
       ];
       const keyframes = kfSpecs.map((k) => {
         let pRaw = (
-          shotGenreStr + ' featuring ' + k.subj + ', ' + personaClause + '. ' +
+          shotGenreStr + ' featuring ' + k.subj + ', ' + personaClause + '.' + keyframeContinuityClauseJs(k.id, persona) + ' ' +
           labelLock + pkgClause + ' ' +
           'Physical details show ' + k.evid + '. ' +
           'Grounded in ' + ctxRestStr + '. ' +
-          lightingStr + ', subtle organic CMOS grain, restrained natural color, no floating text overlays, no watermarks.' + imgExtra
+          lightingStr + ', ungraded smartphone auto-exposure, fine raw mobile sensor grain, zero beauty-filter smoothing, no floating text overlays, no watermarks.' + imgExtra
         ).replace(/\\s{2,}/g, ' ').trim();
         if (isEveningMode) pRaw = sanitizeDaylightForEvening(pRaw);
-        return { ...k, prompt: pRaw };
+        return { ...k, reference_inputs: keyframeReferenceInputsJs(k.id), prompt: pRaw };
       });
 
       // Step 2: Muse Video 2 Clips with Clause-Safe Proportional Shot Timing
       const nShots = learned.maxShots;
-      const voiceProf = 'consistent single adult Japanese speaker across all scenes, close-mic dry room acoustics, brisk natural conversational TikTok delivery';
+      const voiceProf = 'single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish';
       const deliveryTag = persona === 'faceless_hand'
-        ? ('accompanied by a clear off-screen Japanese voiceover (' + voiceProf + ') saying')
-        : ('with natural Japanese creator vocal delivery (' + voiceProf + ') saying');
+        ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
+        : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
 
       let c1Src = shotOv.clip1_shots_3 || bp.clip1_shots_3;
       let c2Src = shotOv.clip2_shots_3 || bp.clip2_shots_3;
@@ -9331,11 +9352,11 @@ const html = `<!doctype html>
           const pref = st.index === 1
             ? ('Shot 1 (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): ' + st.camera.charAt(0).toUpperCase() + st.camera.slice(1) + ',')
             : ('Shot ' + st.index + ' (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): Hard cut to ' + st.camera + ',');
-          const dPart = st.clause ? (', ' + deliveryTag + ': "' + st.clause + '"') : ' (clean tactile visual & Foley hold, zero speech)';
+          const dPart = st.clause ? (', ' + deliveryTag + ': "' + st.clause + '"') : ' (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)';
           return pref + ' ' + st.action + dPart + '.';
         });
-        const head = 'Vertical 9:16 UGC product video referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as scene lighting and framing anchor). ' + personaClause.charAt(0).toUpperCase() + personaClause.slice(1) + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
-        const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', crisp close-mic Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
+        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as lived-in scene lighting and framing anchor). ' + personaClause.charAt(0).toUpperCase() + personaClause.slice(1) + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
+        const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', raw close-mic untreated room acoustics, natural Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
         return head + '\\n\\n' + blocks.join('\\n') + '\\n\\n' + tail;
       }
 
@@ -9427,14 +9448,14 @@ const html = `<!doctype html>
         }
       }
       const promptChecks = [
-        keyframes.every((k) => k.prompt.includes('@Image1') && !k.prompt.includes('@Image2')) && clips.every((c) => c.prompt.includes('@Image1') && c.prompt.includes('@Image2')),
+        keyframes.every((k) => k.prompt.includes('@Image1') && (k.prompt.includes('@Image2') === (k.reference_inputs || []).some((r) => String(r).startsWith('@Image2')))) && clips.every((c) => c.prompt.includes('@Image1') && c.prompt.includes('@Image2')),
         !allPromptTxt.includes('@image'),
         keyframes.every((k) => !k.prompt.includes('\\n') && k.prompt.length >= 220),
         shotPacingOk && clips.every((c) => c.prompt.includes('Shot 1') && c.prompt.includes('saying: "')),
         clips.every((c) => c.prompt.includes('Hard cut to ')),
         clips.every((c) => c.prompt.toLowerCase().includes('no background music')),
         clips.every((c) => c.prompt.toLowerCase().includes('no burned-in') || c.prompt.toLowerCase().includes('no on-screen text')),
-        keyframes.every((k) => /lower[\\s\\-]35%|upper[\\s\\-]center(?:al)?\\s+safe\\s+zone/i.test(k.prompt)),
+        keyframes.every((k) => /lower[\\s\\-](?:35%|third|foreground)|upper[\\s\\-]center/i.test(k.prompt)),
         !/\\b(8k|4k|hyper-realistic|unreal engine|octane render|masterpiece)\\b/i.test(allPromptTxt),
         containerClean && eveningClean && clips.every((c) => c.refs[0].includes('@Image1')),
       ];
@@ -9556,13 +9577,13 @@ const html = `<!doctype html>
       const masterPrompt =
         'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
         '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdStudio + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
-        '① STEP 1 で ' + BT + '@Image1' + BT + ' だけを参照して Muse Image 2（9:16・2K）の基準画像を3枚作る → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
         '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
         '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
         '  - 見せる場面: ' + ep.scene_summary + '\\n' +
         '  - 気をつけること: ' + ((caseRec.ng_boundaries || {}).caution_note || '') + '\\n\\n' +
         '【反映中の調整ルール（話す速さの目安: 1秒あたり' + learned.cpsCap + '文字以内）】\\n' + learnedLogLines + '\\n\\n' +
-        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 参照画像は @Image1 のみ）\\n\\n' +
+        '---\\n### STEP 1: Muse Image 2 で基準画像を3枚作る（9:16 / 2K / 画像1は実物写真 @Image1 だけを添付、画像2・3は実物写真と出来上がった画像1を @Image2 として添付）\\n\\n' +
         keyframes.map((k) => '#### ' + k.id + '\\n' + FENCE + 'text\\n' + k.prompt + '\\n' + FENCE).join('\\n\\n') +
         '\\n\\n---\\n### STEP 2: Muse Video 2 で動画を作る（9:16 / 720p / reference_images: @Image1 + @Image2）\\n' +
         '※各動画の ' + BT + '@Image2' + BT + ' には、上の STEP 1 で作った対応する基準画像を割り当ててください。\\n\\n' +
@@ -9625,7 +9646,7 @@ const html = `<!doctype html>
         episode_angle: angle.id,
         deliverable_audit_18pt: totalPassed + '/18',
         max_shot_chars_per_sec: maxShotCps,
-        muse_image_2_requests: keyframes.map((k) => ({ id: k.id, model: 'muse-image-2', aspect_ratio: '9:16', resolution: '2k', reference_images: ['@Image1'], prompt: k.prompt })),
+        muse_image_2_requests: keyframes.map((k) => ({ id: k.id, model: 'muse-image-2', aspect_ratio: '9:16', resolution: '2k', reference_images: keyframeReferenceInputsJs(k.id).map((r) => r.split(' ')[0]), prompt: k.prompt })),
         muse_video_2_requests: clips.map((c) => ({ id: c.id, model: 'muse-video-2', conditioning_mode: 'reference_images', duration: c.duration, aspect_ratio: '9:16', resolution: '720p', reference_image_urls: c.refs, prompt: c.prompt })),
       }, null, 2);
 
@@ -10097,10 +10118,10 @@ const html = `<!doctype html>
     document.getElementById('rawLlmsBtn').href = PUBLIC_BASE + '/llms.txt';
 
     document.getElementById('preSpaceInstall').textContent =
-      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（@Image1のみ参照の基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
+      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
 
     document.getElementById('preQuickChat').textContent =
-      PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（@Image1のみ参照の Muse Image 2 基準画像3枚）→ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';
+      PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する Muse Image 2 基準画像3枚）→ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';
 
     function inlineMd(s) {
       let out = escHtml(s);

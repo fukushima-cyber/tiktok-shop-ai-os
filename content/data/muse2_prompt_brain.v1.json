@@ -65,53 +65,107 @@
     "label_warped": {
       "id": "label_warped",
       "label": "商品のロゴ・ラベル文字が崩れた",
-      "keywords": ["文字が崩", "文字崩れ", "ロゴが崩", "ロゴ崩れ", "ラベルが崩", "ラベル崩れ", "印字が崩", "印字崩れ", "パッケージ崩れ", "スペル崩れ", "読めない", "文字が溶け", "ロゴが甘"],
+      "keywords": [
+        "文字が崩",
+        "文字崩れ",
+        "ロゴが崩",
+        "ロゴ崩れ",
+        "ラベルが崩",
+        "ラベル崩れ",
+        "印字が崩",
+        "印字崩れ",
+        "パッケージ崩れ",
+        "スペル崩れ",
+        "読めない",
+        "文字が溶け",
+        "ロゴが甘"
+      ],
       "root_cause": "ボトルを斜め回転させすぎたか、カメラとラベル面の角度変化が大きく拡散過程で文字が再合成された。",
-      "image2_patch": "Keep the front label face of @Image1 oriented squarely toward the camera lens within a 10-degree angle, tack-sharp focus on the exact printed brand mark, zero motion blur.",
-      "video2_patch": "Keep @Image1 upright and facing the lens squarely (under 12 degrees rotation); use a gentle camera push-in instead of rotating or spinning the bottle in hand so the label typography stays locked.",
-      "pacing_delta": 0.0
+      "image2_patch": "Keep the front label face of @Image1 oriented squarely toward the 24mm mobile lens within a 10-degree angle in crisp deep focus, zero motion blur.",
+      "video2_patch": "Keep @Image1 upright facing the handheld phone lens squarely within 10 degrees; move the phone smoothly closer by hand instead of spinning the container so printed typography stays locked.",
+      "pacing_delta": 0
     },
     "product_shape_drift": {
       "id": "product_shape_drift",
       "label": "後半カットで容器・商品の形が変わった",
-      "keywords": ["形が変わ", "別物", "容器が変", "ドリフト", "ボトルが違", "サイズが変わ"],
+      "keywords": [
+        "形が変わ",
+        "別物",
+        "容器が変",
+        "ドリフト",
+        "ボトルが違",
+        "サイズが変わ"
+      ],
       "root_cause": "後半ショットで @Image1 の形状記述が省略されたか、1クリップ内のカット数が多すぎて参照拘束が薄れた。",
       "image2_patch": " Preserve the exact height-to-width ratio, cap silhouette, and material opacity of @Image1 without restyling.",
-      "video2_patch": "Re-anchor @Image1 explicitly in every single Shot header ('the exact unchanged product from @Image1 with identical cap and body proportions') and limit camera movement to locked or slow linear push-in.",
-      "pacing_delta": 0.0,
+      "video2_patch": "Re-anchor @Image1 explicitly in every Shot header (\"the exact unchanged product from @Image1 with identical cap and body proportions\") with steady chest-height handheld framing.",
+      "pacing_delta": 0,
       "max_shots_per_clip_override": 2
     },
     "cut_morphed": {
       "id": "cut_morphed",
       "label": "カット切替がヌルッと変形（モーフ）した",
-      "keywords": ["ヌルッと", "モーフ", "変形して繋が", "カットが切り替わら", "カットが溶け"],
+      "keywords": [
+        "ヌルッと",
+        "モーフ",
+        "変形して繋が",
+        "カットが切り替わら",
+        "カットが溶け"
+      ],
       "root_cause": "前後ショットの画角差が小さく、Hard cut ではなく連続変形として補間された。",
       "image2_patch": "",
-      "video2_patch": "Enforce extreme focal-length contrast across every edit point: Shot 1 uses a 28mm medium tabletop view, followed by 'Instantaneous editorial Hard cut to extreme 90mm macro close-up' with an immediate acoustic transition.",
-      "pacing_delta": 0.0
+      "video2_patch": "Enforce clear camera-distance and angle contrast across every cut: Shot 1 uses a chest-height 24mm downward handheld POV, followed by \"Hard cut to close palm-distance angled handheld mobile inspection\" with an immediate contact-Foley shift.",
+      "pacing_delta": 0
     },
     "hand_finger_artifact": {
       "id": "hand_finger_artifact",
       "label": "指が増えた・手元の動きが不自然",
-      "keywords": ["指が増", "指が変", "指崩れ", "手が変", "関節が変", "手元が不自然", "6本", "指がねじれ"],
+      "keywords": [
+        "指が増",
+        "指が変",
+        "指崩れ",
+        "手が変",
+        "関節が変",
+        "手元が不自然",
+        "6本",
+        "指がねじれ"
+      ],
       "root_cause": "複数の指を同時に動かす複雑なひねり動作（キャップを回しながら持ち替える等）を1ショットに入れた。",
       "image2_patch": "Natural five-finger anatomical hand posture resting simply against the side of @Image1, relaxed knuckles, realistic nail and knuckle creases.",
       "video2_patch": "Simplify hand mechanics to a single simple vector: pre-opened bottle or one index fingertip making a single straight downward glide across the surface, other fingers relaxed and still.",
-      "pacing_delta": 0.0
+      "pacing_delta": 0
     },
     "liquid_physics_fake": {
       "id": "liquid_physics_fake",
       "label": "液体・湯気・質感の動きがCGっぽい",
-      "keywords": ["CG", "安っぽい", "プラスチックみたい", "質感が嘘", "AIっぽ", "テカリすぎ"],
+      "keywords": [
+        "CG",
+        "安っぽい",
+        "プラスチックみたい",
+        "質感が嘘",
+        "AIっぽ",
+        "テカリすぎ"
+      ],
       "root_cause": "光沢や質感の抽象語が多く、実世界の光学証拠（メニスカス・微細な毛穴・接触影・自然な減衰）が不足した。",
-      "image2_patch": "Subtle unretouched micro-texture (visible fine skin pores, natural glass refraction, slightly clipped window highlight edge, soft ambient shadow falloff, fine organic CMOS grain).",
-      "video2_patch": "Grounded real-world material physics with natural gravity and surface tension—no exaggerated slow-motion splash, no glossy CGI plastic sheen, unretouched iPhone 16 Pro natural exposure.",
-      "pacing_delta": 0.0
+      "image2_patch": "Raw unretouched smartphone micro-texture: visible fine natural skin micro-grain, knuckle creases, honest glass refraction, slightly clipped window highlight edge, deep natural room focus without fake bokeh.",
+      "video2_patch": "Raw unedited smartphone camera physics with real gravity, natural inertia, and unretouched natural skin micro-grain—zero exaggerated slow-motion splash, zero glossy CGI sheen, zero portrait-mode blur.",
+      "pacing_delta": 0
     },
     "voice_cut_off": {
       "id": "voice_cut_off",
       "label": "セリフの語尾が切れた・早口すぎて聞き取れない",
-      "keywords": ["語尾が切れ", "最後が切れ", "セリフが切れ", "早すぎ", "早口すぎ", "聞き取れない", "聞き取りにくい", "尻切れ", "尺が足りない", "尺不足"],
+      "keywords": [
+        "語尾が切れ",
+        "最後が切れ",
+        "セリフが切れ",
+        "早すぎ",
+        "早口すぎ",
+        "聞き取れない",
+        "聞き取りにくい",
+        "尻切れ",
+        "尺が足りない",
+        "尺不足"
+      ],
       "root_cause": "6秒クリップあたりのモーラ数が多すぎ、終盤0.5秒の余韻フレームが不足した。",
       "image2_patch": "",
       "video2_patch": "Finish spoken Japanese dialogue 0.6 seconds before the end of the clip, leaving a clean 0.6-second natural room-tone breath at the tail so the final syllable never clips.",
@@ -120,7 +174,14 @@
     "voice_too_slow_or_flat": {
       "id": "voice_too_slow_or_flat",
       "label": "声が棒読み・テンポが遅くて退屈",
-      "keywords": ["棒読み", "遅い", "テンポが悪い", "間延び", "抑揚がない", "暗い声"],
+      "keywords": [
+        "棒読み",
+        "遅い",
+        "テンポが悪い",
+        "間延び",
+        "抑揚がない",
+        "暗い声"
+      ],
       "root_cause": "発話トーンの感情・年齢層・ピッチ強弱の指定が弱く、アナウンサー調の平坦な読み上げになった。",
       "image2_patch": "",
       "video2_patch": "Upbeat, candid 20s Japanese TikTok creator vocal delivery—brisk 1.25x conversational rhythm, expressive pitch lift on the opening hook phrase, zero pause between clauses.",
@@ -129,35 +190,62 @@
     "unwanted_bgm_or_noise": {
       "id": "unwanted_bgm_or_noise",
       "label": "勝手なBGMやノイズが混ざった",
-      "keywords": ["BGMが鳴", "BGMが入", "BGMが混", "音楽が勝手", "雑音が入", "ノイズが入", "エコーがかか", "反響して"],
+      "keywords": [
+        "BGMが鳴",
+        "BGMが入",
+        "BGMが混",
+        "音楽が勝手",
+        "雑音が入",
+        "ノイズが入",
+        "エコーがかか",
+        "反響して"
+      ],
       "root_cause": "Muse Video 2 の常時オーディオ生成が環境記述から音楽トラックを補完した。",
       "image2_patch": "",
       "video2_patch": "Strictly dry close-mic vocal recording and subtle tactile Foley ONLY—absolutely zero background music, zero instrumental score, zero synth hum, dead-quiet indoor acoustic floor.",
-      "pacing_delta": 0.0
+      "pacing_delta": 0
     },
     "stray_text_artifact": {
       "id": "stray_text_artifact",
       "label": "画面に謎の字幕・文字化けが出た",
-      "keywords": ["謎の文字", "字幕が出", "文字化け", "テロップが勝手", "ロゴが増え"],
+      "keywords": [
+        "謎の文字",
+        "字幕が出",
+        "文字化け",
+        "テロップが勝手",
+        "ロゴが増え"
+      ],
       "root_cause": "映像プロンプト内の引用符やUI関連語に反応して画面内テキストオーバーレイが生成された。",
       "image2_patch": "Pure photographic camera frame completely free of any graphic overlays, badges, banners, or added lettering.",
       "video2_patch": "Raw camera feed only—zero burned-in captions, zero floating text graphics, zero lower-third banners, zero UI overlays.",
-      "pacing_delta": 0.0
+      "pacing_delta": 0
     },
     "low_hook_stop_rate": {
       "id": "low_hook_stop_rate",
       "label": "冒頭2秒で止まらない（48h再生1,000未満）",
-      "keywords": ["再生されない", "冒頭が弱い", "スワイプされる", "フックが弱い", "2秒維持"],
+      "keywords": [
+        "再生されない",
+        "冒頭が弱い",
+        "スワイプされる",
+        "フックが弱い",
+        "2秒維持"
+      ],
       "root_cause": "t=0.0s の主役占有率が低い、または状況説明から入って視覚的違和感が0.8秒以内に出ていない。",
-      "image2_patch": "High-impact t=0 composition: primary product/texture action occupies 48% of the upper-central frame in razor-sharp foreground focus against a softly defocused bright background.",
-      "video2_patch": "Start immediately mid-action at t=0.0s (no idle setup frames): bring the surprising texture or @Image1 product right up to foreground focus in the first 0.8 seconds.",
+      "image2_patch": "Immediate mid-action t=0 smartphone frame: primary product and hand action prominently centered in the upper-center frame against a recognizably real lived-in room.",
+      "video2_patch": "Start already mid-motion at t=0.0s with zero static setup frames: bring the active texture or @Image1 product immediately into close handheld focus within the first 0.7 seconds.",
       "pacing_delta": 0.3,
       "rotate_angle": true
     },
     "low_save_or_watch_rate": {
       "id": "low_save_or_watch_rate",
       "label": "中盤で離脱される（いいね0.5%・保存0.15%未満）",
-      "keywords": ["中盤離脱", "保存されない", "いいねが少ない", "飽きられる", "単調"],
+      "keywords": [
+        "中盤離脱",
+        "保存されない",
+        "いいねが少ない",
+        "飽きられる",
+        "単調"
+      ],
       "root_cause": "Scene 2 の物理実証が単調で、『見るだけで納得する比較・変化の証拠』が弱い。",
       "image2_patch": "Clear tactile contrast on the test surface showing immediate visible transformation under directional side lighting.",
       "video2_patch": "Intensify Scene 2 visual proof contrast: show immediate before-to-after tactile change under raking side light followed by a crisp finger/chopstick verification test.",
@@ -166,11 +254,17 @@
     "low_cart_ctr_or_gmv": {
       "id": "low_cart_ctr_or_gmv",
       "label": "再生されるがカートが押されない（注文・GMV未達）",
-      "keywords": ["売れない", "カート押されない", "CVしない", "ROI合わない", "注文ゼロ"],
+      "keywords": [
+        "売れない",
+        "カート押されない",
+        "CVしない",
+        "ROI合わない",
+        "注文ゼロ"
+      ],
       "root_cause": "商品名とパッケージの視認タイミングが遅いか、ベネフィットからカート追加への納得接続が弱い。",
-      "image2_patch": "Hero product @Image1 + box clearly legible in upper-center safe zone (y: 22%–60%) with completely clean uncluttered lower-left cart card zone.",
-      "video2_patch": "Reveal the full @Image1 hero bottle and package 1.5 seconds earlier in Scene 3 with steady front-facing clarity while keeping the bottom-left 35% completely clean for TikTok's shop card.",
-      "pacing_delta": 0.0
+      "image2_patch": "Exact @Image1 package held clearly legible in the upper-center frame with bare natural counter surface across the lower third.",
+      "video2_patch": "Bring the full @Image1 package clearly upright into the upper-center frame 1.5 seconds earlier in Scene 3 while tilting slightly downward so bare tabletop fills the lower third.",
+      "pacing_delta": 0
     }
   },
   "contrastive_exemplars": [

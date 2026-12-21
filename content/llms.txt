@@ -31,8 +31,10 @@
 
 ## 2. 実測 Muse 2 プロンプト工学 8原則（R01〜R08）と参照画像衛生
 
-1. **STEP 1（`Muse Image 2`）は `@Image1` のみ参照**：まだ存在しない `@Image2` タグを STEP 1 のキーフレーム生成プロンプトに書いてはならない。公式5-Beat単一段落（`9:16` / `2k`）で書き、主役を `upper-center safe zone`（占有率38〜48%）、下部 `lower 35%` をTikTokカートUI用のボケ余白として空け、`@Image1` の印字文字列をそのまま保持する（読み上げ略称で印字を上書きしない）。
-2. **STEP 2（`Muse Video 2`）は `reference_images: [@Image1, @Image2]`**：`@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応2Kキーフレーム）を渡し、`Hard cut to` ＋焦点距離2段階ジャンプ＋1ショット1動作＋ショット内セリフ帰属＋単一話者声質固定＋`no background music, no musical score, no burned-in subtitles` を徹底する。
+1. **STEP 1（`Muse Image 2`）は KF1 だけ `@Image1` のみ参照、KF2・KF3 は `@Image1` ＋生成済みKF1（`@Image2`）を参照**：KF1 を先に作り、KF2・KF3 には出来上がった KF1 を `@Image2` として添付して「同じ手元（人物ありなら同じ顔・髪型・服）・同じ部屋・同じ光」を保つ。まだ作っていない画像を `@Image2` として書かない。公式5-Beat単一段落（`9:16` / `2k`）で書き、`@Image1` の印字文字列をそのまま保持する（読み上げ略称で印字を上書きしない）。
+   - **実写スマホの質感を優先する**：`85mm` などの望遠マクロ、`f/2.0` の背景ボケ、`hero shot`、`minimalist`、三脚固定や直線スライダーは作り物っぽい広告映像に寄るため使わない。スマホ広角（`24mm`）・手持ちの微細な揺れ・生活感のある部屋が奥までピントの合った画面・無補正の肌と色で書く。
+   - **購入ボタンの余白は構図で作る**：`safe zone 44%` `lower 35% for TikTok Shop UI` のような座標やUI用語はプロンプトに書かず、主役を画面の上寄り中央に置き、カメラを少し下向きにして画面下3分の1に何もない台の面を写す。
+2. **STEP 2（`Muse Video 2`）は `reference_images: [@Image1, @Image2]`**：`@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応2Kキーフレーム）を渡し、`Hard cut to` ＋カメラ距離と角度の切り替え（胸の高さの手持ち → 手のひら距離のアップ）＋1ショット1動作＋ショット内セリフ帰属＋単一話者声質固定＋`no background music, no musical score, no burned-in subtitles` を徹底する。
 3. **252本勝ちDBの転用衛生**：異業種案件へ構造移植する際、美容アカウント名等をMuse指示文に混ぜず、撮影進行骨格（秒割り・実演順序）だけを渡す。
 
 ---
