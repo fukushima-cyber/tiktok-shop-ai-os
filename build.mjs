@@ -57,6 +57,7 @@ const DOCS = [
   { id: 'llms', group: 'システム設定データ（開発・AI用）', title: 'AI読み込み用の全体設定テキスト', path: 'llms.txt', badge: 'AI用', raw: expandedLlms },
   { id: 'cases-db', group: 'システム設定データ（開発・AI用）', title: '初期登録されている商品データ一覧', path: 'data/cases_db.v1.json', badge: 'データ', raw: '```json\n' + readContent('data/cases_db.v1.json') + '\n```' },
   { id: 'research-brain', group: 'システム設定データ（開発・AI用）', title: '容器や商品の種類ごとの撮影ルール辞書', path: 'data/auto_research_brain.v1.json', badge: '辞書', raw: '```json\n' + readContent('data/auto_research_brain.v1.json') + '\n```' },
+  { id: 'ugc-brain', group: 'システム設定データ（開発・AI用）', title: '売れる動画の構成ルール辞書（各カットの役割と見せ方）', path: 'data/ugc_structure_brain.v1.json', badge: '辞書', raw: '```json\n' + readContent('data/ugc_structure_brain.v1.json') + '\n```' },
   { id: 'prompt-brain', group: 'システム設定データ（開発・AI用）', title: 'よくある映像の崩れと直し方の辞書', path: 'data/muse2_prompt_brain.v1.json', badge: '辞書', raw: '```json\n' + readContent('data/muse2_prompt_brain.v1.json') + '\n```' },
   { id: 'script-muse-studio', group: 'システム設定データ（開発・AI用）', title: '自動チェック・指示文作成プログラム', path: 'scripts/muse_studio.py', badge: 'コード', raw: '```python\n' + readContent('scripts/muse_studio.py') + '\n```' },
 ];
@@ -66,6 +67,7 @@ const rawStructIdx = JSON.parse(readContent('data/structure_index.v1.json')).row
 const proofProfiles = JSON.parse(readContent('data/proof_profiles.v1.json')).profiles;
 const promptBrain = JSON.parse(readContent('data/muse2_prompt_brain.v1.json'));
 const researchBrain = JSON.parse(readContent('data/auto_research_brain.v1.json'));
+const ugcBrain = JSON.parse(readContent('data/ugc_structure_brain.v1.json'));
 const builtinCasesDb = JSON.parse(readContent('data/cases_db.v1.json')).cases;
 
 const vByNo = Object.fromEntries(rawVideosDb.map((v) => [Number(v.no), v]));
@@ -92,6 +94,7 @@ const payload = {
   proofProfiles,
   brain: promptBrain,
   researchBrain,
+  ugcBrain,
   builtinCases: builtinCasesDb,
 };
 
@@ -585,6 +588,35 @@ const html = `<!doctype html>
       font-size: 13px;
     }
 
+    .flow-box {
+      padding: 12px 14px;
+      background: var(--color-surface);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 13px;
+    }
+    .flow-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .flow-title { margin: 0; font-weight: 600; font-size: 12.5px; color: var(--color-ink-2); }
+    .flow-score { font-weight: 600; font-size: 12.5px; padding: 1px 8px; border-radius: 4px; background: var(--color-ok-soft); color: var(--color-ok); font-variant-numeric: tabular-nums; }
+    .flow-score.is-warn { background: var(--color-warn-soft); color: var(--color-warn); }
+    .flow-claim { margin: 0 0 8px; color: var(--color-ink-2); line-height: 1.5; }
+    .flow-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .flow-clip { padding-top: 8px; border-top: 1px solid var(--color-rule); }
+    .flow-clip:first-child { border-top: 0; padding-top: 0; }
+    .flow-clip-head { font-weight: 600; color: var(--color-ink); margin-bottom: 4px; }
+    .flow-shots { margin: 0; padding-left: 18px; color: var(--color-ink-2); line-height: 1.55; }
+    .flow-time { font-variant-numeric: tabular-nums; color: var(--color-muted); margin-right: 6px; }
+    .flow-say { color: var(--color-ink); }
+    .flow-silent { color: var(--color-accent); font-weight: 600; }
+    .flow-checks { margin: 10px 0 0; padding: 8px 0 0; border-top: 1px solid var(--color-rule); list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+    @media (max-width: 720px) { .flow-checks { grid-template-columns: minmax(0, 1fr); } }
+    .flow-checks li { line-height: 1.5; color: var(--color-ink-2); }
+    .flow-note { margin: 8px 0 0; font-size: 12px; color: var(--color-muted); line-height: 1.5; }
+    .flow-mark { display: inline-block; min-width: 3.2em; font-weight: 600; margin-right: 4px; }
+    .flow-checks li.is-ok .flow-mark { color: var(--color-ok); }
+    .flow-checks li.is-ng .flow-mark { color: var(--color-warn); }
+
     .db-match-box {
       padding: 12px 14px;
       background: var(--color-paper);
@@ -991,6 +1023,17 @@ const html = `<!doctype html>
             </div>
           </div>
 
+          <section class="flow-box" id="flowBox" aria-labelledby="flowBoxTitle" hidden>
+            <div class="flow-head">
+              <h3 class="flow-title" id="flowBoxTitle">動画の流れ（セリフに合わせて、各カットで見せるものを決めています）</h3>
+              <span class="flow-score" id="mStructure">構成チェック</span>
+            </div>
+            <p class="flow-claim" id="flowClaim"></p>
+            <ol class="flow-list" id="flowList"></ol>
+            <ul class="flow-checks" id="flowChecks" aria-label="構成チェックの内訳"></ul>
+            <p class="flow-note">構成チェックは、セリフの言葉の形から自動で判定した目安です。最後は台本を読んで確かめてください。</p>
+          </section>
+
           <div class="learned-strip" id="learnedStrip">
             <div class="learned-strip-head">
               <span id="learnedHeaderTitle">自動で反映されている崩れ防止ルール</span>
@@ -1109,6 +1152,7 @@ const html = `<!doctype html>
     const DATA = JSON.parse(document.getElementById('os-payload').textContent);
     const BRAIN = DATA.brain;
     const RBRAIN = DATA.researchBrain;
+    const UBRAIN = DATA.ugcBrain;
     const OPS = BRAIN.repair_operators;
     const MEM_STORAGE_KEY = 'muse2_prompt_memory_v72';
     const USER_CASES_STORAGE_KEY = 'muse2_user_cases_v72';
@@ -1853,6 +1897,32 @@ const html = `<!doctype html>
       return { price, cap: capRes.cap, hasCapConflict: capRes.hasConflict, headOnlyCap: capRes.headOnlyCap };
     }
 
+    function universalHookForMeritJs(merit) {
+      if (merit.includes('シワ')) return '出かける前に、シワが気になったことない？';
+      if (merit.includes('洗濯機')) return '手洗いが面倒で、着るのを後回しにしてない？';
+      if (merit.includes('シルエット')) return '着てみたら、思ってたシルエットと違ったことない？';
+      if (merit.includes('透けにく')) return '明るい場所で、透けてないか気になったことない？';
+      if (merit.includes('首元')) return '何回か洗ったら、首元がヨレてたことない？';
+      if (merit.includes('軽くて')) return '重くて、手元で扱いにくかったことない？';
+      if (merit.includes('前髪') || merit.includes('毛先')) {
+        const part = (merit.includes('前髪') && merit.includes('毛先')) ? '前髪や毛先' : (merit.includes('前髪') ? '前髪' : '毛先');
+        return '出かける直前、' + part + 'がまとまらなかったことない？';
+      }
+      if (merit.includes('毛玉')) return 'お気に入りの服、毛玉が目立ってきたことない？';
+      if (merit.includes('曇り')) return 'レンズが曇って、何度も拭き直したことない？';
+      if (merit.includes('自立')) return '置いたら倒れて、出し入れしにくかったことない？';
+      if (merit.includes('温度を保')) return '飲もうとしたら、もうぬるくなってたことない？';
+      if (merit.includes('結露')) return '飲み物を置いたら、机が結露で濡れてたことない？';
+      if (merit.includes('溶かしやす')) return merit.includes('ダマ') ? '粉を溶かしたら、ダマが残ったことない？' : '粉がなかなか溶けなくて、困ったことない？';
+      if (merit.includes('小粒')) return '粒が大きくて、飲むのがつらかったことない？';
+      if (merit.includes('飲みやすい')) return '飲みにくくて、続かなかったことない？';
+      if (merit.includes('におい')) return 'においが気になって、使うのをやめたことない？';
+      if (merit.includes('なめらか') || merit.includes('濃厚')) return '買ってみたら、思ってた味と違ったことない？';
+      if (merit.includes('ベタつき')) return 'ベタつきが気になって、使わなくなったことない？';
+      if (merit.includes('なじむ')) return 'なじむまで待つのが面倒で、塗るのを飛ばしてない？';
+      return '買ってみたら、思ってた使い心地と違ったことない？';
+    }
+
     function composeUniversalEvidenceEpisode(posAndFactSents, spoken, fullName, mechLabel, mechId) {
       const usable = posAndFactSents
         .map((s) => s.replace(/^(?:口コミ|レビュー|特徴|仕様|説明)\\s*[:：]\\s*/, '').replace(/^[\\s　。！]+|[\\s　。！]+$/g, ''))
@@ -1862,6 +1932,7 @@ const html = `<!doctype html>
       const isFoodDrink = ['chilled_sweets_bakery', 'skillet_steam_food', 'drink_powder_cup'].includes(mechId);
       const isHair = ['beauty_hair_appliance', 'hair_oil_milk'].includes(mechId);
       const isWipe = mechId === 'wipe_cloth_cleaner';
+      const isHandheld = ['plug_in_powerbank', 'cable_organizer', 'beauty_hair_appliance', 'fabric_trimmer', 'pouch_bag', 'tableware_mug_kitchen', 'wipe_cloth_cleaner'].includes(mechId);
       const isSupp = ['tablet_capsule_supplement', 'drink_powder_cup'].includes(mechId);
       const meritBits = [];
       const meritPats = [
@@ -1870,7 +1941,7 @@ const html = `<!doctype html>
         [/体型カバー|シルエットがきれ/, 'シルエットがすっきりまとまる', true],
         [/透けにく/, '透けにくくて気兼ねなく使いやすい', true],
         [/首元.{0,6}ヨレにく/, '首元がヨレにくくて着回しやすい', true],
-        [/(?<!味が)(?<!香りが)(?<!仕上がりが)(?:本体が?|容器が?|とても|すごく|かなり|持ち運びも?)?(?:軽量|軽くて|軽い(?:ので|から))/, '軽くて手元で扱いやすい', true],
+        [/(?<!味が)(?<!香りが)(?<!仕上がりが)(?:本体が?|容器が?|とても|すごく|かなり|持ち運びも?)?(?:軽量|軽くて|軽い(?:ので|から))/, '軽くて手元で扱いやすい', isHandheld],
         [/(?:前髪|毛先).{0,14}(?:整え|セット|まとま|直し|巻き|通し|使いやす)/, (joined.includes('前髪') && joined.includes('毛先')) ? '前髪や毛先もサッと整えやすい' : (joined.includes('前髪') ? '前髪をサッと整えやすい' : '毛先をサッと整えやすい'), isHair],
         [/毛玉.{0,8}(?:カット|取れ|落ち)(?!ません|ない|ず|にく)/, '毛玉をサッとお手入れできる', true],
         [/くもり止め|曇り止め|曇り対策/, joined.includes('拭') ? 'サッと拭けてレンズの曇り対策に使いやすい' : 'レンズの曇り対策に使いやすい', isWipe],
@@ -1893,7 +1964,7 @@ const html = `<!doctype html>
       if (!meritBits.length) return null;
       const shortCat = String(mechLabel || 'アイテム').split('（')[0].split('・')[0];
       const core = meritBits.length === 2 ? meritBits.join('し、') : meritBits[0];
-      const l1 = shortCat + '選びで迷った時、使い心地や扱いやすさって大事だよね。';
+      const l1 = universalHookForMeritJs(meritBits[0]);
       const l2 = 'これは' + core + 'から、普段使いにちょうどいい。';
       const l3 = '気になってた人は' + fullName + '、詳細を左下から見てみて。';
       return {
@@ -4659,18 +4730,19 @@ const html = `<!doctype html>
             const hasShitajiCrease = /下地[がはも]\\s*(?:よれ|ヨレ|崩れ)/.test(joinedPosOnly) && !hasFandeWord;
             const cHook = hasFandeWord ? 'ファンデが' : (hasShitajiCrease ? '下地が' : 'メイクが');
             const cBody = hasFandeWord ? 'ファンデが' : (hasShitajiCrease ? '下地が' : '');
-            hookLine = hasMorningMakeupCtx ? ('朝のメイク前に塗るケアって、' + cHook + 'よれないかが一番大事だよね。') : ('メイク前に塗るスキンケアって、' + cHook + 'よれないかが一番大事だよね。');
+            hookLine = hasMorningMakeupCtx ? ('朝のスキンケアのあと、' + cHook + 'よれたことない？') : ('スキンケアのあと、' + cHook + 'よれたことない？');
             if (hasEveryMorning) bodyLine = 'これはメイク前に使っても' + cBody + 'よれにくくて、毎朝助かってる。';
             else if (hasQuickNext) bodyLine = 'これはメイク前に使っても' + cBody + 'よれにくくて、すぐ次に進める。';
             else bodyLine = 'これはメイク前に使っても、' + cBody + 'よれにくいんだよね。';
           } else if (hasNonSticky) {
+            const sHook = joinedPosOnly.includes('肌') ? '肌の' : '';
             const sSubj = joinedPosOnly.includes('肌') ? '肌が' : '';
-            hookLine = hasMorningMakeupCtx ? ('朝のメイク前に塗るケアって、' + sSubj + 'ベタつかないかが一番大事だよね。') : ('メイク前に塗るスキンケアって、' + sSubj + 'ベタつかないかが一番大事だよね。');
+            hookLine = hasMorningMakeupCtx ? ('朝のメイク前、' + sHook + 'ベタつきが引くまで待ってない？') : ('メイク前のスキンケア、' + sHook + 'ベタつきが引くまで待ってない？');
             if (hasEveryMorning) bodyLine = 'これはメイク前に使っても' + sSubj + 'ベタつきにくくて、毎朝助かってる。';
             else if (hasQuickNext) bodyLine = 'これはメイク前に使っても' + sSubj + 'ベタつかず、すぐ下地に進める。';
             else bodyLine = 'これはメイク前に使っても、' + sSubj + 'ベタつきにくいんだよね。';
           } else {
-            hookLine = hasMorningMakeupCtx ? '朝のメイク前に塗るケアって、ベースメイクとの相性が一番大事だよね。' : 'メイク前に塗るスキンケアって、ベースメイクとの相性が大事だよね。';
+            hookLine = hasMorningMakeupCtx ? '朝のスキンケアのあと、ベースメイクがうまくのらなかったことない？' : 'スキンケアのあと、ベースメイクがうまくのらなかったことない？';
             bodyLine = 'これはメイク前に使っても、ベースメイクの邪魔になりにくい。';
           }
           res.customEps.skeptic_flip = {
@@ -4727,7 +4799,7 @@ const html = `<!doctype html>
             scene_summary: who + foamNoun + 'が出て、泡切れよくサッとすすげる体験',
             benefit_core: '泡切れが良くサッとすすげる',
             lines_3clip: [
-              '外から帰ってすぐの洗面所、泡立てたり何度もすすいだりするの面倒だよね。',
+              '外から帰ってすぐの手洗い、まだ泡立てから始めてる？',
               compressToBudget(who + spreadPart + '、泡切れもすごくいい。', 38),
               '洗面所に置いてる' + fullName + '、左下から見てみて。',
             ],
@@ -4748,7 +4820,7 @@ const html = `<!doctype html>
             scene_summary: '濡れた手のままなじませ、すすいで落とせる体験',
             benefit_core: '濡れた手でもそのまま使えてすすぎやすい',
             lines_3clip: [
-              'クレンジングって一度手を拭いて乾かさないと使えないタイプ、地味に手間だよね。',
+              'クレンジングの前に、わざわざ手を拭いて乾かしてない？',
               'これは濡れた手でも' + oilAct + '、サッとすすげる。',
               ((EXPLICIT_DAILY_USE_RE.test(joinedPos) && !NON_DAILY_OR_NON_MORNING_FREQ_RE.test(cleanEv)) ? '毎日ラクに落とせる' : '濡れた手でも使いやすい') + fullName + '、左下から見てみて。',
             ],
@@ -4769,7 +4841,7 @@ const html = `<!doctype html>
             scene_summary: 'スパチュラで' + balmNoun + 'を清潔にすくい、ぬるま湯ですっきり洗い流す体験',
             benefit_core: 'スパチュラで清潔に取れてすっきり洗い流せる',
             lines_3clip: [
-              'ジャー型のバームって、直接指を入れて取るのが衛生的に気になるよね。',
+              'ジャー型のバーム、まだ直接指を入れて取ってる？',
               'これはスパチュラで' + balmNoun + 'を清潔に取れて、すっきり洗い流せる。',
               compressToBudget(balmCtaPre + fullName + '、左下から見てみて。', 38),
             ],
@@ -4801,7 +4873,7 @@ const html = `<!doctype html>
             scene_summary: stepL + 'で仕上げる自宅キッチンの1場面',
             benefit_core: stepL,
             lines_3clip: [
-              '家で冷凍餃子を焼く時、油や水の加減で迷ったり失敗したりしたくないよね。',
+              '冷凍餃子、油や水の加減で毎回迷ってない？',
               compressToBudget(l2, 38),
               compressToBudget('冷凍庫に置いておきたい' + fullName + '、左下から見てみて。', 38),
             ],
@@ -4934,7 +5006,7 @@ const html = `<!doctype html>
             scene_summary: specD + 'で' + useSc + '取り回しやすい1場面',
             benefit_core: specD + 'で用途に合わせて扱いやすい',
             lines_3clip: [
-              '普段抜き差しする充電コードって、使う場所に合う長さと素材で選びたいよね。',
+              '充電コードの長さが合わなくて、使いにくかったことない？',
               compressToBudget('これは' + specD + 'だから、' + useSc + '扱いやすい。', 38),
               compressToBudget('仕様が合う人は' + fullName + '、左下で見てみて。', 38),
             ],
@@ -4997,8 +5069,8 @@ const html = `<!doctype html>
           else if (heat) mugBody = 'これは' + heat + 'から、普段のキッチンで扱いやすい。';
           else mugBody = 'これは' + grip + (grip.endsWith('作り') ? 'だから' : 'から') + '、普段使いにちょうどいい。';
           const mugHook = (hasDw && (has3Fingers || hasEasyGrip))
-            ? 'マグカップって持ち手が狭かったり食洗機に入らないと、使わなくなるよね。'
-            : ((hasDw || hasMw) ? '普段使うマグカップって、食洗機やレンジに使えるかで出番が変わるよね。' : '普段使うマグカップって、持ち手の握りやすさや洗いやすさが大事だよね。');
+            ? '持ち手が狭いマグ、気づいたら使わなくなってない？'
+            : ((hasDw || hasMw) ? ('今のマグカップ、' + ((hasDw && hasMw) ? '食洗機やレンジ' : (hasDw ? '食洗機' : 'レンジ')) + 'に使えなくて出番が減ってない？') : '毎日のマグカップ、持ちにくいのを我慢して使ってない？');
           res.customEps.skeptic_flip = {
             angle_id: 'skeptic_flip', evidence_backed: true,
             title: '確認済み持ち手・食洗機・レンジ仕様準拠のマグ実演編（原文抽出）',
@@ -5051,7 +5123,7 @@ const html = `<!doctype html>
             scene_summary: stepS + 'で味わえる自宅テーブルの1場面',
             benefit_core: stepS,
             lines_3clip: [
-              'お取り寄せの冷凍スイーツって、解凍の手順がシンプルなのがいいよね。',
+              'お取り寄せの冷凍スイーツ、解凍の仕方で失敗したことない？',
               compressToBudget(bodyS, 38),
               compressToBudget('おうち時間用に置きたい' + fullName + '、左下から見てみて。', 38),
             ],
@@ -5096,6 +5168,7 @@ const html = `<!doctype html>
         '【絶対ルール】\\n' +
         '- 1クリップ（6秒）の台詞は必ず38文字以内（発話密度8.0字/秒以下）の自然な口語にする\\n' +
         '- 『成分〇種』『〇フリー』『〜なのも嬉しい』『口コミで〜』『ちょっと見て』『〜なの。』『※個人の感想です』は一切書かない\\n' +
+        '- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内する\\n' +
         '- 根拠が見つからない場合は readiness を "needs_evidence" にし episodes を {} にする（未確認で美容液に固定しないこと）\\n' +
         '- legal_class は次から選択: ' + Object.keys(RBRAIN.legal_classes).join(' / ') + '\\n' +
         '- container_mechanics は次から選択: ' + Object.keys(RBRAIN.container_mechanics).join(' / ') + '\\n\\n' +
@@ -5427,6 +5500,11 @@ const html = `<!doctype html>
       'びたいよね', 'まで', 'めないよね', 'もすすいだりするの', 'らないと', 'りが', 'りを',
       'るのが', 'るよね', 'れてる', 'れるおかずって', 'わなくなるよね', 'わるよね', 'をする',
       'いる', 'ことある',
+      // UGC hook rewrite 2026-12-21: state-of-behavior questions instead of generic empathy
+      'がよれたことない', 'んでる', 'さや', 'をなんとなくで', 'したことない', 'らなくて', 'だけで', 'つきが', 'ずに',
+      'めてない', 'ってない', 'くまで', 'んでない', 'わざわざ', 'まだ', 'かしてない', 'その', 'えなくて',
+      'になったことない', 'うのをやめたことない', 'のあと', 'いが', 'がまとまらなかったことない', 'がなかなか', 'きくて',
+      'がうまくのらなかったことない', 'るのを', 'てみたら', 'けなくて', 'むのがつらかったことない', 'ってみたら', 'しにしてない', 'ってた', 'ったことない', 'づいたら', 'わなくなってない', 'わなくて', 'いにくかったことない', 'わなくなったことない', 'いたら', 'れてたことない',
     ]);
     const META_HIRA_ALLOW_RUNS = new Set([
       ...HOOK_HIRA_ALLOW_RUNS,
@@ -5474,6 +5552,9 @@ const html = `<!doctype html>
       '心地', '手間', '打', '揚', '時', '普段抜', '普通', '朝', '枕元', '水', '油', '洗顔後', '泡立', '洗面所',
       '物', '狭', '直接指', '相性', '粒選', '肌', '衛生的', '遠', '選', '長', '面倒', '食洗機', '解凍',
       '予定', '休', '匂', '強', '待', '後悔', '振', '昔', '聞', '途中', '酔', '電車',
+      // UGC hook rewrite 2026-12-21
+      '決', '仕方', '減', '目', '引', '手洗', '始',
+      '後回', '思', '明', '何回', '直前', '置', '困', '大', '買', '毎回迷', '今', '違', '倒',
     ]);
     const META_STRUCTURAL_ALLOW = new Set([
       ...HOOK_STRUCTURAL_ALLOW,
@@ -7006,9 +7087,16 @@ const html = `<!doctype html>
 
       const shotGenreStr = kfOv.shot_genre || bp.shot_genre;
       const ctxRestStr = kfOv.context_rest || bp.context_rest;
+      const storyboard = composeUgcStoryboardJs(
+        ep, dialogues, mechId, persona, caseRec.target_actor || 'neutral_hand',
+        [shotOv.clip1_shots_3 || bp.clip1_shots_3, shotOv.clip2_shots_3 || bp.clip2_shots_3, shotOv.clip3_shots_3 || bp.clip3_shots_3],
+        nShots, mode, bp.forbidden_words || [], UBRAIN, cpsCap, ugcProductTermsJs(caseRec)
+      );
+      const sbKf1 = storyboard.kf1;
+      const sbKf2 = storyboard.kf2;
       const kfSpecs = [
-        { id: 'KF1_hook_anchor', subj: kfOv.kf1_subject || bp.kf1_subject, evid: kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence },
-        { id: 'KF2_proof_peak', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
+        { id: 'KF1_hook_anchor', subj: sbKf1 ? sbKf1[0] : (kfOv.kf1_subject || bp.kf1_subject), evid: sbKf1 ? sbKf1[1] : (kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence) },
+        { id: 'KF2_proof_peak', subj: sbKf2 ? sbKf2[0] : (kfOv.kf2_subject || bp.kf2_subject), evid: sbKf2 ? sbKf2[1] : (kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence) },
         { id: 'KF3_hero_cta', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
       ];
       const keyframes = kfSpecs.map((k) => {
@@ -7028,24 +7116,13 @@ const html = `<!doctype html>
         ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
         : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
 
-      let c1Src = shotOv.clip1_shots_3 || bp.clip1_shots_3;
-      let c2Src = shotOv.clip2_shots_3 || bp.clip2_shots_3;
-      let c3Src = shotOv.clip3_shots_3 || bp.clip3_shots_3;
-      if (visOv.texture_visual && visOv.texture_visual.includes('milky-white') && mechId === 'dropper_bottle') {
-        c1Src = c1Src.map(([c, a, f]) => [c, a.replace('glistening drop', 'plump milky-white drop').replace('viscous serum coating', 'milky-white serum coating'), f]);
-        c2Src = c2Src.map(([c, a, f]) => [c, a.replace('across the drop', 'across the milky-white drop'), f]);
-      }
-      if (isEveningMode) {
-        c1Src = c1Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-        c2Src = c2Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-        c3Src = c3Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-      }
+      const composedClips = polishStoryboardShotsJs(storyboard.clips, visOv.texture_visual || '', mechId, isEveningMode);
 
       const pyCap = (s) => s ? (s.charAt(0).toUpperCase() + s.slice(1).toLowerCase()) : '';
       const webCap = (s) => s ? (s.charAt(0).toUpperCase() + s.slice(1)) : '';
       function renderClipVariant(timedShots, anchorKf, isWebCase) {
         const blocks = timedShots.map((st) => {
-          const camH = isWebCase ? webCap(st.camera) : pyCap(st.camera);
+          const camH = webCap(st.camera);
           const pref = st.index === 1
             ? ('Shot 1 (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): ' + camH + ',')
             : ('Shot ' + st.index + ' (' + st.t0.toFixed(1) + '–' + st.t1.toFixed(1) + 's): Hard cut to ' + st.camera + ',');
@@ -7065,8 +7142,10 @@ const html = `<!doctype html>
       const clipsWeb = [];
 
       if (mode === 'fast_1clip') {
-        const fRaw = [c1Src[0], c1Src[1], c2Src[0], c3Src[2]];
-        const chC = dialogues.map((d) => countJpChars(d)).concat([0]);
+        const fRaw = composedClips[0];
+        const fastClauses = storyboard.fast_clause_plan.map((ip) => (ip >= 0 ? dialogues[ip] : ''));
+        const fastSilentIdx = fastClauses.indexOf('') >= 0 ? fastClauses.indexOf('') : 3;
+        const chC = fastClauses.map((d) => countJpChars(d));
         const capF = cpsCap;
         const safeC = Math.max(5.6, capF - 0.5);
         const reqs = chC.map((c) => c > 0 ? Math.max(1.8, pyRound(Math.ceil((c / safeC) * 10) / 10, 1)) : 1.2);
@@ -7097,7 +7176,7 @@ const html = `<!doctype html>
               const okP = chC[k] > 0 && ((chC[k] / (durs[k] - 0.1)) <= capF);
               if (okS || okP) { const cv = chC[k] > 0 ? (chC[k] / durs[k]) : -1; if (cv < low) { low = cv; pk = k; } }
             }
-            if (pk < 0) pk = 3;
+            if (pk < 0) pk = fastSilentIdx;
             durs[pk] = Math.max(1.0, pyRound(durs[pk] - 0.1, 1));
           }
         }
@@ -7106,7 +7185,7 @@ const html = `<!doctype html>
           const t0 = pyRound(cur, 1);
           const t1 = i === 3 ? 16.0 : pyRound(cur + durs[i], 1);
           const ad = Math.max(1.0, pyRound(t1 - t0, 1));
-          const cl = i < 3 ? dialogues[i] : '';
+          const cl = fastClauses[i];
           const ch = countJpChars(cl);
           cur = t1;
           return { index: i + 1, t0, t1, duration: ad, camera: cam, action: act, foley, clause: cl, chars: ch, cps: ch > 0 ? pyRound(ch / ad, 2) : 0 };
@@ -7118,12 +7197,12 @@ const html = `<!doctype html>
         clipsWeb.push({ id: 'CLIP_ALL_16S', title: '16秒一発マルチショット（4カット比例配分 · reference_images一貫性ロック）', duration: 16, refs, timedShots: timedF, prompt: renderClipVariant(timedF, 'KF1_hook_anchor', true) });
       } else {
         const specs = [
-          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', 'KF1_hook_anchor', c1Src, dialogues[0]],
-          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', 'KF2_proof_peak', c2Src, dialogues[1]],
-          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', 'KF3_hero_cta', c3Src, dialogues[2]],
+          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', 'KF1_hook_anchor', composedClips[0], dialogues[0]],
+          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', 'KF2_proof_peak', composedClips[1], dialogues[1]],
+          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', 'KF3_hero_cta', composedClips[2], dialogues[2]],
         ];
-        for (const [cid, title, kfId, rShots, dlg] of specs) {
-          const ts = allocateTimedShots(rShots, dlg, nShots, 6.0, cpsCap);
+        for (const [ci, [cid, title, kfId, rShots, dlg]] of specs.entries()) {
+          const ts = allocateTimedShots(rShots, dlg, nShots, 6.0, cpsCap, ci === storyboard.silent_peak_clip);
           const refs = ['@Image1 (商品実物写真)', '@Image2 (STEP 1の' + kfId + ')'];
           timedList.push(ts);
           spokenList.push(dlg);
@@ -7210,7 +7289,10 @@ const html = `<!doctype html>
           if (st.cps > maxShotCpsC) maxShotCpsC = st.cps;
         }
       }
+      const structureAuditC = auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN);
       return {
+        storyboard,
+        structure_audit: structureAuditC,
         keyframes,
         clipsPy,
         clipsWeb,
@@ -7331,7 +7413,7 @@ const html = `<!doctype html>
           if (RBRAIN.container_mechanics[mechP]) obj.legal_class = mechToLegal[mechP] || 'cosmetic';
         }
       }
-      for (const dk of ['schema', 'pack_sha256', 'learning_revision', 'muse_image_2_keyframes', 'muse_video_2_clips', 'muse_image_2_requests', 'muse_video_2_requests', 'muse_chat_one_paste_prompt', 'deliverable_audit_18pt', 'prompt_quality_audit', 'script_quality_audit', 'matched_winning_db_analytics_only', 'selected_episode', 'episode_angle', 'max_shot_chars_per_sec', 'tiktok_post_copy', 'learned_state_applied', 'angle', 'angle_selection_reason', 'mode', 'persona', 'offer', 'verified_offer_text', 'total_duration_sec', 'total_visual_shots', 'total_spoken_chars', 'target_chars_per_sec', 'container_mechanics_label', 'proof_profile_label', 'muse_deep_research_prompt']) {
+      for (const dk of ['schema', 'pack_sha256', 'learning_revision', 'muse_image_2_keyframes', 'muse_video_2_clips', 'muse_image_2_requests', 'muse_video_2_requests', 'muse_chat_one_paste_prompt', 'deliverable_audit_18pt', 'prompt_quality_audit', 'script_quality_audit', 'matched_winning_db_analytics_only', 'selected_episode', 'episode_angle', 'max_shot_chars_per_sec', 'tiktok_post_copy', 'learned_state_applied', 'angle', 'angle_selection_reason', 'mode', 'persona', 'offer', 'verified_offer_text', 'total_duration_sec', 'total_visual_shots', 'total_spoken_chars', 'target_chars_per_sec', 'container_mechanics_label', 'proof_profile_label', 'muse_deep_research_prompt', 'ugc_storyboard', 'ugc_structure_audit']) {
         delete obj[dk];
       }
       const reject = (err) => {
@@ -8804,10 +8886,17 @@ const html = `<!doctype html>
       return sign * (Number(resInt) / Math.pow(10, ndigits));
     }
 
-    function allocateTimedShots(rawShots, dlgLine, nShots, clipDur, cpsCap) {
+    function allocateTimedShots(rawShots, dlgLine, nShots, clipDur, cpsCap, silentTail = false) {
       const active = rawShots.slice(0, nShots);
       const m = active.length;
-      const clauses = splitIntoNaturalClauses(dlgLine, m);
+      let clauses;
+      if (silentTail && m >= 2 && countJpChars(dlgLine) <= (clipDur - 1.2) * cpsCap) {
+        clauses = splitIntoNaturalClauses(dlgLine, m - 1);
+        while (clauses.length < m - 1) clauses.push('');
+        clauses = clauses.slice(0, m - 1).concat(['']);
+      } else {
+        clauses = splitIntoNaturalClauses(dlgLine, m);
+      }
       while (clauses.length < m) clauses.push('');
       const minSpoken = 1.1;
       const minSilent = 1.0;
@@ -8868,6 +8957,217 @@ const html = `<!doctype html>
         cur = t1;
         return { index: idx + 1, t0, t1, duration: ad, camera: cam, action: act, foley, clause: clauses[idx], chars: ch, cps: ch > 0 ? pyRound(ch / ad, 2) : 0 };
       });
+    }
+
+    // =========================================================================
+    // UGC STORYBOARD COMPOSER (script first, visuals follow the script)
+    //   Shared dictionary: content/data/ugc_structure_brain.v1.json (mirrors muse_studio.py 1:1)
+    // =========================================================================
+    function ugcEscRe(s) {
+      return String(s).replace(/[.*+?^$()|{}\\[\\]\\\\]/g, '\\\\$&');
+    }
+
+    function ugcClaimStringsJs(claim) {
+      const out = [];
+      for (const grp of ['shots', 'keyframes']) {
+        for (const variants of Object.values(claim[grp] || {})) {
+          for (const items of Object.values(variants)) {
+            for (const x of items) out.push(String(x));
+          }
+        }
+      }
+      return out;
+    }
+
+    function selectUgcClaimJs(ep, dialogues, mechId, forbiddenWords, ub) {
+      const benefit = String(ep.benefit_core || '');
+      const line2 = dialogues.length > 1 ? dialogues[1] : '';
+      const scene = String(ep.scene_summary || '');
+      const fullTxt = [line2, benefit, scene].join(' ');
+      for (const src of [line2, benefit, scene]) {
+        if (!src) continue;
+        for (const cl of ub.claims) {
+          if (!cl.mechs.includes(mechId)) continue;
+          if (!new RegExp(cl.match_regex).test(src)) continue;
+          if (cl.context_regex && !new RegExp(cl.context_regex).test(fullTxt)) continue;
+          if (cl.exclude_regex && new RegExp(cl.exclude_regex).test(fullTxt)) continue;
+          const blob = ugcClaimStringsJs(cl).join(' ');
+          if (forbiddenWords.some((fw) => new RegExp('\\\\b' + ugcEscRe(fw) + '\\\\b', 'i').test(blob))) continue;
+          return cl;
+        }
+      }
+      return null;
+    }
+
+    function ugcProductTermsJs(caseRec) {
+      const out = [];
+      const cat = String(caseRec.category_label || '');
+      for (const src of [caseRec.product || '', caseRec.brand || '']) {
+        for (const tok of String(src).split(/[\s　]+/)) {
+          if (tok.length >= 3 && !out.includes(tok) && !cat.includes(tok)) out.push(tok);
+        }
+      }
+      return out;
+    }
+
+    function ugcClipClausesJs(line, n, silentTail, cpsCap) {
+      let clauses;
+      if (silentTail && n >= 2 && countJpChars(line) <= (6.0 - 1.2) * cpsCap) {
+        clauses = splitIntoNaturalClauses(line, n - 1);
+        while (clauses.length < n - 1) clauses.push('');
+        clauses = clauses.slice(0, n - 1).concat(['']);
+      } else {
+        clauses = splitIntoNaturalClauses(line, n);
+      }
+      while (clauses.length < n) clauses.push('');
+      return clauses;
+    }
+
+    function composeUgcStoryboardJs(ep, dialogues, mechId, persona, targetActor, srcClips, nShotsClip, mode, forbiddenWords, ub, cpsCap, productTerms) {
+      const variant = persona === 'faceless_hand' ? 'faceless' : 'creator';
+      const pt = ub.pronoun_tokens;
+      const toks = (targetActor === 'female_hand' || targetActor === 'male_hand') ? pt[targetActor] : pt.default;
+      const fill = (s) => String(s).split('{S}').join(toks.S).split('{P}').join(toks.P).split('{O}').join(toks.O);
+      const line1 = dialogues.length ? dialogues[0] : '';
+      const line2 = dialogues.length > 1 ? dialogues[1] : '';
+      let hookMode = 'before';
+      if (new RegExp(ub.hook_modes.after_regex).test(line1)) hookMode = 'after';
+      else if (new RegExp(ub.hook_modes.reveal_regex).test(line1) && !new RegExp(ub.hook_modes.reveal_exclude_regex).test(line1)) hookMode = 'reveal';
+      const claim = selectUgcClaimJs(ep, dialogues, mechId, forbiddenWords, ub);
+      const cr = ub.clause_roles;
+      let hookFromClaim = Boolean(claim) && hookMode !== 'reveal' && new RegExp(claim.hook_regex).test(line1);
+      // 冒頭が「やめた」「休んでた」のように使っていない時の話なら、冒頭も主張の“使う前”の画にする
+      if (!hookFromClaim && claim && hookMode === 'before' && claim.shots.HOOK_BEFORE && new RegExp(cr.stop_hook_regex).test(line1) && !new RegExp(cr.stop_hook_exclude_regex).test(line1)) hookFromClaim = true;
+      const hookBound = new Set(ub.hook_bound_roles);
+      let roleRows;
+      if (mode === 'fast_1clip') {
+        roleRows = [ub.fast_roles[hookMode].slice()];
+      } else {
+        const seqKey = nShotsClip <= 2 ? '2' : '3';
+        roleRows = ub.role_sequences[hookMode][seqKey].map((r) => r.slice(0, Math.max(1, nShotsClip)));
+      }
+      const silentIdx = Number(ub.silent_tail_clip_index);
+      const silentRow = roleRows[silentIdx] || [];
+      const silentPeakClip = (mode !== 'fast_1clip' && roleRows.length > silentIdx && silentRow.length && silentRow[silentRow.length - 1] === 'PROOF_PEAK') ? silentIdx : -1;
+      const terms = productTerms.filter((t) => t.length >= 3);
+      if (mode !== 'fast_1clip') {
+        if (roleRows[0].length > 1 && roleRows[0][1] === 'BEFORE_DETAIL') {
+          const cTurn = ugcClipClausesJs(line1, roleRows[0].length, false, cpsCap)[1];
+          if (cTurn && (new RegExp(cr.turn_clause_regex).test(cTurn) || terms.some((t) => cTurn.includes(t))) && !new RegExp(cr.turn_exclude_regex).test(cTurn)) roleRows[0][1] = 'TURN_REVEAL';
+        }
+        if (claim && claim.shots.HOOK_BEFORE && roleRows.length > 1 && roleRows[1].length && roleRows[1][0] === 'CLAIM_TEXTURE') {
+          const cAbs = ugcClipClausesJs(line2, roleRows[1].length, silentPeakClip === 1, cpsCap)[0];
+          if (cAbs && new RegExp(cr.absence_clause_regex).test(cAbs) && !new RegExp(cr.absence_exclude_regex).test(cAbs)) roleRows[1][0] = 'PROOF_BEFORE';
+        }
+      }
+      const fb = ub.fallback_roles;
+      const fbFast = ub.fast_fallback_overrides || {};
+      const used = new Set();
+      const claimUsed = new Set();
+      const clipsOut = [];
+      const sourcesOut = [];
+      for (const row of roleRows) {
+        const shotsRow = [];
+        const srcRow = [];
+        for (const role of row) {
+          let claimRole = role;
+          if (role === 'PROOF_BEFORE' && claim) {
+            // 冒頭で使った“使う前”の画とできるだけ重ならないようにする
+            claimRole = ['HOOK_BEFORE', 'BEFORE_DETAIL'].find((r) => claim.shots[r] && !claimUsed.has(r)) || 'HOOK_BEFORE';
+          }
+          if (claim && claim.shots[claimRole] && (hookFromClaim || !hookBound.has(role))) {
+            claimUsed.add(claimRole);
+            const [cam, act, fol] = claim.shots[claimRole][variant];
+            shotsRow.push([fill(cam), fill(act), fill(fol)]);
+            srcRow.push('claim');
+            continue;
+          }
+          const cands = (mode === 'fast_1clip' && fbFast[role]) ? fbFast[role] : fb[role];
+          let pick = null;
+          for (const c of cands) {
+            if (!used.has(c[0] + ':' + c[1])) { pick = c; break; }
+          }
+          if (!pick) pick = cands[0];
+          used.add(pick[0] + ':' + pick[1]);
+          const baseClip = srcClips[pick[0]];
+          const sh = baseClip[Math.min(pick[1], baseClip.length - 1)].map((x) => String(x));
+          if (role === 'CTA_POINT') sh[1] = sh[1] + ub.cta_point_suffix;
+          shotsRow.push(sh);
+          srcRow.push('base');
+        }
+        clipsOut.push(shotsRow);
+        sourcesOut.push(srcRow);
+      }
+      let kf1 = null;
+      let kf2 = null;
+      if (claim) {
+        const kfs = claim.keyframes || {};
+        if (hookFromClaim && kfs[hookMode]) kf1 = kfs[hookMode][variant].map((x) => fill(x));
+        if (kfs.peak) kf2 = kfs.peak[variant].map((x) => fill(x));
+      }
+      return {
+        hook_mode: hookMode,
+        claim_id: claim ? claim.id : '',
+        claim_label: claim ? claim.label : '',
+        hook_from_claim: hookFromClaim,
+        roles: roleRows,
+        role_labels: roleRows.map((row, ri) => row.map((r, si) => ((sourcesOut[ri] || [])[si] === 'base' && (ub.fallback_role_labels || {})[r]) ? ub.fallback_role_labels[r] : ub.role_labels[r])),
+        sources: sourcesOut,
+        clips: clipsOut,
+        kf1,
+        kf2,
+        silent_peak_clip: silentPeakClip,
+        fast_clause_plan: ub.fast_clause_plan.slice(),
+      };
+    }
+
+    function polishStoryboardShotsJs(clips, texDetail, mechId, isEveningMode) {
+      return clips.map((row) => row.map(([cam, act, fol]) => {
+        let a = act;
+        let f = fol;
+        if (texDetail && texDetail.includes('milky-white') && mechId === 'dropper_bottle') {
+          a = a.split('glistening drop').join('plump milky-white drop')
+            .split('viscous serum coating').join('milky-white serum coating')
+            .split('across the drop').join('across the milky-white drop');
+        }
+        if (isEveningMode) {
+          a = sanitizeDaylightForEvening(a);
+          f = sanitizeDaylightForEvening(f);
+        }
+        return [cam, a, f];
+      }));
+    }
+
+    function auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, hasEvidenceProofShots, ub) {
+      const sc = ub.structure_checks;
+      const line1 = dialogues.length ? dialogues[0] : '';
+      const firstUnit = line1 ? (splitIntoNaturalClauses(line1, 3)[0] || '') : '';
+      const hookChars = countJpChars(firstUnit);
+      const allShots = [].concat(...timedList);
+      const flatRoles = [].concat(...storyboard.roles);
+      const silentDurs = allShots.filter((st) => !st.clause).map((st) => Number(st.duration));
+      const maxSilent = silentDurs.length ? Math.max(...silentDurs) : 0;
+      const totalSilent = pyRound(silentDurs.reduce((a, b) => a + b, 0), 1);
+      const maxShot = allShots.length ? Math.max(...allShots.map((st) => Number(st.duration))) : 0;
+      const maxShotLimit = timedList.length === 1 ? Number(sc.max_shot_seconds_fast) : Number(sc.max_shot_seconds);
+      let peakSilent = false;
+      for (let i = 0; i < Math.min(allShots.length, flatRoles.length); i++) {
+        if (flatRoles[i] === 'PROOF_PEAK' && !allShots[i].clause) peakSilent = true;
+      }
+      const ctaLines = [];
+      dialogues.forEach((d, i) => { if (d.includes('左下')) ctaLines.push(i); });
+      const ctaOk = ctaLines.length === 1 && ctaLines[0] === dialogues.length - 1 && dialogues[dialogues.length - 1].split('左下').length - 1 === 1;
+      const checks = [
+        { id: 'hook_short', label: '冒頭の一言が短い（22字・3秒以内）', ok: hookChars <= Number(sc.hook_max_chars) && (hookChars / cpsCap) <= Number(sc.hook_max_seconds), detail: hookChars + '字' },
+        { id: 'hook_not_generic', label: '前置きや決まり文句の共感で始めていない', ok: !new RegExp(sc.generic_empathy_regex).test(line1) && !new RegExp(sc.conditional_opening_regex).test(line1), detail: '' },
+        { id: 'hook_has_pain_or_event', label: '冒頭に困りごとか出来事がある', ok: new RegExp(sc.pain_or_incident_regex).test(line1), detail: '' },
+        { id: 'claim_shown', label: '2文目で言ったことを、同じ場面の画で見せている', ok: Boolean(storyboard.claim_id) || hasEvidenceProofShots, detail: storyboard.claim_label || (hasEvidenceProofShots ? '根拠に合わせた専用カット' : '容器の標準カットのまま') },
+        { id: 'silent_proof_beat', label: '証明の瞬間は声を止め、画だけで見せている', ok: peakSilent, detail: '' },
+        { id: 'single_cta_last', label: '購入の案内は最後に1回だけ', ok: ctaOk, detail: '' },
+        { id: 'no_dead_air', label: '無音や長回しで間延びしていない', ok: maxSilent <= Number(sc.max_silent_shot_seconds) && totalSilent <= Number(sc.max_total_silent_seconds) && maxShot <= maxShotLimit, detail: '無音' + totalSilent.toFixed(1) + '秒' },
+      ];
+      const passed = checks.filter((c) => c.ok).length;
+      return { checks, passed, total: checks.length, score: passed + '/' + checks.length };
     }
 
     function inferSymptomsNegationSafe(note) {
@@ -9159,7 +9459,35 @@ const html = `<!doctype html>
       angleSel.value = eps[rec] ? rec : epKeys[0];
     }
 
+    function renderStoryboardPanel(storyboard, audit, clips, dialogues, mode) {
+      const box = document.getElementById('flowBox');
+      if (!box) return;
+      document.getElementById('mStructure').textContent = '構成チェック ' + audit.score;
+      document.getElementById('mStructure').classList.toggle('is-warn', audit.passed < audit.total);
+      document.getElementById('flowClaim').textContent = storyboard.claim_label
+        ? ('2文目の内容に合わせた見せ方：' + storyboard.claim_label)
+        : '2文目の内容に合う専用の見せ方がまだ辞書にないため、容器の種類ごとの標準カットで見せています。';
+      document.getElementById('flowList').innerHTML = clips.map((c, ci) => {
+        const offset = mode === 'fast_1clip' ? 0 : ci * 6;
+        const roles = storyboard.role_labels[ci] || [];
+        const shots = c.timedShots.map((st, si) => {
+          const t0 = (st.t0 + offset).toFixed(1);
+          const t1 = (st.t1 + offset).toFixed(1);
+          const say = st.clause ? ('<span class="flow-say">「' + escHtml(st.clause) + '」</span>') : '<span class="flow-silent">声なし（画だけで見せる）</span>';
+          return '<li><span class="flow-time">' + t0 + '〜' + t1 + '秒</span>' + escHtml(roles[si] || '') + '：' + say + '</li>';
+        }).join('');
+        const span = mode === 'fast_1clip' ? '0〜16秒' : (offset + '〜' + (offset + 6) + '秒');
+        return '<li class="flow-clip"><div class="flow-clip-head">動画' + (ci + 1) + '（' + span + '）</div><ol class="flow-shots">' + shots + '</ol></li>';
+      }).join('');
+      document.getElementById('flowChecks').innerHTML = audit.checks.map((ck) =>
+        '<li class="' + (ck.ok ? 'is-ok' : 'is-ng') + '"><span class="flow-mark">' + (ck.ok ? 'OK' : '見直し') + '</span>' + escHtml(ck.label) + (ck.detail ? ('（' + escHtml(ck.detail) + '）') : '') + '</li>'
+      ).join('');
+      box.hidden = false;
+    }
+
     function compileStudio() {
+      const flowBoxEl = document.getElementById('flowBox');
+      if (flowBoxEl) flowBoxEl.hidden = true;
       const banner = document.getElementById('guardBanner');
       const tag = document.getElementById('guardTag');
       const msg = document.getElementById('guardMsg');
@@ -9324,9 +9652,16 @@ const html = `<!doctype html>
       // Step 1: Muse Image 2 Keyframes (KF1 = @Image1 only; KF2/KF3 also attach the generated KF1 as @Image2)
       const shotGenreStr = kfOv.shot_genre || bp.shot_genre;
       const ctxRestStr = kfOv.context_rest || bp.context_rest;
+      const storyboard = composeUgcStoryboardJs(
+        ep, dialogues, mechId, persona, caseRec.target_actor || 'neutral_hand',
+        [shotOv.clip1_shots_3 || bp.clip1_shots_3, shotOv.clip2_shots_3 || bp.clip2_shots_3, shotOv.clip3_shots_3 || bp.clip3_shots_3],
+        learned.maxShots, mode, bp.forbidden_words || [], UBRAIN, learned.cpsCap, ugcProductTermsJs(caseRec)
+      );
+      const sbKf1 = storyboard.kf1;
+      const sbKf2 = storyboard.kf2;
       const kfSpecs = [
-        { id: 'KF1_hook_anchor', title: '画像1（前半 0秒〜：使い始めの場面）・縦長 9:16・商品の実物写真を添付', subj: kfOv.kf1_subject || bp.kf1_subject, evid: kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence },
-        { id: 'KF2_proof_peak', title: '画像2（中盤 6秒〜：質感や使い心地を見せる場面）・縦長 9:16・商品の実物写真と出来上がった画像1を添付', subj: kfOv.kf2_subject || bp.kf2_subject, evid: kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence },
+        { id: 'KF1_hook_anchor', title: '画像1（前半 0秒〜：冒頭の場面）・縦長 9:16・商品の実物写真を添付', subj: sbKf1 ? sbKf1[0] : (kfOv.kf1_subject || bp.kf1_subject), evid: sbKf1 ? sbKf1[1] : (kfOv.kf1_evidence || visOv.texture_visual || bp.kf1_evidence) },
+        { id: 'KF2_proof_peak', title: '画像2（中盤 6秒〜：言ったことを画で見せる場面）・縦長 9:16・商品の実物写真と出来上がった画像1を添付', subj: sbKf2 ? sbKf2[0] : (kfOv.kf2_subject || bp.kf2_subject), evid: sbKf2 ? sbKf2[1] : (kfOv.kf2_evidence || visOv.texture_visual || bp.kf2_evidence) },
         { id: 'KF3_hero_cta', title: '画像3（後半 12秒〜：商品パッケージを見せる場面）・縦長 9:16・商品の実物写真と出来上がった画像1を添付', subj: kfOv.kf3_subject || bp.kf3_subject, evid: kfOv.kf3_evidence || bp.kf3_evidence },
       ];
       const keyframes = kfSpecs.map((k) => {
@@ -9348,18 +9683,7 @@ const html = `<!doctype html>
         ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
         : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
 
-      let c1Src = shotOv.clip1_shots_3 || bp.clip1_shots_3;
-      let c2Src = shotOv.clip2_shots_3 || bp.clip2_shots_3;
-      let c3Src = shotOv.clip3_shots_3 || bp.clip3_shots_3;
-      if (visOv.texture_visual && visOv.texture_visual.includes('milky-white') && mechId === 'dropper_bottle') {
-        c1Src = c1Src.map(([c, a, f]) => [c, a.replace('glistening drop', 'plump milky-white drop').replace('viscous serum coating', 'milky-white serum coating'), f]);
-        c2Src = c2Src.map(([c, a, f]) => [c, a.replace('across the drop', 'across the milky-white drop'), f]);
-      }
-      if (isEveningMode) {
-        c1Src = c1Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-        c2Src = c2Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-        c3Src = c3Src.map(([c, a, f]) => [c, sanitizeDaylightForEvening(a), sanitizeDaylightForEvening(f)]);
-      }
+      const composedClips = polishStoryboardShotsJs(storyboard.clips, visOv.texture_visual || '', mechId, isEveningMode);
 
       function renderTimedClip(timedShots, anchorKf) {
         const blocks = timedShots.map((st) => {
@@ -9376,8 +9700,10 @@ const html = `<!doctype html>
 
       let clips = [];
       if (mode === 'fast_1clip') {
-        const fRaw = [c1Src[0], c1Src[1], c2Src[0], c3Src[2]];
-        const chC = dialogues.map((d) => countJpChars(d)).concat([0]);
+        const fRaw = composedClips[0];
+        const fastClauses = storyboard.fast_clause_plan.map((ip) => (ip >= 0 ? dialogues[ip] : ''));
+        const fastSilentIdx = fastClauses.indexOf('') >= 0 ? fastClauses.indexOf('') : 3;
+        const chC = fastClauses.map((d) => countJpChars(d));
         const capF = learned.cpsCap;
         const safeC = Math.max(5.6, capF - 0.5);
         const reqs = chC.map((c) => c > 0 ? Math.max(1.8, Math.ceil((c / safeC) * 10) / 10) : 1.2);
@@ -9408,7 +9734,7 @@ const html = `<!doctype html>
               const okP = chC[k] > 0 && ((chC[k] / (durs[k] - 0.1)) <= capF);
               if (okS || okP) { const cv = chC[k] > 0 ? (chC[k] / durs[k]) : -1; if (cv < low) { low = cv; pk = k; } }
             }
-            if (pk < 0) pk = 3;
+            if (pk < 0) pk = fastSilentIdx;
             durs[pk] = Math.max(1.0, Number((durs[pk] - 0.1).toFixed(1)));
           }
         }
@@ -9417,7 +9743,7 @@ const html = `<!doctype html>
           const t0 = Number(cur.toFixed(1));
           const t1 = i === 3 ? 16.0 : Number((cur + durs[i]).toFixed(1));
           const ad = Math.max(1.0, Number((t1 - t0).toFixed(1)));
-          const cl = i < 3 ? dialogues[i] : '';
+          const cl = fastClauses[i];
           const ch = countJpChars(cl);
           cur = t1;
           return { index: i + 1, t0, t1, duration: ad, camera: cam, action: act, foley, clause: cl, chars: ch, cps: ch > 0 ? Number((ch / ad).toFixed(2)) : 0 };
@@ -9433,12 +9759,12 @@ const html = `<!doctype html>
         }];
       } else {
         const specs = [
-          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', '動画1（前半 0〜6秒）：使い始めと見せ場（' + nShots + 'カット・実物写真と画像1を添付）', 'KF1_hook_anchor', c1Src, dialogues[0]],
-          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', '動画2（中盤 6〜12秒）：手元のアップと使い心地（' + nShots + 'カット・実物写真と画像2を添付）', 'KF2_proof_peak', c2Src, dialogues[1]],
-          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', '動画3（後半 12〜18秒）：商品パッケージと購入案内（' + nShots + 'カット・実物写真と画像3を添付）', 'KF3_hero_cta', c3Src, dialogues[2]],
+          ['CLIP1_HOOK_6S', 'Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（' + nShots + 'カット比例配分）', '動画1（前半 0〜6秒）：冒頭のつかみと使い始め（' + nShots + 'カット・実物写真と画像1を添付）', 'KF1_hook_anchor', composedClips[0], dialogues[0]],
+          ['CLIP2_PROOF_6S', 'Scene 2（6〜12秒）：物理変化マクロ＆体験実証（' + nShots + 'カット比例配分）', '動画2（中盤 6〜12秒）：言ったことを画で見せる（' + nShots + 'カット・実物写真と画像2を添付）', 'KF2_proof_peak', composedClips[1], dialogues[1]],
+          ['CLIP3_CTA_6S', 'Scene 3（12〜18秒）：商品提示＆左下カート誘導（' + nShots + 'カット比例配分）', '動画3（後半 12〜18秒）：商品パッケージと購入案内（' + nShots + 'カット・実物写真と画像3を添付）', 'KF3_hero_cta', composedClips[2], dialogues[2]],
         ];
-        clips = specs.map(([cid, title, uiTitle, kfId, rShots, dlg]) => {
-          const ts = allocateTimedShots(rShots, dlg, nShots, 6.0, learned.cpsCap);
+        clips = specs.map(([cid, title, uiTitle, kfId, rShots, dlg], ci) => {
+          const ts = allocateTimedShots(rShots, dlg, nShots, 6.0, learned.cpsCap, ci === storyboard.silent_peak_clip);
           return {
             id: cid, title, uiTitle, duration: 6,
             refs: ['@Image1 (商品実物写真)', '@Image2 (STEP 1の' + kfId + ')'],
@@ -9447,6 +9773,10 @@ const html = `<!doctype html>
           };
         });
       }
+
+      // Script-structure check (separate from the 18-point format audit; shown, never silently hidden)
+      const structureAudit = auditUgcStructureJs(dialogues, clips.map((c) => c.timedShots), storyboard, learned.cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN);
+      renderStoryboardPanel(storyboard, structureAudit, clips, dialogues, mode);
 
       // 18-Point Single Unified Audit
       const allPromptTxt = keyframes.map((k) => k.prompt).join(' ') + ' ' + clips.map((c) => c.prompt).join(' ');
@@ -9659,6 +9989,8 @@ const html = `<!doctype html>
         tiktok_post_copy: { spoken_lines: dialogues, caption: captionLine },
         episode_angle: angle.id,
         deliverable_audit_18pt: totalPassed + '/18',
+        ugc_storyboard: { hook_mode: storyboard.hook_mode, claim_id: storyboard.claim_id, claim_label: storyboard.claim_label, hook_from_claim: storyboard.hook_from_claim, roles: storyboard.roles, role_labels: storyboard.role_labels },
+        ugc_structure_audit: structureAudit,
         max_shot_chars_per_sec: maxShotCps,
         muse_image_2_requests: keyframes.map((k) => ({ id: k.id, model: 'muse-image-2', aspect_ratio: '9:16', resolution: '2k', reference_images: keyframeReferenceInputsJs(k.id).map((r) => r.split(' ')[0]), prompt: k.prompt })),
         muse_video_2_requests: clips.map((c) => ({ id: c.id, model: 'muse-video-2', conditioning_mode: 'reference_images', duration: c.duration, aspect_ratio: '9:16', resolution: '720p', reference_image_urls: c.refs, prompt: c.prompt })),
@@ -10132,7 +10464,7 @@ const html = `<!doctype html>
     document.getElementById('rawLlmsBtn').href = PUBLIC_BASE + '/llms.txt';
 
     document.getElementById('preSpaceInstall').textContent =
-      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する基準画像3枚）＋ STEP 2（reference_images・カットが変わっても同じ人物のまま・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
+      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json と ' + PUBLIC_BASE + '/data/ugc_structure_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで、セリフに合わせて各カットの役割（冒頭の困りごと → 2文目で言ったことを画で見せる → 声を止めて結果を映す → 最後に左下を指す）を決めたうえで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する基準画像3枚）＋ STEP 2（reference_images・カットが変わっても同じ人物のまま・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
 
     document.getElementById('preQuickChat').textContent =
       PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する Muse Image 2 基準画像3枚）→ STEP 2（reference_images・カットが変わっても同じ人物のまま・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';

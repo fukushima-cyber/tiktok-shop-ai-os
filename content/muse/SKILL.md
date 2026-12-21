@@ -9,6 +9,7 @@ metadata:
   cases_db_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/cases_db.v1.json"
   research_brain_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/auto_research_brain.v1.json"
   prompt_brain_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/muse2_prompt_brain.v1.json"
+  ugc_structure_brain_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/ugc_structure_brain.v1.json"
   space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"
 ---
 
@@ -21,6 +22,7 @@ metadata:
    - 商品名だけでは何の商品かわからない時は、勝手に美容液などの台本を作らず、説明文の追加を案内します。
 2. **自然な話し言葉と崩れにくい映像指示での作成**：
    - セリフには「成分〇種」「〇フリー」「〜なのも嬉しい」「口コミで〜」「ちょっと見て」「〜なの。」「※個人の感想です」といった不自然な宣伝文句を入れず、実際に使った1つの場面を話し言葉で伝えます。セリフを自然な区切りで分け、文字数に合わせて各カットの秒数を配分するため、言葉の途中で切れたり早口になったりしません。
-   - 映像は、まず `Muse Image 2` で商品の実物写真（`@Image1`）だけを参照して基準画像を3枚（縦長 9:16・画面下35%は購入ボタン用の余白）作ります。次に `Muse Video 2` で `@Image1` と基準画像 `@Image2` を `reference_images` に渡し、引きとアップをはっきり切り替えるカット割りとBGMなしの音声設定で動画を作ります。
+   - セリフが決まったら、各カットの役割を先に決めます。冒頭は困りごとか出来事、2文目で言ったことは次のカットの画で見せ、中盤の最後の1カットは声を止めて結果だけを映し、最後のカットで画面の左下を指します。言ったことに合う専用カットがない時は、構成チェックに「見直し」と表示します。
+   - 映像は、まず `Muse Image 2` で基準画像を3枚（縦長 9:16・画面の下3分の1は購入ボタン用に何もない台の面）作ります。画像1は商品の実物写真（`@Image1`）だけを参照し、画像2・3は出来上がった画像1も `@Image2` として添付して、同じ人物・手元・部屋のまま作ります。次に `Muse Video 2` で `@Image1` と基準画像 `@Image2` を `reference_images` に渡し、引きとアップをはっきり切り替えるカット割りとBGMなしの音声設定で動画を作ります。
 3. **提出前の仕上がりチェックと作り直し**：
    - 出来上がった画像と動画を確認し、ラベル文字の崩れ、容器の変形、カット切り替えの歪み、指の不自然な動き、セリフの途切れ、勝手なBGMの混入があれば、最大2回まで条件を調整して作り直してから提出します。

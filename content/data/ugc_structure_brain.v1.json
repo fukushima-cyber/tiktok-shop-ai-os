@@ -1,0 +1,1054 @@
+{
+  "schema": "ugc_structure_brain.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-21",
+  "purpose": "台本の一文ごとに、その言葉を画面で見せるカットを割り当てる辞書。台本を先に決め、画は台本に従わせる。",
+  "sources": [
+    "Vault script-writing: Knowledge/マーケティング/原稿作成フロー.md（見せ方→プロット→原稿、STOP→PAYOFF→CHOOSE、プロットは20字×5行）",
+    "Vault script-writing: Knowledge/マーケティング/感情遷移_runtime-contract.md（各区間はbefore→shift→after、変化は主張か証拠か体験で起こす）",
+    "Vault script-writing: Knowledge/マーケティング/ドパガキ時代のマーケティング_runtime-contract.md（止めたら同じ動画内で報いる）",
+    "Vault script-writing: Knowledge/SNS/ショート動画_心理効果別バズワード・冒頭フック辞書.md（冒頭は2.0〜2.5秒・20〜30字、定型共感と条件節で始めない）",
+    "Vault script-writing: Knowledge/マーケティング/クリエイティブ4型テンプレート.md（体験型Vlog形式＝現在から過去へ、レビュー形式＝入手前→体験→変化）",
+    "tiktok-shop-ai-os: content/index/winning-db-guide.md（AV01 2〜5秒で手元実演へ、AV06 CTAはラスト2カット、AV07 主張から1.3〜2.0秒で同じ部位の画で証明、AV08 証明の瞬間は声を一拍切る）"
+  ],
+  "hook_modes": {
+    "after_regex": "聞かれ|言われ|褒められ|ほめられ|気づかれ|変えた[？?って]",
+    "note": "冒頭が『人に聞かれた・言われた』などの出来事なら、使ったあとの結果から見せる（after）。『一見〜』『実は〜』のような意外性の冒頭なら、商品そのものから見せる（reveal）。ただし『実は前まで肌荒れで悩んでた』のように、意外性ではなく悩みの告白なら reveal にしない（reveal_exclude_regex）。それ以外は、困っている場面から入る（before）。冒頭を主張の画にするのは、冒頭の場面が主張の困りごとと同じ時だけ（hook_regex）。",
+    "reveal_regex": "^(?:一見|実は|パッと見)|に見えて|かと思いきや|と思うでしょ",
+    "reveal_exclude_regex": "^実は(?:前|昔|ずっと|去年|今まで|最近まで)|悩|荒れ|困|コンプレックス|ストレス|苦手|失敗|後悔|(?:て|で)た(?:[。、！？]|けど|のに|$)"
+  },
+  "role_sequences": {
+    "before": {
+      "3": [
+        [
+          "HOOK_BEFORE",
+          "BEFORE_DETAIL",
+          "TURN_USE"
+        ],
+        [
+          "CLAIM_TEXTURE",
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_HERO",
+          "CTA_POINT"
+        ]
+      ],
+      "2": [
+        [
+          "HOOK_BEFORE",
+          "TURN_USE"
+        ],
+        [
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_POINT"
+        ]
+      ]
+    },
+    "after": {
+      "3": [
+        [
+          "HOOK_AFTER",
+          "TURN_REVEAL",
+          "TURN_USE"
+        ],
+        [
+          "CLAIM_TEXTURE",
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_HERO",
+          "CTA_POINT"
+        ]
+      ],
+      "2": [
+        [
+          "HOOK_AFTER",
+          "TURN_REVEAL"
+        ],
+        [
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_POINT"
+        ]
+      ]
+    },
+    "reveal": {
+      "3": [
+        [
+          "HOOK_REVEAL",
+          "REVEAL_USE",
+          "TURN_USE"
+        ],
+        [
+          "CLAIM_TEXTURE",
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_HERO",
+          "CTA_POINT"
+        ]
+      ],
+      "2": [
+        [
+          "HOOK_REVEAL",
+          "REVEAL_USE"
+        ],
+        [
+          "PROOF_ACTION",
+          "PROOF_PEAK"
+        ],
+        [
+          "AFTER",
+          "CTA_POINT"
+        ]
+      ]
+    }
+  },
+  "fast_roles": {
+    "before": [
+      "HOOK_BEFORE",
+      "PROOF_ACTION",
+      "PROOF_PEAK",
+      "CTA_POINT"
+    ],
+    "after": [
+      "HOOK_AFTER",
+      "PROOF_ACTION",
+      "PROOF_PEAK",
+      "CTA_POINT"
+    ],
+    "reveal": [
+      "HOOK_REVEAL",
+      "PROOF_ACTION",
+      "PROOF_PEAK",
+      "CTA_POINT"
+    ]
+  },
+  "silent_tail_clip_index": 1,
+  "role_labels": {
+    "HOOK_BEFORE": "冒頭：困っている場面",
+    "HOOK_AFTER": "冒頭：使ったあとの結果",
+    "BEFORE_DETAIL": "前の悩み",
+    "TURN_REVEAL": "商品を見せる",
+    "TURN_USE": "使い始める",
+    "CLAIM_TEXTURE": "質感を見せる",
+    "PROOF_ACTION": "言ったことを画で証明",
+    "PROOF_PEAK": "証明の結果（声を止める）",
+    "AFTER": "使ったあとの行動",
+    "CTA_HERO": "商品のラベル",
+    "CTA_POINT": "左下を指す",
+    "HOOK_REVEAL": "冒頭：商品を見せて意外な一言",
+    "REVEAL_USE": "中身を見せる",
+    "PROOF_BEFORE": "使わなかった時の様子"
+  },
+  "fallback_roles": {
+    "HOOK_AFTER": [
+      [
+        1,
+        2
+      ]
+    ],
+    "HOOK_BEFORE": [
+      [
+        0,
+        0
+      ]
+    ],
+    "BEFORE_DETAIL": [
+      [
+        0,
+        1
+      ]
+    ],
+    "TURN_REVEAL": [
+      [
+        2,
+        0
+      ]
+    ],
+    "TURN_USE": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "CLAIM_TEXTURE": [
+      [
+        1,
+        0
+      ]
+    ],
+    "PROOF_ACTION": [
+      [
+        1,
+        1
+      ]
+    ],
+    "PROOF_PEAK": [
+      [
+        1,
+        2
+      ]
+    ],
+    "AFTER": [
+      [
+        2,
+        0
+      ]
+    ],
+    "CTA_HERO": [
+      [
+        2,
+        1
+      ]
+    ],
+    "CTA_POINT": [
+      [
+        2,
+        2
+      ]
+    ],
+    "HOOK_REVEAL": [
+      [
+        0,
+        0
+      ]
+    ],
+    "REVEAL_USE": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        2
+      ]
+    ],
+    "PROOF_BEFORE": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "cta_point_suffix": ", then the free index finger taps once toward the lower-left corner of the frame",
+  "claims": [
+    {
+      "id": "makeup_layering",
+      "label": "上から塗るメイクの邪魔をしない",
+      "match_regex": "ファンデ|下地|ベースメイク|メイク前",
+      "hook_regex": "ファンデ|下地|メイク|よれ",
+      "exclude_regex": "夜だけ|夜しか|寝る前|夜のケア|朝は避け",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad"
+      ],
+      "shots": {
+        "HOOK_AFTER": {
+          "faceless": [
+            "close palm-distance 24mm handheld mobile view with organic wrist sway",
+            "starting on the back of a hand that already shows a thin, even layer of liquid foundation blended smoothly over the skin, turned once toward the window light with the exact product @Image1 standing on the counter behind",
+            "soft sleeve rustle and quiet room air"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile selfie framing with subtle organic bobbing",
+            "starting mid-glance as {S} looks into the lens with {P} base makeup already finished and sitting evenly on {P} cheek, the exact product @Image1 held loosely near {P} chin",
+            "quiet room air and a soft breath before speaking"
+          ]
+        },
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with subtle wrist sway",
+            "starting mid-wait as the fingertips hover just above the back of the hand, holding off the next step while a liquid foundation bottle waits unopened beside @Image1",
+            "faint fingertip drum on the counter edge"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-wait as {S} hovers {P} fingertips near {P} cheek and glances at the clock on {P} phone, {P} base makeup still on hold",
+            "soft impatient breath and phone screen tap"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close palm-distance handheld mobile angle with slight autofocus settle",
+            "one fingertip checks the back of the hand once and lifts away hesitantly, still not ready to start the base",
+            "light skin touch and a short pause"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} lightly touches {P} cheek with one fingertip to check it and lets out a small sigh, still not starting {P} base",
+            "light fingertip touch and quiet sigh"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance 24mm handheld mobile view with organic finger micro-tremor",
+            "a single dot of liquid foundation placed over the absorbed layer on the back of the hand glides out evenly in one relaxed fingertip stroke without dragging",
+            "soft fingertip glide across skin"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} dots liquid foundation on {P} cheek over the absorbed layer and blends it out in one relaxed fingertip stroke without dragging",
+            "soft fingertip glide across skin"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "close handheld mobile inspection angle with subtle breathing motion",
+            "the hand tilts toward the window light, showing the foundation layer sitting smooth and even",
+            "quiet room air hold"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with subtle breathing motion",
+            "{S} turns {P} cheek toward the window light, showing {P} base makeup sitting smooth and even",
+            "quiet room air hold"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "the hand moves straight on to the next makeup step without waiting, the exact product @Image1 left standing by the basin",
+            "light cosmetic case click and sleeve rustle"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} gives the lens a small satisfied nod and carries straight on with {P} makeup, the exact product @Image1 on the counter beside {O}",
+            "soft breath and cosmetic case click"
+          ]
+        }
+      },
+      "keyframes": {
+        "after": {
+          "faceless": [
+            "close palm-distance 24mm handheld mobile view of the back of a hand showing a thin, even layer of liquid foundation blended smoothly over unretouched skin in the upper-center frame, the exact product from @Image1 standing recognizably on the counter behind",
+            "real skin micro-texture visible through the thin even foundation layer, natural window highlight, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length front-facing handheld mobile view of {O} face in the upper-center frame with base makeup already finished and sitting evenly on {P} cheek, holding the exact product from @Image1 loosely near {P} chin",
+            "real skin micro-texture under a thin even base, natural window highlight on the cheek, and honest mobile auto-exposure"
+          ]
+        },
+        "before": {
+          "faceless": [
+            "chest-height downward first-person mobile view of fingertips hovering just above the back of the hand in the upper-center frame, a liquid foundation bottle waiting unopened beside the exact product from @Image1 on the counter",
+            "natural skin micro-grain, a held-off pause before the next step, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame hovering {P} fingertips near {P} cheek while glancing at {P} phone clock, the exact product from @Image1 on the counter beside {O}",
+            "natural skin micro-grain, a held-off pause before {P} base makeup, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "close palm-distance handheld mobile view of the back of a hand in the upper-center frame where a dot of liquid foundation has just been blended evenly over the absorbed layer, the exact product from @Image1 standing on the counter behind",
+            "an even, smooth foundation layer over real skin texture with no dragging marks, and natural window highlight"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile view of {O} cheek in the upper-center frame just after blending liquid foundation evenly over the absorbed layer, the exact product from @Image1 on the counter beside {O}",
+            "an even, smooth base over real skin texture with no dragging marks, and natural window highlight"
+          ]
+        }
+      }
+    },
+    {
+      "id": "non_sticky_quick",
+      "label": "ベタつかず、すぐ次に進める",
+      "match_regex": "ベタつ|べたつ|ペタつ|さらっ|サラッ|すぐ次|なじんだら",
+      "hook_regex": "待って|待た|待つ|ベタつ|べたつ|ペタつ|乾く|乾か|なじむまで|すぐ",
+      "exclude_regex": "夜だけ|夜しか|寝る前|夜のケア|朝は避け|ベタつきが残る|ベタつきが残っ",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad",
+        "spray_mist"
+      ],
+      "shots": {
+        "HOOK_AFTER": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic wrist sway",
+            "starting mid-touch as a fingertip presses the freshly cared-for back of the hand and lifts away cleanly with no tackiness, the exact product @Image1 standing behind",
+            "crisp dry fingertip tap and release"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile selfie framing with subtle organic bobbing",
+            "starting mid-touch as {S} presses {P} fingertips to {P} cheek and lifts them away cleanly, the exact product @Image1 in {P} other hand",
+            "light fingertip tap on skin"
+          ]
+        },
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with subtle wrist sway",
+            "starting mid-wait as the hand fans the air beside the basin with fingers spread, waiting for the skin to settle before touching anything",
+            "soft air fanning and an impatient breath"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-wait as {S} fans {P} face with one hand and glances at {P} phone clock, waiting before the next step",
+            "soft fanning air and an impatient breath"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close palm-distance handheld mobile angle with slight autofocus settle",
+            "the fingertips hover over the phone on the counter, holding off from touching it yet",
+            "faint hesitant fingertip tap on the counter"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "a strand of hair brushes {P} cheek and {S} peels it away carefully, still waiting",
+            "light hair rustle"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile inspection angle with organic finger micro-tremor",
+            "one fingertip taps the freshly absorbed skin and lifts away cleanly with zero stringing",
+            "crisp dry fingertip tap and release"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} taps {P} freshly absorbed cheek with one fingertip and it lifts away cleanly with zero stringing",
+            "crisp fingertip tap and release"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "the same hand picks up the phone from the counter right away with no hesitation",
+            "light phone pick-up click"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} tucks {P} hair behind {P} ear right away without it catching on {P} cheek",
+            "soft hair rustle"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "the hand moves straight on to the next step without waiting, the exact product @Image1 left standing on the counter",
+            "light cosmetic case click and sleeve rustle"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} carries straight on to the next step with a relaxed look, the exact product @Image1 on the counter beside {O}",
+            "quick breath and cosmetic case click"
+          ]
+        }
+      },
+      "keyframes": {
+        "after": {
+          "faceless": [
+            "close palm-distance handheld mobile view of a fingertip lifting cleanly off the freshly cared-for back of the hand in the upper-center frame, the exact product from @Image1 standing recognizably on the counter behind",
+            "dry clean fingertip contact with no stringing, real skin micro-texture, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length front-facing handheld mobile view of {O} in the upper-center frame pressing {P} fingertips to {P} cheek and lifting them away cleanly, holding the exact product from @Image1 in {P} other hand",
+            "clean fingertip contact with no tackiness, real skin micro-texture, and honest mobile auto-exposure"
+          ]
+        },
+        "before": {
+          "faceless": [
+            "chest-height downward first-person mobile view of a hand fanning the air beside the basin in the upper-center frame, the exact product from @Image1 standing on the counter",
+            "natural motion blur on the fingers, a waiting pause, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame fanning {P} face with one hand while glancing at {P} phone clock, the exact product from @Image1 on the counter beside {O}",
+            "natural motion blur on the fanning hand, a waiting pause, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "close palm-distance handheld mobile view in the upper-center frame of a fingertip lifting cleanly off freshly absorbed skin, the exact product from @Image1 standing on the counter behind",
+            "zero stringing between fingertip and skin, a light natural finish, and real skin micro-texture"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile view of {O} in the upper-center frame lifting one fingertip cleanly off {P} freshly absorbed cheek, the exact product from @Image1 on the counter beside {O}",
+            "zero stringing between fingertip and skin, a light natural finish, and real skin micro-texture"
+          ]
+        }
+      }
+    },
+    {
+      "id": "low_scent_night",
+      "label": "においが気にならず、そのまま寝られる",
+      "match_regex": "におい|におわ|匂い|無香料|無臭|香りが強|香りが鼻",
+      "context_regex": "布団|寝る前|寝る時|寝るとき|夜",
+      "hook_regex": "におい|匂い|香り|鼻",
+      "exclude_regex": "ふわっと香|香り立ち|香りの量|練り香水|香水",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad"
+      ],
+      "shots": {
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with subtle wrist sway",
+            "starting mid-motion as the hand slides a half-used, strongly scented old bottle to the very back of the shelf",
+            "glass bottle sliding on the shelf"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-reaction as {S} lifts {P} wrist toward {P} nose and turns away with a small grimace at the strong scent",
+            "short sharp breath out"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close handheld mobile angle with slight autofocus settle",
+            "the half-used old bottle sits pushed to the back of the shelf, clearly abandoned",
+            "quiet room air"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} sets the half-used old bottle down at the back of the shelf with a resigned shrug",
+            "glass bottle set-down tap"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic finger micro-tremor",
+            "the freshly cared-for hand is brought right up to the nose for a calm, unbothered sniff",
+            "a soft, slow inhale"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} brings {P} freshly applied wrist right up to {P} nose and sniffs calmly with a relaxed face",
+            "a soft, slow inhale"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "the relaxed hand rests on soft cotton bedding as the person settles in",
+            "soft bedding rustle"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing with gentle breathing drift",
+            "{S} settles back onto {P} pillow with a relaxed exhale, no hint of discomfort",
+            "soft pillow rustle and a slow exhale"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "first-person handheld mobile POV with natural wrist sway",
+            "the hand places the exact product @Image1 front and center on the shelf, ready for tomorrow",
+            "light bottle set-down click"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} places the exact product @Image1 front and center on the shelf with a small smile",
+            "light bottle set-down click"
+          ]
+        }
+      },
+      "keyframes": {
+        "before": {
+          "faceless": [
+            "chest-height first-person handheld mobile view in the upper-center frame of a hand sliding a half-used old bottle to the back of a lived-in shelf, the exact product from @Image1 standing recognizably at the front",
+            "natural motion blur on the sliding bottle, real skin micro-grain, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame turning away from {P} wrist with a small grimace, the exact product from @Image1 on the shelf beside {O}",
+            "a candid unposed reaction, real skin micro-grain, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "chest-height downward first-person mobile view in the upper-center frame of a relaxed hand resting on soft cotton bedding, the exact product from @Image1 standing on the bedside surface",
+            "soft fabric folds, relaxed fingers, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame settling back onto {P} pillow with a relaxed exhale, the exact product from @Image1 on the bedside surface",
+            "soft fabric folds, a relaxed expression, and honest mobile auto-exposure"
+          ]
+        }
+      }
+    },
+    {
+      "id": "low_scent",
+      "label": "においが気にならない",
+      "match_regex": "におい|におわ|匂い|無香料|無臭|香りが強|香り控えめ|香りが鼻",
+      "hook_regex": "におい|匂い|香り|鼻",
+      "exclude_regex": "ふわっと香|香り立ち|香りの量|練り香水|香水",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad",
+        "wash_off_cleanser"
+      ],
+      "shots": {
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with subtle wrist sway",
+            "starting mid-motion as the hand slides a half-used, strongly scented old bottle to the very back of the shelf",
+            "glass bottle sliding on the shelf"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-reaction as {S} lifts {P} wrist toward {P} nose and turns away with a small grimace at the strong scent",
+            "short sharp breath out"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close handheld mobile angle with slight autofocus settle",
+            "the half-used old bottle sits pushed to the back of the shelf, clearly abandoned",
+            "quiet room air"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} sets the half-used old bottle down at the back of the shelf with a resigned shrug",
+            "glass bottle set-down tap"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic finger micro-tremor",
+            "the freshly cared-for hand is brought right up to the nose for a calm, unbothered sniff",
+            "a soft, slow inhale"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} brings {P} freshly applied wrist right up to {P} nose and sniffs calmly with a relaxed face",
+            "a soft, slow inhale"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "the freshly cared-for hand comes up to rest against the chin while the other hand scrolls the phone, staying there relaxed with no turning away",
+            "soft fabric rustle and quiet room air"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing with gentle breathing drift",
+            "{S} rests {P} freshly cared-for hand against {P} chin while scrolling {P} phone, relaxed, with no hint of turning away",
+            "quiet room air and a slow exhale"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "first-person handheld mobile POV with natural wrist sway",
+            "the hand places the exact product @Image1 front and center on the shelf, ready for tomorrow",
+            "light bottle set-down click"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} places the exact product @Image1 front and center on the shelf with a small smile",
+            "light bottle set-down click"
+          ]
+        }
+      },
+      "keyframes": {
+        "before": {
+          "faceless": [
+            "chest-height first-person handheld mobile view in the upper-center frame of a hand sliding a half-used old bottle to the back of a lived-in shelf, the exact product from @Image1 standing recognizably at the front",
+            "natural motion blur on the sliding bottle, real skin micro-grain, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame turning away from {P} wrist with a small grimace, the exact product from @Image1 on the shelf beside {O}",
+            "a candid unposed reaction, real skin micro-grain, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "chest-height downward first-person mobile view in the upper-center frame of a freshly cared-for hand resting relaxed against the chin while the other hand holds a phone, the exact product from @Image1 standing on the counter behind",
+            "relaxed fingers, real skin micro-texture, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame resting {P} freshly cared-for hand against {P} chin while scrolling {P} phone, the exact product from @Image1 on the counter beside {O}",
+            "a relaxed expression, real skin micro-texture, and honest mobile auto-exposure"
+          ]
+        }
+      }
+    },
+    {
+      "id": "moisture_feel",
+      "label": "触ったときのしっとり感",
+      "match_regex": "もっちり|しっとり|つっぱ|乾燥",
+      "hook_regex": "もっちり|しっとり|つっぱ|乾燥|頬|肌",
+      "exclude_regex": "",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad"
+      ],
+      "shots": {
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with subtle wrist sway",
+            "starting mid-motion as the fingertips rub the back of the other hand, feeling the skin, then pause",
+            "dry skin rub and a short pause"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-touch as {S} touches {P} cheek in the mirror and pauses with a small frown",
+            "light fingertip touch and a quiet sigh"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close palm-distance handheld mobile angle",
+            "the fingertips press the back of the hand again, unconvinced",
+            "light skin press"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} presses {P} cheek again with two fingertips, unconvinced",
+            "light skin press"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic finger micro-tremor",
+            "the fingertips press gently into the back of the cared-for hand and the skin springs back softly",
+            "soft skin press and release"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} presses {P} fingertips softly into {P} cared-for cheek and the skin springs back softly",
+            "soft skin press and release"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "close handheld mobile inspection angle with subtle breathing motion",
+            "the hand tilts toward the window light showing a calm, soft natural sheen",
+            "quiet room air hold"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with subtle breathing motion",
+            "{S} turns {P} cheek toward the window light showing a calm, soft natural sheen",
+            "quiet room air hold"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "first-person handheld mobile POV with natural wrist sway",
+            "the hand reaches for the exact product @Image1 again and sets it within easy reach",
+            "light bottle set-down click"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} picks up the exact product @Image1 again and gives the lens a small knowing nod",
+            "light bottle pick-up click"
+          ]
+        }
+      },
+      "keyframes": {
+        "before": {
+          "faceless": [
+            "chest-height first-person handheld mobile view in the upper-center frame of fingertips rubbing the back of the other hand and pausing, the exact product from @Image1 standing recognizably on the counter behind",
+            "real skin micro-texture, a hesitant pause, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame touching {P} cheek in the mirror with a small frown, the exact product from @Image1 on the counter beside {O}",
+            "real skin micro-texture, a candid unposed frown, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "close palm-distance handheld mobile view in the upper-center frame of fingertips pressing gently into the back of a cared-for hand, the exact product from @Image1 standing on the counter behind",
+            "soft skin spring-back, a calm natural sheen, and real skin micro-texture"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile view of {O} in the upper-center frame pressing {P} fingertips softly into {P} cared-for cheek, the exact product from @Image1 on the counter beside {O}",
+            "soft skin spring-back, a calm natural sheen, and real skin micro-texture"
+          ]
+        }
+      }
+    },
+    {
+      "id": "soft_fragrance",
+      "label": "近くにいる時だけふわっと香る",
+      "match_regex": "ふわっと香|香り立ち|香りの量|控えめな香り|近くにいるとき|つけすぎ",
+      "hook_regex": "香水をつけ|香りが強|強い香|匂い|におい|つけすぎ|隣の席|電車|酔って|残り香",
+      "exclude_regex": "",
+      "mechs": [
+        "jar_balm_tin"
+      ],
+      "shots": {
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with subtle wrist sway",
+            "starting mid-motion as the hand lifts the shirt cuff toward the nose and pulls back slightly at a strong leftover scent from the morning",
+            "short sharp breath out and fabric rustle"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-reaction as {S} lifts {P} collar toward {P} nose and pulls back slightly at a strong leftover scent, glancing toward the door",
+            "short sharp breath out and fabric rustle"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close handheld mobile angle with slight autofocus settle",
+            "the hand waves once in front of the wrist, unsure how strong the scent will be",
+            "light air wave"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} sniffs {P} sleeve once and frowns slightly, unsure how strong the scent is",
+            "short sniff"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic finger micro-tremor",
+            "one fingertip takes a tiny amount of balm from the exact tin @Image1 and dabs it once onto the inner wrist",
+            "soft balm dab on skin"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} takes a tiny amount of balm from the exact tin @Image1 with one fingertip and dabs it once onto {P} inner wrist",
+            "soft balm dab on skin"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "close palm-distance handheld mobile view with subtle breathing motion",
+            "the wrist is brought close to the nose for one calm, unbothered sniff",
+            "a soft, slow inhale"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with subtle breathing motion",
+            "{S} brings {P} wrist close to {P} nose for one calm sniff and nods slightly",
+            "a soft, slow inhale"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with natural wrist sway",
+            "the hand closes the exact tin @Image1 and slips it into a jacket chest pocket on the way out",
+            "tin lid click and fabric rustle"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} closes the exact tin @Image1, slips it into {P} bag, and heads for the door with a relaxed look",
+            "tin lid click and bag zip"
+          ]
+        }
+      },
+      "keyframes": {
+        "before": {
+          "faceless": [
+            "chest-height first-person handheld mobile view in the upper-center frame of a hand lifting a shirt cuff toward the nose and pulling back slightly, the exact tin from @Image1 lying recognizably closed on the dresser beside it",
+            "real skin micro-grain, natural fabric folds, a candid hesitant pause, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame lifting {P} collar toward {P} nose and pulling back slightly, the exact tin from @Image1 lying closed on the dresser beside {O}",
+            "a candid unposed reaction, real skin micro-grain, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "close palm-distance handheld mobile view in the upper-center frame of an inner wrist with a thin dab of balm, brought close for a calm sniff, the exact tin from @Image1 open on the counter behind",
+            "a thin balm sheen on real skin micro-texture, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile view of {O} in the upper-center frame bringing {P} wrist close for one calm sniff, the exact tin from @Image1 open in {P} other hand",
+            "a thin balm sheen on real skin micro-texture, a relaxed expression, and honest mobile auto-exposure"
+          ]
+        }
+      }
+    },
+    {
+      "id": "calm_routine",
+      "label": "迷わず毎日のケアを続けられる",
+      "match_regex": "ピリ|ゆらぎ|迷わず|迷わなく|休まず|毎晩続|毎日続|普通に毎晩",
+      "hook_regex": "休|ピリ|ゆらぎ|生理前|やめ|迷",
+      "exclude_regex": "",
+      "mechs": [
+        "dropper_bottle",
+        "pump_bottle",
+        "tube_cream",
+        "jar_balm_tin",
+        "sheet_mask_pad"
+      ],
+      "shots": {
+        "HOOK_BEFORE": {
+          "faceless": [
+            "chest-height first-person handheld mobile POV with subtle wrist sway",
+            "starting mid-motion as the hand pushes a half-used old bottle to the back of the bathroom shelf and pulls away without using anything",
+            "glass bottle sliding on the shelf"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with subtle organic bobbing",
+            "starting mid-hesitation as {S} looks at {P} cheek in the mirror, then puts a half-used old bottle back on the shelf unused",
+            "glass bottle set-down tap and a quiet sigh"
+          ]
+        },
+        "BEFORE_DETAIL": {
+          "faceless": [
+            "close handheld mobile angle with slight autofocus settle",
+            "the fingertips hover over the shelf for a moment, unsure, then pull back",
+            "faint hesitant fingertip tap on the shelf"
+          ],
+          "creator": [
+            "arm's-length handheld mobile framing",
+            "{S} touches {P} cheek once with one fingertip and pauses, unsure",
+            "light fingertip touch and a short pause"
+          ]
+        },
+        "PROOF_ACTION": {
+          "faceless": [
+            "close palm-distance handheld mobile view with organic finger micro-tremor",
+            "the fingertips smooth a thin layer of the formula over the back of the hand in one unhurried stroke without stopping",
+            "soft fingertip glide across skin"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile framing with organic micro-sway",
+            "{S} smooths a thin layer of the formula over {P} cheek in one unhurried stroke without stopping",
+            "soft fingertip glide across skin"
+          ]
+        },
+        "PROOF_PEAK": {
+          "faceless": [
+            "chest-height downward first-person mobile POV with natural wrist sway",
+            "both hands rest calmly on the counter in front of the mirror, relaxed, the routine finished",
+            "quiet room air hold"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing with gentle breathing drift",
+            "{S} meets {P} own eyes in the mirror with a calm, settled expression",
+            "quiet room air and a slow exhale"
+          ]
+        },
+        "AFTER": {
+          "faceless": [
+            "first-person handheld mobile POV with natural wrist sway",
+            "the hand returns the exact product @Image1 to the front of the shelf, ready for tomorrow",
+            "light bottle set-down click"
+          ],
+          "creator": [
+            "arm's-length front-facing handheld mobile framing",
+            "{S} returns the exact product @Image1 to the front of the shelf with a small nod",
+            "light bottle set-down click"
+          ]
+        }
+      },
+      "keyframes": {
+        "before": {
+          "faceless": [
+            "chest-height first-person handheld mobile view in the upper-center frame of a hand pushing a half-used old bottle to the back of a lived-in bathroom shelf, the exact product from @Image1 standing recognizably at the front",
+            "natural motion blur on the sliding bottle, real skin micro-grain, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "candid arm's-length handheld mobile view of {O} in the upper-center frame looking at {P} cheek in the mirror and hesitating, the exact product from @Image1 on the shelf beside {O}",
+            "a candid unposed hesitation, real skin micro-grain, and honest mobile auto-exposure"
+          ]
+        },
+        "peak": {
+          "faceless": [
+            "close palm-distance handheld mobile view in the upper-center frame of fingertips smoothing a thin layer of the formula over the back of a hand in one unhurried stroke, the exact product from @Image1 standing on the counter behind",
+            "an even thin layer over real skin micro-texture, relaxed fingers, and honest mobile auto-exposure"
+          ],
+          "creator": [
+            "close arm's-length handheld mobile view of {O} in the upper-center frame smoothing a thin layer of the formula over {P} cheek in one unhurried stroke, the exact product from @Image1 on the counter beside {O}",
+            "a calm, settled expression, real skin micro-texture, and honest mobile auto-exposure"
+          ]
+        }
+      }
+    }
+  ],
+  "structure_checks": {
+    "hook_max_chars": 22,
+    "hook_max_seconds": 3.0,
+    "generic_empathy_regex": "(?:大事|面倒|手間|しんどい|大変|気まずい|気になる|嫌|困る|いい|ほしい|欲しい)(?:だ|な)?よね[。！!]?$",
+    "conditional_opening_regex": "^.{0,18}[うくぐすつぬぶむる](?:なら|時|とき)、",
+    "pain_or_incident_regex": "待って|待たず|面倒|手間|ベタつ|べたつ|気にな|気にして|続かな|やめ|休んで|迷|失敗|嫌|困|我慢|よれ|つっぱ|ピリ|張っ|張る|遠い|短すぎ|諦め|気まず|できな|れない|せない|減って|なくなっ|聞かれ|言われ|褒められ|まだ|わざわざ|後悔|酔って|飛ばして|一見|実は|なのに|まさか|じゃなくて|だけなんだ|たことない|(?:た|だ)(?:[、。！？!?]|けど|のに|ら|んだ)",
+    "max_silent_shot_seconds": 1.8,
+    "max_total_silent_seconds": 4.5,
+    "max_shot_seconds": 4.0,
+    "max_shot_seconds_fast": 6.0,
+    "note": "言葉の形から自動で判定する目安。選び方を点検するだけの問い（〜で選んでない？）は困りごとに数えず、過去の出来事（〜た。〜たことない？）や困りごとの語を数える。最後は台本を読んで判断する。"
+  },
+  "pronoun_tokens": {
+    "note": "creator（顔出し）用の文中の {S}/{P}/{O} を、出演者の性別に合わせて置き換える。",
+    "female_hand": {
+      "S": "she",
+      "P": "her",
+      "O": "her"
+    },
+    "male_hand": {
+      "S": "he",
+      "P": "his",
+      "O": "him"
+    },
+    "default": {
+      "S": "the person",
+      "P": "their",
+      "O": "them"
+    }
+  },
+  "fast_clause_plan": [
+    0,
+    1,
+    -1,
+    2
+  ],
+  "fast_fallback_overrides": {
+    "PROOF_ACTION": [
+      [
+        1,
+        0
+      ]
+    ]
+  },
+  "hook_bound_roles": [
+    "HOOK_BEFORE",
+    "HOOK_AFTER",
+    "BEFORE_DETAIL"
+  ],
+  "silent_tail_rule": "2本目の最後のカット（PROOF_PEAK）は、2本目のセリフが残り4.8秒で言い切れる長さの時だけ無言にする。",
+  "clause_roles": {
+    "note": "セリフの区切りの中身でカットの役割を入れ替える。1本目の2つ目の区切りが『今は〜』『この〜』や商品名なら、前の悩みではなく商品を見せる（『この前』『この時期』『これまで』や、悩みを話している区切りは除く）。2本目の最初の区切りが『〜がなくて』『前の〜』のように使っていない時の話なら、主張の困りごとの画（HOOK_BEFORE）を当てる（『ベタつきがなくて』『においがなくて』のような良さの言い方や『〜と思ってたけど』は除く）。冒頭が『やめた』『休んでた』のように使っていない時の話なら、冒頭も主張の“使う前”の画にする（stop_hook_regex。『手放せない』『やめられない』『飛ばしても平気』のような前向きな言い方は除く）。",
+    "turn_clause_regex": "^(?:今は|今では|でも今|それが|これ|この|それ以来)|だけは|試すなら|に変えて",
+    "absence_clause_regex": "(?:が|は)なくて|(?:が|は)なかった|^前の|^前は|やめた|やめて|てたけど|ついてた",
+    "turn_exclude_regex": "^(?:この(?:前|間|あいだ|時期|季節|頃|ころ|時|とき|日|冬|夏|春|秋|数日|数年|年|先)|これまで|今まで|それが(?:毎|ずっと|いつも))|ストレス|悩|ダメ|だめ|失敗|困|面倒|後悔",
+    "absence_exclude_regex": "(?:ベタつき|べたつき|ベタベタ|におい|匂い|ニオイ|刺激|ピリピリ|ヒリヒリ|つっぱり|重さ|ムラ|ヨレ|よれ|白浮き|きしみ|かゆみ|赤み|クセ|くせ|癖|音|飛び散り|粉っぽさ|ダマ|ストレス|不快感|違和感|負担|油っぽさ|テカり|テカリ)(?:が|は|も)(?:全然|ほとんど|まったく|全く|特に|一切)?(?:なくて|なかった)|思って(?:い)?たけど",
+    "stop_hook_regex": "やめ|休んで|休んだ|サボ|飛ばし|切らし|使ってなかった|使わなくな|手放",
+    "stop_hook_exclude_regex": "やめられ|やめれ|手放せ|手放さ|飛ばしても|やめずに|やめなくて|休まず|サボらず|欠かせ"
+  },
+  "fallback_role_labels": {
+    "HOOK_BEFORE": "冒頭：商品を手に取る",
+    "BEFORE_DETAIL": "使い始める",
+    "HOOK_AFTER": "冒頭：使ったあとの様子",
+    "PROOF_BEFORE": "質感を見せる"
+  },
+  "fallback_role_labels_note": "主張の画が無く、容器の標準カットに戻った枠は、役割名ではなく実際の画に合わせた名前を表示する。"
+}

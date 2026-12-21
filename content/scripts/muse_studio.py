@@ -40,6 +40,7 @@ PROOF_PROFILES_PATH = DATA_DIR / "proof_profiles.v1.json"
 UNIVERSAL_PATTERNS_PATH = DATA_DIR / "universal_patterns.json"
 PROMPT_BRAIN_PATH = DATA_DIR / "muse2_prompt_brain.v1.json"
 AUTO_RESEARCH_BRAIN_PATH = DATA_DIR / "auto_research_brain.v1.json"
+UGC_STRUCTURE_BRAIN_PATH = DATA_DIR / "ugc_structure_brain.v1.json"
 BUILTIN_CASES_DB_PATH = DATA_DIR / "cases_db.v1.json"
 DEFAULT_LOCAL_CASES_DB_PATH = Path("./ledger/cases_db.json")
 DEFAULT_MEMORY_PATH = Path("./ledger/prompt_memory.json")
@@ -225,6 +226,15 @@ def load_prompt_brain() -> dict[str, Any]:
 
 def load_research_brain() -> dict[str, Any]:
     return load_json(AUTO_RESEARCH_BRAIN_PATH)
+
+
+_UGC_BRAIN_CACHE: dict[str, Any] = {}
+
+
+def load_ugc_structure_brain() -> dict[str, Any]:
+    if "v" not in _UGC_BRAIN_CACHE:
+        _UGC_BRAIN_CACHE["v"] = load_json(UGC_STRUCTURE_BRAIN_PATH)
+    return _UGC_BRAIN_CACHE["v"]
 
 
 def fnv1a_32_hex(text: str) -> str:
@@ -4938,6 +4948,50 @@ def check_builtin_spec_conflict(
     return ""
 
 
+def _universal_hook_for_merit(merit: str) -> str:
+    """Opening line = the everyday failure the first verified merit removes (a question to the viewer, no invented experience)."""
+    if "シワ" in merit:
+        return "出かける前に、シワが気になったことない？"
+    if "洗濯機" in merit:
+        return "手洗いが面倒で、着るのを後回しにしてない？"
+    if "シルエット" in merit:
+        return "着てみたら、思ってたシルエットと違ったことない？"
+    if "透けにく" in merit:
+        return "明るい場所で、透けてないか気になったことない？"
+    if "首元" in merit:
+        return "何回か洗ったら、首元がヨレてたことない？"
+    if "軽くて" in merit:
+        return "重くて、手元で扱いにくかったことない？"
+    if "前髪" in merit or "毛先" in merit:
+        part = "前髪や毛先" if ("前髪" in merit and "毛先" in merit) else ("前髪" if "前髪" in merit else "毛先")
+        return f"出かける直前、{part}がまとまらなかったことない？"
+    if "毛玉" in merit:
+        return "お気に入りの服、毛玉が目立ってきたことない？"
+    if "曇り" in merit:
+        return "レンズが曇って、何度も拭き直したことない？"
+    if "自立" in merit:
+        return "置いたら倒れて、出し入れしにくかったことない？"
+    if "温度を保" in merit:
+        return "飲もうとしたら、もうぬるくなってたことない？"
+    if "結露" in merit:
+        return "飲み物を置いたら、机が結露で濡れてたことない？"
+    if "溶かしやす" in merit:
+        return "粉を溶かしたら、ダマが残ったことない？" if "ダマ" in merit else "粉がなかなか溶けなくて、困ったことない？"
+    if "小粒" in merit:
+        return "粒が大きくて、飲むのがつらかったことない？"
+    if "飲みやすい" in merit:
+        return "飲みにくくて、続かなかったことない？"
+    if "におい" in merit:
+        return "においが気になって、使うのをやめたことない？"
+    if "なめらか" in merit or "濃厚" in merit:
+        return "買ってみたら、思ってた味と違ったことない？"
+    if "ベタつき" in merit:
+        return "ベタつきが気になって、使わなくなったことない？"
+    if "なじむ" in merit:
+        return "なじむまで待つのが面倒で、塗るのを飛ばしてない？"
+    return "買ってみたら、思ってた使い心地と違ったことない？"
+
+
 def _compose_universal_evidence_episode(
     pos_and_fact_sents: list[str],
     spoken_product: str,
@@ -4966,6 +5020,8 @@ def _compose_universal_evidence_episode(
     is_food_drink = mech_id in {"chilled_sweets_bakery", "skillet_steam_food", "drink_powder_cup"}
     is_hair = mech_id in {"beauty_hair_appliance", "hair_oil_milk"}
     is_wipe = mech_id == "wipe_cloth_cleaner"
+    # 「軽くて手元で扱いやすい」は手に持って使う商品だけ（食感や着心地の「軽い」に当てない）
+    is_handheld = mech_id in {"plug_in_powerbank", "cable_organizer", "beauty_hair_appliance", "fabric_trimmer", "pouch_bag", "tableware_mug_kitchen", "wipe_cloth_cleaner"}
     merit_bits: list[str] = []
     merit_patterns: list[tuple[str, str, bool]] = [
         (r"シワになりにく", "シワになりにくい", True),
@@ -4973,7 +5029,7 @@ def _compose_universal_evidence_episode(
         (r"体型カバー|シルエットがきれ", "シルエットがすっきりまとまる", True),
         (r"透けにく", "透けにくくて気兼ねなく使いやすい", True),
         (r"首元.{0,6}ヨレにく", "首元がヨレにくくて着回しやすい", True),
-        (r"(?<!味が)(?<!香りが)(?<!仕上がりが)(?:本体が?|容器が?|とても|すごく|かなり|持ち運びも?)?(?:軽量|軽くて|軽い(?:ので|から))", "軽くて手元で扱いやすい", True),
+        (r"(?<!味が)(?<!香りが)(?<!仕上がりが)(?:本体が?|容器が?|とても|すごく|かなり|持ち運びも?)?(?:軽量|軽くて|軽い(?:ので|から))", "軽くて手元で扱いやすい", is_handheld),
         (r"(?:前髪|毛先).{0,14}(?:整え|セット|まとま|直し|巻き|通し|使いやす)", "前髪や毛先もサッと整えやすい" if ("前髪" in joined and "毛先" in joined) else ("前髪をサッと整えやすい" if "前髪" in joined else "毛先をサッと整えやすい"), is_hair),
         (r"毛玉.{0,8}(?:カット|取れ|落ち)(?!ません|ない|ず|にく)", "毛玉をサッとお手入れできる", True),
         (r"くもり止め|曇り止め|曇り対策", "サッと拭けてレンズの曇り対策に使いやすい" if "拭" in joined else "レンズの曇り対策に使いやすい", is_wipe),
@@ -5000,7 +5056,7 @@ def _compose_universal_evidence_episode(
 
     short_cat = mech_label.split("（")[0].split("・")[0]
     core_merit = "し、".join(merit_bits) if len(merit_bits) == 2 else merit_bits[0]
-    line1 = f"{short_cat}選びで迷った時、使い心地や扱いやすさって大事だよね。"
+    line1 = _universal_hook_for_merit(merit_bits[0])
     line2 = f"これは{core_merit}から、普段使いにちょうどいい。"
     line3 = f"気になってた人は{full_name}、詳細を左下から見てみて。"
 
@@ -6893,9 +6949,9 @@ def analyze_evidence_polarity_and_episodes(
                     c_hook = "ファンデが" if has_fande_word else ("下地が" if has_shitaji_crease else "メイクが")
                     c_body = "ファンデが" if has_fande_word else ("下地が" if has_shitaji_crease else "")
                     hook_line = (
-                        f"朝のメイク前に塗るケアって、{c_hook}よれないかが一番大事だよね。"
+                        f"朝のスキンケアのあと、{c_hook}よれたことない？"
                         if has_morning_makeup_ctx
-                        else f"メイク前に塗るスキンケアって、{c_hook}よれないかが一番大事だよね。"
+                        else f"スキンケアのあと、{c_hook}よれたことない？"
                     )
                     if has_every_morning:
                         body_line = f"これはメイク前に使っても{c_body}よれにくくて、毎朝助かってる。"
@@ -6904,12 +6960,12 @@ def analyze_evidence_polarity_and_episodes(
                     else:
                         body_line = f"これはメイク前に使っても、{c_body}よれにくいんだよね。"
                 elif has_non_sticky:
-                    s_hook = "肌が" if has_hada_word else ""
+                    s_hook = "肌の" if has_hada_word else ""
                     s_body = "肌が" if has_hada_word else ""
                     hook_line = (
-                        f"朝のメイク前に塗るケアって、{s_hook}ベタつかないかが一番大事だよね。"
+                        f"朝のメイク前、{s_hook}ベタつきが引くまで待ってない？"
                         if has_morning_makeup_ctx
-                        else f"メイク前に塗るスキンケアって、{s_hook}ベタつかないかが一番大事だよね。"
+                        else f"メイク前のスキンケア、{s_hook}ベタつきが引くまで待ってない？"
                     )
                     if has_every_morning:
                         body_line = f"これはメイク前に使っても{s_body}ベタつきにくくて、毎朝助かってる。"
@@ -6919,9 +6975,9 @@ def analyze_evidence_polarity_and_episodes(
                         body_line = f"これはメイク前に使っても、{s_body}ベタつきにくいんだよね。"
                 else:
                     hook_line = (
-                        "朝のメイク前に塗るケアって、ベースメイクとの相性が一番大事だよね。"
+                        "朝のスキンケアのあと、ベースメイクがうまくのらなかったことない？"
                         if has_morning_makeup_ctx
-                        else "メイク前に塗るスキンケアって、ベースメイクとの相性が大事だよね。"
+                        else "スキンケアのあと、ベースメイクがうまくのらなかったことない？"
                     )
                     body_line = "これはメイク前に使っても、ベースメイクの邪魔になりにくい。"
             result["custom_episodes"]["skeptic_flip"] = {
@@ -6989,7 +7045,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": f"洗面所で{who}{foam_noun}が出て、泡切れよくサッとすすげる体験",
                 "benefit_core": "泡切れが良くサッとすすげる",
                 "lines_3clip": [
-                    "外から帰ってすぐの洗面所、泡立てたり何度もすすいだりするの面倒だよね。",
+                    "外から帰ってすぐの手洗い、まだ泡立てから始めてる？",
                     compress_japanese_to_budget(f"{who}{spread_part}、泡切れもすごくいい。", 38),
                     f"洗面所に置いてる{full_name}、左下から見てみて。",
                 ],
@@ -7011,7 +7067,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": "濡れた手のままなじませ、すすいで落とせるバス・洗面体験",
                 "benefit_core": "濡れた手でもそのまま使えてすすぎやすい",
                 "lines_3clip": [
-                    "クレンジングって一度手を拭いて乾かさないと使えないタイプ、地味に手間だよね。",
+                    "クレンジングの前に、わざわざ手を拭いて乾かしてない？",
                     f"これは濡れた手でも{oil_act}、サッとすすげる。",
                     f"毎日ラクに落とせる{full_name}、左下から見てみて。" if (EXPLICIT_DAILY_USE_RE.search(joined_pos_and_fact) and not NON_DAILY_OR_NON_MORNING_FREQ_RE.search(clean_ev)) else f"濡れた手でも使いやすい{full_name}、左下から見てみて。",
                 ],
@@ -7033,7 +7089,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": f"スパチュラで{balm_noun}を清潔にすくい、ぬるま湯ですっきり洗い流す体験",
                 "benefit_core": "スパチュラで清潔に取れてすっきり洗い流せる",
                 "lines_3clip": [
-                    "ジャー型のバームって、直接指を入れて取るのが衛生的に気になるよね。",
+                    "ジャー型のバーム、まだ直接指を入れて取ってる？",
                     f"これはスパチュラで{balm_noun}を清潔に取れて、すっきり洗い流せる。",
                     compress_japanese_to_budget(f"{balm_cta_pre}{full_name}、左下から見てみて。", 38),
                 ],
@@ -7084,7 +7140,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": f"{step_line}で仕上げる自宅キッチンの1場面",
                 "benefit_core": step_line,
                 "lines_3clip": [
-                    "家で冷凍餃子を焼く時、油や水の加減で迷ったり失敗したりしたくないよね。",
+                    "冷凍餃子、油や水の加減で毎回迷ってない？",
                     compress_japanese_to_budget(line2, 38),
                     compress_japanese_to_budget(f"冷凍庫に置いておきたい{full_name}、左下から見てみて。", 38),
                 ],
@@ -7281,7 +7337,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": f"{spec_desc}で{use_scene}取り回しやすい1場面",
                 "benefit_core": f"{spec_desc}で用途に合わせて扱いやすい",
                 "lines_3clip": [
-                    "普段抜き差しする充電コードって、使う場所に合う長さと素材で選びたいよね。",
+                    "充電コードの長さが合わなくて、使いにくかったことない？",
                     compress_japanese_to_budget(f"これは{spec_desc}だから、{use_scene}扱いやすい。", 38),
                     compress_japanese_to_budget(f"仕様が合う人は{full_name}、左下で見てみて。", 38),
                 ],
@@ -7377,9 +7433,9 @@ def analyze_evidence_polarity_and_episodes(
                 conn_g = "だから" if grip.endswith("作り") else "から"
                 mug_body = f"これは{grip}{conn_g}、普段使いにちょうどいい。"
             mug_hook = (
-                "マグカップって持ち手が狭かったり食洗機に入らないと、使わなくなるよね。"
+                "持ち手が狭いマグ、気づいたら使わなくなってない？"
                 if (has_dw and (has_3fingers or has_easy_grip))
-                else ("普段使うマグカップって、食洗機やレンジに使えるかで出番が変わるよね。" if (has_dw or has_mw) else "普段使うマグカップって、持ち手の握りやすさや洗いやすさが大事だよね。")
+                else (f"今のマグカップ、{'食洗機やレンジ' if (has_dw and has_mw) else ('食洗機' if has_dw else 'レンジ')}に使えなくて出番が減ってない？" if (has_dw or has_mw) else "毎日のマグカップ、持ちにくいのを我慢して使ってない？")
             )
             result["custom_episodes"]["skeptic_flip"] = {
                 "angle_id": "skeptic_flip",
@@ -7460,7 +7516,7 @@ def analyze_evidence_polarity_and_episodes(
                 "scene_summary": f"{step_s}で味わえる自宅テーブルの1場面",
                 "benefit_core": step_s,
                 "lines_3clip": [
-                    "お取り寄せの冷凍スイーツって、解凍の手順がシンプルなのがいいよね。",
+                    "お取り寄せの冷凍スイーツ、解凍の仕方で失敗したことない？",
                     compress_japanese_to_budget(body_s, 38),
                     compress_japanese_to_budget(f"おうち時間用に置きたい{full_name}、左下から見てみて。", 38),
                 ],
@@ -7605,15 +7661,23 @@ def allocate_timed_shots(
     n_shots: int,
     clip_dur: float,
     cps_cap: float,
+    silent_tail: bool = False,
 ) -> list[dict[str, Any]]:
     """
     Allocates shot durations proportionally to spoken character count so:
       - Every spoken shot is >= 1.1s and stays <= cps_cap chars/sec
       - Unspoken visual beat gets >= 1.0s room-tone hold without starving spoken shots
+      - silent_tail: the last shot is the proof moment shown without voice, only when the line still fits in the rest
     """
     active = raw_shots[:n_shots]
     m = len(active)
-    clauses = split_into_natural_clauses(dlg_line, m)
+    if silent_tail and m >= 2 and count_jp_chars(dlg_line) <= (clip_dur - 1.2) * cps_cap:
+        clauses = split_into_natural_clauses(dlg_line, m - 1)
+        while len(clauses) < m - 1:
+            clauses.append("")
+        clauses = clauses[: m - 1] + [""]
+    else:
+        clauses = split_into_natural_clauses(dlg_line, m)
     while len(clauses) < m:
         clauses.append("")
 
@@ -7692,6 +7756,325 @@ def allocate_timed_shots(
 
 
 # ============================================================================
+# UGC STORYBOARD COMPOSER (script first, visuals follow the script)
+#   Shared dictionary: content/data/ugc_structure_brain.v1.json (mirrored 1:1 in build.mjs)
+# ============================================================================
+
+def _ugc_claim_strings(claim: dict[str, Any]) -> list[str]:
+    out: list[str] = []
+    for grp in ("shots", "keyframes"):
+        for variants in (claim.get(grp) or {}).values():
+            for items in variants.values():
+                out.extend(str(x) for x in items)
+    return out
+
+
+def select_ugc_claim(
+    ep: dict[str, Any],
+    dialogues: list[str],
+    mech_id: str,
+    forbidden_words: list[str],
+    u_brain: dict[str, Any],
+) -> dict[str, Any] | None:
+    """Picks the visual proof for what line 2 actually says (then the episode benefit, then the scene)."""
+    benefit = str(ep.get("benefit_core") or "")
+    line2 = dialogues[1] if len(dialogues) > 1 else ""
+    scene = str(ep.get("scene_summary") or "")
+    full_txt = " ".join([line2, benefit, scene])
+    for src in (line2, benefit, scene):
+        if not src:
+            continue
+        for cl in u_brain["claims"]:
+            if mech_id not in cl["mechs"]:
+                continue
+            if not re.search(cl["match_regex"], src):
+                continue
+            if cl.get("context_regex") and not re.search(cl["context_regex"], full_txt):
+                continue
+            if cl.get("exclude_regex") and re.search(cl["exclude_regex"], full_txt):
+                continue
+            blob = " ".join(_ugc_claim_strings(cl))
+            if any(re.search(rf"\b{re.escape(fw)}\b", blob, re.I) for fw in forbidden_words):
+                continue
+            return cl
+    return None
+
+
+def ugc_product_terms(case_rec: dict[str, Any]) -> list[str]:
+    """Spoken names of the product (product / brand tokens) used to tell when a clause turns to the product."""
+    out: list[str] = []
+    cat = str(case_rec.get("category_label") or "")
+    for src in (case_rec.get("product") or "", case_rec.get("brand") or ""):
+        for tok in re.split(r"[\s　]+", str(src)):
+            if len(tok) >= 3 and tok not in out and tok not in cat:
+                out.append(tok)
+    return out
+
+
+def _ugc_clip_clauses(line: str, n: int, silent_tail: bool, cps_cap: float) -> list[str]:
+    """Same breath-unit split that allocate_timed_shots uses, so roles can follow what each shot actually says."""
+    if silent_tail and n >= 2 and count_jp_chars(line) <= (6.0 - 1.2) * cps_cap:
+        clauses = split_into_natural_clauses(line, n - 1)
+        while len(clauses) < n - 1:
+            clauses.append("")
+        clauses = clauses[: n - 1] + [""]
+    else:
+        clauses = split_into_natural_clauses(line, n)
+    while len(clauses) < n:
+        clauses.append("")
+    return clauses
+
+
+def compose_ugc_storyboard(
+    ep: dict[str, Any],
+    dialogues: list[str],
+    mech_id: str,
+    persona: str,
+    target_actor: str,
+    src_clips: list[list[list[str]]],
+    n_shots_clip: int,
+    mode: str,
+    forbidden_words: list[str],
+    u_brain: dict[str, Any],
+    cps_cap: float,
+    product_terms: list[str],
+) -> dict[str, Any]:
+    """
+    Assigns every shot slot a role (hook → turn → proof → silent proof peak → CTA) and resolves its visual:
+    the matched claim's shot when the script talks about it, otherwise the container / evidence shot for that role.
+    """
+    variant = "faceless" if persona == "faceless_hand" else "creator"
+    pt = u_brain["pronoun_tokens"]
+    toks = pt[target_actor] if target_actor in ("female_hand", "male_hand") else pt["default"]
+
+    def _fill(s: str) -> str:
+        return s.replace("{S}", toks["S"]).replace("{P}", toks["P"]).replace("{O}", toks["O"])
+
+    line1 = dialogues[0] if dialogues else ""
+    line2 = dialogues[1] if len(dialogues) > 1 else ""
+    if re.search(u_brain["hook_modes"]["after_regex"], line1):
+        hook_mode = "after"
+    elif re.search(u_brain["hook_modes"]["reveal_regex"], line1) and not re.search(u_brain["hook_modes"]["reveal_exclude_regex"], line1):
+        hook_mode = "reveal"
+    else:
+        hook_mode = "before"
+    claim = select_ugc_claim(ep, dialogues, mech_id, forbidden_words, u_brain)
+    cr = u_brain["clause_roles"]
+    hook_from_claim = bool(claim) and hook_mode != "reveal" and bool(re.search(claim["hook_regex"], line1))
+    # 冒頭が「やめた」「休んでた」のように使っていない時の話なら、冒頭も主張の“使う前”の画にする
+    if (
+        not hook_from_claim
+        and claim is not None
+        and hook_mode == "before"
+        and "HOOK_BEFORE" in claim["shots"]
+        and re.search(cr["stop_hook_regex"], line1)
+        and not re.search(cr["stop_hook_exclude_regex"], line1)
+    ):
+        hook_from_claim = True
+    hook_bound = set(u_brain["hook_bound_roles"])
+
+    if mode == "fast_1clip":
+        role_rows = [list(u_brain["fast_roles"][hook_mode])]
+    else:
+        seq_key = "2" if n_shots_clip <= 2 else "3"
+        role_rows = [list(r)[: max(1, n_shots_clip)] for r in u_brain["role_sequences"][hook_mode][seq_key]]
+
+    silent_idx = int(u_brain["silent_tail_clip_index"])
+    silent_peak_clip = (
+        silent_idx
+        if mode != "fast_1clip" and len(role_rows) > silent_idx and role_rows[silent_idx] and role_rows[silent_idx][-1] == "PROOF_PEAK"
+        else -1
+    )
+    terms = [t for t in product_terms if len(t) >= 3]
+    if mode != "fast_1clip":
+        # 1本目の2つ目の区切りが「今は〜」「この〜」・商品名なら、前の悩みではなく商品を見せる
+        if len(role_rows[0]) > 1 and role_rows[0][1] == "BEFORE_DETAIL":
+            c_turn = _ugc_clip_clauses(line1, len(role_rows[0]), False, cps_cap)[1]
+            if (
+                c_turn
+                and (re.search(cr["turn_clause_regex"], c_turn) or any(t in c_turn for t in terms))
+                and not re.search(cr["turn_exclude_regex"], c_turn)
+            ):
+                role_rows[0][1] = "TURN_REVEAL"
+        # 2本目の最初の区切りが「〜がなくて」「前の〜」なら、主張の困りごとの画を当てる
+        if (
+            claim is not None
+            and "HOOK_BEFORE" in claim["shots"]
+            and len(role_rows) > 1
+            and role_rows[1]
+            and role_rows[1][0] == "CLAIM_TEXTURE"
+        ):
+            c_abs = _ugc_clip_clauses(line2, len(role_rows[1]), silent_peak_clip == 1, cps_cap)[0]
+            if c_abs and re.search(cr["absence_clause_regex"], c_abs) and not re.search(cr["absence_exclude_regex"], c_abs):
+                role_rows[1][0] = "PROOF_BEFORE"
+
+    fb = u_brain["fallback_roles"]
+    fb_fast = u_brain.get("fast_fallback_overrides") or {}
+    used: set[str] = set()
+    claim_used: set[str] = set()
+    clips_out: list[list[list[str]]] = []
+    sources_out: list[list[str]] = []
+    for row in role_rows:
+        shots_row: list[list[str]] = []
+        src_row: list[str] = []
+        for role in row:
+            claim_role = role
+            if role == "PROOF_BEFORE" and claim is not None:
+                # 冒頭で使った“使う前”の画とできるだけ重ならないようにする
+                claim_role = next(
+                    (r for r in ("HOOK_BEFORE", "BEFORE_DETAIL") if r in claim["shots"] and r not in claim_used),
+                    "HOOK_BEFORE",
+                )
+            if claim is not None and claim_role in claim["shots"] and (hook_from_claim or role not in hook_bound):
+                claim_used.add(claim_role)
+                cam, act, fol = claim["shots"][claim_role][variant]
+                shots_row.append([_fill(cam), _fill(act), _fill(fol)])
+                src_row.append("claim")
+                continue
+            cands = fb_fast[role] if (mode == "fast_1clip" and role in fb_fast) else fb[role]
+            pick = None
+            for c in cands:
+                if f"{c[0]}:{c[1]}" not in used:
+                    pick = c
+                    break
+            if pick is None:
+                pick = cands[0]
+            used.add(f"{pick[0]}:{pick[1]}")
+            base_clip = src_clips[pick[0]]
+            sh = [str(x) for x in base_clip[min(pick[1], len(base_clip) - 1)]]
+            if role == "CTA_POINT":
+                sh[1] = sh[1] + u_brain["cta_point_suffix"]
+            shots_row.append(sh)
+            src_row.append("base")
+        clips_out.append(shots_row)
+        sources_out.append(src_row)
+
+    kf1 = None
+    kf2 = None
+    if claim is not None:
+        kfs = claim.get("keyframes") or {}
+        if hook_from_claim and hook_mode in kfs:
+            kf1 = [_fill(x) for x in kfs[hook_mode][variant]]
+        if "peak" in kfs:
+            kf2 = [_fill(x) for x in kfs["peak"][variant]]
+
+    return {
+        "hook_mode": hook_mode,
+        "claim_id": claim["id"] if claim else "",
+        "claim_label": claim["label"] if claim else "",
+        "hook_from_claim": hook_from_claim,
+        "roles": role_rows,
+        "role_labels": [
+            [
+                (u_brain.get("fallback_role_labels") or {}).get(r, u_brain["role_labels"][r]) if src == "base" else u_brain["role_labels"][r]
+                for r, src in zip(row, src_row)
+            ]
+            for row, src_row in zip(role_rows, sources_out)
+        ],
+        "sources": sources_out,
+        "clips": clips_out,
+        "kf1": kf1,
+        "kf2": kf2,
+        "silent_peak_clip": silent_peak_clip,
+        "fast_clause_plan": list(u_brain["fast_clause_plan"]),
+    }
+
+
+def polish_storyboard_shots(
+    clips: list[list[list[str]]],
+    tex_detail: str,
+    mech_id: str,
+    is_evening_mode: bool,
+) -> list[list[list[str]]]:
+    out: list[list[list[str]]] = []
+    for row in clips:
+        new_row: list[list[str]] = []
+        for cam, act, fol in row:
+            if tex_detail and "milky-white" in tex_detail and mech_id == "dropper_bottle":
+                act = (
+                    act.replace("glistening drop", "plump milky-white drop")
+                    .replace("viscous serum coating", "milky-white serum coating")
+                    .replace("across the drop", "across the milky-white drop")
+                )
+            if is_evening_mode:
+                act = sanitize_daylight_for_evening(act)
+                fol = sanitize_daylight_for_evening(fol)
+            new_row.append([cam, act, fol])
+        out.append(new_row)
+    return out
+
+
+def audit_ugc_structure(
+    dialogues: list[str],
+    timed_list: list[list[dict[str, Any]]],
+    storyboard: dict[str, Any],
+    cps_cap: float,
+    has_evidence_proof_shots: bool,
+    u_brain: dict[str, Any],
+) -> dict[str, Any]:
+    """Script-structure checks from the script-writing skill and the 252-video DB (separate from the 18-point format audit)."""
+    sc = u_brain["structure_checks"]
+    line1 = dialogues[0] if dialogues else ""
+    first_unit = split_into_natural_clauses(line1, 3)[0] if line1 else ""
+    hook_chars = count_jp_chars(first_unit)
+    all_shots = [st for ts in timed_list for st in ts]
+    flat_roles = [r for row in storyboard["roles"] for r in row]
+    silent_durs = [float(st["duration"]) for st in all_shots if not st.get("clause")]
+    max_silent = max(silent_durs) if silent_durs else 0.0
+    total_silent = round(sum(silent_durs), 1)
+    max_shot = max((float(st["duration"]) for st in all_shots), default=0.0)
+    max_shot_limit = float(sc["max_shot_seconds_fast"]) if len(timed_list) == 1 else float(sc["max_shot_seconds"])
+    peak_silent = any(rl == "PROOF_PEAK" and not st.get("clause") for st, rl in zip(all_shots, flat_roles))
+    cta_lines = [i for i, d in enumerate(dialogues) if "左下" in d]
+    checks = [
+        {
+            "id": "hook_short",
+            "label": "冒頭の一言が短い（22字・3秒以内）",
+            "ok": hook_chars <= int(sc["hook_max_chars"]) and (hook_chars / cps_cap) <= float(sc["hook_max_seconds"]),
+            "detail": f"{hook_chars}字",
+        },
+        {
+            "id": "hook_not_generic",
+            "label": "前置きや決まり文句の共感で始めていない",
+            "ok": not re.search(sc["generic_empathy_regex"], line1) and not re.search(sc["conditional_opening_regex"], line1),
+            "detail": "",
+        },
+        {
+            "id": "hook_has_pain_or_event",
+            "label": "冒頭に困りごとか出来事がある",
+            "ok": bool(re.search(sc["pain_or_incident_regex"], line1)),
+            "detail": "",
+        },
+        {
+            "id": "claim_shown",
+            "label": "2文目で言ったことを、同じ場面の画で見せている",
+            "ok": bool(storyboard["claim_id"]) or has_evidence_proof_shots,
+            "detail": storyboard["claim_label"] or ("根拠に合わせた専用カット" if has_evidence_proof_shots else "容器の標準カットのまま"),
+        },
+        {
+            "id": "silent_proof_beat",
+            "label": "証明の瞬間は声を止め、画だけで見せている",
+            "ok": peak_silent,
+            "detail": "",
+        },
+        {
+            "id": "single_cta_last",
+            "label": "購入の案内は最後に1回だけ",
+            "ok": cta_lines == [len(dialogues) - 1] and dialogues[-1].count("左下") == 1,
+            "detail": "",
+        },
+        {
+            "id": "no_dead_air",
+            "label": "無音や長回しで間延びしていない",
+            "ok": max_silent <= float(sc["max_silent_shot_seconds"]) and total_silent <= float(sc["max_total_silent_seconds"]) and max_shot <= max_shot_limit,
+            "detail": f"無音{total_silent:.1f}秒",
+        },
+    ]
+    passed = sum(1 for c in checks if c["ok"])
+    return {"checks": checks, "passed": passed, "total": len(checks), "score": f"{passed}/{len(checks)}"}
+
+
+# ============================================================================
 # RESEARCH PIPELINE -> CASE RECORD BUILDER
 # ============================================================================
 
@@ -7723,6 +8106,7 @@ def build_muse_deep_research_prompt(product: str, brand: str = "", url: str = ""
         f"【絶対ルール】\n"
         f"- 1クリップ（6秒）の台詞は必ず38文字以内（発話密度 8.0字/秒以下）の自然な口語にする\n"
         f"- 『成分〇種』『〇フリー』『〜なのも嬉しい』『口コミで〜』『ちょっと見て』『〜なの。』『※個人の感想です』は禁止\n"
+        f"- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内する\n"
         f"- 否定口コミ（よれる・重い・短すぎる等）や使用禁止条件を肯定ベネフィットに捏造しない。根拠が見つからない場合は `readiness` を `\"needs_evidence\"` にし `episodes` を空オブジェクト `{{}}` にする\n"
         f"- `legal_class` は次から実物に一致する1つを選ぶ: {legal_keys}\n"
         f"- `container_mechanics` は次から実物に一致する1つを選ぶ（未確認で美容液に固定しないこと）: {mech_keys}\n\n"
@@ -8192,6 +8576,48 @@ HOOK_HIRA_ALLOW_RUNS = PROOF_HIRA_ALLOW_RUNS | {
     "びたいよね", "まで", "めないよね", "もすすいだりするの", "らないと", "りが", "りを",
     "るのが", "るよね", "れてる", "れるおかずって", "わなくなるよね", "わるよね", "をする",
     "いる", "ことある",
+    "がよれたことない",
+    "んでる",
+    "さや",
+    "をなんとなくで",
+    "したことない",
+    "らなくて",
+    "だけで",
+    "つきが",
+    "ずに",
+    "めてない",
+    "ってない",
+    "くまで",
+    "んでない",
+    "わざわざ",
+    "まだ",
+    "かしてない",
+    "その",
+    "えなくて",
+    "になったことない",
+    "うのをやめたことない",
+    "のあと",
+    "いが",
+    "がまとまらなかったことない",
+    "がなかなか",
+    "きくて",
+    "がうまくのらなかったことない",
+    "るのを",
+    "てみたら",
+    "けなくて",
+    "むのがつらかったことない",
+    "ってみたら",
+    "しにしてない",
+    "ってた",
+    "ったことない",
+    "づいたら",
+    "わなくなってない",
+    "わなくて",
+    "いにくかったことない",
+    "わなくなったことない",
+    "いたら",
+    "れてたことない",
+    # UGC hook rewrite 2026-12-21: state-of-behavior questions instead of generic empathy
 }
 
 META_HIRA_ALLOW_RUNS = HOOK_HIRA_ALLOW_RUNS | CTA_HIRA_ALLOW_RUNS | {
@@ -8246,6 +8672,27 @@ HOOK_STRUCTURAL_ALLOW_TOKENS = PROOF_STRUCTURAL_ALLOW_TOKENS | {
     "心地", "手間", "打", "揚", "時", "普段抜", "普通", "朝", "枕元", "水", "油", "洗顔後", "泡立", "洗面所",
     "物", "狭", "直接指", "相性", "粒選", "肌", "衛生的", "遠", "選", "長", "面倒", "食洗機", "解凍",
     "予定", "休", "匂", "強", "待", "後悔", "振", "昔", "聞", "途中", "酔", "電車",
+    "決",
+    "仕方",
+    "減",
+    "目",
+    "引",
+    "手洗",
+    "始",
+    "後回",
+    "思",
+    "明",
+    "何回",
+    "直前",
+    "置",
+    "困",
+    "大",
+    "買",
+    "毎回迷",
+    "今",
+    "違",
+    "倒",
+    # UGC hook rewrite 2026-12-21
 }
 
 META_STRUCTURAL_ALLOW_TOKENS = HOOK_STRUCTURAL_ALLOW_TOKENS | CTA_STRUCTURAL_ALLOW_TOKENS | {
@@ -9943,9 +10390,38 @@ def build_canonical_pack_prompts_for_validation(
 
     shot_genre_str = kf_ov.get("shot_genre") or bp["shot_genre"]
     ctx_rest_str = kf_ov.get("context_rest") or bp["context_rest"]
+    u_brain = load_ugc_structure_brain()
+    storyboard = compose_ugc_storyboard(
+        ep,
+        dialogues,
+        mech_id,
+        persona,
+        case_rec.get("target_actor") or "neutral_hand",
+        [
+            shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"],
+            shot_ov.get("clip2_shots_3") or bp["clip2_shots_3"],
+            shot_ov.get("clip3_shots_3") or bp["clip3_shots_3"],
+        ],
+        n_shots_clip,
+        mode,
+        bp.get("forbidden_words") or [],
+        u_brain,
+        cps_cap,
+        ugc_product_terms(case_rec),
+    )
+    sb_kf1 = storyboard["kf1"]
+    sb_kf2 = storyboard["kf2"]
     kf_defs = [
-        ("KF1_hook_anchor", kf_ov.get("kf1_subject") or bp["kf1_subject"], kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
-        ("KF2_proof_peak", kf_ov.get("kf2_subject") or bp["kf2_subject"], kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
+        (
+            "KF1_hook_anchor",
+            sb_kf1[0] if sb_kf1 else (kf_ov.get("kf1_subject") or bp["kf1_subject"]),
+            sb_kf1[1] if sb_kf1 else (kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
+        ),
+        (
+            "KF2_proof_peak",
+            sb_kf2[0] if sb_kf2 else (kf_ov.get("kf2_subject") or bp["kf2_subject"]),
+            sb_kf2[1] if sb_kf2 else (kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
+        ),
         ("KF3_hero_cta", kf_ov.get("kf3_subject") or bp["kf3_subject"], kf_ov.get("kf3_evidence") or bp["kf3_evidence"]),
     ]
     kf_objs: list[dict[str, Any]] = []
@@ -9967,22 +10443,7 @@ def build_canonical_pack_prompts_for_validation(
         if persona == "faceless_hand"
         else f"with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync ({voice_profile}) saying"
     )
-    clip1_shots_src = shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"]
-    clip2_shots_src = shot_ov.get("clip2_shots_3") or bp["clip2_shots_3"]
-    clip3_shots_src = shot_ov.get("clip3_shots_3") or bp["clip3_shots_3"]
-    if tex_detail and "milky-white" in tex_detail and mech_id == "dropper_bottle":
-        clip1_shots_src = [
-            [cam, act.replace("glistening drop", "plump milky-white drop").replace("viscous serum coating", "milky-white serum coating"), fol]
-            for cam, act, fol in clip1_shots_src
-        ]
-        clip2_shots_src = [
-            [cam, act.replace("across the drop", "across the milky-white drop"), fol]
-            for cam, act, fol in clip2_shots_src
-        ]
-    if is_evening_mode:
-        clip1_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip1_shots_src]
-        clip2_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip2_shots_src]
-        clip3_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip3_shots_src]
+    composed_clips = polish_storyboard_shots(storyboard["clips"], tex_detail, mech_id, is_evening_mode)
 
     def _render_clip(timed_shots: list[dict[str, Any]], anchor_kf: str, web_case: bool) -> str:
         shot_blocks: list[str] = []
@@ -9991,7 +10452,7 @@ def build_canonical_pack_prompts_for_validation(
             i_s = st["index"]
             t0, t1 = st["t0"], st["t1"]
             cam_scale = st["camera"]
-            cam_head = (cam_scale[:1].upper() + cam_scale[1:]) if web_case else cam_scale.capitalize()
+            cam_head = cam_scale[:1].upper() + cam_scale[1:]  # keep @Image tags intact (no full-string capitalize)
             prefix = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam_head}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
             cl = st["clause"]
             dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)"
@@ -10017,8 +10478,10 @@ def build_canonical_pack_prompts_for_validation(
     clips_web: list[dict[str, Any]] = []
 
     if mode == "fast_1clip":
-        fast_raw = [clip1_shots_src[0], clip1_shots_src[1], clip2_shots_src[0], clip3_shots_src[2]]
-        c_counts = [count_jp_chars(d) for d in dialogues] + [0]
+        fast_raw = composed_clips[0]
+        fast_clauses = [dialogues[i_p] if i_p >= 0 else "" for i_p in storyboard["fast_clause_plan"]]
+        fast_silent_idx = fast_clauses.index("") if "" in fast_clauses else 3
+        c_counts = [count_jp_chars(d) for d in fast_clauses]
         cap_f = cps_cap
         safe_cps = max(5.6, cap_f - 0.5)
         reqs = [max(1.8, round(math.ceil((c / safe_cps) * 10.0) / 10.0, 1)) if c > 0 else 1.2 for c in c_counts]
@@ -10040,11 +10503,11 @@ def build_canonical_pack_prompts_for_validation(
                 durs[bi] = round(durs[bi] + 0.1, 1)
             else:
                 cands = [k for k in range(4) if (c_counts[k] == 0 and durs[k] - 0.1 >= 1.0 - 1e-6) or (c_counts[k] > 0 and (c_counts[k] / (durs[k] - 0.1)) <= cap_f)]
-                pk = min(cands, key=lambda k: (c_counts[k] / durs[k]) if c_counts[k] > 0 else -1.0) if cands else 3
+                pk = min(cands, key=lambda k: (c_counts[k] / durs[k]) if c_counts[k] > 0 else -1.0) if cands else fast_silent_idx
                 durs[pk] = max(1.0, round(durs[pk] - 0.1, 1))
         timed_fast: list[dict[str, Any]] = []
         cur = 0.0
-        for idx_f, ((cam, act, foley), cl, dur) in enumerate(zip(fast_raw, dialogues + [""], durs), start=1):
+        for idx_f, ((cam, act, foley), cl, dur) in enumerate(zip(fast_raw, fast_clauses, durs), start=1):
             t0 = round(cur, 1)
             t1 = round(16.0 if idx_f == 4 else cur + dur, 1)
             ad = max(1.0, round(t1 - t0, 1))
@@ -10076,12 +10539,12 @@ def build_canonical_pack_prompts_for_validation(
         })
     else:
         c_specs = [
-            ("CLIP1_HOOK_6S", f"Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（{n_shots_clip}カット比例配分）", "KF1_hook_anchor", clip1_shots_src, dialogues[0]),
-            ("CLIP2_PROOF_6S", f"Scene 2（6〜12秒）：物理変化マクロ＆体験実証（{n_shots_clip}カット比例配分）", "KF2_proof_peak", clip2_shots_src, dialogues[1]),
-            ("CLIP3_CTA_6S", f"Scene 3（12〜18秒）：商品提示＆左下カート誘導（{n_shots_clip}カット比例配分）", "KF3_hero_cta", clip3_shots_src, dialogues[2]),
+            ("CLIP1_HOOK_6S", f"Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（{n_shots_clip}カット比例配分）", "KF1_hook_anchor", composed_clips[0], dialogues[0]),
+            ("CLIP2_PROOF_6S", f"Scene 2（6〜12秒）：物理変化マクロ＆体験実証（{n_shots_clip}カット比例配分）", "KF2_proof_peak", composed_clips[1], dialogues[1]),
+            ("CLIP3_CTA_6S", f"Scene 3（12〜18秒）：商品提示＆左下カート誘導（{n_shots_clip}カット比例配分）", "KF3_hero_cta", composed_clips[2], dialogues[2]),
         ]
-        for cid, ctitle, kf_id, r_shots, dlg in c_specs:
-            t_shots = allocate_timed_shots(r_shots, dlg, n_shots_clip, 6.0, cps_cap)
+        for c_i, (cid, ctitle, kf_id, r_shots, dlg) in enumerate(c_specs):
+            t_shots = allocate_timed_shots(r_shots, dlg, n_shots_clip, 6.0, cps_cap, silent_tail=(c_i == storyboard["silent_peak_clip"]))
             refs = ["@Image1 (商品実物写真)", f"@Image2 (STEP 1の{kf_id})"]
             timed_list.append(t_shots)
             spoken_list.append(dlg)
@@ -10179,7 +10642,10 @@ def build_canonical_pack_prompts_for_validation(
     telops_c = build_telops_for_lines(dialogues, full_n_c)
     total_chars_c = sum(count_jp_chars(d) for d in dialogues)
     max_shot_cps_c = max((float(st.get("cps", 0.0)) for ts_c in timed_list for st in ts_c), default=0.0)
+    structure_audit_c = audit_ugc_structure(dialogues, timed_list, storyboard, cps_cap, bool(shot_ov.get("clip2_shots_3")), u_brain)
     return {
+        "storyboard": storyboard,
+        "structure_audit": structure_audit_c,
         "keyframes": kf_objs,
         "clips_py": clips_py,
         "clips_web": clips_web,
@@ -10325,7 +10791,7 @@ def validate_imported_case(case_rec: dict[str, Any], r_brain: dict[str, Any] | N
             }
             if mech_p in brain["container_mechanics"]:
                 rec["legal_class"] = mech_to_legal_fallback.get(mech_p, "cosmetic")
-    for drop_k in ("schema", "pack_sha256", "learning_revision", "muse_image_2_keyframes", "muse_video_2_clips", "muse_image_2_requests", "muse_video_2_requests", "muse_chat_one_paste_prompt", "deliverable_audit_18pt", "prompt_quality_audit", "script_quality_audit", "matched_winning_db_analytics_only", "selected_episode", "episode_angle", "max_shot_chars_per_sec", "tiktok_post_copy", "learned_state_applied", "angle", "angle_selection_reason", "mode", "persona", "offer", "verified_offer_text", "total_duration_sec", "total_visual_shots", "total_spoken_chars", "target_chars_per_sec", "container_mechanics_label", "proof_profile_label", "muse_deep_research_prompt"):
+    for drop_k in ("schema", "pack_sha256", "learning_revision", "muse_image_2_keyframes", "muse_video_2_clips", "muse_image_2_requests", "muse_video_2_requests", "muse_chat_one_paste_prompt", "deliverable_audit_18pt", "prompt_quality_audit", "script_quality_audit", "matched_winning_db_analytics_only", "selected_episode", "episode_angle", "max_shot_chars_per_sec", "tiktok_post_copy", "learned_state_applied", "angle", "angle_selection_reason", "mode", "persona", "offer", "verified_offer_text", "total_duration_sec", "total_visual_shots", "total_spoken_chars", "target_chars_per_sec", "container_mechanics_label", "proof_profile_label", "muse_deep_research_prompt", "ugc_storyboard", "ugc_structure_audit"):
         rec.pop(drop_k, None)
 
     def _reject(msg: str) -> tuple[bool, str, dict[str, Any]]:
@@ -12489,12 +12955,45 @@ def compile_muse2_pack(
     img_extra = (" " + " ".join(learned["image2_patches"])) if learned["image2_patches"] else ""
     vid_extra = (" " + " ".join(learned["video2_patches"])) if learned["video2_patches"] else ""
 
+    # Storyboard: the script decides the role of every shot, and each role gets the visual that proves that line.
+    u_brain = load_ugc_structure_brain()
+    storyboard = compose_ugc_storyboard(
+        ep,
+        dialogues,
+        mech_id,
+        persona,
+        case_rec.get("target_actor") or "neutral_hand",
+        [
+            shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"],
+            shot_ov.get("clip2_shots_3") or bp["clip2_shots_3"],
+            shot_ov.get("clip3_shots_3") or bp["clip3_shots_3"],
+        ],
+        learned["max_shots_per_clip"],
+        mode,
+        bp.get("forbidden_words") or [],
+        u_brain,
+        learned["chars_per_sec_cap"],
+        ugc_product_terms(case_rec),
+    )
+    sb_kf1 = storyboard["kf1"]
+    sb_kf2 = storyboard["kf2"]
+
     # Step 1: Muse Image 2 Keyframes (KF1 = @Image1 only; KF2/KF3 also attach the generated KF1 as @Image2 for identity/room continuity)
     shot_genre_str = kf_ov.get("shot_genre") or bp["shot_genre"]
     ctx_rest_str = kf_ov.get("context_rest") or bp["context_rest"]
     kf_defs = [
-        ("KF1_hook_anchor", keyframe_reference_inputs("KF1_hook_anchor"), kf_ov.get("kf1_subject") or bp["kf1_subject"], kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
-        ("KF2_proof_peak", keyframe_reference_inputs("KF2_proof_peak"), kf_ov.get("kf2_subject") or bp["kf2_subject"], kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
+        (
+            "KF1_hook_anchor",
+            keyframe_reference_inputs("KF1_hook_anchor"),
+            sb_kf1[0] if sb_kf1 else (kf_ov.get("kf1_subject") or bp["kf1_subject"]),
+            sb_kf1[1] if sb_kf1 else (kf_ov.get("kf1_evidence") or tex_detail or bp["kf1_evidence"]),
+        ),
+        (
+            "KF2_proof_peak",
+            keyframe_reference_inputs("KF2_proof_peak"),
+            sb_kf2[0] if sb_kf2 else (kf_ov.get("kf2_subject") or bp["kf2_subject"]),
+            sb_kf2[1] if sb_kf2 else (kf_ov.get("kf2_evidence") or tex_detail or bp["kf2_evidence"]),
+        ),
         ("KF3_hero_cta", keyframe_reference_inputs("KF3_hero_cta"), kf_ov.get("kf3_subject") or bp["kf3_subject"], kf_ov.get("kf3_evidence") or bp["kf3_evidence"]),
     ]
     image2_keyframes: list[dict[str, Any]] = []
@@ -12527,22 +13026,7 @@ def compile_muse2_pack(
         else f"with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync ({voice_profile}) saying"
     )
 
-    clip1_shots_src = shot_ov.get("clip1_shots_3") or bp["clip1_shots_3"]
-    clip2_shots_src = shot_ov.get("clip2_shots_3") or bp["clip2_shots_3"]
-    clip3_shots_src = shot_ov.get("clip3_shots_3") or bp["clip3_shots_3"]
-    if tex_detail and "milky-white" in tex_detail and mech_id == "dropper_bottle":
-        clip1_shots_src = [
-            [cam, act.replace("glistening drop", "plump milky-white drop").replace("viscous serum coating", "milky-white serum coating"), fol]
-            for cam, act, fol in clip1_shots_src
-        ]
-        clip2_shots_src = [
-            [cam, act.replace("across the drop", "across the milky-white drop"), fol]
-            for cam, act, fol in clip2_shots_src
-        ]
-    if is_evening_mode:
-        clip1_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip1_shots_src]
-        clip2_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip2_shots_src]
-        clip3_shots_src = [[cam, sanitize_daylight_for_evening(act), sanitize_daylight_for_evening(fol)] for cam, act, fol in clip3_shots_src]
+    composed_clips = polish_storyboard_shots(storyboard["clips"], tex_detail, mech_id, is_evening_mode)
 
     def render_clip_from_timed(timed_shots: list[dict[str, Any]], anchor_kf: str) -> str:
         shot_blocks: list[str] = []
@@ -12553,7 +13037,7 @@ def compile_muse2_pack(
             cam_scale = st["camera"]
             phys_act = st["action"]
             cl = st["clause"]
-            prefix = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam_scale.capitalize()}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
+            prefix = f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): {cam_scale[:1].upper() + cam_scale[1:]}," if i_s == 1 else f"Shot {i_s} ({t0:.1f}–{t1:.1f}s): Hard cut to {cam_scale},"
             dlg_part = f', {delivery_tag}: "{cl}"' if cl else " (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)"
             shot_blocks.append(f"{prefix} {phys_act}{dlg_part}.")
             foley_list.append(st["foley"])
@@ -12571,8 +13055,10 @@ def compile_muse2_pack(
         return strip_slop_buzzwords(header + "\n\n" + "\n".join(shot_blocks) + "\n\n" + audio_tail)
 
     if mode == "fast_1clip":
-        fast_raw = [clip1_shots_src[0], clip1_shots_src[1], clip2_shots_src[0], clip3_shots_src[2]]
-        c_counts = [count_jp_chars(d) for d in dialogues] + [0]
+        fast_raw = composed_clips[0]
+        fast_clauses = [dialogues[i_p] if i_p >= 0 else "" for i_p in storyboard["fast_clause_plan"]]
+        fast_silent_idx = fast_clauses.index("") if "" in fast_clauses else 3
+        c_counts = [count_jp_chars(d) for d in fast_clauses]
         cap_f = learned["chars_per_sec_cap"]
         safe_cps = max(5.6, cap_f - 0.5)
         min_silent_f = 1.2
@@ -12595,11 +13081,11 @@ def compile_muse2_pack(
                 durs[bi] = round(durs[bi] + 0.1, 1)
             else:
                 cands = [k for k in range(4) if (c_counts[k] == 0 and durs[k] - 0.1 >= 1.0 - 1e-6) or (c_counts[k] > 0 and (c_counts[k] / (durs[k] - 0.1)) <= cap_f)]
-                pk = min(cands, key=lambda k: (c_counts[k] / durs[k]) if c_counts[k] > 0 else -1.0) if cands else 3
+                pk = min(cands, key=lambda k: (c_counts[k] / durs[k]) if c_counts[k] > 0 else -1.0) if cands else fast_silent_idx
                 durs[pk] = max(1.0, round(durs[pk] - 0.1, 1))
         timed_fast: list[dict[str, Any]] = []
         cur = 0.0
-        for idx_f, ((cam, act, foley), cl, dur) in enumerate(zip(fast_raw, dialogues + [""], durs), start=1):
+        for idx_f, ((cam, act, foley), cl, dur) in enumerate(zip(fast_raw, fast_clauses, durs), start=1):
             t0 = round(cur, 1)
             t1 = round(16.0 if idx_f == 4 else cur + dur, 1)
             ad = max(1.0, round(t1 - t0, 1))
@@ -12625,13 +13111,13 @@ def compile_muse2_pack(
         }]
     else:
         c_specs = [
-            ("CLIP1_HOOK_6S", f"Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（{n_shots_clip}カット比例配分）", "KF1_hook_anchor", clip1_shots_src, dialogues[0]),
-            ("CLIP2_PROOF_6S", f"Scene 2（6〜12秒）：物理変化マクロ＆体験実証（{n_shots_clip}カット比例配分）", "KF2_proof_peak", clip2_shots_src, dialogues[1]),
-            ("CLIP3_CTA_6S", f"Scene 3（12〜18秒）：商品提示＆左下カート誘導（{n_shots_clip}カット比例配分）", "KF3_hero_cta", clip3_shots_src, dialogues[2]),
+            ("CLIP1_HOOK_6S", f"Scene 1（0〜6秒）：冒頭2秒アンカー＆導入（{n_shots_clip}カット比例配分）", "KF1_hook_anchor", composed_clips[0], dialogues[0]),
+            ("CLIP2_PROOF_6S", f"Scene 2（6〜12秒）：物理変化マクロ＆体験実証（{n_shots_clip}カット比例配分）", "KF2_proof_peak", composed_clips[1], dialogues[1]),
+            ("CLIP3_CTA_6S", f"Scene 3（12〜18秒）：商品提示＆左下カート誘導（{n_shots_clip}カット比例配分）", "KF3_hero_cta", composed_clips[2], dialogues[2]),
         ]
         video2_clips = []
-        for cid, ctitle, kf_id, r_shots, dlg in c_specs:
-            t_shots = allocate_timed_shots(r_shots, dlg, n_shots_clip, 6.0, learned["chars_per_sec_cap"])
+        for c_i, (cid, ctitle, kf_id, r_shots, dlg) in enumerate(c_specs):
+            t_shots = allocate_timed_shots(r_shots, dlg, n_shots_clip, 6.0, learned["chars_per_sec_cap"], silent_tail=(c_i == storyboard["silent_peak_clip"]))
             video2_clips.append({
                 "id": cid,
                 "title": ctitle,
@@ -12679,6 +13165,15 @@ def compile_muse2_pack(
     )
     if not vis_ok_c:
         raise ValueError(f"[VISUAL_EVIDENCE_MISMATCH] {vis_err_c}")
+
+    structure_audit = audit_ugc_structure(
+        dialogues,
+        [c["timed_shots"] for c in video2_clips],
+        storyboard,
+        learned["chars_per_sec_cap"],
+        bool(shot_ov.get("clip2_shots_3")),
+        u_brain,
+    )
 
     total_chars = sum(count_jp_chars(d) for d in dialogues)
     total_sec = 16 if mode == "fast_1clip" else 18
@@ -12780,6 +13275,15 @@ def compile_muse2_pack(
         "deliverable_audit_18pt": combined_audit,
         "prompt_quality_audit": prompt_audit,
         "script_quality_audit": script_audit,
+        "ugc_storyboard": {
+            "hook_mode": storyboard["hook_mode"],
+            "claim_id": storyboard["claim_id"],
+            "claim_label": storyboard["claim_label"],
+            "hook_from_claim": storyboard["hook_from_claim"],
+            "roles": storyboard["roles"],
+            "role_labels": storyboard["role_labels"],
+        },
+        "ugc_structure_audit": structure_audit,
         "matched_winning_db_analytics_only": db_matches,
         "muse_image_2_keyframes": image2_keyframes,
         "muse_video_2_clips": video2_clips,
