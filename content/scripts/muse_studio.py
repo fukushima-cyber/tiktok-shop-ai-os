@@ -6514,7 +6514,17 @@ def _has_sequential_claim_retraction(sents_list: list[str], target_prod_ctx: str
     return False
 
 
-def analyze_evidence_polarity_and_episodes(
+def analyze_evidence_polarity_and_episodes(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    """Evidence analysis, then add what the viewer sees after tapping (price) to every composed CTA line."""
+    result = _analyze_evidence_polarity_and_episodes_core(*args, **kwargs)
+    for ep_cta in (result.get("custom_episodes") or {}).values():
+        lns_cta = ep_cta.get("lines_3clip") if isinstance(ep_cta, dict) else None
+        if isinstance(lns_cta, list) and len(lns_cta) == 3:
+            lns_cta[2] = add_cta_value_cue(lns_cta[2])
+    return result
+
+
+def _analyze_evidence_polarity_and_episodes_core(
     evidence_text: str,
     spoken_product: str,
     full_name: str,
@@ -7581,6 +7591,7 @@ def compress_japanese_to_budget(line: str, max_chars: int) -> str:
         ("ちゃったんだよね。", "ちゃった。"),
         ("左下のカートから見てみて。", "左下から見てみて。"),
         ("左下のカートからチェックしてみて。", "左下から見てみて。"),
+        ("左下のカートから値段を見てみて。", "左下から値段を見てみて。"),
         ("一番気になるところだよね。", "気になるよね。"),
         ("気になりやすいよね。", "気になるよね。"),
         ("から使いやすい。", "。"),
@@ -8004,6 +8015,79 @@ def polish_storyboard_shots(
     return out
 
 
+UGC_TOKEN_RE = re.compile(r"[一-龠々]{2,}|[ァ-ヶー]{2,}")
+# One-kanji word stems with kana after them (迷って / 迷わず, 水の / 水なし), minus the most generic ones.
+UGC_STEM_RE = re.compile(r"[一-龠々]+(?=[ぁ-ゖ])")
+UGC_STEM_STOP = "今私人朝夜日時前後上下中方気本毎"
+
+
+def _ugc_payoff_tokens(txt: str) -> list[str]:
+    toks = UGC_TOKEN_RE.findall(txt)
+    toks += [t for t in UGC_STEM_RE.findall(txt) if len(t) >= 2 or t not in UGC_STEM_STOP]
+    return toks
+
+
+def ugc_hook_payoff(
+    dialogues: list[str],
+    storyboard: dict[str, Any],
+    has_evidence_proof_shots: bool,
+    u_brain: dict[str, Any],
+    product_terms: str = "",
+) -> tuple[bool, str]:
+    """Is the hook's problem answered inside the same video (script-writing: 伏線回収 / 点と点).
+
+    Only the hook (line 1) and the claim (line 2) are compared: the CTA (line 3) repeats the product name almost
+    every time and must not count as an answer. Product, brand and category words never count as a shared word.
+    A mismatch with another claim's problem is checked before any word-overlap shortcut.
+    """
+    line1 = dialogues[0] if dialogues else ""
+    line2 = dialogues[1] if len(dialogues) > 1 else ""
+    name_toks = UGC_TOKEN_RE.findall(str(product_terms or ""))
+    shared = [
+        t for t in _ugc_payoff_tokens(line1)
+        if t in line2 and not any(t in n or n in t for n in name_toks)
+    ]
+    claims = {c["id"]: c for c in u_brain["claims"]}
+    cl = claims.get(storyboard.get("claim_id") or "")
+    if cl is None:
+        if has_evidence_proof_shots:
+            return True, "根拠に合わせた専用カットで答えている"
+        if shared:
+            return True, "冒頭の言葉を2文目で受けている。答えになっているかは台本を読んで確かめる"
+        return False, "冒頭の話に答える画や言葉がない"
+    if storyboard.get("hook_mode") in ("after", "reveal"):
+        return True, cl["label"]
+    others_hit = [
+        other for other in u_brain["claims"]
+        if other["id"] != cl["id"]
+        and set(other.get("mechs") or []) & set(cl.get("mechs") or [])
+        and any(not re.search(cl["hook_regex"], m.group(0)) for m in re.finditer(other["hook_regex"], line1))
+    ]
+    if storyboard.get("hook_from_claim") or re.search(cl["hook_regex"], line1):
+        if others_hit:
+            return True, f"冒頭は『{others_hit[0]['label']}』の困りごとにも読める。『{cl['label']}』で答えているかは台本を読んで確かめる"
+        return True, cl["label"]
+    if others_hit:
+        return False, f"冒頭は『{others_hit[0]['label']}』の困りごと、見せているのは『{cl['label']}』"
+    if shared:
+        return True, f"冒頭の言葉を2文目で受けている。『{cl['label']}』が答えになっているかは台本を読んで確かめる"
+    return True, "冒頭と主張の対応は台本を読んで確かめる"
+
+
+def add_cta_value_cue(line: str, u_brain: dict[str, Any] | None = None) -> str:
+    """Add what the viewer gets after tapping (price) to the CTA line (script-writing: CTA成熟度マップ / 感情動線設計 closing)."""
+    ub = u_brain or load_ugc_structure_brain()
+    cv = ub["cta_value"]
+    s = str(line)
+    if re.search(cv["value_regex"], s):
+        return s
+    for old, new in cv["rewrites"]:
+        if old in s:
+            cand = s.replace(old, new, 1)
+            return cand if count_jp_chars(cand) <= int(cv["max_chars"]) else s
+    return s
+
+
 def audit_ugc_structure(
     dialogues: list[str],
     timed_list: list[list[dict[str, Any]]],
@@ -8011,6 +8095,7 @@ def audit_ugc_structure(
     cps_cap: float,
     has_evidence_proof_shots: bool,
     u_brain: dict[str, Any],
+    product_terms: str = "",
 ) -> dict[str, Any]:
     """Script-structure checks from the script-writing skill and the 252-video DB (separate from the 18-point format audit)."""
     sc = u_brain["structure_checks"]
@@ -8026,6 +8111,7 @@ def audit_ugc_structure(
     max_shot_limit = float(sc["max_shot_seconds_fast"]) if len(timed_list) == 1 else float(sc["max_shot_seconds"])
     peak_silent = any(rl == "PROOF_PEAK" and not st.get("clause") for st, rl in zip(all_shots, flat_roles))
     cta_lines = [i for i, d in enumerate(dialogues) if "左下" in d]
+    payoff_ok, payoff_detail = ugc_hook_payoff(dialogues, storyboard, has_evidence_proof_shots, u_brain, product_terms)
     checks = [
         {
             "id": "hook_short",
@@ -8069,6 +8155,18 @@ def audit_ugc_structure(
             "ok": max_silent <= float(sc["max_silent_shot_seconds"]) and total_silent <= float(sc["max_total_silent_seconds"]) and max_shot <= max_shot_limit,
             "detail": f"無音{total_silent:.1f}秒",
         },
+        {
+            "id": "hook_paid_off",
+            "label": "冒頭で出した困りごとに、同じ動画の中で答えている",
+            "ok": payoff_ok,
+            "detail": payoff_detail,
+        },
+        {
+            "id": "cta_says_value",
+            "label": "購入の案内で、押した先で分かること（値段など）を言っている",
+            "ok": bool(dialogues) and bool(re.search(sc["cta_value_regex"], dialogues[-1])),
+            "detail": "",
+        },
     ]
     passed = sum(1 for c in checks if c["ok"])
     return {"checks": checks, "passed": passed, "total": len(checks), "score": f"{passed}/{len(checks)}"}
@@ -8078,16 +8176,167 @@ def audit_ugc_structure(
 # RESEARCH PIPELINE -> CASE RECORD BUILDER
 # ============================================================================
 
+TELOP_PARTICLES = "はがをにでともへやの"
+
+
+def _telop_is_hira(ch: str) -> bool:
+    return "\u3041" <= ch <= "\u3096"
+
+
+def _telop_width(txt: str) -> float:
+    return sum(0.5 if (ch.isascii() and ch.isalnum()) else 1.0 for ch in txt if ch not in " \u3000")
+
+
+TELOP_CONJ_ENDINGS = (("から", ""), ("けど", ""), ("ので", ""), ("のに", ""), ("ても", "ら"), ("たら", "し"), ("だけ", "どでじ"))
+TELOP_NO_BREAK_BEFORE = "感的性用式系込済付風状？！"
+TELOP_SOLO_PARTICLES = "はがをにでも"
+
+
+def _telop_segments(clause: str) -> list[str]:
+    """Breath-unit segments (EX-007): break after a particle or a 2+ hiragana run before a content word,
+    after a conjunctive ending (だから/たら/だけ...), or at a space. Never inside もっちり感 / ひと塗り / 持ち手."""
+    segs: list[str] = []
+    cur = ""
+    hira_run = ""
+    for ch in clause:
+        if ch in " \u3000":
+            if cur:
+                segs.append(cur + " ")
+                cur = ""
+                hira_run = ""
+            continue
+        brk = False
+        if cur and hira_run:
+            if not _telop_is_hira(ch):
+                if ch not in "ー々" + TELOP_NO_BREAK_BEFORE and not hira_run.endswith(("ひと", "ふた")):
+                    brk = len(hira_run) >= 2 or hira_run in TELOP_PARTICLES
+            elif len(hira_run) == 1 and hira_run in TELOP_SOLO_PARTICLES and len(cur) > 1 and not _telop_is_hira(cur[-2]) and ch not in "はもの" + "し" and not (hira_run == "で" and ch in "るたてなれき") and not (hira_run == "に" and ch == "な" and cur[-2] == "気"):
+                brk = True
+            else:
+                for end_w, bad_next in TELOP_CONJ_ENDINGS:
+                    if hira_run.endswith(end_w) and len(hira_run) > len(end_w) and ch not in bad_next:
+                        brk = True
+                        break
+        if brk:
+            segs.append(cur)
+            cur = ""
+            hira_run = ""
+        cur += ch
+        hira_run = (hira_run + ch) if _telop_is_hira(ch) else ""
+    if cur:
+        segs.append(cur)
+    return segs
+
+
+TELOP_HARD_MAX = 13.0
+TELOP_BREATH_ENDINGS = ("から", "けど", "ので", "のに", "ても", "たら")
+
+
+def _telop_break_cost(seg: str) -> float:
+    """How bad a line break right after this segment reads (0 = natural breath, higher = splits a phrase)."""
+    body = seg.rstrip(" \u3000")
+    if body != seg:
+        return 0.0
+    for end_w in TELOP_BREATH_ENDINGS:
+        # だから / ないから are a breath; 上から / 左下から are "from" and bind to what follows.
+        if body.endswith(end_w) and len(body) > len(end_w) and _telop_is_hira(body[-len(end_w) - 1]):
+            return 0.0
+    if body.endswith("なら"):
+        return 0.0
+    if all(_telop_is_hira(c) for c in body):
+        return 5.0
+    if body.endswith("から"):
+        return 2.0
+    last = body[-1:]
+    if last in ("は", "が", "を"):
+        return 0.0
+    if last == "も":
+        return 5.0
+    if last == "の":
+        return 5.0
+    if last in ("に", "で", "と", "へ", "や"):
+        return 2.0
+    return 3.0
+
+
+def _telop_chunks(clause: str, max_width: float = 10.0) -> list[str]:
+    """Pack breath segments into rows (2 rows per caption). Rows aim at max_width but may run to TELOP_HARD_MAX
+    rather than split a phrase (EX-007: break at breath, not at a character count). No 1-2 character rows."""
+    segs = _telop_segments(clause)
+    n = len(segs)
+    if n == 0:
+        return []
+    widths = [_telop_width(sg) for sg in segs]
+    best = [0.0] + [float("inf")] * n
+    back = [0] * (n + 1)
+    for j in range(1, n + 1):
+        w = 0.0
+        for i in range(j - 1, -1, -1):
+            w += widths[i]
+            if w > TELOP_HARD_MAX and j - i > 1:
+                break
+            cost = best[i] + 1.0
+            if w > max_width:
+                cost += (w - max_width) * 3.0
+            if w <= 2:
+                cost += 50.0
+            elif w <= 3:
+                cost += 8.0
+            elif w <= 4:
+                cost += 5.0
+            slack = max_width - w if w < max_width else 0.0
+            cost += 0.02 * slack * slack
+            if i > 0:
+                cost += _telop_break_cost(segs[i - 1])
+            if cost < best[j] - 1e-9:
+                best[j] = cost
+                back[j] = i
+    rows: list[str] = []
+    j = n
+    while j > 0:
+        i = back[j]
+        rows.append("".join(segs[i:j]).strip())
+        j = i
+    rows.reverse()
+    return ["\n".join(rows[k:k + 2]) for k in range(0, len(rows), 2)]
+
+
 def build_telops_for_lines(lines: list[str], full_name: str) -> list[list[str]]:
+    """On-screen caption suggestions: 、。 dropped (？！ kept), line breaks at breath units, never mid-word (Vault EX-007)."""
     out: list[list[str]] = []
     for idx, ln in enumerate(lines):
-        clauses = [c.strip("、。！？!? ") for c in re.split(r"[。！？!?、]", ln) if c.strip("、。！？!? ")]
-        first = (clauses[0] if clauses else ln)[:18]
-        second = (clauses[1] if len(clauses) > 1 else full_name)[:18]
         if idx == len(lines) - 1:
-            out.append([full_name[:18], "左下のカートから\nチェック"])
-        else:
-            out.append([first, second])
+            name_chunks = _telop_chunks(str(full_name or "").strip()) or [""]
+            out.append([name_chunks[0], "左下から\n値段をチェック" if "値段を" in str(ln) else "左下のカートから\nチェック"])
+            continue
+        parts: list[tuple[str, str]] = []
+        for m in re.finditer(r"([^。！？!?、]+)([。！？!?、]*)", str(ln)):
+            body = m.group(1).strip(" \u3000")
+            if not body:
+                continue
+            # 、and 。 are dropped; a question or exclamation mark stays, or 「気にしてない？」 reads as the opposite.
+            mark = "？" if re.search(r"[？?]", m.group(2)) else ("！" if re.search(r"[！!]", m.group(2)) else "")
+            if parts and body.startswith(("って", "と思")):
+                # 「ほんと？って思ったけど」: the quote stays with what it quotes.
+                prev_body, prev_mark = parts[-1]
+                parts[-1] = (prev_body + prev_mark + body, mark)
+                continue
+            parts.append((body, mark))
+        chunks: list[str] = []
+        carry = ""
+        for k, (body, mark) in enumerate(parts):
+            if carry:
+                body = carry + " " + body
+                carry = ""
+            if k < len(parts) - 1 and _telop_width(body + mark) <= 2:
+                # 「え、」「ねえ、」alone would be a 1-2 character caption: join it to the next clause.
+                carry = body + mark
+                continue
+            cl_chunks = _telop_chunks(body)
+            if cl_chunks and mark:
+                cl_chunks[-1] += mark
+            chunks.extend(cl_chunks)
+        out.append(chunks or [str(ln)])
     return out
 
 
@@ -8106,7 +8355,7 @@ def build_muse_deep_research_prompt(product: str, brand: str = "", url: str = ""
         f"【絶対ルール】\n"
         f"- 1クリップ（6秒）の台詞は必ず38文字以内（発話密度 8.0字/秒以下）の自然な口語にする\n"
         f"- 『成分〇種』『〇フリー』『〜なのも嬉しい』『口コミで〜』『ちょっと見て』『〜なの。』『※個人の感想です』は禁止\n"
-        f"- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内する\n"
+        f"- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内し、押した先で分かること（例：『左下から値段を見てみて』）を一言入れる。安い・お得などの評価は確認できた時だけ言う\n"
         f"- 否定口コミ（よれる・重い・短すぎる等）や使用禁止条件を肯定ベネフィットに捏造しない。根拠が見つからない場合は `readiness` を `\"needs_evidence\"` にし `episodes` を空オブジェクト `{{}}` にする\n"
         f"- `legal_class` は次から実物に一致する1つを選ぶ: {legal_keys}\n"
         f"- `container_mechanics` は次から実物に一致する1つを選ぶ（未確認で美容液に固定しないこと）: {mech_keys}\n\n"
@@ -8644,9 +8893,10 @@ SAFE_STRUCTURAL_COMPOUNDS_RE = re.compile(
 )
 
 CTA_CART_CUE_RE = re.compile(r"左下|カート|チェック|見てみて|詳細")
+CTA_VALUE_CUE_RE = re.compile(r"の?値段を(?=見てみて|左下)")
 
 CTA_STRUCTURAL_ALLOW_TOKENS = {
-    "左下", "カート", "チェック", "詳細", "見", "探", "気", "人", "方",
+    "左下", "カート", "チェック", "詳細", "値段", "見", "探", "気", "人", "方",
     "合", "選", "試", "使", "置", "常備", "入", "扱", "始", "続", "迷",
     "好", "苦手", "嫌", "飛", "物足", "仕様", "普段", "普段使", "出番",
     "朝", "夜", "夜用", "前用", "外出用", "寝室用", "時間用",
@@ -9711,6 +9961,8 @@ def verify_episode_grounded_in_snippets(
 
     def _scrub_verified_intact_clauses(txt_np: str, is_cta_np: bool = False, is_meta_np: bool = False) -> str:
         out_np = str(txt_np or "")
+        if is_cta_np:
+            out_np = CTA_VALUE_CUE_RE.sub(" ", out_np)
         if is_sale and verified_offer:
             out_np = out_np.replace(verified_offer, " ").replace(verified_offer[:18], " ").replace(verified_offer[:16], " ")
             out_np = out_np.replace("確定特典・セール決着編", " ")
@@ -10642,7 +10894,15 @@ def build_canonical_pack_prompts_for_validation(
     telops_c = build_telops_for_lines(dialogues, full_n_c)
     total_chars_c = sum(count_jp_chars(d) for d in dialogues)
     max_shot_cps_c = max((float(st.get("cps", 0.0)) for ts_c in timed_list for st in ts_c), default=0.0)
-    structure_audit_c = audit_ugc_structure(dialogues, timed_list, storyboard, cps_cap, bool(shot_ov.get("clip2_shots_3")), u_brain)
+    structure_audit_c = audit_ugc_structure(
+        dialogues,
+        timed_list,
+        storyboard,
+        cps_cap,
+        bool(shot_ov.get("clip2_shots_3")),
+        u_brain,
+        " ".join([brand, str(case_rec.get("formal_name") or ""), product, str(case_rec.get("category_label") or "")]),
+    )
     return {
         "storyboard": storyboard,
         "structure_audit": structure_audit_c,
@@ -13173,6 +13433,7 @@ def compile_muse2_pack(
         learned["chars_per_sec_cap"],
         bool(shot_ov.get("clip2_shots_3")),
         u_brain,
+        " ".join([brand, str(case_rec.get("formal_name") or ""), product, str(case_rec.get("category_label") or "")]),
     )
 
     total_chars = sum(count_jp_chars(d) for d in dialogues)

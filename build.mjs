@@ -1029,6 +1029,7 @@ const html = `<!doctype html>
               <span class="flow-score" id="mStructure">構成チェック</span>
             </div>
             <p class="flow-claim" id="flowClaim"></p>
+            <p class="flow-note" id="flowMoa"></p>
             <ol class="flow-list" id="flowList"></ol>
             <ul class="flow-checks" id="flowChecks" aria-label="構成チェックの内訳"></ul>
             <p class="flow-note">構成チェックは、セリフの言葉の形から自動で判定した目安です。最後は台本を読んで確かめてください。</p>
@@ -4423,6 +4424,15 @@ const html = `<!doctype html>
     }
 
     function analyzeEvidencePolarityAndEpisodes(evText, spoken, fullName, mechId, mechLabel, isBundle, titleCtx = '') {
+      const res = analyzeEvidencePolarityAndEpisodesCore(evText, spoken, fullName, mechId, mechLabel, isBundle, titleCtx);
+      Object.values(res.customEps || {}).forEach((epCta) => {
+        const lnsCta = epCta && Array.isArray(epCta.lines_3clip) ? epCta.lines_3clip : null;
+        if (lnsCta && lnsCta.length === 3) lnsCta[2] = addCtaValueCue(lnsCta[2]);
+      });
+      return res;
+    }
+
+    function analyzeEvidencePolarityAndEpisodesCore(evText, spoken, fullName, mechId, mechLabel, isBundle, titleCtx = '') {
       const cleanEvAll = scrubUrlsFromRawText(String(evText || '')).trim();
       const res = { hasEvidence: false, prohibOnly: false, contraindicated: new Set(), customEps: {}, recAngle: '', snippets: [], cautions: [], visOv: {}, kfOv: {}, shotOv: {}, lightOv: '' };
       if (cleanEvAll.length < 8) return res;
@@ -5168,7 +5178,7 @@ const html = `<!doctype html>
         '【絶対ルール】\\n' +
         '- 1クリップ（6秒）の台詞は必ず38文字以内（発話密度8.0字/秒以下）の自然な口語にする\\n' +
         '- 『成分〇種』『〇フリー』『〜なのも嬉しい』『口コミで〜』『ちょっと見て』『〜なの。』『※個人の感想です』は一切書かない\\n' +
-        '- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内する\\n' +
+        '- 3文の役割を守る：1文目は視聴者の困りごとか出来事から入る（『〜って大事だよね』のような決まり文句の共感や『〜する時、』の前置きで始めない。最初の区切りは22字以内）。2文目は画面で見せられる使用感を1つ、具体的な動作と場面で言う。3文目でだけ1回『左下』へ案内し、押した先で分かること（例：『左下から値段を見てみて』）を一言入れる。安い・お得などの評価は確認できた時だけ言う\\n' +
         '- 根拠が見つからない場合は readiness を "needs_evidence" にし episodes を {} にする（未確認で美容液に固定しないこと）\\n' +
         '- legal_class は次から選択: ' + Object.keys(RBRAIN.legal_classes).join(' / ') + '\\n' +
         '- container_mechanics は次から選択: ' + Object.keys(RBRAIN.container_mechanics).join(' / ') + '\\n\\n' +
@@ -5526,8 +5536,9 @@ const html = `<!doctype html>
     ]);
     const SAFE_STRUCTURAL_COMPOUNDS_RE = /1場面|1日の終わり|仕事終わり|切り分け|正直サイズ切り分け|正直切り分け|取り回し|一から揚げ物をする余裕|調理をする余裕がない|1枚取って|1滴取って|1滴ずつ取って|公式案内/g;
     const CTA_CART_CUE_RE = /左下|カート|チェック|見てみて|詳細/;
+    const CTA_VALUE_CUE_RE = /の?値段を(?=見てみて|左下)/g;
     const CTA_STRUCTURAL_ALLOW = new Set([
-      '左下', 'カート', 'チェック', '詳細', '見', '探', '気', '人', '方',
+      '左下', 'カート', 'チェック', '詳細', '値段', '見', '探', '気', '人', '方',
       '合', '選', '試', '使', '置', '常備', '入', '扱', '始', '続', '迷',
       '好', '苦手', '嫌', '飛', '物足', '仕様', '普段', '普段使', '出番',
       '朝', '夜', '夜用', '前用', '外出用', '寝室用', '時間用',
@@ -6540,6 +6551,7 @@ const html = `<!doctype html>
       }
       function scrubVerifiedIntactClauses(txtNp, isCtaNp = false, isMetaNp = false) {
         let outNp = String(txtNp || '');
+        if (isCtaNp) outNp = outNp.replace(CTA_VALUE_CUE_RE, ' ');
         if (isSale && verifiedOffer) {
           outNp = outNp.split(verifiedOffer).join(' ').split(verifiedOffer.slice(0, 18)).join(' ').split(verifiedOffer.slice(0, 16)).join(' ');
           outNp = outNp.split('確定特典・セール決着編').join(' ');
@@ -6824,17 +6836,132 @@ const html = `<!doctype html>
       return { ok: true, err: '' };
     }
 
+    const TELOP_PARTICLES = 'はがをにでともへやの';
+    const TELOP_CONJ_ENDINGS = [['から', ''], ['けど', ''], ['ので', ''], ['のに', ''], ['ても', 'ら'], ['たら', 'し'], ['だけ', 'どでじ']];
+    const TELOP_NO_BREAK_BEFORE = '感的性用式系込済付風状？！';
+    const TELOP_SOLO_PARTICLES = 'はがをにでも';
+    function telopIsHira(ch) { return ch >= '\\u3041' && ch <= '\\u3096'; }
+    function telopWidth(txt) {
+      let w = 0;
+      for (const ch of Array.from(String(txt))) {
+        if (ch === ' ' || ch === '\\u3000') continue;
+        w += /^[A-Za-z0-9]$/.test(ch) ? 0.5 : 1;
+      }
+      return w;
+    }
+    function telopSegments(clause) {
+      const segs = [];
+      let cur = '';
+      let hiraRun = '';
+      for (const ch of Array.from(String(clause))) {
+        if (ch === ' ' || ch === '\\u3000') {
+          if (cur) { segs.push(cur + ' '); cur = ''; hiraRun = ''; }
+          continue;
+        }
+        let brk = false;
+        if (cur && hiraRun) {
+          if (!telopIsHira(ch)) {
+            if (!('ー々' + TELOP_NO_BREAK_BEFORE).includes(ch) && !hiraRun.endsWith('ひと') && !hiraRun.endsWith('ふた')) {
+              brk = Array.from(hiraRun).length >= 2 || TELOP_PARTICLES.includes(hiraRun);
+            }
+          } else if (TELOP_SOLO_PARTICLES.includes(hiraRun) && Array.from(hiraRun).length === 1 && Array.from(cur).length > 1 && !telopIsHira(Array.from(cur).slice(-2)[0]) && !('はもの' + 'し').includes(ch) && !(hiraRun === 'で' && 'るたてなれき'.includes(ch)) && !(hiraRun === 'に' && ch === 'な' && Array.from(cur).slice(-2)[0] === '気')) {
+            brk = true;
+          } else {
+            for (const [endW, badNext] of TELOP_CONJ_ENDINGS) {
+              if (hiraRun.endsWith(endW) && Array.from(hiraRun).length > Array.from(endW).length && !badNext.includes(ch)) { brk = true; break; }
+            }
+          }
+        }
+        if (brk) { segs.push(cur); cur = ''; hiraRun = ''; }
+        cur += ch;
+        hiraRun = telopIsHira(ch) ? hiraRun + ch : '';
+      }
+      if (cur) segs.push(cur);
+      return segs;
+    }
+    const TELOP_HARD_MAX = 13;
+    const TELOP_BREATH_ENDINGS = ['から', 'けど', 'ので', 'のに', 'ても', 'たら'];
+    function telopBreakCost(seg) {
+      const body = seg.replace(/[ \\u3000]+$/, '');
+      if (body !== seg) return 0;
+      const chars = Array.from(body);
+      for (const e of TELOP_BREATH_ENDINGS) {
+        if (body.endsWith(e) && chars.length > e.length && telopIsHira(chars[chars.length - e.length - 1])) return 0;
+      }
+      if (body.endsWith('なら')) return 0;
+      if (chars.every((c) => telopIsHira(c))) return 5;
+      if (body.endsWith('から')) return 2;
+      const last = chars.length ? chars[chars.length - 1] : '';
+      if (last === 'は' || last === 'が' || last === 'を') return 0;
+      if (last === 'も') return 5;
+      if (last === 'の') return 5;
+      if (['に', 'で', 'と', 'へ', 'や'].includes(last)) return 2;
+      return 3;
+    }
+    function telopChunks(clause, maxWidth = 10) {
+      // Same packer as muse_studio._telop_chunks: rows aim at maxWidth, may run to TELOP_HARD_MAX rather than split a phrase.
+      const segs = telopSegments(clause);
+      const n = segs.length;
+      if (!n) return [];
+      const widths = segs.map((sg) => telopWidth(sg));
+      const best = [0];
+      for (let k = 0; k < n; k++) best.push(Infinity);
+      const back = new Array(n + 1).fill(0);
+      for (let j = 1; j <= n; j++) {
+        let w = 0;
+        for (let i = j - 1; i >= 0; i--) {
+          w += widths[i];
+          if (w > TELOP_HARD_MAX && j - i > 1) break;
+          let cost = best[i] + 1;
+          if (w > maxWidth) cost += (w - maxWidth) * 3;
+          if (w <= 2) cost += 50;
+          else if (w <= 3) cost += 8;
+          else if (w <= 4) cost += 5;
+          const slack = w < maxWidth ? maxWidth - w : 0;
+          cost += 0.02 * slack * slack;
+          if (i > 0) cost += telopBreakCost(segs[i - 1]);
+          if (cost < best[j] - 1e-9) { best[j] = cost; back[j] = i; }
+        }
+      }
+      const rows = [];
+      let j = n;
+      while (j > 0) { const i = back[j]; rows.push(segs.slice(i, j).join('').trim()); j = i; }
+      rows.reverse();
+      const out = [];
+      for (let k = 0; k < rows.length; k += 2) out.push(rows.slice(k, k + 2).join('\\n'));
+      return out;
+    }
+
     function buildTelopsForLinesJs(lines, fullName) {
-      const fn18 = Array.from(String(fullName || '')).slice(0, 18).join('');
       return lines.map((ln, idx) => {
-        const clauses = String(ln || '')
-          .split(/[。！？!?、]/)
-          .map((c) => c.replace(/^[、。！？!? ]+|[、。！？!? ]+$/g, ''))
-          .filter(Boolean);
-        const first = Array.from(clauses.length ? clauses[0] : String(ln || '')).slice(0, 18).join('');
-        const second = Array.from(clauses.length > 1 ? clauses[1] : String(fullName || '')).slice(0, 18).join('');
-        if (idx === lines.length - 1) return [fn18, '左下のカートから\\nチェック'];
-        return [first, second];
+        if (idx === lines.length - 1) {
+          const nameChunks = telopChunks(String(fullName || '').trim());
+          return [nameChunks.length ? nameChunks[0] : '', String(ln).includes('値段を') ? '左下から\\n値段をチェック' : '左下のカートから\\nチェック'];
+        }
+        const parts = [];
+        for (const m of String(ln).matchAll(/([^。！？!?、]+)([。！？!?、]*)/g)) {
+          const body = m[1].replace(/^[ \\u3000]+|[ \\u3000]+$/g, '');
+          if (!body) continue;
+          // 、。 dropped; ？！ kept, or 「気にしてない？」 reads as the opposite.
+          const mark = /[？?]/.test(m[2]) ? '？' : (/[！!]/.test(m[2]) ? '！' : '');
+          if (parts.length && (body.startsWith('って') || body.startsWith('と思'))) {
+            const prev = parts[parts.length - 1];
+            parts[parts.length - 1] = [prev[0] + prev[1] + body, mark];
+            continue;
+          }
+          parts.push([body, mark]);
+        }
+        const chunks = [];
+        let carry = '';
+        parts.forEach(([b, mark], k) => {
+          let body = b;
+          if (carry) { body = carry + ' ' + body; carry = ''; }
+          if (k < parts.length - 1 && telopWidth(body + mark) <= 2) { carry = body + mark; return; }
+          const clChunks = telopChunks(body);
+          if (clChunks.length && mark) clChunks[clChunks.length - 1] += mark;
+          chunks.push(...clChunks);
+        });
+        return chunks.length ? chunks : [String(ln)];
       });
     }
 
@@ -7289,7 +7416,7 @@ const html = `<!doctype html>
           if (st.cps > maxShotCpsC) maxShotCpsC = st.cps;
         }
       }
-      const structureAuditC = auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN);
+      const structureAuditC = auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN, [brand, String(caseRec.formal_name || ''), product, String(caseRec.category_label || '')].join(' '));
       return {
         storyboard,
         structure_audit: structureAuditC,
@@ -8795,6 +8922,7 @@ const html = `<!doctype html>
         ['ちゃったんだよね。', 'ちゃった。'],
         ['左下のカートから見てみて。', '左下から見てみて。'],
         ['左下のカートからチェックしてみて。', '左下から見てみて。'],
+        ['左下のカートから値段を見てみて。', '左下から値段を見てみて。'],
         ['一番気になるところだよね。', '気になるよね。'],
         ['気になりやすいよね。', '気になるよね。'],
         ['から使いやすい。', '。'],
@@ -9138,7 +9266,57 @@ const html = `<!doctype html>
       }));
     }
 
-    function auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, hasEvidenceProofShots, ub) {
+    const UGC_TOKEN_RE = /[一-龠々]{2,}|[ァ-ヶー]{2,}/g;
+    const UGC_STEM_RE = /[一-龠々]+(?=[ぁ-ゖ])/g;
+    const UGC_STEM_STOP = '今私人朝夜日時前後上下中方気本毎';
+    function ugcPayoffTokens(txt) {
+      const toks = txt.match(UGC_TOKEN_RE) || [];
+      return toks.concat((txt.match(UGC_STEM_RE) || []).filter((t) => t.length >= 2 || !UGC_STEM_STOP.includes(t)));
+    }
+
+    function ugcHookPayoffJs(dialogues, storyboard, hasEvidenceProofShots, ub, productTerms) {
+      // Hook (line 1) vs claim (line 2) only; product/brand/category words never count; mismatch checked first.
+      const line1 = dialogues.length ? dialogues[0] : '';
+      const line2 = dialogues.length > 1 ? dialogues[1] : '';
+      const nameToks = String(productTerms || '').match(UGC_TOKEN_RE) || [];
+      const shared = ugcPayoffTokens(line1).filter((t) => line2.includes(t) && !nameToks.some((n) => n.includes(t) || t.includes(n)));
+      const claimsById = {};
+      ub.claims.forEach((c) => { claimsById[c.id] = c; });
+      const cl = claimsById[storyboard.claim_id || ''];
+      if (!cl) {
+        if (hasEvidenceProofShots) return [true, '根拠に合わせた専用カットで答えている'];
+        if (shared.length) return [true, '冒頭の言葉を2文目で受けている。答えになっているかは台本を読んで確かめる'];
+        return [false, '冒頭の話に答える画や言葉がない'];
+      }
+      if (storyboard.hook_mode === 'after' || storyboard.hook_mode === 'reveal') return [true, cl.label];
+      const clMechs = new Set(cl.mechs || []);
+      const clRe = new RegExp(cl.hook_regex);
+      const othersHit = ub.claims.filter((other) => other.id !== cl.id
+        && (other.mechs || []).some((m) => clMechs.has(m))
+        && Array.from(line1.matchAll(new RegExp(other.hook_regex, 'g'))).some((m) => !clRe.test(m[0])));
+      if (storyboard.hook_from_claim || clRe.test(line1)) {
+        if (othersHit.length) return [true, '冒頭は『' + othersHit[0].label + '』の困りごとにも読める。『' + cl.label + '』で答えているかは台本を読んで確かめる'];
+        return [true, cl.label];
+      }
+      if (othersHit.length) return [false, '冒頭は『' + othersHit[0].label + '』の困りごと、見せているのは『' + cl.label + '』'];
+      if (shared.length) return [true, '冒頭の言葉を2文目で受けている。『' + cl.label + '』が答えになっているかは台本を読んで確かめる'];
+      return [true, '冒頭と主張の対応は台本を読んで確かめる'];
+    }
+
+    function addCtaValueCue(line) {
+      const cv = DATA.ugcBrain.cta_value;
+      const s = String(line);
+      if (new RegExp(cv.value_regex).test(s)) return s;
+      for (const [oldT, newT] of cv.rewrites) {
+        if (s.includes(oldT)) {
+          const cand = s.replace(oldT, newT);
+          return countJpChars(cand) <= Number(cv.max_chars) ? cand : s;
+        }
+      }
+      return s;
+    }
+
+    function auditUgcStructureJs(dialogues, timedList, storyboard, cpsCap, hasEvidenceProofShots, ub, productTerms) {
       const sc = ub.structure_checks;
       const line1 = dialogues.length ? dialogues[0] : '';
       const firstUnit = line1 ? (splitIntoNaturalClauses(line1, 3)[0] || '') : '';
@@ -9157,6 +9335,7 @@ const html = `<!doctype html>
       const ctaLines = [];
       dialogues.forEach((d, i) => { if (d.includes('左下')) ctaLines.push(i); });
       const ctaOk = ctaLines.length === 1 && ctaLines[0] === dialogues.length - 1 && dialogues[dialogues.length - 1].split('左下').length - 1 === 1;
+      const payoff = ugcHookPayoffJs(dialogues, storyboard, hasEvidenceProofShots, ub, productTerms);
       const checks = [
         { id: 'hook_short', label: '冒頭の一言が短い（22字・3秒以内）', ok: hookChars <= Number(sc.hook_max_chars) && (hookChars / cpsCap) <= Number(sc.hook_max_seconds), detail: hookChars + '字' },
         { id: 'hook_not_generic', label: '前置きや決まり文句の共感で始めていない', ok: !new RegExp(sc.generic_empathy_regex).test(line1) && !new RegExp(sc.conditional_opening_regex).test(line1), detail: '' },
@@ -9165,6 +9344,8 @@ const html = `<!doctype html>
         { id: 'silent_proof_beat', label: '証明の瞬間は声を止め、画だけで見せている', ok: peakSilent, detail: '' },
         { id: 'single_cta_last', label: '購入の案内は最後に1回だけ', ok: ctaOk, detail: '' },
         { id: 'no_dead_air', label: '無音や長回しで間延びしていない', ok: maxSilent <= Number(sc.max_silent_shot_seconds) && totalSilent <= Number(sc.max_total_silent_seconds) && maxShot <= maxShotLimit, detail: '無音' + totalSilent.toFixed(1) + '秒' },
+        { id: 'hook_paid_off', label: '冒頭で出した困りごとに、同じ動画の中で答えている', ok: payoff[0], detail: payoff[1] },
+        { id: 'cta_says_value', label: '購入の案内で、押した先で分かること（値段など）を言っている', ok: dialogues.length > 0 && new RegExp(sc.cta_value_regex).test(dialogues[dialogues.length - 1]), detail: '' },
       ];
       const passed = checks.filter((c) => c.ok).length;
       return { checks, passed, total: checks.length, score: passed + '/' + checks.length };
@@ -9482,6 +9663,8 @@ const html = `<!doctype html>
       document.getElementById('flowChecks').innerHTML = audit.checks.map((ck) =>
         '<li class="' + (ck.ok ? 'is-ok' : 'is-ng') + '"><span class="flow-mark">' + (ck.ok ? 'OK' : '見直し') + '</span>' + escHtml(ck.label) + (ck.detail ? ('（' + escHtml(ck.detail) + '）') : '') + '</li>'
       ).join('');
+      const moa = UBRAIN.moa || {};
+      document.getElementById('flowMoa').textContent = moa.target_action ? ('動画の終わりに、見る人へお願いすることは1つだけです。' + moa.target_action + 'ことです。押した先は' + moa.destination + 'で、ゴールは' + moa.success_event + 'です。') : '';
       box.hidden = false;
     }
 
@@ -9775,7 +9958,7 @@ const html = `<!doctype html>
       }
 
       // Script-structure check (separate from the 18-point format audit; shown, never silently hidden)
-      const structureAudit = auditUgcStructureJs(dialogues, clips.map((c) => c.timedShots), storyboard, learned.cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN);
+      const structureAudit = auditUgcStructureJs(dialogues, clips.map((c) => c.timedShots), storyboard, learned.cpsCap, Boolean(shotOv.clip2_shots_3), UBRAIN, [brand, String(caseRec.formal_name || ''), product, String(caseRec.category_label || '')].join(' '));
       renderStoryboardPanel(storyboard, structureAudit, clips, dialogues, mode);
 
       // 18-Point Single Unified Audit
