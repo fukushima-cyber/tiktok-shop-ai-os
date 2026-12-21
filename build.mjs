@@ -6930,16 +6930,30 @@ const html = `<!doctype html>
       low_cart_ctr_or_gmv: '再生されるが購入につながらない',
     };
 
+    const CREATOR_IDENTITY_CARDS_JS = {
+      male_hand: ["a real Japanese man in his late 20s with short natural black hair in a loose side part, wearing a faded navy crew-neck sweatshirt with no accessories, with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions", 'his'],
+      female_hand: ["a real Japanese woman in her mid-20s with shoulder-length straight black hair tucked behind one ear, wearing an oatmeal-beige ribbed knit cardigan over a plain white T-shirt with no jewelry, with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions", 'her'],
+    };
+    const DEFAULT_CREATOR_IDENTITY_CARD_JS = ["a real Japanese adult in their mid-20s with chin-length straight black hair, wearing an oatmeal-beige ribbed knit sweater with no accessories, with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions", 'their'];
     function resolveCreatorPersonaDescriptionJs(targetActor, handActor, persona) {
       if (persona === 'faceless_hand') {
-        return 'first-person downward handheld mobile POV filmed one-handed at chest height by the person actually using it, featuring ' + handActor + ' with unretouched natural skin micro-grain, subtle knuckle creases, and casual everyday sleeve cuff (strictly neck-down POV, zero face in frame)';
+        return 'first-person downward handheld mobile POV filmed one-handed at chest height by the person actually using it, featuring ' + handActor + " with unretouched natural skin micro-grain, subtle knuckle creases, short natural unpolished nails, no rings, and a plain oatmeal-beige knit sleeve cuff at the wrist (strictly neck-down POV, zero face in frame, no other person's hand)";
       }
-      const creatorDesc = targetActor === 'male_hand'
-        ? 'a real Japanese man in his late 20s in casual lived-in homewear shirt with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions'
-        : (targetActor === 'female_hand'
-          ? 'a real Japanese woman in her mid-20s in casual lived-in knit homewear with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions'
-          : 'a real Japanese creator in their mid-20s in casual lived-in everyday homewear with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions');
-      return "candid arm's-length handheld mobile camera framing featuring " + creatorDesc + ' alongside ' + handActor + ', subtle organic camera bobbing and natural weight shift';
+      const card = Object.prototype.hasOwnProperty.call(CREATOR_IDENTITY_CARDS_JS, targetActor) ? CREATOR_IDENTITY_CARDS_JS[targetActor] : DEFAULT_CREATOR_IDENTITY_CARD_JS;
+      return "candid arm's-length handheld mobile camera framing featuring " + card[0] + ', as the only person in frame, ' + card[1] + ' own hand (' + handActor + ') being the only hand that touches the product, subtle organic camera bobbing and natural weight shift';
+    }
+    function resolveVoiceProfileJs(targetActor, persona) {
+      const tail = 'recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish';
+      let who;
+      if (targetActor === 'female_hand') who = "the same young Japanese woman's own soft, calm, mid-pitched voice in every shot";
+      else if (targetActor === 'male_hand') who = "the same young Japanese man's own relaxed, mid-low voice in every shot";
+      else if (persona === 'faceless_hand') who = 'one single young Japanese adult voice with an identical timbre in every shot';
+      else who = "the on-camera person's own voice matching the apparent gender and age of the person in @Image2, with an identical timbre in every shot";
+      return who + ', ' + tail;
+    }
+    function clipIdentityLockClauseJs(persona) {
+      if (persona === 'faceless_hand') return " Identity lock: the same single hand from @Image2 (identical skin tone, nail shape, and sleeve cuff) appears in every shot, including after each hard cut; when both hands are visible they belong to this one person, and no face or other person's hand ever appears.";
+      return " Identity lock: the same single person from @Image2 (identical face, hairstyle, outfit, and skin tone) appears in every shot, including after each hard cut; every hand in frame is this person's own hand, and no other person, face, or extra hand ever appears.";
     }
     function keyframeReferenceInputsJs(kfId) {
       return kfId === 'KF1_hook_anchor' ? ['@Image1 (商品実物写真)'] : ['@Image1 (商品実物写真)', '@Image2 (STEP 1のKF1_hook_anchor)'];
@@ -7009,7 +7023,7 @@ const html = `<!doctype html>
         return { id: k.id, reference_inputs: keyframeReferenceInputsJs(k.id), prompt: stripSlopBuzzwordsJs(pRaw).replace(/\\s{2,}/g, ' ').trim() };
       });
 
-      const voiceProf = 'single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish';
+      const voiceProf = resolveVoiceProfileJs(caseRec.target_actor || 'neutral_hand', persona);
       const deliveryTag = persona === 'faceless_hand'
         ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
         : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
@@ -7039,7 +7053,7 @@ const html = `<!doctype html>
           return pref + ' ' + st.action + dPart + '.';
         });
         const pH = isWebCase ? webCap(personaClause) : pyCap(personaClause);
-        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as lived-in scene lighting and framing anchor). ' + pH + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
+        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as the identity, room, lighting, and framing anchor). ' + pH + '.' + clipIdentityLockClauseJs(persona) + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
         const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', raw close-mic untreated room acoustics, natural Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
         const full = head + '\\n\\n' + blocks.join('\\n') + '\\n\\n' + tail;
         return isWebCase ? full : stripSlopBuzzwordsJs(full);
@@ -7144,7 +7158,7 @@ const html = `<!doctype html>
         'あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #' + learningRevision + '）』です。\\n' +
         'ユーザーが添付した商品実物写真1枚を厳密に大文字タグ ' + BT + '@Image1' + BT + ' としてロックし、' +
         '案件DB設計（案件ID: ' + BT + caseRec.case_id + BT + ' / 容器構造: ' + BT + bp.label + BT + ' / エピソード: 『' + ep.title + '』 / 撮影進行骨格: ' + refStructureForMuse + '）に従って、' +
-        '① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は ' + BT + '@Image1' + BT + ' のみ参照、KF2・KF3は ' + BT + '@Image1' + BT + ' と生成済みKF1（' + BT + '@Image2' + BT + '）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）の2枚を ' + BT + 'reference_images' + BT + ' に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
+        '① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は ' + BT + '@Image1' + BT + ' のみ参照、KF2・KF3は ' + BT + '@Image1' + BT + ' と生成済みKF1（' + BT + '@Image2' + BT + '）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で生成した対応キーフレーム）の2枚を ' + BT + 'reference_images' + BT + ' に渡して Muse Video 2（9:16・720p・音声同期）を生成（カットが切り替わっても ' + BT + '@Image2' + BT + ' と同じ人物・同じ手元のまま） → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\\n\\n' +
         '【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\\n' +
         '  - 比較需要: ' + ep.demand_vs + '\\n' +
         '  - 切り取る1場面: ' + ep.scene_summary + '\\n' +
@@ -7167,7 +7181,7 @@ const html = `<!doctype html>
       const masterWeb =
         'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
         '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdWeb + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
-        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る（カットが切り替わっても ' + BT + '@Image2' + BT + ' と同じ人物・同じ手元のまま） → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
         '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
         '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
         '  - 見せる場面: ' + ep.scene_summary + '\\n' +
@@ -9329,7 +9343,7 @@ const html = `<!doctype html>
 
       // Step 2: Muse Video 2 Clips with Clause-Safe Proportional Shot Timing
       const nShots = learned.maxShots;
-      const voiceProf = 'single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish';
+      const voiceProf = resolveVoiceProfileJs(caseRec.target_actor || 'neutral_hand', persona);
       const deliveryTag = persona === 'faceless_hand'
         ? ('accompanied by a natural close-mic off-screen Japanese voice (' + voiceProf + ') saying')
         : ('with natural on-camera / close-mic Japanese vocal delivery and authentic lip-sync (' + voiceProf + ') saying');
@@ -9355,7 +9369,7 @@ const html = `<!doctype html>
           const dPart = st.clause ? (', ' + deliveryTag + ': "' + st.clause + '"') : ' (continuous natural handheld micro-sway and tactile contact Foley hold, zero speech)';
           return pref + ' ' + st.action + dPart + '.';
         });
-        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as lived-in scene lighting and framing anchor). ' + personaClause.charAt(0).toUpperCase() + personaClause.slice(1) + '.' + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
+        const head = 'Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) and @Image2 (the generated 2K keyframe ' + anchorKf + ' from Step 1 as the identity, room, lighting, and framing anchor). ' + personaClause.charAt(0).toUpperCase() + personaClause.slice(1) + '.' + clipIdentityLockClauseJs(persona) + pkgClause + texClause + cableClause + ' ' + lightingStr + '.';
         const tail = 'Audio: ' + timedShots.map((s) => s.foley).join(', ') + ', raw close-mic untreated room acoustics, natural Japanese vocal track, no background music, no musical score, no burned-in subtitles, no on-screen text, no watermarks.' + vidExtra;
         return head + '\\n\\n' + blocks.join('\\n') + '\\n\\n' + tail;
       }
@@ -9452,7 +9466,7 @@ const html = `<!doctype html>
         !allPromptTxt.includes('@image'),
         keyframes.every((k) => !k.prompt.includes('\\n') && k.prompt.length >= 220),
         shotPacingOk && clips.every((c) => c.prompt.includes('Shot 1') && c.prompt.includes('saying: "')),
-        clips.every((c) => c.prompt.includes('Hard cut to ')),
+        clips.every((c) => c.prompt.includes('Hard cut to ') && c.prompt.includes('including after each hard cut')),
         clips.every((c) => c.prompt.toLowerCase().includes('no background music')),
         clips.every((c) => c.prompt.toLowerCase().includes('no burned-in') || c.prompt.toLowerCase().includes('no on-screen text')),
         keyframes.every((k) => /lower[\\s\\-](?:35%|third|foreground)|upper[\\s\\-]center/i.test(k.prompt)),
@@ -9537,7 +9551,7 @@ const html = `<!doctype html>
       const headTitle = document.getElementById('learnedHeaderTitle');
       if (!learned.activeItems.length) {
         headTitle.textContent = '自動で反映されている崩れ防止ルール（' + bp.label.split('（')[0] + '向け）';
-        pillsEl.innerHTML = '<span class="rule-pill">実物写真の形・文字をキープ</span><span class="rule-pill">セリフの長さに合わせて秒数配分</span><span class="rule-pill">勝手なBGM・字幕を入れない</span><span class="rule-pill">容器に合った動きだけ指定</span><span class="rule-pill">書かれていない効果を作らない</span>';
+        pillsEl.innerHTML = '<span class="rule-pill">実物写真の形・文字をキープ</span><span class="rule-pill">最後まで同じ人物・同じ手元</span><span class="rule-pill">セリフの長さに合わせて秒数配分</span><span class="rule-pill">勝手なBGM・字幕を入れない</span><span class="rule-pill">容器に合った動きだけ指定</span><span class="rule-pill">書かれていない効果を作らない</span>';
       } else {
         headTitle.textContent = '改善メモを ' + learned.activeItems.length + '件 反映中（話す速さ上限 ' + learned.cpsCap + '文字/秒・1本あたり ' + nShots + 'カット）';
         pillsEl.innerHTML = learned.activeItems.map((it) => {
@@ -9577,7 +9591,7 @@ const html = `<!doctype html>
       const masterPrompt =
         'あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\\n' +
         '添付した商品の実物写真1枚を大文字タグ ' + BT + '@Image1' + BT + ' として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: ' + dispProdStudio + ' / 容器・種類: ' + bp.label + ' / 切り口: 『' + ep.title + '』）。\\n' +
-        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
+        '① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は ' + BT + '@Image1' + BT + ' だけを参照、画像2・3は ' + BT + '@Image1' + BT + ' と出来上がった画像1を ' + BT + '@Image2' + BT + ' として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で ' + BT + '@Image1' + BT + '（実物写真）と ' + BT + '@Image2' + BT + '（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る（カットが切り替わっても ' + BT + '@Image2' + BT + ' と同じ人物・同じ手元のまま） → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\\n\\n' +
         '【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\\n' +
         '  - 買う前の迷い: ' + ep.demand_vs + '\\n' +
         '  - 見せる場面: ' + ep.scene_summary + '\\n' +
@@ -10118,10 +10132,10 @@ const html = `<!doctype html>
     document.getElementById('rawLlmsBtn').href = PUBLIC_BASE + '/llms.txt';
 
     document.getElementById('preSpaceInstall').textContent =
-      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する基準画像3枚）＋ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
+      PUBLIC_BASE + '/llms.txt と ' + PUBLIC_BASE + '/data/cases_db.v1.json と ' + PUBLIC_BASE + '/data/auto_research_brain.v1.json と ' + PUBLIC_BASE + '/data/muse2_prompt_brain.v1.json を読み、私の Muse の中に固定して使える専用ツール（Space）『TikTok Shop 動画作成スタジオ』を作成してください。使う人が専門用語で迷わないよう「悩み・アピールポイント」の手入力欄は作らず、①【商品を追加】商品名またはURLを入れるだけでWeb検索して商品の特徴・容器の形・口コミの傾向・避けるべき表現を自動で整理して保存し、情報が足りない時は想像で作らず確認を求める機能、②【すぐ動画を作る】保存した商品と切り口を選び、商品の実物写真（大文字 @Image1）を添えるだけで STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する基準画像3枚）＋ STEP 2（reference_images・カットが変わっても同じ人物のまま・セリフの長さに合わせた秒数割り・BGMなしの動画）を作成し、崩れがあれば作り直してから出す機能、③【改善メモ】気になった崩れや好評だった結果を記録して次回の指示文に自動で反映する機能を備えた、分かりやすい画面にしてください。';
 
     document.getElementById('preQuickChat').textContent =
-      PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する Muse Image 2 基準画像3枚）→ STEP 2（reference_images・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';
+      PUBLIC_BASE + '/llms.txt を読み、添付した商品の実物写真を大文字 @Image1 として固定して TikTok Shop 用の紹介動画を作成してください。対象商品：【ここに商品名または商品ページURLを入力（未登録の商品の場合は、先にWeb検索で公式仕様・容器の形・実際の口コミ・薬機法などの注意点を調べ、情報が足りない場合は想像で作らず確認してください）】。一番伝わりやすい1場面の切り口で、STEP 1（画像1は @Image1 のみ、画像2・3は @Image1 と出来上がった画像1を参照する Muse Image 2 基準画像3枚）→ STEP 2（reference_images・カットが変わっても同じ人物のまま・セリフの長さに合わせた秒数割り・BGMなしの Muse Video 2 動画3本）を作成し、崩れがないか確認してから出してください。';
 
     function inlineMd(s) {
       let out = escHtml(s);

@@ -9770,19 +9770,69 @@ def derive_canonical_visual_state(
     )
 
 
+# One fixed look per persona so every keyframe and every clip of a single pack describes the exact same person in words,
+# in addition to the KF1 image reference. Avoid any container forbidden word (e.g. pocket, makeup, wristwatch) here.
+CREATOR_IDENTITY_CARDS: dict[str, tuple[str, str]] = {
+    "male_hand": (
+        "a real Japanese man in his late 20s with short natural black hair in a loose side part, wearing a faded navy crew-neck sweatshirt with no accessories, "
+        "with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions",
+        "his",
+    ),
+    "female_hand": (
+        "a real Japanese woman in her mid-20s with shoulder-length straight black hair tucked behind one ear, wearing an oatmeal-beige ribbed knit cardigan over a plain white T-shirt with no jewelry, "
+        "with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions",
+        "her",
+    ),
+}
+DEFAULT_CREATOR_IDENTITY_CARD: tuple[str, str] = (
+    "a real Japanese adult in their mid-20s with chin-length straight black hair, wearing an oatmeal-beige ribbed knit sweater with no accessories, "
+    "with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions",
+    "their",
+)
+
+
 def resolve_creator_persona_description(target_actor: str, hand_actor: str, persona: str) -> str:
     if persona == "faceless_hand":
         return (
             f"first-person downward handheld mobile POV filmed one-handed at chest height by the person actually using it, "
-            f"featuring {hand_actor} with unretouched natural skin micro-grain, subtle knuckle creases, and casual everyday sleeve cuff (strictly neck-down POV, zero face in frame)"
+            f"featuring {hand_actor} with unretouched natural skin micro-grain, subtle knuckle creases, short natural unpolished nails, no rings, "
+            f"and a plain oatmeal-beige knit sleeve cuff at the wrist (strictly neck-down POV, zero face in frame, no other person's hand)"
         )
-    if target_actor == "male_hand":
-        creator_desc = "a real Japanese man in his late 20s in casual lived-in homewear shirt with unretouched natural skin micro-grain, natural hair strands, authentic blinking, and candid unposed micro-expressions"
-    elif target_actor == "female_hand":
-        creator_desc = "a real Japanese woman in her mid-20s in casual lived-in knit homewear with unretouched natural skin micro-grain, wispy flyaway hair strands moving naturally, authentic blinking, and candid unposed micro-expressions"
+    creator_desc, pron = CREATOR_IDENTITY_CARDS.get(target_actor, DEFAULT_CREATOR_IDENTITY_CARD)
+    return (
+        f"candid arm's-length handheld mobile camera framing featuring {creator_desc}, as the only person in frame, "
+        f"{pron} own hand ({hand_actor}) being the only hand that touches the product, subtle organic camera bobbing and natural weight shift"
+    )
+
+
+def resolve_voice_profile(target_actor: str, persona: str) -> str:
+    """The same voice for every clip of one pack, matched to the person on screen."""
+    tail = (
+        "recorded on a close mobile mic in an untreated lived-in room, natural breath intake, "
+        "unscripted everyday conversational pace with zero announcer polish"
+    )
+    if target_actor == "female_hand":
+        who = "the same young Japanese woman's own soft, calm, mid-pitched voice in every shot"
+    elif target_actor == "male_hand":
+        who = "the same young Japanese man's own relaxed, mid-low voice in every shot"
+    elif persona == "faceless_hand":
+        who = "one single young Japanese adult voice with an identical timbre in every shot"
     else:
-        creator_desc = "a real Japanese creator in their mid-20s in casual lived-in everyday homewear with unretouched natural skin micro-grain, natural hair movement, authentic blinking, and candid unposed micro-expressions"
-    return f"candid arm's-length handheld mobile camera framing featuring {creator_desc} alongside {hand_actor}, subtle organic camera bobbing and natural weight shift"
+        who = "the on-camera person's own voice matching the apparent gender and age of the person in @Image2, with an identical timbre in every shot"
+    return f"{who}, {tail}"
+
+
+def clip_identity_lock_clause(persona: str) -> str:
+    """Multi-shot clips drift at hard cuts; pin the person (or hand) from @Image2 across every shot."""
+    if persona == "faceless_hand":
+        return (
+            " Identity lock: the same single hand from @Image2 (identical skin tone, nail shape, and sleeve cuff) appears in every shot, "
+            "including after each hard cut; when both hands are visible they belong to this one person, and no face or other person's hand ever appears."
+        )
+    return (
+        " Identity lock: the same single person from @Image2 (identical face, hairstyle, outfit, and skin tone) appears in every shot, "
+        "including after each hard cut; every hand in frame is this person's own hand, and no other person, face, or extra hand ever appears."
+    )
 
 
 KF1_ANCHOR_ID = "KF1_hook_anchor"
@@ -9911,7 +9961,7 @@ def build_canonical_pack_prompts_for_validation(
             raw_kf = sanitize_daylight_for_evening(raw_kf)
         kf_objs.append({"id": kf_id, "reference_inputs": keyframe_reference_inputs(kf_id), "prompt": strip_slop_buzzwords(raw_kf)})
 
-    voice_profile = "single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish"
+    voice_profile = resolve_voice_profile(case_rec.get("target_actor") or "neutral_hand", persona)
     delivery_tag = (
         f"accompanied by a natural close-mic off-screen Japanese voice ({voice_profile}) saying"
         if persona == "faceless_hand"
@@ -9951,8 +10001,8 @@ def build_canonical_pack_prompts_for_validation(
         header = (
             f"Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) "
             f"referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
-            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as lived-in scene lighting and framing anchor). "
-            f"{p_head}.{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
+            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as the identity, room, lighting, and framing anchor). "
+            f"{p_head}.{clip_identity_lock_clause(persona)}{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
         )
         audio_tail = (
             f"Audio: {', '.join(foley_list)}, raw close-mic untreated room acoustics, natural Japanese vocal track, "
@@ -10072,7 +10122,7 @@ def build_canonical_pack_prompts_for_validation(
         f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{learning_revision}）』です。\n"
         f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、"
         f"案件DB設計（案件ID: `{case_rec['case_id']}` / 容器構造: `{bp['label']}` / エピソード: 『{ep['title']}』 / 撮影進行骨格: {ref_structure_for_muse}）に従って、"
-        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
+        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成（カットが切り替わっても `@Image2` と同じ人物・同じ手元のまま） → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
         f"【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\n"
         f"  - 比較需要: {ep['demand_vs']}\n"
         f"  - 切り取る1場面: {ep['scene_summary']}\n"
@@ -10102,7 +10152,7 @@ def build_canonical_pack_prompts_for_validation(
     master_web = (
         f"あなたは TikTok Shop の商品紹介動画をつくる制作アシスタントです。\n"
         f"添付した商品の実物写真1枚を大文字タグ `@Image1` として固定し、商品の形やラベル文字を変えずに、次の順番で画像と動画を作成してください（商品: {disp_prod_web} / 容器・種類: {bp['label']} / 切り口: 『{ep['title']}』）。\n"
-        f"① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は `@Image1` だけを参照、画像2・3は `@Image1` と出来上がった画像1を `@Image2` として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で `@Image1`（実物写真）と `@Image2`（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\n\n"
+        f"① STEP 1 で Muse Image 2（9:16・2K）の基準画像を3枚作る（画像1は `@Image1` だけを参照、画像2・3は `@Image1` と出来上がった画像1を `@Image2` として参照し、同じ人物・手元・部屋のまま作る） → ② STEP 2 で `@Image1`（実物写真）と `@Image2`（STEP 1で作った対応画像）を reference_images に渡して Muse Video 2（9:16・720p・音声つき）の動画を作る（カットが切り替わっても `@Image2` と同じ人物・同じ手元のまま） → ③ STEP 3 のチェック項目で映像と音声を確認し、崩れがあれば最大2回まで作り直してから出してください。\n\n"
         f"【動画の内容と注意点（書かれていない効果や別商品の要素は入れないこと）】\n"
         f"  - 買う前の迷い: {ep['demand_vs']}\n"
         f"  - 見せる場面: {ep['scene_summary']}\n"
@@ -12228,7 +12278,7 @@ def audit_compiled_prompts(
         "inline_quoted_dialogue_and_per_shot_density_ok": (
             shot_pacing_ok and all("Shot 1" in c["prompt"] and 'saying: "' in c["prompt"] for c in clips)
         ),
-        "hard_cut_explicit_scale_jump": all("Hard cut to " in c["prompt"] for c in clips),
+        "hard_cut_explicit_scale_jump": all("Hard cut to " in c["prompt"] and "including after each hard cut" in c["prompt"] for c in clips),
         "no_background_music_enforced": all("no background music" in c["prompt"].lower() for c in clips),
         "no_onscreen_text_enforced": all("no burned-in" in c["prompt"].lower() or "no on-screen text" in c["prompt"].lower() for c in clips),
         "safe_zone_occupancy_specified": all(bool(safe_zone_re.search(k["prompt"])) for k in keyframes),
@@ -12470,7 +12520,7 @@ def compile_muse2_pack(
 
     # Step 2: Muse Video 2 Multi-Shot Director Prompts (Clause-safe + Proportional timing)
     n_shots_clip = learned["max_shots_per_clip"]
-    voice_profile = "single consistent young-adult Japanese speaker recorded on a close mobile mic in an untreated lived-in room, natural breath intake, unscripted everyday conversational pace with zero announcer polish"
+    voice_profile = resolve_voice_profile(case_rec.get("target_actor") or "neutral_hand", persona)
     delivery_tag = (
         f"accompanied by a natural close-mic off-screen Japanese voice ({voice_profile}) saying"
         if persona == "faceless_hand"
@@ -12511,8 +12561,8 @@ def compile_muse2_pack(
         header = (
             f"Raw unedited vertical 9:16 handheld mobile video (24mm native wide-angle lens, deep natural room focus without artificial portrait blur, organic wrist micro-sway and subtle breathing drift) "
             f"referencing @Image1 (the exact physical product package, keeping its geometry, lid/cap, color, and printed typography untouched across every cut) "
-            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as lived-in scene lighting and framing anchor). "
-            f"{persona_clause.capitalize()}.{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
+            f"and @Image2 (the generated 2K keyframe {anchor_kf} from Step 1 as the identity, room, lighting, and framing anchor). "
+            f"{persona_clause.capitalize()}.{clip_identity_lock_clause(persona)}{pkg_clause}{tex_clause}{cable_clause} {lighting_str}."
         )
         audio_tail = (
             f"Audio: {', '.join(foley_list)}, raw close-mic untreated room acoustics, natural Japanese vocal track, "
@@ -12656,7 +12706,7 @@ def compile_muse2_pack(
         f"あなたはTikTok Shop特化の『案件DB連動・自己進化型 Muse 2 クリエイティブディレクター（Learn Rev #{gen_num}）』です。\n"
         f"ユーザーが添付した商品実物写真1枚を厳密に大文字タグ `@Image1` としてロックし、"
         f"案件DB設計（案件ID: `{case_rec['case_id']}` / 容器構造: `{bp['label']}` / エピソード: 『{ep['title']}』 / 撮影進行骨格: {ref_structure_for_muse}）に従って、"
-        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成 → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
+        f"① STEP 1で Muse Image 2（9:16・2K）キーフレーム3枚を生成（KF1は `@Image1` のみ参照、KF2・KF3は `@Image1` と生成済みKF1（`@Image2`）を参照して同じ人物・手元・部屋を保つ） → ② STEP 2で `@Image1`（実物写真）と `@Image2`（STEP 1で生成した対応キーフレーム）の2枚を `reference_images` に渡して Muse Video 2（9:16・720p・音声同期）を生成（カットが切り替わっても `@Image2` と同じ人物・同じ手元のまま） → ③ STEP 3の検品基準で出力映像・音声を確認し、崩れがあれば最大2回リテイクしてから提出してください。\n\n"
         f"【案件DBリサーチ要約（自動適用済み・未確認仕様や他ジャンル要素の混入厳禁）】\n"
         f"  - 比較需要: {ep['demand_vs']}\n"
         f"  - 切り取る1場面: {ep['scene_summary']}\n"
