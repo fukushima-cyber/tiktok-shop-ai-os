@@ -1,11 +1,13 @@
 {
   "name": "tiktok-shop-ai-os",
-  "version": "1.0.0",
+  "version": "8.0.0",
   "private": true,
   "type": "module",
-  "description": "TikTok Shop アフィリエイト AI運用OS（Muse / GrokBot対応・人間向けポータル＋AI直読llms.txt/Markdown）",
+  "description": "TikTok Shop × Meta Muse 2 外部脳＆日次Monid勝ち動画図鑑母艦（OS v8.0）",
   "scripts": {
-    "build": "node build.mjs",
-    "serve": "node build.mjs && python3 -m http.server 8790 --directory dist"
+    "sync:db": "python3 content/scripts/sync_winning_db.py --if-source-exists",
+    "build": "python3 content/scripts/sync_winning_db.py --if-source-exists && node build.mjs",
+    "test": "python3 -m unittest discover -s tests -p 'test_*.py'",
+    "serve": "npm run build && python3 -m http.server 8790 --directory dist"
   }
 }

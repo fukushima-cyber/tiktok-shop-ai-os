@@ -1,36 +1,65 @@
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt · enrichment: typography-only · nav: N5 · footer: Ft2 */
+/* Hallmark · pre-emit critique: P5 H5 E5 S5 R5 V5 */
+/* Hallmark · genre: editorial · macrostructure: Ecosystem Index · theme: Newsprint · enrichment: typography-only · nav: N6 · footer: Ft4 · F6 knobs: ratio=auto-card, density=3-up, action=copy-prompt · F3 knobs: cols=4, rules=every-row, nums=tabular · contrast: pass (40–41) · slop: pass (42–45) · honest: pass (46) · chrome: pass (47) · tokens: pass (48) · responsive: pass (49) · icons: pass (30) · mobile: pass (34, 49, 50–57) */
 :root {
-  --font-display: "Space Grotesk", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  --font-body: "Geist", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: "Fraunces", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+  --font-body: "IBM Plex Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --color-paper: oklch(97.6% 0.005 252);
-  --color-surface: oklch(99.2% 0.003 252);
-  --color-surface-2: oklch(95.2% 0.007 252);
-  --color-surface-3: oklch(92.4% 0.009 252);
-  --color-rule: oklch(87.5% 0.010 252);
-  --color-rule-strong: oklch(76.0% 0.014 252);
-  --color-muted: oklch(44.0% 0.014 252);
-  --color-ink-2: oklch(29.0% 0.016 252);
-  --color-ink: oklch(17.5% 0.015 252);
+  --color-paper: oklch(96.6% 0.011 76);
+  --color-paper-2: oklch(93.4% 0.013 76);
+  --color-paper-3: oklch(89.6% 0.015 76);
+  --color-surface: oklch(98.2% 0.007 76);
+  --color-rule: oklch(82.5% 0.012 74);
+  --color-rule-2: oklch(68.5% 0.014 72);
+  --color-muted: oklch(40.0% 0.012 68);
+  --color-ink-2: oklch(28.0% 0.012 64);
+  --color-ink: oklch(18.0% 0.012 60);
 
-  --color-accent: oklch(46.5% 0.175 258);
-  --color-accent-hover: oklch(41.0% 0.175 258);
-  --color-accent-soft: oklch(94.2% 0.026 258);
-  --color-accent-ink: oklch(98.8% 0.004 252);
-  --color-focus: oklch(48.0% 0.185 258);
+  --color-accent: oklch(47.0% 0.175 30);
+  --color-accent-hover: oklch(41.0% 0.175 30);
+  --color-accent-ink: oklch(97.5% 0.006 76);
+  --color-accent-tint: oklch(93.2% 0.024 34);
+  --color-focus: oklch(47.0% 0.175 30);
 
-  --color-ok: oklch(43.0% 0.125 152);
-  --color-ok-soft: oklch(94.8% 0.025 152);
-  --color-warn: oklch(52.0% 0.145 72);
-  --color-warn-soft: oklch(95.5% 0.028 78);
-  --color-error: oklch(47.0% 0.185 27);
-  --color-error-soft: oklch(95.0% 0.026 27);
+  --color-ok: oklch(41.0% 0.110 155);
+  --color-ok-tint: oklch(93.5% 0.022 155);
+  --color-warn: oklch(43.0% 0.125 58);
+  --color-warn-tint: oklch(93.8% 0.026 68);
+  --color-error: oklch(45.5% 0.175 26);
 
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-pill: 999px;
-  --control-h: 44px;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.5625rem;
+  --text-xl: 1.9531rem;
+  --text-display: clamp(1.85rem, 3.2vw + 1rem, 3.1rem);
+
+  --space-3xs: 0.125rem;
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  --rule-hair: 1px;
+  --page-gutter: clamp(1rem, 3.5vw, 3.25rem);
+
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --dur-fast: 140ms;
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+
+  --z-base: 1;
+  --z-raised: 10;
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal: 400;
+  --z-toast: 500;
+  --z-tooltip: 600;
 }

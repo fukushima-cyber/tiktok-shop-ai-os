@@ -1,8 +1,8 @@
 {
   "schema": "muse2.prompt_brain.v1",
-  "version": "7.4.0",
-  "updated_at": "2026-12-19",
-  "description": "Meta Muse Image 2 / Muse Video 2 の実測プロンプト工学ルール、252本勝ち動画DBの視覚法則、縦型9:16セーフゾーン基準、および12種の生成欠陥・配信未達から次回プロンプトを自動進化させる修正オペレータ辞書。",
+  "version": "8.0.0",
+  "updated_at": "2026-12-22",
+  "description": "Meta Muse Image 2 / Muse Video 2 の実測プロンプト工学10原則（Rino水準の同一人物ロック×1.5〜2秒マルチアングル生活動線・2モード音声対応を含む）、252本勝ち動画DBの視覚法則、縦型9:16構図基準、および12種の生成欠陥・配信未達リペア辞書。",
   "empirical_principles": [
     {
       "id": "R01_CONDITIONING_SEPARATION",
@@ -37,7 +37,7 @@
       "target": "muse-video-2",
       "title": "Hard cut のモーフィング防止（画角2段階ジャンプ＋音響リセット）",
       "evidence": "似た画角同士を繋ぐと液体状に変形（モーフ）しやすい。また音響環境を切り替えないと環境音が不自然に伸びる。",
-      "rule": "カット切替は必ず文頭を `Hard cut to [前ショットと2段階以上異なる画角・距離]:` で始め（例：Medium shot → Hard cut to extreme 85mm macro close-up）、ショットごとに固有の物理Foley音を明記する。"
+      "rule": "カット切替は必ず文頭を `Hard cut to [前ショットと2段階以上異なる画角・距離]:` で始め（例：24mm chest-height mirror selfie → Hard cut to close palm-distance angled smartphone macro inspection）、ショットごとに固有の物理Foley音を明記する（※一眼風の85mm背景ボケは使わず24mmスマホ広角の深いピントを維持する）。"
     },
     {
       "id": "R06_INLINE_SHOT_DIALOGUE_AND_NO_BGM",
@@ -58,7 +58,21 @@
       "target": "both",
       "title": "実視聴252本勝ちDBの冒頭2秒アンカー法則",
       "evidence": "252本DB上位動画（No.1 559万再生、No.1041 512万再生、No.9 509万再生、No.499 カームセブン）の大多数が0.0〜2.0秒以内に『商品本体をレンズ近くで見せる／開封・引き抜きの瞬間』から入っている。",
-      "rule": "Shot 1 (0.0–2.0s) で必ず @Image1 の実商品をレンズ手前（または開封・引き抜きピーク）で明確に提示して視覚アンカーを確立してから、Shot 2 の質感・断面マクロへ Hard cut する。"
+      "rule": "Shot 1 (0.0–2.0s) で完了状態の生活場面または @Image1 の実商品をレンズ手前（開封・引き抜き・使用初動）で明確に提示して視覚アンカーを確立し、1.5〜2.0秒刻みで手元POV・無言超接写マクロへ Hard cut する。"
+    },
+    {
+      "id": "R09_RINO_MULTI_ANGLE_LIVING_FLOW",
+      "target": "both",
+      "title": "同一人物（または袖口）完全ロック × 1.5〜2.0秒マルチアングル生活動線（洗面台棒立ち禁止）",
+      "evidence": "洗面台正面で棒立ちのまま喋り続ける3カット構成は広告臭とAI違和感で即スワイプされる。一方、KF1で人物の顔・髪・部屋着・生活空間をロックしてKF2以降へ @Image2 継承し、1.5〜2秒刻みで『片手自撮り/鏡 → 自分目線手元POV → 無言の超接写マクロ＋生活音Foley → 生活動線の余韻』を切り替える動画は実写UGCとして完走される。",
+      "rule": "STEP 1のKF1は @Image1 のみ参照して人物（顔なし時は袖口と手元）と生活感のある部屋を確定し、KF2〜KF4は必ず @Image1 と生成済みKF1（@Image2）を同時参照して同じ人物・部屋のままアングルを2段階以上変える。STEP 2の証明ピーク（1.2〜1.8秒）は必ず声を止めて接触Foley音だけで見せる。"
+    },
+    {
+      "id": "R10_DUAL_AUDIO_FOLEY_AND_TELOP",
+      "target": "muse-video-2",
+      "title": "『Muse肉声入り』と『生活音Foleyのみ＋TikTok読み上げ＆息継ぎテロップカンペ』の両対応",
+      "evidence": "クリエイター運用ではMuseの肉声そのまま投稿したいケースと、生活音（Foley）だけの生映像を書き出してTikTokアプリ内のテキスト読み上げ＋中央テロップを乗せたいケースの2通りがある。",
+      "rule": "モードA（Muse肉声入り）ではショット内に自然な口語セリフを割り当て終端0.5秒前に発話完了させる。モードB（生活音のみ）では `strictly zero spoken dialogue, zero voiceover, zero background music — realistic close-mic tactile Foley and quiet room tone only` を指定し、句読点なし・息継ぎ位置改行のテロップカンペを同時出力する。"
     }
   ],
   "repair_operators": {
@@ -273,8 +287,8 @@
       "genre": "skincare_serum",
       "bad_prompt": "8K hyper-realistic video of KINUI Calm-7 serum, amazing glowing skin, fast cuts, Japanese subtitles on screen saying it cures rough skin.",
       "why_bad": "① @Image1 バインディングが無く架空ボトルになる ② 8K/hyper-realistic でCG肌になる ③ ピクセル内日本語字幕が文字化けする ④ 薬機法NG（cures）",
-      "good_prompt": "Shot 1 (0.0–2.0s): Vertical 9:16 handheld iPhone 16 Pro close-up on a sunlit pale stone washbasin; a clean Japanese woman's hand lifts the glass dropper from the exact frosted serum bottle in @Image1 (keeping its cap proportion and front label typography untouched, occupying 44% of upper-center frame), revealing thick milky-white serum coating the pipette, accompanied by a clear close-mic Japanese female voiceover (speaker off-screen) saying: \"買う前は朝塗ったら重くてヨレるかもって迷ってたんだけど、\". Hard cut to extreme 85mm macro close-up in Shot 2 (2.0–4.2s): one plump milky drop lands on bare back-of-hand skin with crisp specular highlight and real contact shadow as one index finger glides straight across, melting the white drop into a sheer watery sheen, voiceover continuing: \"出した瞬間は乳液みたいに真っ白なのに水みたいにほどけるの。\". Audio: crisp glass cap click, soft wet serum glide, quiet room tone, no background music, no on-screen text, no watermarks.",
-      "why_good": "① @Image1 大文字タグ＋不変要素明示＋主役占有率44% ② Shot 1→Shot 2 で Medium→85mm Macro の2段階ジャンプ＋Hard cut to 明示 ③ ショット内セリフ帰属＋1秒8文字ペース ④ no background music + no on-screen text 厳守"
+      "good_prompt": "reference_images: [@Image1 (product photo), @Image2 (generated KF1 anchor)]. Shot 1 (0.0–1.8s): Vertical 9:16 24mm handheld smartphone mirror selfie in a lived-in Japanese morning washroom with natural side window light; the exact 26-year-old Japanese woman from @Image2 in an oatmeal ribbed cardigan holds the frosted dropper bottle from @Image1 (exact bottle geometry, cap proportion, and printed label typography untouched) near cheek level while checking her skin before makeup, speaking candidly in brisk conversational Japanese: \"朝のメイク前、美容液が乾くの待ってたら家出る時間過ぎるよね。\". Hard cut to first-person downward 24mm handheld POV in Shot 2 (1.8–3.8s): the exact same hands and oatmeal sleeve cuffs from @Image2 squeeze one milky-white drop from @Image1 onto the back of her hand and glide it once—speaking: \"今までベタつくのが嫌で朝は飛ばしてたんだけど、\". Hard cut to palm-distance angled smartphone macro inspection in Shot 3 (3.8–5.4s): no speech, tactile Foley only—the viscous drop settles instantly into a calm non-sticky skin finish under deep natural room focus as her fingertip taps lightly without tackiness. Audio: crisp dropper glass click, subtle skin tap Foley, quiet room tone, strictly no background music, no musical score, zero burned-in subtitles, zero UI graphics.",
+      "why_good": "① @Image1（実物固定）＋ @Image2（KF1人物・袖口・部屋ロック）の二重参照 ② 1.8秒刻みで鏡自撮り→自分目線POV→無言超接写マクロFoleyの3アングル切替（洗面台棒立ちゼロ・動作実況ゼロ） ③ 24mm深ピントで一眼ボケ排除＋BGM・焼き込み字幕完全オフ"
     }
   ]
 }
