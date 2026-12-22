@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Meta Muse Secure VM (`~/workspace/custom-skills/`) 用 1コマンド常駐スキル導入スクリプト
+set -euo pipefail
+
+BASE_URL="${MUSE_OS_BASE_URL:-https://fukushima-cyber.github.io/tiktok-shop-ai-os}"
+SKILL_DIR="${MUSE_SKILL_DIR:-$HOME/workspace/custom-skills/tiktok-shop-muse2-os}"
+
+mkdir -p "$SKILL_DIR"
+
+curl -fsSL "$BASE_URL/muse/SKILL.md" -o "$SKILL_DIR/SKILL.md"
+curl -fsSL "$BASE_URL/llms.txt" -o "$SKILL_DIR/llms.txt"
+curl -fsSL "$BASE_URL/scripts/muse_vm_finisher.py" -o "$SKILL_DIR/muse_vm_finisher.py"
+curl -fsSL "$BASE_URL/scripts/muse_oss_runner.py" -o "$SKILL_DIR/muse_oss_runner.py"
+chmod +x "$SKILL_DIR/muse_vm_finisher.py" "$SKILL_DIR/muse_oss_runner.py"
+
+echo "[OK] Installed tiktok-shop-muse2-os v9.0 into $SKILL_DIR"
+echo "  - Brain & Clean DB: $SKILL_DIR/llms.txt"
+echo "  - Secure VM FFmpeg Finisher: python3 $SKILL_DIR/muse_vm_finisher.py --clips clip1.mp4 --plan finisher.json --out finished.mp4"

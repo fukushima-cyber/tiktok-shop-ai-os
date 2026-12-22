@@ -90,10 +90,10 @@ function cleanDigestText(str, maxLen) {
     }
   }
   if (bestCut > 0) {
-    sub = sub.slice(0, bestCut).trim();
+    sub = sub.slice(0, bestCut).replace(/\s+(?:[0-9]+\)|[①-⑨])$/u, '').trim();
     return keepChar ? sub : sub + '…';
   }
-  return sub.replace(/[、,／/|→\s]+$/u, '') + '…';
+  return sub.replace(/\s+(?:[0-9]+\)|[①-⑨])$/u, '').replace(/[、,／/|→\s]+$/u, '') + '…';
 }
 
 // 1. Copy all content/ files to dist/ so every existing and new URL path stays 100% live
@@ -108,24 +108,30 @@ const tokensCss = fs.readFileSync(TOKENS_PATH, 'utf8');
 
 const cleanEntries = (liveDb.entries || []).map((e) => ({
   ...e,
-  hook_text: stripEmoji(e.hook_text),
-  caption_excerpt: stripEmoji(e.caption_excerpt),
-  transcript_excerpt: stripEmoji(e.transcript_excerpt),
+  hook_text: cleanDigestText(e.hook_text, 140),
+  caption_excerpt: cleanDigestText(e.caption_excerpt, 140),
+  transcript_excerpt: cleanDigestText(e.transcript_excerpt, 220),
+  why_it_worked: cleanDigestText(e.why_it_worked, 230),
+  reusable_blueprint: cleanDigestText(e.reusable_blueprint, 230),
 }));
 
-// 3. Build compact Live Monid Digest (~6 KB) and inject directly into dist/llms.txt
-// so Meta Muse reads ONE single ~22 KB URL with zero truncation or multi-URL skip!
+// 3. Build compact Clean Live Monid Digest and inject directly into dist/llms.txt
 function buildLiveMonidDigestMarkdown() {
+  const ratios = (liveDb.same_account_ab_pairs || []).map((p) => Number(p.vpd_ratio || 0)).filter((n) => n > 0);
+  const ratioSpan = ratios.length > 0
+    ? `${Math.round(Math.min(...ratios))}倍〜${Math.round(Math.max(...ratios))}倍差`
+    : '同一投稿者比較';
+
   const lines = [
     '',
     '---',
     '',
-    `## 6. 本日同期のMonid爆伸び実物フック＆天然A/B急所ダイジェスト（同期: ${liveDb.synced_at}）`,
+    `## 5. 本日同期のクリーンMonid勝ち動画フック＆同一投稿者A/Bダイジェスト（同期: ${liveDb.synced_at}）`,
     '',
-    `- 集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 0.1秒実視聴解剖 ${liveDb.stats.watched_frame_analyzed}本`,
-    '- 使い方：未知の商材（美容・食品・日用品・ガジェット・ペット等）でも、下の実物の「感情の動かし方・0〜2秒の入り・秒割り密度」を借りて10案発散の踏み台にすること（※`模倣禁止`注記がある表現は骨格だけ借りてNG語は絶対に使わない）。',
+    `- 集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 違反・禁止型除外済みクリーン収録 ${cleanEntries.length}本（規約リスク・注意書きノイズ 0件）`,
+    '- 使い方：商品名だけ差し替える「横転」は厳禁。下の実物から「1シーン目の役割（STOP/PAYOFF/CHOOSE）・感情の動かし方・秒割り密度」だけをスワイプして自商材の生口コミへ転写すること。',
     '',
-    '### 6-1. 器別の現役トップ勝ち動画フック実例',
+    '### 5-1. 福島式クリーン4型（T1〜T4）の現役トップ実例',
   ];
 
   for (const v of liveDb.vessels || []) {
@@ -133,30 +139,28 @@ function buildLiveMonidDigestMarkdown() {
     lines.push(`\n#### [${v.code}] ${v.name}（${v.duration_guide}）`);
     for (const item of topForVessel) {
       const dur = item.duration_sec ? `${item.duration_sec}s` : '-';
-      const bp = item.reusable_blueprint ? ` ｜ 骨格: ${cleanDigestText(item.reusable_blueprint, 105)}` : '';
-      const guard = item.compliance_note ? ` ｜ ${cleanDigestText(item.compliance_note, 96)}` : '';
+      const bp = item.reusable_blueprint ? ` ｜ 骨格: ${cleanDigestText(item.reusable_blueprint, 240)}` : '';
       lines.push(
-        `- @${item.handle}（${Number(item.views_per_day).toLocaleString()}再生/日・${dur}・${item.category}）：「${cleanDigestText(item.hook_text || item.caption_excerpt, 80)}」${bp}${guard}`
+        `- @${item.handle}（${Number(item.views_per_day).toLocaleString()}再生/日・${dur}・${item.category}）：「${cleanDigestText(item.hook_text || item.caption_excerpt, 115)}」${bp}`
       );
     }
   }
 
-  lines.push('\n### 6-2. 同一投稿者・天然A/Bペア（79倍〜398倍差）から判明した絶対法則');
+  lines.push(`\n### 5-2. 同一投稿者・クリーン天然A/Bペア（${ratioSpan}）から判明した絶対法則`);
   for (const p of (liveDb.same_account_ab_pairs || []).slice(0, 6)) {
-    const winHook = cleanDigestText(p.win.hook || '0秒実演直撃', 58);
-    const abGuard = /消しゴム|消える|治る/.test(winHook)
-      ? ' ※NG表現（消しゴム等）は模倣禁止・0.6秒実物提示の秒割りのみ参照'
-      : '';
+    const winHook = cleanDigestText(p.win.hook || '0秒実演直撃', 85);
     lines.push(
-      `- @${p.handle}（日次再生 ${p.vpd_ratio}倍差）：勝ち「${winHook}」（${Number(p.win.views_per_day).toLocaleString()}/日） vs 負け「${cleanDigestText(p.lose.hook || '説明・告知先行', 48)}」（${Number(p.lose.views_per_day).toLocaleString()}/日） → ${cleanDigestText(p.key_diff || '最初の主張を画で確かめられるまでの秒数差', 95)}${abGuard}`
+      `- @${p.handle}（日次再生 ${p.vpd_ratio}倍差）：勝ち「${winHook}」（${Number(p.win.views_per_day).toLocaleString()}/日） vs 負け「${cleanDigestText(p.lose.hook || '説明・告知先行', 68)}」（${Number(p.lose.views_per_day).toLocaleString()}/日） → ${cleanDigestText(p.key_diff || '最初の主張を画で確かめられるまでの秒数差', 120)}`
     );
   }
 
   lines.push(
-    '\n### 6-3. 詳細データ参照先（必要な時のみ追加参照）',
-    `- 120本フル勝ち動画JSON: \`${BASE_URL}/data/winning_hooks_live.v1.json\``,
-    `- 器・マルチアングル・PDCA構造JSON: \`${BASE_URL}/data/vessels_and_prompts.v1.json\``,
-    `- 光学10原則＆12症状リペア辞書: \`${BASE_URL}/data/muse2_prompt_brain.v1.json\``,
+    '\n### 5-3. 詳細データ＆公式OSS/Secure VMツール参照先',
+    `- クリーン勝ち動画${cleanEntries.length}本＆A/BペアJSON: \`${BASE_URL}/data/winning_hooks_live.v1.json\``,
+    `- 福島式4段階エンジン＆クリーン4型JSON: \`${BASE_URL}/data/vessels_and_prompts.v1.json\``,
+    `- Muse Secure VM 常駐スキル1行導入: \`${BASE_URL}/scripts/install_muse_skill.sh\``,
+    `- Muse Secure VM FFmpeg動画フィニッシャー: \`${BASE_URL}/scripts/muse_vm_finisher.py\``,
+    `- 公式 Meta OSS (Muse Spark Open) / Meta Model API ランナー: \`${BASE_URL}/scripts/muse_oss_runner.py\``,
     ''
   );
   return lines.join('\n');
@@ -177,7 +181,7 @@ fs.writeFileSync(path.join(DIST_DIR, 'llms.txt'), expandedLlms, 'utf8');
 const SAMPLE_FINISHER_JSON = JSON.stringify(
   {
     product: '端子一体型モバイルバッテリー',
-    vessel: 'V2',
+    format: 'T2',
     speed: 1.15,
     trim_tail_sec: 0.45,
     burn_subtitles: true,
@@ -195,46 +199,68 @@ const SAMPLE_FINISHER_JSON = JSON.stringify(
   2
 );
 
+const abRatios = (liveDb.same_account_ab_pairs || []).map((p) => Number(p.vpd_ratio || 0)).filter((n) => n > 0);
+const abMaxRatioLabel = abRatios.length > 0 ? `最大${Math.round(Math.max(...abRatios))}倍差` : '同一投稿者比較';
+const abSpanLabel = abRatios.length > 0
+  ? `${Math.round(Math.min(...abRatios))}倍〜${Math.round(Math.max(...abRatios))}倍`
+  : '大きく';
+
 const DOC_FEEDS = [
   {
     id: 'llms',
-    title: '1URL自己完結マスター外部脳（llms.txt）',
+    title: '1URL自己完結マスター外部脳（llms.txt / v9.0）',
     path: 'llms.txt',
-    role: '10案発散7案処刑ループ・6つの器・最新Monid勝ちフック抜粋・仕上げJSON・スクショPDCAを1ファイルに凝縮',
+    role: '福島式4段階構成＆台本エンジン・クリーン4型・違反ゼロMonid勝ちフック抜粋・公式Muse 2仕様・48h仮説検証PDCAを1ファイルに凝縮',
     format: 'Plain Text / Markdown',
     raw: expandedLlms,
   },
   {
     id: 'winning-hooks',
-    title: '日次Monid勝ち動画図鑑120本＆A/BペアJSON',
+    title: `日次クリーンMonid勝ち動画図鑑${cleanEntries.length}本＆A/BペアJSON（違反・禁止型0件）`,
     path: 'data/winning_hooks_live.v1.json',
-    role: `直近30日好調${liveDb.stats.active_30d_winners}本・実視聴252本・同一投稿者A/B10組の統合データ`,
+    role: `直近30日好調${liveDb.stats.active_30d_winners}本から違反・禁止型${liveDb.stats.purged_non_compliant_candidates}件を自動除外した純粋クリーンデータ`,
     format: 'JSON',
-    raw: JSON.stringify({ ...liveDb, entries: liveDb.entries.slice(0, 6) }, null, 2) + '\n// ... 全120本収録（生ファイルを参照）',
+    raw: JSON.stringify({ ...liveDb, entries: liveDb.entries.slice(0, 6) }, null, 2) + `\n// ... 全${cleanEntries.length}本収録（生ファイルを参照）`,
   },
   {
     id: 'vessels-spec',
-    title: '器・Rino水準マルチアングル・実売PDCA仕様',
+    title: '福島式・構成＆台本4段階エンジン・クリーン4型・実売PDCA仕様',
     path: 'data/vessels_and_prompts.v1.json',
-    role: '生口コミ薄い新商品の2択分岐、KF1常時固定、仕上げJSON、CTR/離脱崖PDCAの構造定義',
+    role: 'MOL×STOP/PAYOFF/CHOOSE、疑問会話順プロット＆感情起伏、EX-005/007/008/011執筆規則、敵対的N1選抜の構造定義',
     format: 'JSON',
     raw: readContent('data/vessels_and_prompts.v1.json'),
   },
   {
     id: 'space-app',
-    title: 'Muse Space固定アプリ＆単発起動プロンプト集',
+    title: 'Muse Space固定アプリ＆単発起動・Secure VM導入ガイド',
     path: 'muse/SPACE_APP.md',
-    role: '1URL読み込みでMuse専用スタジオ・未知商材ワンショット・スクショ2枚PDCAを起動する定型文',
+    role: '1URL起動プロンプト、Muse Secure VM常駐スキル導入、公式OSS（Muse Spark Open / api.meta.ai）連携手順',
     format: 'Markdown',
     raw: readContent('muse/SPACE_APP.md'),
   },
   {
     id: 'script-handbook',
-    title: 'Muse用 勝ち台本＆マルチアングル映像プレイブック',
+    title: '福島式・短尺構成＆台本プレイブック（Muse用）',
     path: 'muse/SCRIPT_HANDBOOK.md',
-    role: '機能裏返し禁止、1動画1変化、証明ピーク1.5秒無言、息継ぎ改行テロップの実戦手順書',
+    role: 'プロットと原稿の分離、クリーン4型、公式Muse Video 2人物名ロック＆10秒連結、仕上げJSON秒数鉄則',
     format: 'Markdown',
     raw: readContent('muse/SCRIPT_HANDBOOK.md'),
+  },
+  {
+    id: 'muse-vm-finisher',
+    title: 'Muse Secure VM 用 Pillow＋FFmpeg 完成動画フィニッシャー',
+    path: 'scripts/muse_vm_finisher.py',
+    role: 'MuseクラウドLinux VM内で無音トリム・倍速・中央息継ぎテロップ・強調帯・左下矢印を合成しMP4を直接出力',
+    format: 'Python (OSS Tool)',
+    raw: readContent('scripts/muse_vm_finisher.py'),
+  },
+  {
+    id: 'muse-oss-runner',
+    title: '公式 Meta OSS (meta-oss-cookbook) / Meta Model API ランナー',
+    path: 'scripts/muse_oss_runner.py',
+    role: 'セルフホスト Muse Spark Open (SGLang/vLLM) および api.meta.ai/v1 (muse-spark / muse-image-2 / muse-video-2) 直結実行器',
+    format: 'Python (OSS Tool)',
+    raw: readContent('scripts/muse_oss_runner.py'),
   },
   {
     id: 'prompt-brain',
@@ -246,9 +272,9 @@ const DOC_FEEDS = [
   },
   {
     id: 'cases-db',
-    title: '検証済みサンプル案件ドシエ（互換維持）',
+    title: '検証済みサンプル案件ドシエ（クリーン4型・会話順プロット見本）',
     path: 'data/cases_db.v1.json',
-    role: 'カームセブン・センスウェアの生口コミ抽出3軸と器別台本見本',
+    role: 'カームセブン・センスウェアのN1抽出3軸とMOL→会話順プロット→完成台本の実例',
     format: 'JSON',
     raw: readContent('data/cases_db.v1.json'),
   },
@@ -273,8 +299,8 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TikTok Shop × Meta Muse 2 勝ち動画スタジオ母艦（v8.2）</title>
-  <meta name="description" content="脳も映像生成も100% Meta Muse完結。未知の商材でも生口コミ20件調査・10案発散7案処刑・マルチアングル動画生成から、ブラウザ完結の無音カット＆テロップ焼き込み完成動画書き出し・48hスクショPDCAまで一貫実行する母艦。">
+  <title>TikTok Shop × Meta Muse 2 勝ち動画スタジオ母艦（v9.0 福島式エンジン＆クリーンDB）</title>
+  <meta name="description" content="禁止型・違反動画を排除したクリーンDBと福島式・構成＆台本スキルを100% Meta Museで実行。未知商材の生口コミN1調査・会話順プロット・マルチアングル動画生成から完成動画書き出し・48h仮説検証PDCAまで一貫実行。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
@@ -1062,9 +1088,9 @@ ${tokensCss}
 <body>
   <div class="page-shell">
     <header class="nav-mast reveal" style="--i: 0">
-      <p class="mast-issue" id="mastIssueLine">100% META MUSE BRAIN · 同期 ${liveDb.synced_at} · 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本</p>
+      <p class="mast-issue" id="mastIssueLine">100% META MUSE BRAIN · CLEAN DB (違反・禁止型0件) · 同期 ${liveDb.synced_at} · 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本</p>
       <h1 class="mast-title">TikTok Shop × Muse 2 勝ち動画スタジオ母艦</h1>
-      <p class="mast-sub">美容・ガジェット・食品・日用品すべての未知商材に対応。1URLの外部脳でMuseが「生口コミ20件調査→10案発散7案処刑→実写級動画生成」を自走し、この画面でそのまま完成動画を書き出せます</p>
+      <p class="mast-sub">美容・ガジェット・食品・日用品すべての未知商材に対応。1URLの外部脳でMuseが「生口コミN1調査→福島式プロット＆原稿選抜→公式Muse 2動画生成」を自走し、そのまま完成動画を書き出せます</p>
       <nav class="mast-nav" aria-label="主要セクション">
         <a class="mast-link" href="#launch">Museを起動</a>
         <a class="mast-link" href="#finisher">完成動画仕上げ</a>
@@ -1106,10 +1132,10 @@ ${tokensCss}
               <div class="field">
                 <label class="field-label" for="selAudio">音声・フォーマット指定</label>
                 <select class="select-ctrl" id="selAudio">
-                  <option value="auto_best">商材に最強のものをMuseに選ばせる（推奨：無発話V0含む）</option>
-                  <option value="muse_voice">モードA：Muse肉声入り（口語セリフ＋生活音Foley・BGMなし）</option>
+                  <option value="auto_best">商材に最強の方式をMuseに選ばせる（推奨：無発話T4含む）</option>
+                  <option value="muse_voice">モードA：Muse肉声入り（リップシンク口語セリフ＋生活音Foley）</option>
                   <option value="foley_tiktok_tts">モードB：生活音Foleyのみ＋TikTok読み上げ2分割原稿</option>
-                  <option value="silent_v0">モードC：無発話・物理デモ＆ありがとう感謝締め（器V0・勝率最高）</option>
+                  <option value="silent_t4">モードC：無発話・物理デモ＆ありがとう感謝締め（型T4・勝率79%）</option>
                 </select>
               </div>
               <div class="field">
@@ -1150,6 +1176,10 @@ ${tokensCss}
                 <input class="input-ctrl tnum" id="inpRet2s" type="number" min="0" max="100" placeholder="例: 42">
               </div>
               <div class="field">
+                <label class="field-label" for="inpCliffSec">中盤離脱崖の秒（任意）</label>
+                <input class="input-ctrl tnum" id="inpCliffSec" type="number" min="0" max="60" step="0.5" placeholder="例: 7.5">
+              </div>
+              <div class="field">
                 <label class="field-label" for="inpCtr">商品リンクCTR%（任意）</label>
                 <input class="input-ctrl tnum" id="inpCtr" type="number" min="0" max="100" step="0.1" placeholder="例: 0.6">
               </div>
@@ -1174,7 +1204,7 @@ ${tokensCss}
 
         <aside class="vessels-rail" aria-labelledby="vesselsRailHeading">
           <div class="vessels-rail-head">
-            <h3 class="vessels-rail-title" id="vesselsRailHeading">実測データから確定した「売れる6つの器」</h3>
+            <h3 class="vessels-rail-title" id="vesselsRailHeading">福島式クリーン4型（禁止型ゼロ）</h3>
           </div>
           <div id="vesselsList"></div>
         </aside>
@@ -1265,11 +1295,11 @@ ${tokensCss}
 
       <section id="catalog" class="section-block reveal" style="--i: 4" aria-labelledby="catalogHeading">
         <div class="section-head">
-          <h2 class="section-title" id="catalogHeading">今売れているTikTok Shop勝ち動画図鑑（全商材への構造転用ボード）</h2>
-          <p class="section-desc">毎日自動収集される好調動画と0.1秒観察データの統合ボードです。食品・ガジェット・日用品を売る場合でも、気になったカードの「この構造でMuse起動」を押せば、秒割りと感情の動かし方だけをあなたの商材へ移植したプロンプトをコピーできます。</p>
+          <h2 class="section-title" id="catalogHeading">クリーン勝ち動画図鑑（違反・禁止型除外済み・全商材への構造スワイプボード）</h2>
+          <p class="section-desc">薬機法・景表法リスクやコンプレックス名指し、根拠不明セール煽りを含む動画は収録前に完全除外済みです。どのカードの「この構造でMuse起動」を押しても、安全に1シーン目の役割と感情動線だけをあなたの商材へスワイプできます。</p>
         </div>
 
-        <div class="vessel-chips" role="group" aria-label="6つの器で絞り込む" id="vesselChips"></div>
+        <div class="vessel-chips" role="group" aria-label="クリーン4型で絞り込む" id="vesselChips"></div>
 
         <div class="form-grid form-grid-4">
           <div class="field">
@@ -1279,11 +1309,11 @@ ${tokensCss}
             </select>
           </div>
           <div class="field">
-            <label class="field-label" for="fltBrand">ブランド認知度</label>
+            <label class="field-label" for="fltBrand">商材タイプ</label>
             <select class="select-ctrl" id="fltBrand">
-              <option value="">すべて（無名＋有名）</option>
-              <option value="無名・新興商材">無名・新興商材（事件フック・物理デモ勝負）</option>
-              <option value="既知・指名商材">既知・指名商材（価格差・公式正規品証明）</option>
+              <option value="">すべて（新興＋定番）</option>
+              <option value="新興・D2C商材">新興・D2C商材（失敗場面STOP・物理デモ勝負）</option>
+              <option value="有名・定番商材">有名・定番商材（結果先出し・比較検証）</option>
             </select>
           </div>
           <div class="field">
@@ -1295,7 +1325,7 @@ ${tokensCss}
           </div>
           <div class="field">
             <label class="field-label" for="fltSearch">フック・商材キーワード検索</label>
-            <input class="input-ctrl" id="fltSearch" type="search" placeholder="例: 麻辣湯 / ホワイトニング / 寝坊">
+            <input class="input-ctrl" id="fltSearch" type="search" placeholder="例: 麻辣湯 / リップ / 寝坊">
           </div>
         </div>
 
@@ -1308,7 +1338,7 @@ ${tokensCss}
 
         <div id="catalogEmpty" class="empty-state" hidden>
           <h3>条件に一致する勝ち動画が見つかりませんでした</h3>
-          <p>検索語を短くするか、器・カテゴリの絞り込みを解除すると他のジャンルの勝ち骨格を確認できます。</p>
+          <p>検索語を短くするか、型・カテゴリの絞り込みを解除すると他のジャンルの勝ち骨格を確認できます。</p>
           <button type="button" class="btn-outline" id="emptyResetBtn">すべての絞り込みを解除</button>
         </div>
 
@@ -1319,8 +1349,8 @@ ${tokensCss}
 
       <section id="pairs" class="section-block section-block--tinted reveal" style="--i: 5" aria-labelledby="pairsHeading">
         <div class="section-head">
-          <h2 class="section-title" id="pairsHeading">同一投稿者・天然A/B対照ペア比較（最大398倍差）</h2>
-          <p class="section-desc">同じクリエイター・同じフォロワー基盤でありながら、1日あたり再生数が79倍〜398倍割れた実動画ペアです。この決定差は1URL外部脳（llms.txt）の中にも直接埋め込まれています。</p>
+          <h2 class="section-title" id="pairsHeading">同一投稿者・クリーン天然A/B対照ペア比較（${abMaxRatioLabel}）</h2>
+          <p class="section-desc">規約リスクのある組を除外した上で、同じクリエイター・同じフォロワー基盤でありながら1日あたり再生数が${abSpanLabel}割れたクリーン実動画ペアです。この決定差は1URL外部脳（llms.txt）に直接埋め込まれています。</p>
         </div>
 
         <table class="spec-table tnum" aria-label="同一アカウント天然A/Bペア比較表">
@@ -1368,8 +1398,8 @@ ${tokensCss}
     </main>
 
     <footer class="foot-dense">
-      <p>TikTok Shop × Meta Muse 2 External Brain &amp; Browser Video Finisher (OS v8.2) · 100% Meta Muse Brain (Zero External Paid API) · Monid Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos / 90d Pool: ${liveDb.stats.active_90d_winners.toLocaleString()} videos.</p>
-      <p>外枠4点ハードロック：未確認の価格・割引率・期限・販売実績の捏造禁止 ／ 薬機法・景表法・媒体規約NG表現の遮断 ／ 実物 @Image1 との物理仕様一致（AI顔の偽効能ビフォーアフター禁止） ／ 根拠口コミとの矛盾・苦情反転禁止。</p>
+      <p>TikTok Shop × Meta Muse 2 External Brain &amp; Video Finisher (OS v9.0) · 100% Meta Muse Brain + Official Meta OSS Ready · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (Purged ${liveDb.stats.purged_non_compliant_candidates} non-compliant candidates).</p>
+      <p>クリーンDB＆外枠4点ハードロック：禁止型・違反リスク動画はDB収録時に完全除外 ／ 未確認の価格・割引率・期限・実績の捏造禁止 ／ 薬機法・景表法・属性名指しNG表現の遮断 ／ 実物 @Image1 物理一致（AI顔の偽効能ビフォーアフター禁止） ／ 根拠口コミとの矛盾禁止。</p>
     </footer>
   </div>
 
@@ -1393,12 +1423,10 @@ ${tokensCss}
       let visibleLimit = 18;
 
       const VESSEL_SHORT = {
-        V0_SILENT_DEMO: 'V0 無発話・物理デモ＆感謝締め',
-        V1_CONCLUSION_SHATTER: 'V1 結論ぶち抜き',
-        V2_SWITCH_PROOF: 'V2 乗り換え実証',
-        V3_FILTER_FORBIDDEN: 'V3 対人事件・選別',
-        V4_SKEPTIC_VERIFICATION: 'V4 疑いガチ検証',
-        V5_BRAND_PRICE_AUTH: 'V5 指名×価格×正規品'
+        T1_PAYOFF_VLOG: 'T1 体験・結論先出し (PAYOFF)',
+        T2_STOP_SWITCH: 'T2 体験・乗り換え物語 (STOP)',
+        T3_CHOOSE_VERIFY: 'T3 本音検証・対話Q&A (CHOOSE)',
+        T4_SILENT_DEMO: 'T4 無発話・物理デモ＆感謝締め'
       };
 
       function esc(s) {
@@ -1455,6 +1483,8 @@ ${tokensCss}
         const views = Number(document.getElementById('inpViews').value || 0);
         const retRaw = document.getElementById('inpRet2s').value.trim();
         const ret2s = retRaw === '' ? null : Number(retRaw);
+        const cliffRaw = document.getElementById('inpCliffSec').value.trim();
+        const cliffSec = cliffRaw === '' ? null : Number(cliffRaw);
         const ctrRaw = document.getElementById('inpCtr').value.trim();
         const ctr = ctrRaw === '' ? null : Number(ctrRaw);
         const orders = Number(document.getElementById('inpOrders').value || 0);
@@ -1462,8 +1492,8 @@ ${tokensCss}
         if (channelVal === 'ad_ok' && orders >= 1) {
           return {
             code: 'WINNER_SCALE_3',
-            title: 'GMV勝ちCR確定（注文発生＋採算適合）',
-            action: '中盤の物理デモ〜終盤とKF1（@Image2）は完全固定し、広告摩耗を防ぐ「別角度の冒頭2秒フック3本（Clip 1のみ）」を横展開生成する。'
+            title: 'GMV勝ちプロット＆MOA確定（注文発生＋採算適合）',
+            action: '中盤プロット〜終盤MOAとKF1（@Image2）は完全固定し、広告摩耗を防ぐ「別の型（T1〜T4）による冒頭2秒フック3本（Clip 1のみ）」を横展開生成する。'
           };
         }
         if (views < 200 && orders === 0 && channelVal === 'organic') {
@@ -1478,28 +1508,35 @@ ${tokensCss}
         if (!weakHook && orders >= 1 && channelVal !== 'ad_ng') {
           return {
             code: 'WINNER_SCALE_3',
-            title: '勝ち構造確定（再生1,000以上＋注文発生）',
-            action: '中盤〜終盤を勝ち骨格として完全固定し、同じ中盤へ直結する「別角度の冒頭2秒フック3本」を一括生成する。'
+            title: '勝ちプロット確定（再生1,000以上＋注文発生）',
+            action: '中盤プロット〜終盤MOAを勝ち骨格として完全固定し、同じ中盤へ直結する「別型の冒頭2秒フック3本」を一括生成する。'
           };
         }
         if (weakHook) {
           return {
             code: 'HOOK_SWAP_3',
-            title: '冒頭0〜2秒のスクロール停止負け（中盤の物理デモまで届いていない）',
-            action: '中盤〜終盤（Clip 2以降）とKF1は1秒も触らず、別々の器（人間事件フック／過酷テスト結論／無発話ショック）で「冒頭0〜2.5秒（Clip 1）3案」だけを再生成する。'
+            title: '冒頭0〜2秒のMOL接続負け（中盤の物理デモまで届いていない）',
+            action: '中盤〜終盤（Clip 2以降）とKF1は1秒も触らず、1シーン目の役割を STOP（失敗1場面）／PAYOFF（結果言い切り）／T4（無発話物理デモ）に変えた「冒頭0〜2.5秒（Clip 1）3案」だけを再生成する。'
           };
         }
         if (ctr !== null && ctr >= 1.5 && orders === 0) {
           return {
             code: 'PAGE_MISMATCH_STOP',
-            title: '商品リンクは押されている（CTR良好）が注文ゼロ（飛び先商品ページの価格・送料・レビュー負け）',
-            action: '動画は機能しているため作り直さない。キャプションで価格帯を事前明示するか商品ページ側の条件を見直す。'
+            title: '商品リンクは押されている（CTR良好）が注文ゼロ（飛び先商品ページの価格・送料・レビュー断絶）',
+            action: '動画は機能しているため作り直さない。キャプションで価格帯・対象条件を事前明示するか商品ページ側を見直す。'
+          };
+        }
+        if (cliffSec !== null && cliffSec >= 3.0) {
+          return {
+            code: 'MID_CLIFF_SWAP',
+            title: '中盤 ' + cliffSec.toFixed(1) + '秒付近でのプロット会話順離脱崖',
+            action: '当たった冒頭0〜2.5秒と終盤は完全固定し、' + cliffSec.toFixed(1) + '秒付近の1クリップだけをセリフ抜きの「1.5秒無言の超接写物理デモ」へ差し替える。'
           };
         }
         return {
           code: 'CLOSING_SWAP',
-          title: '冒頭は突破したが商品リンクCTR〜注文が不足（中盤マクロまたはラスト3秒の誘導課題）',
-          action: '当たった冒頭0〜2.5秒は完全固定し、中盤を「1.5秒無言の超接写物理デモ」に詰め、ラスト3秒を「ありがとう[商品名]（感謝締め）＋左下矢印」へ差し替える。'
+          title: '冒頭〜中盤は突破したがMOA（商品リンクCTR）が不足（ラスト3秒の誘導課題）',
+          action: '当たった冒頭〜中盤は完全固定し、ラスト3秒のMOAだけを「ありがとう[商品名]（感謝締め）＋左下矢印」または「購入直前の残り摩擦1つの確認案内」へ差し替える。'
         };
       }
 
@@ -1510,9 +1547,9 @@ ${tokensCss}
           return (
             masterUrl + ' を最後まで読み、私の Muse 内に固定して使える専用スタジオ（Space）『TikTok Shop 勝ち動画スタジオ』を作成してください。' +
             '使う人に「悩み・アピールポイント」を手入力させたり英語プロンプトだけ出して放置したりせず、次の3タブを備えた画面にしてください。\\n' +
-            '①【リサーチ＆厳選3案】商品名またはURLを入れるだけで通販（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「前の手段での失敗」「買う前の最大の疑い」「使った瞬間の身体感覚」を抽出する（口コミ5件未満の新商品は捏造せず「雑コピペ追加」か「既存品乗り換え物理デモ」の2択にする）。内部で10案発散した上で、「機能の機械的裏返し」「メリット2個以上の詰め込み」「動作実況」の70点案を7本処刑し、実測6つの器（無発話物理デモV0〜V5）から生き残った異角度の3案だけを提示する。\\n' +
-            '②【Muse 2 直接生成＆仕上げJSON】選んだ1案と実物写真（外観 @Image1 ＋ あれば中身実写 @Image1b）から、AI顔の偽ビフォーアフターを禁じて「冒頭事件＋手元超接写の物理実証」で構成し、Muse Image 2（KF1〜KF3）と Muse Video 2（全クリップで @Image2＝KF1 を固定保持し、KF2/KF3は @Image3 以降に追加添付［単一生成時は @Image3＝KF2・@Image4＝KF3］・1.5〜2秒刻みマルチアングル）をその場で直接生成する。最後に公開サイトの完成動画フィニッシャーへ貼れる「仕上げテロップ＆#PRキャプションJSON」を出力する。\\n' +
-            '③【48hスクショ2枚PDCA】投稿48時間後の「維持率グラフ」と「TikTok Shop売上（商品CTR・注文数）」のスクショ2枚を貼るだけで、いいね率に惑わされず差し替える1クリップだけを再生成する。'
+            '①【生口コミN1抽出＆福島式プロット・3案選抜】商品名またはURLを入れるだけで通販（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「前の手段での停止場面」「買う直前の最大の疑い」「身体感覚とできるようになった行動」を抽出する（口コミ5件未満の新商品は捏造せず2択）。いきなりセリフを書かず、福島式4段階エンジン（①MOL×1シーン目の仕事［STOP/PAYOFF/CHOOSE］×クリーン4型［T1〜T4］ → ②20字×4〜5行の疑問会話順プロット［アイロニー＆ポジ/ネガ/ニュートラル起伏］ → ③要素1点化・当事者独り言・★1〜2弱点の正直開示原稿 → ④内部10案から敵対的N1の4問［機能裏返し・競合名差し替え・複数メリット詰め込み・動作実況］で7本処刑）を実行し、独立変数が異なる3案（MOL・会話順プロット・完成台本付き）を提示する。\\n' +
+            '②【公式Muse 2 直接生成＆仕上げJSON】選んだ1案と実物写真（外観 @Image1 ＋ あれば中身実写 @Image1b）から、AI顔の偽ビフォーアフターを禁じて「冒頭事件＋手元超接写の物理実証」で構成し、Muse Image 2（KF1〜KF3、不要な引用符ゼロ、KF1の持ち物はShot 1と厳密一致）と Muse Video 2（1行目に @Image1〜@Image4 の役割宣言と出演者識別［顔あり時は女性なら Yui from @Image2・男性なら Ken from @Image2、顔なし時は同一袖口・手元］を置き、全クリップで @Image2＝KF1 を固定保持・2クリップ分割時は「Continue seamlessly from the previous video.」付与）をその場で直接生成する。最後に完成動画フィニッシャー用の仕上げJSON（元動画秒数そのまま）を出力し、Secure VM上で ffmpeg が使える場合は ' + BASE + '/scripts/muse_vm_finisher.py で完成MP4まで書き出す。\\n' +
+            '③【48hスクショ2枚・MOL→MOA仮説検証PDCA】投稿48時間後の「維持率グラフ」と「TikTok Shop売上（商品CTR・注文数）」のスクショ2枚を貼るだけで、いいね率0.5%基準に惑わされず「MOL未達／プロット崩れ／MOA不足／商品ページ断絶」を特定し、差し替える1クリップだけを再生成する。'
           );
         }
 
@@ -1521,28 +1558,30 @@ ${tokensCss}
           const channelVal = document.getElementById('selPdcaChannel').value;
           const d = diagnosePdca();
           const box = document.getElementById('pdcaDiagnosisBox');
-          box.innerHTML = '<strong>実売PDCAモード [' + esc(d.code) + ']：' + esc(d.title) + '</strong><br>' + esc(d.action);
+          box.innerHTML = '<strong>MOL→MOA実売PDCA [' + esc(d.code) + ']：' + esc(d.title) + '</strong><br>' + esc(d.action);
 
           if (channelVal === 'screenshot_auto') {
             return (
-              masterUrl + ' の「STEP D：投稿48時間後のスクショ2枚貼り 1変数PDCA」に従い、添付したスクショ（①TikTok視聴維持率グラフ、②TikTok Shop商品インプレッション・CTR・注文数）からボトルネック1箇所だけを特定してください（売れる動画ほどいいね率は低くなるため、いいね率0.5%基準では判定しないでください）。\\n\\n' +
+              masterUrl + ' の「4. STEP D：投稿48時間後のMOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」に従い、添付したスクショ（①TikTok視聴維持率グラフ、②TikTok Shop商品インプレッション・CTR・注文数）からボトルネック1箇所だけを特定してください（売れる動画ほどいいね率は低くなるため、いいね率0.5%基準では判定しないでください）。\\n\\n' +
               '・対象商品：' + prod + '\\n' +
-              '・前回の台本／仕上げJSON：【ここに前回のセリフまたは仕上げJSONを貼る】\\n' +
-              '・実行指示：全体を作り直さず、基準画像KF1（@Image2）と当たっているパートは完全固定したまま、「冒頭2秒（Clip 1）だけ3案再生成」「中盤の離脱崖1クリップだけ無言物理デモへ再生成」「ラスト3秒だけ感謝締め／購入理由へ再生成」「動画は触らず商品ページ改善提案」のうち該当する1手だけを実行してください。'
+              '・前回のプロット・台本／仕上げJSON：【ここに前回の内容を貼る】\\n' +
+              '・実行指示：全体を作り直さず、基準画像KF1（@Image2）と当たっているパートは完全固定したまま、「冒頭2秒（MOL入口：STOP/PAYOFF/T4）だけ3案再生成」「中盤プロットの離脱崖1クリップだけ無言物理デモへ再生成」「ラスト3秒のMOA（感謝締め／残り摩擦1つの確認案内）だけ再生成」「動画は触らず商品ページ改善提案」のうち該当する1手だけを実行してください。'
             );
           }
 
           const views = Number(document.getElementById('inpViews').value || 0);
           const retRaw = document.getElementById('inpRet2s').value.trim();
+          const cliffRaw = document.getElementById('inpCliffSec').value.trim();
           const ctrRaw = document.getElementById('inpCtr').value.trim();
           const orders = Number(document.getElementById('inpOrders').value || 0);
 
           return (
-            masterUrl + ' の「STEP D：投稿48時間後のスクショ2枚貼り 1変数PDCA」に従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n\\n' +
+            masterUrl + ' の「4. STEP D：投稿48時間後のMOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」に従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n\\n' +
             '・対象商品：' + prod + '\\n' +
             '・48時間後の実測：再生 ' + views.toLocaleString() + '回 ／ 2秒維持率 ' + (retRaw ? retRaw + '%' : '未入力') +
+            ' ／ 中盤離脱崖 ' + (cliffRaw ? cliffRaw + '秒付近' : '未入力') +
             ' ／ 商品リンクCTR ' + (ctrRaw ? ctrRaw + '%' : '未入力') + ' ／ 注文 ' + orders + '件\\n' +
-            '・前回の台本／仕上げJSON：【ここに前回のセリフまたは仕上げJSONを貼る】\\n' +
+            '・前回のプロット・台本／仕上げJSON：【ここに前回の内容を貼る】\\n' +
             '・実行指示：' + d.action + '（基準画像KF1＝@Image2 および当たっている固定パートは変えずにそのまま再利用してください）'
           );
         }
@@ -1553,21 +1592,24 @@ ${tokensCss}
         const personaMode = document.getElementById('selPersona').value;
 
         const audioMap = {
-          auto_best: '商材に一番売れる方式を自動選択（視覚変化が強い商材では実測勝率最高の「器V0：無発話・物理デモ＆ありがとう感謝締め」を3案に含めること）',
-          muse_voice: 'モードA：Muse肉声入り（各ショットに自然な口語セリフ＋生活音Foley・BGMなし）',
+          auto_best: '商材に一番売れる方式を自動選択（視覚変化が強い商材では実測S+A勝率79%の「型T4：無発話・物理デモ＆ありがとう感謝締め」を3案に含めること）',
+          muse_voice: 'モードA：Muse肉声入り（各ショットの発話を標準引用符 \"...\" で囲んでリップシンク＋生活音Foley・BGMなし）',
           foley_tiktok_tts: 'モードB：生活音Foleyのみ（無言映像＋無言ピーク前後2分割のTikTok読み上げ原稿を出力）',
-          silent_v0: 'モードC：器V0 無発話・物理デモ＆感謝締め（声なし・15〜19秒の高速物理デモ＋「ありがとう商品名」テロップ）'
+          silent_t4: 'モードC：型T4 無発話・物理デモ＆感謝締め（声なし・15〜19秒の高速物理デモ＋「ありがとう商品名」テロップ）'
         };
         const personaDesc = personaMode === 'face_lock'
-          ? '同一人物ロック（KF1で顔・髪・部屋着・生活空間を確定し、全クリップで @Image2＝KF1 を固定保持。AI顔の偽ビフォーアフターは禁じ、商品の証拠は手元超接写マクロで見せる）'
+          ? '同一人物ロック（KF1で人物固有名詞・髪・服・生活空間を確定し、全クリップ1行目で @Image2＝KF1 を役割宣言して固定保持。AI顔の偽ビフォーアフターは禁じ、商品の証拠は手元超接写マクロで見せる）'
           : '顔なし手元POVロック（KF1で同一の袖口・手元・生活卓上を確定し、全クリップで @Image2＝KF1 を固定保持）';
 
+        const videoRoleDesc = personaMode === 'face_lock'
+          ? '1行目に @Image1〜@Image4 の役割宣言と商材に合う人物固有名詞（女性なら「Yui from @Image2」、男性なら「Ken from @Image2」）を置き、全クリップ共通で @Image2＝KF1 固定保持'
+          : '1行目に @Image1〜@Image4 の役割宣言（@Image2＝同一の袖口・手元・生活卓上マスター）を置き、全クリップ共通で @Image2＝KF1 固定保持';
         let extra = '';
         if (selectedVesselPrompt) {
-          extra += '・優先して含めたい器：' + (VESSEL_SHORT[selectedVesselPrompt] || selectedVesselPrompt) + '（残り2案は別の器で対比提案）\\n';
+          extra += '・優先して含めたいクリーン型：' + (VESSEL_SHORT[selectedVesselPrompt] || selectedVesselPrompt) + '（残り2案は別の型で対比提案）\\n';
         }
         if (selectedRefVideo) {
-          extra += '・構造ベンチマーク動画：@' + selectedRefVideo.handle + '（' + selectedRefVideo.views_per_day.toLocaleString() + '/日｜冒頭「' + selectedRefVideo.hook_text.slice(0, 48) + '」｜' + selectedRefVideo.url + '）※秒割りと感情の動かし方だけを移植し、中身は今回の商材の生口コミ100%で組むこと\\n';
+          extra += '・構造スワイプ対象：@' + selectedRefVideo.handle + '（' + selectedRefVideo.views_per_day.toLocaleString() + '/日｜冒頭「' + selectedRefVideo.hook_text.slice(0, 48) + '」｜' + selectedRefVideo.url + '）※商品名だけ差し替える横転は禁じ、1シーン目の役割と感情動線だけを今回の生口コミへ転写すること\\n';
         }
 
         document.getElementById('clearRefBtn').hidden = !(selectedVesselPrompt || selectedRefVideo);
@@ -1579,10 +1621,10 @@ ${tokensCss}
           '・出演スタイル：' + personaDesc + '\\n' +
           '・音声スタイル：' + audioMap[audioMode] + '\\n' +
           extra + '\\n' +
-          '【厳守手順】\\n' +
-          '1. 通販レビュー（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「①前の手段での失敗（比較相手）」「②買う前の最大の疑い」「③使った瞬間の身体感覚」を抽出してください（生口コミが5件未満の新商品は捏造せず、雑コピペ追加か既存品乗り換え物理デモかの2択を確認してください）。\\n' +
-          '2. 内部で10案発散した上で、「機能の機械的裏返し（実在しない人間への呼びかけ）」「1本にメリット2個以上の詰め込み」「動作実況」に該当する70点案を7本処刑し、実測6つの器（V0〜V5）から生き残った1点突破の3案を提示してください。\\n' +
-          '3. 一番刺さる推奨1案について、英語プロンプトを出して終わりにせず、Muse Image 2（KF1〜KF3）と Muse Video 2（全クリップ共通で @Image2＝KF1 固定保持・KF2/KF3は @Image3 以降に追加添付［単一生成時は @Image3＝KF2・@Image4＝KF3］・1.5〜2秒刻みマルチアングル・1.5秒無言マクロ証明ピーク入り）をその場で直接生成し、最後に公開サイトの完成動画フィニッシャーへ貼れる「仕上げテロップ＆#PRキャプションJSON」をコードブロックで出力してください。'
+          '【厳守手順（福島式・短尺構成＆台本4段階エンジン）】\\n' +
+          '1. 通販レビュー（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「①前の手段での停止場面（比較相手）」「②買う直前の最大の疑い」「③使った瞬間の身体感覚とできるようになった行動」を抽出してください（生口コミが5件未満の新商品は捏造せず、雑コピペ追加か従来手段の不便 vs 手元物理デモかの2択を確認してください）。\\n' +
+          '2. いきなりセリフを書かず、①MOL×1シーン目の仕事（STOP/PAYOFF/CHOOSE）×クリーン4型（T1〜T4） → ②20字×4〜5行の疑問会話順プロット（アイロニー＆ポジ/ネガ/ニュートラル感情起伏） → ③要素1点化・当事者独り言・★1〜2弱点の正直開示原稿 → ④内部10案から敵対的N1の4問（機能裏返し・競合名差し替え・複数メリット詰め込み・動作実況）で70点案7本を処刑、の順で独立変数が異なる厳選3案（各案のMOL・会話順プロット・秒割り台本付き）を提示してください。\\n' +
+          '3. 一番刺さる推奨1案について、英語プロンプトを出して終わりにせず、公式仕様通り Muse Image 2（KF1〜KF3、不要な引用符ゼロ、KF1の持ち物はShot 1と厳密一致）と Muse Video 2（' + videoRoleDesc + '・2クリップ分割時は「Continue seamlessly from the previous video.」付与・1.5秒無言マクロ証明ピーク入り）をその場で直接生成し、最後に完成動画フィニッシャーへ貼れる「仕上げテロップ＆#PRキャプションJSON（元動画秒数そのまま）」をコードブロックで出力してください。'
         );
       }
 
@@ -1608,7 +1650,7 @@ ${tokensCss}
         });
       });
 
-      ['inpProduct', 'inpOffer', 'selAudio', 'selPersona', 'inpPdcaProduct', 'selPdcaChannel', 'inpViews', 'inpRet2s', 'inpCtr', 'inpOrders'].forEach((id) => {
+      ['inpProduct', 'inpOffer', 'selAudio', 'selPersona', 'inpPdcaProduct', 'selPdcaChannel', 'inpViews', 'inpRet2s', 'inpCliffSec', 'inpCtr', 'inpOrders'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', refreshPrompt);
@@ -1966,7 +2008,7 @@ ${tokensCss}
               '</div>' +
               '<p class="vessel-desc">' + esc(v.best_for) + '</p>' +
               '<div class="vessel-row-actions">' +
-                '<button type="button" class="link-action" data-use-vessel="' + esc(v.id) + '">この器でプロンプト作成</button>' +
+                '<button type="button" class="link-action" data-use-vessel="' + esc(v.id) + '">この型でプロンプト作成</button>' +
                 '<button type="button" class="link-action" data-filter-vessel="' + esc(v.id) + '">勝ち動画を見る ↓</button>' +
               '</div>' +
             '</div>'
@@ -2110,7 +2152,6 @@ ${tokensCss}
                 (bp ? '<p class="card-blueprint" style="margin-top: var(--space-xs);">' + esc(bp) + '</p>' : '') +
               '</div>' +
               '<div>' +
-                (e.compliance_note ? '<p class="card-caution" style="margin-bottom: var(--space-xs);">' + esc(e.compliance_note) + '</p>' : '') +
                 '<div class="card-actions">' +
                   '<button type="button" class="btn-outline" data-clone-id="' + esc(e.id) + '">この構造でMuse起動</button>' +
                   '<a class="link-action" href="' + esc(e.url) + '" target="_blank" rel="noopener">@' + esc(e.handle) + ' 実物 ↗</a>' +
@@ -2212,6 +2253,6 @@ fs.writeFileSync(path.join(DIST_DIR, 'index.html'), html, 'utf8');
 const sizeKb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
 const llmsKb = (Buffer.byteLength(expandedLlms, 'utf8') / 1024).toFixed(1);
 console.log(`Built dist/ successfully (BASE_URL=${BASE_URL})`);
-console.log(`- index.html (OS v8.2 100% Muse Brain + Browser Video Finisher): ${sizeKb} KB`);
-console.log(`- llms.txt (1-URL Self-Contained Master Brain + Live Monid Digest): ${llmsKb} KB`);
-console.log(`- Live catalog entries: ${cleanEntries.length}, Vessels: ${liveDb.vessels.length}, A/B pairs: ${(liveDb.same_account_ab_pairs || []).length}`);
+console.log(`- index.html (OS v9.0 Clean DB + Fukushima Script Engine + Finisher): ${sizeKb} KB`);
+console.log(`- llms.txt (1-URL Self-Contained Master Brain + Clean Monid Digest): ${llmsKb} KB`);
+console.log(`- Clean catalog entries: ${cleanEntries.length}, Clean formats: ${liveDb.vessels.length}, Clean A/B pairs: ${(liveDb.same_account_ab_pairs || []).length}`);

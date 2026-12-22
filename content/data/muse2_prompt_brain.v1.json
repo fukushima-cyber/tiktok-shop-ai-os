@@ -1,8 +1,8 @@
 {
   "schema": "muse2.prompt_brain.v1",
-  "version": "8.0.0",
-  "updated_at": "2026-12-22",
-  "description": "Meta Muse Image 2 / Muse Video 2 の実測プロンプト工学10原則（Rino水準の同一人物ロック×1.5〜2秒マルチアングル生活動線・2モード音声対応を含む）、252本勝ち動画DBの視覚法則、縦型9:16構図基準、および12種の生成欠陥・配信未達リペア辞書。",
+  "version": "9.0.0",
+  "updated_at": "2026-12-23",
+  "description": "公式 Meta Muse Image 2 (`muse-image-2.0`) / Muse Video 2 (`muse-video-2.0`) プロンプト工学10原則（1行目アセット役割宣言・人物固有名詞ロック・不要引用符禁止・10秒高追従連結・3モード音声対応）、縦型9:16構図基準、および12種の生成欠陥・実売PDCAリペア辞書。",
   "empirical_principles": [
     {
       "id": "R01_CONDITIONING_SEPARATION",
@@ -14,16 +14,16 @@
     {
       "id": "R02_CASE_SENSITIVE_ROLE_BINDING",
       "target": "both",
-      "title": "@Image1 タグの大文字小文字厳守と役割明示",
-      "evidence": "小文字の @image1 はバインディングが無視され架空商品が生成される。またタグを置くだけではムードボード扱いになり形状が混ざる。",
-      "rule": "必ず先頭大文字の `@Image1` `@Image2` `@Audio1` を使用し、初出時に『keep its exact bottle geometry, cap proportion, color, and front label typography untouched from @Image1』と不変要素を明示する。"
+      "title": "@Image1..@Image4 の1行目役割宣言・固有名詞ロック・大文字小文字厳守",
+      "evidence": "小文字の @image1 は無視される。また公式 Muse Video 2 ガイドにより、プロンプト冒頭1行目で全参照画像の役割を定義し、@Image2（KF1）の人物に固有名詞（例：Yui from @Image2 / Ken from @Image2）を与えて以降の Shot で名前呼びすると人物ドリフトが最小化する。",
+      "rule": "必ず先頭大文字の `@Image1`〜`@Image4` を冒頭1行目で役割宣言し、`keep exact container geometry, cap proportion, color, and printed label typography untouched from @Image1` を明記する。2クリップ分割時は2本目の先頭を `Continue seamlessly from the previous video.`（APIでは `previous_video` 指定）で始める。"
     },
     {
       "id": "R03_IMAGE2_FIVE_BEAT_PARAGRAPH",
       "target": "muse-image-2",
-      "title": "Muse Image 2 公式 5-Beat 単一段落スキャフォールド",
-      "evidence": "単語羅列やカメラ銘柄スパムより、①Shot & Genre → ②Scene & @Image1 Role → ③Physical Evidence（接触影・反射・液面メニスカス）→ ④Grounded Context & Visual Rest（UI余白）→ ⑤Exposure & Finish（ハイライトの抜けと環境バウンス光）の1段落記述が最も実写密度が高い。",
-      "rule": "Muse Image 2 のキーフレームプロンプトは5要素を自然な単一段落で記述し、印字維持が必要な英数字ブランド表記は必ず半角ダブルクォート \"...\" で囲む。"
+      "title": "Muse Image 2 公式 5-Beat 単一段落スキャフォールド＆不要引用符の禁止",
+      "evidence": "Muse Image 2 はダブルクォート \"...\" で囲まれた文字列を画像内に新規テキストとして描画しようとするため、不要な英単語を \"...\" で囲むと画面内に謎の文字オーバーレイが出る。",
+      "rule": "Muse Image 2 のキーフレームプロンプトは①Shot & Genre → ②Scene & @Image1 Role → ③Physical Evidence → ④Uncluttered Lower Third → ⑤Natural Smartphone Focus の単一段落で記述し、画像内に新しく文字を描きたい時以外は半角ダブルクォート \"...\" を使わない（商品ラベルは untouched from @Image1 で保護する）。また KF1 で手に持たせる物は必ず動画の Shot 1 と一致させる。"
     },
     {
       "id": "R04_ONE_ACTION_ONE_CAMERA",
@@ -252,15 +252,15 @@
     },
     "low_save_or_watch_rate": {
       "id": "low_save_or_watch_rate",
-      "label": "中盤で離脱される（いいね0.5%・保存0.15%未満）",
+      "label": "中盤で離脱される（維持率グラフの中盤特定秒数で急落）",
       "keywords": [
         "中盤離脱",
-        "保存されない",
-        "いいねが少ない",
+        "途中で離脱",
+        "崖落ち",
         "飽きられる",
         "単調"
       ],
-      "root_cause": "Scene 2 の物理実証が単調で、『見るだけで納得する比較・変化の証拠』が弱い。",
+      "root_cause": "中盤のプロット会話順が崩れて説明が先に出たか、1.5秒無言の超接写物理デモが弱い（※TikTok Shopでは購買層ほどERが0.08〜0.43%と低くなるため、いいね率0.5%基準では判定しない）。",
       "image2_patch": "Clear tactile contrast on the test surface showing immediate visible transformation under directional side lighting.",
       "video2_patch": "Intensify Scene 2 visual proof contrast: show immediate before-to-after tactile change under raking side light followed by a crisp finger/chopstick verification test.",
       "pacing_delta": 0.2

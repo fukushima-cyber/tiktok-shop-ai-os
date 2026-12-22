@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """
-Sync live Monid TikTok Shop winning videos DB + 0.1s watched frame analysis + A/B pairs
-into content/data/winning_hooks_live.v1.json for Muse & Public Field Guide.
+Monid Daily TikTok Shop Winning DB -> Clean-Only Live Feed Sync (`sync_winning_db.py` / v9.0)
 
-Sources (read-only):
-  1. ~/VaultData/tiktok-shop-beauty-daily/videos.json, creators.json, state.json, latest-mirror.md
-  2. ~/VaultData/tiktok-shop-beauty-daily/script_db.sqlite
-  3. ~/Documents/Obsidian Vault/outputs/2026-12-17_tiktok100_analysis/master_100.jsonl, astra_ab_pairs.json
-  4. content/data/script_pairs.v1.json
+Core Rule (Fukushima-san 2026-12-23):
+  - 「禁止する型があるくらいならデータベースから消した方が負担減る」
+  - Do NOT include banned types (provocative forbidden hooks, unverified bug-sale price hype,
+    miraculous Day1->28 skin/teeth fake Before/After) and slap `模倣禁止` disclaimers on them.
+  - Hard-purge every non-compliant / legally grey / attribute-shaming / price-hype video BEFORE
+    writing `winning_hooks_live.v1.json` (and clean `winning_videos_100.json`), so 100% of
+    entries in the database are clean, compliant, zero-disclaimer exemplars organized by
+    Fukushima-san's 4 Clean Creative Formats (`T1`..`T4`).
 """
 
 from __future__ import annotations
@@ -23,6 +25,7 @@ from typing import Any
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CONTENT_DATA_DIR = REPO_ROOT / "content" / "data"
 OUTPUT_JSON_PATH = CONTENT_DATA_DIR / "winning_hooks_live.v1.json"
+WINNING_100_PATH = CONTENT_DATA_DIR / "winning_videos_100.json"
 
 VAULT_DATA_DIR = Path.home() / "VaultData" / "tiktok-shop-beauty-daily"
 ANALYSIS_DIR = (
@@ -33,124 +36,71 @@ ANALYSIS_DIR = (
     / "2026-12-17_tiktok100_analysis"
 )
 
-EXCLUDED_HANDLES = {"naaaaako1227", "littlegirl59363"}
+EXCLUDED_HANDLES = {"naaaaako1227", "littlegirl59363", "52retzsv8yp"}
 
-VESSELS: list[dict[str, Any]] = [
+# Fukushima-san's 4 Clean Creative Formats (zero banned/conditional-ban types!)
+CLEAN_FORMATS: list[dict[str, Any]] = [
     {
-        "id": "V0_SILENT_DEMO",
-        "code": "V0",
-        "name": "無発話・物理デモ＆感謝締め",
-        "duration_guide": "15〜19秒（実測S+A勝率 79〜93% / 1.0〜1.6秒刻み）",
-        "best_for": "液のとろみ・シート密着・色残り・端子の直挿し・Day経過など、映像の物理変化だけで直感理解できる商材（AI音声の違和感をゼロにしたい時に最強）",
-        "opening_rule": "発話ゼロ。0〜2秒で強い事件テロップまたは悩み部位・散らかった比較相手のドアップを見せ、すぐ物理実演の連続カットへ入る。",
+        "id": "T1_PAYOFF_VLOG",
+        "code": "T1",
+        "name": "体験・結論先出し型（PAYOFF起点・Vlog形式）",
+        "duration_guide": "16〜20秒（8〜11カット / 1.5〜2.0秒刻み）",
+        "best_for": "課題を自覚済みで『どう変われるか』を欲しがっている層（MOL）。完了後の見た目・時短・できるようになった行動が一発で伝わる商材",
+        "opening_rule": "0〜1.8秒で完了後の状態を見せながら『欲しい結果・できるようになった行動』を一人称で言い切る（挨拶・スペック列挙・抽象印象語は禁止）。",
         "flow_beats": [
-            "0.0–2.0s [無言ショック・事件テロップ] 悩み部位または従来の不便場面の超接写＋画面中央の短文テロップ（商品名はまだ出さない）",
-            "2.0–12.0s [高速物理デモ・経過] 1.0〜1.6秒刻みで塗布・密着・直挿し・Day1→3→7等の物理変化を連続提示（生活音FoleyまたはTikTokトレンド曲同期）",
-            "12.0–15.0s [結果の落差] 完了状態のクローズアップ（必要に応じ0.5秒だけ冒頭Beforeを再掲して落差を強調）",
-            "15.0–18.0s [感謝締め＋左下矢印] 売り込み文句は言わず『ありがとう [商品名]』の短文テロップと商品パッケージ＋左下矢印で締める",
+            "Beat 1 [PAYOFF・ポジ] 完了状態の画＋手に入った行動変化を1文目で言い切る",
+            "Beat 2 [過去摩擦・ネガ→ニュートラル] 自分目線POVで1動作だけ使いながら、今まで何に時間や手間を奪われていたかを振り返る",
+            "Beat 3 [物理証拠・ニュートラル] 手のひら距離の超接写マクロ（1.2〜1.8秒は声もテロップも止め、接触Foley音と画だけで納得させる）",
+            "Beat 4 [MOA・ポジ] 日常の生活動線に戻し、『ありがとう[商品名]』感謝締めまたは仕様確認の軽い一言で左下へ流す",
         ],
-        "anti_pattern": "変化のない同じ画を23秒以上ダラダラ流すこと、0秒目から商品と左下矢印を出して広告バレすること。",
     },
     {
-        "id": "V1_CONCLUSION_SHATTER",
-        "code": "V1",
-        "name": "結論ぶち抜き・常識破壊",
-        "duration_guide": "15〜20秒（目安 8〜11カット / 1.5〜2.0秒刻み）",
-        "best_for": "使った直後の見た目・時短・色残り・ツヤなど、1動作で結果の落差を見せられる商材",
-        "opening_rule": "0〜1.8秒で『欲しい結果の言い切り』または『常識外れの完了場面』から入る（例：寝坊した朝これ1本でベース終わり／麻辣湯食べても色が残ってる／二度と美容院行きません）。挨拶・属性呼びかけ・前置き禁止。",
+        "id": "T2_STOP_SWITCH",
+        "code": "T2",
+        "name": "体験・乗り換え物語型（STOP起点・状態/行動指定）",
+        "duration_guide": "18〜22秒（9〜12カット / 1.5〜2.0秒刻み）",
+        "best_for": "違和感はあるがまだ答えが出ていない層（MOL）。買い手が既に別の道具・習慣（ハサミ、液体ボトル、毎朝のアイロン、水溶き片栗粉等）で我慢している新商品・無名商材の王道",
+        "opening_rule": "属性（『30代女性へ』）ではなく、直近の具体的行動と手が止まった失敗1場面（状態・行動指定）を一人称の独り言で0〜2.2秒に置き、『まさに自分のことだ』と止める。",
         "flow_beats": [
-            "0.0–1.8s [結論フック] 完了状態の映像または強い結論言い切り（片手自撮り or 仕上がり接写）",
-            "1.8–6.0s [常識との落差] なぜ今まで無理だったか・何が省けたかを1文で言いながら手元POVへ切り替え",
-            "6.0–12.5s [無言ピーク実証] 塗布・密着・色残りの超接写マクロ（証明の瞬間は1.2〜1.8秒声を止め、生活音Foleyのみ）",
-            "12.5–17.5s [余韻と自然な誘導] 普段の動線に戻り、気になった人だけ左下のリンクで色・値段を見られることを自然に添える",
+            "Beat 1 [STOP・ネガ] 比較相手（従来の道具・やり方）を名指しし、誰もが経験した失敗1場面から入る",
+            "Beat 2 [アイロニー転換・ニュートラル] 本商品へ持ち替えた手元POVへ切り替え、固定観念が覆る構造の違いを1動作で見せる",
+            "Beat 3 [物理証拠・ニュートラル] 断面・液面・密着・剥がれる瞬間の1.5秒無言マクロ証明",
+            "Beat 4 [行動変化MOA・ポジ] 『気分』ではなく『前はできなかったが今はできるようになった行動』で締め、左下へ案内",
         ],
-        "anti_pattern": "『芋っぽさ卒業』のような抽象印象語から入ること、仕様・成分数を並べること、画面で見えている動作を口で実況すること。",
     },
     {
-        "id": "V2_SWITCH_PROOF",
-        "code": "V2",
-        "name": "既存手段からの乗り換え実証",
-        "duration_guide": "18〜25秒（目安 9〜13カット / 1.5〜2.2秒刻み）",
-        "best_for": "買い手が既に別の道具・習慣（ハサミ、普通のクレンジング、毎朝のアイロン、サロン通い等）で我慢・妥協している無名〜中堅商材",
-        "opening_rule": "0〜2.2秒で『前のやり方の具体的なストレス場面』または『もっと早く変えればよかった』と既存手段を名指しする。",
+        "id": "T3_CHOOSE_VERIFY",
+        "code": "T3",
+        "name": "本音検証・対話Q&A型（CHOOSE起点・最大の疑い突破）",
+        "duration_guide": "19〜22秒 または フルファネル34〜38秒",
+        "best_for": "比較検討中・疑いがある層（MOL）。★1〜2レビューに明確な懸念（ヨレる？焦げる？ケースに当たる？すぐ落ちる？）がある商材や、身近な2人の掛け合いで広告臭を消したい商材",
+        "opening_rule": "売り手の『安心してください』ではなく、買い手が決済直前に抱く最大の疑念または身近な相手からの率直なツッコミを0〜2.5秒でそのまま代弁する。",
         "flow_beats": [
-            "0.0–2.5s [既存手段の摩擦] 今まで使っていた手段（ハサミ・既存美容液・アイロン等）で手が止まる生々しい1場面",
-            "2.5–8.5s [乗り換えの転換] この商材に変えた1動作を手元POVで見せ、前の手段で取れなかった不満がどう消えたかを語る",
-            "8.5–15.5s [比較・無言マクロ証明] 質感・断面・密着のアップ（1.5秒声を一拍切って画と物理音だけで納得させる）",
-            "15.5–22.0s [行動変化と誘導] 『今は雨の日も下ろせる』『そのまま布団に入れる』など可能になった行動で締め、同じ不満の人へ左下を案内",
+            "Beat 1 [CHOOSE・ネガ/疑問] 買い手の一番の疑い（『正直これ〜だと思ってた』）を代弁＋一番気になる箇所の接写",
+            "Beat 2 [即検証アイロニー・ニュートラル] 言い訳せず2.5秒以内に同条件テストの映像へ入り、予想を覆す事実を見せる",
+            "Beat 3 [無言証拠＋正直な留保・ニュートラル] 1.5秒無言マクロの後、★1〜2にある非対応条件や弱点も隠さず開示して警戒（リアクタンス）を解除する",
+            "Beat 4 [納得MOA・ポジ] どういう条件の人なら手放せないかを率直に渡し、左下の仕様・色・確認済み条件へ案内",
         ],
-        "anti_pattern": "比較相手を名指しせず『神アイテム』『天才すぎる』と誰にでも言える褒め言葉で済ませること。",
     },
     {
-        "id": "V3_FILTER_FORBIDDEN",
-        "code": "V3",
-        "name": "対人事件・行動ピンポイント選別",
-        "duration_guide": "18〜22秒（目安 9〜12カット / 1.5〜2.0秒刻み）",
-        "best_for": "刺さる生活場面が明確な商材（香り、乾燥ケア、出先の身だしなみ、充電・デスク・キッチン動線等）",
-        "opening_rule": "年代や身体的悩みの二人称名指し（『〜で困っている人』『〜な人これ塗って』）は使わず、『自分が恥をかいた対人事件・日常の焦り場面（会議室で匂いを聞かれた冷や汗、改札前で充電5%）』の一人称告白か、規約OK商材での遊びのある禁止で0〜2秒に当事者をロックする。",
+        "id": "T4_SILENT_DEMO",
+        "code": "T4",
+        "name": "無発話・物理デモ没入型（視覚STOP×PAYOFF・感謝締め）",
+        "duration_guide": "15〜19秒（実測S+A勝率79% / 1.0〜1.6秒刻み）",
+        "best_for": "液のとろみ・シート密着・固形バーム塗布・羽根つき餃子が剥がれる瞬間・端子の直挿しなど、実物の物理現象だけで一目で凄さが伝わる商材（AI音声の違和感をゼロにして量産したい時に最強）",
+        "opening_rule": "ナレーション音声ゼロ。0〜2秒は一人称の失敗場面テロップ＋手元の初動アップから即スタートする（AIによる肌や歯の偽ビフォーアフター経過は厳禁）。",
         "flow_beats": [
-            "0.0–2.2s [一人称の対人事件・行動場面] 当事者だけが『自分のことだ』と指を止める一人称の失敗場面（または規約OK時の遊びの禁止）",
-            "2.2–9.0s [自分目線POV実演] ポケット・洗面台・デスクなど実際の置き場所から取り出し、1動作で使う",
-            "9.0–15.0s [五感・他者距離の翻訳] 香りや質感を『近づいた時だけふわっと』など距離と場面で翻訳＋無言接写",
-            "15.0–21.0s [余韻と自然な誘導] ありがとう感謝締め、または仕様確認の一言で左下の詳細へつなぐ",
+            "Beat 1 [無言事件フック・ネガ] 従来の不便場面の手元アップ＋画面中央の息継ぎ改行テロップ（商品名はまだ出さない）",
+            "Beat 2 [高速物理デモ・ニュートラル] 1.2〜1.6秒刻みで開封・塗布・密着・調理等の物理現象をリアルな接触Foley音だけで連続提示（ピーク区間はテロップも空ける）",
+            "Beat 3 [完了クローズアップ・ポジ] 仕上がった物理状態の接写",
+            "Beat 4 [感謝締めMOA・ポジ] 売り込み文句は一切書かず『ありがとう [商品名]』テロップ＋商品実物＋左下矢印で切る",
         ],
-        "anti_pattern": "『30代のあなたへ』『肌荒れで悩む人へ』『雪降ってる人これ塗って』のような属性・身体的悩みの二人称名指し（媒体審査リスク大）、使う瞬間がない抽象紹介。",
     },
-    {
-        "id": "V4_SKEPTIC_VERIFICATION",
-        "code": "V4",
-        "name": "疑い先回り・ガチ検証",
-        "duration_guide": "20〜30秒（目安 10〜15カット / 1.5〜2.2秒刻み）",
-        "best_for": "見た目が独特な商材、低評価レビューに明確な懸念（しみる？ベタつく？すぐ落ちる？小さい？）がある商材、新興ブランドの初見突破",
-        "opening_rule": "売り手の『安心してください』ではなく、買い手が買う前に一番疑う本音（『正直これベタつくと思ってた』『見た目がゾワッとするけど』『本当にしみないか試す』）を0〜2.5秒で代弁する。",
-        "flow_beats": [
-            "0.0–2.5s [最大の疑いの代弁] 口コミの星1〜2や初見で誰もが疑うポイントを率直に口に出す＋一番怪しく見える接写",
-            "2.5–11.0s [同条件ガチ検証] 手の甲・ティッシュ・時間経過・食事後など、疑いを画で確かめられる検証アクションへ即移行",
-            "11.0–18.5s [無言の証拠ホールド＋本音リアクション] 結果が見える瞬間は声を止め、確認した事実（完璧すぎない正直な留保も含む）を伝える",
-            "18.5–26.0s [判断材料の手渡し] 合う人・合わない条件を正直に添え、左下のレビューや価格を確認させる",
-        ],
-        "anti_pattern": "悪い口コミを無かったことにして満点評価に捏造すること、検証の画が出るまで8秒以上喋り続けること。",
-    },
-    {
-        "id": "V5_BRAND_PRICE_AUTH",
-        "code": "V5",
-        "name": "指名×価格衝撃×正規品証明",
-        "duration_guide": "15〜20秒（目安 9〜13カット / 1.2〜1.7秒高速刻み）",
-        "best_for": "既にSNSや店頭で指名検索されている有名商材で、かつ『確認済みの割引・セット価格・公式認定根拠』が案件事実にある場合のみ（※未確認オファー時は使用禁止）",
-        "opening_rule": "0〜2.0秒で『指名商品名＋定価との確認済みギャップ』を実物パッケージ正面とともに直撃する。",
-        "flow_beats": [
-            "0.0–2.0s [指名×確認済み価格差] 認知度の高いパッケージを0秒提示し、確認済みの価格差・特典を単刀直入に伝える",
-            "2.0–7.5s [偽物・訳あり不安の先回り解消] 『安すぎて正規品か心配になるけど、公式ショップ／認定店だから安心』と最大のブレーキを即解除",
-            "7.5–13.0s [1カット実物証明] 外箱刻印・テクスチャ1動作だけを短く見せ、余計な機能説明を足さない",
-            "13.0–17.5s [確認済み条件での誘導] 確認済みの在庫・セール条件の範囲内で左下のショップ枠へ一直線に誘導",
-        ],
-        "anti_pattern": "無名商材なのに安さだけを叫ぶこと（指が止まらない）、未確認の割引率や『間もなく終了』『過去最安』を捏造すること、使い方や成分まで欲張って尺を伸ばすこと。",
-        "verified_offer_only": True,
-    },
-]
-
-RISKY_PATTERNS: list[tuple[re.Pattern[str], str]] = [
-    (
-        re.compile(r"消しゴム|消える|治る|治す|完治|再生|若返|抜け毛.*減|乾燥知らずの肌になれる|肌になれる"),
-        "効能断定・医薬品的/保証表現（薬機法NG）",
-    ),
-    (
-        re.compile(r"雪降ってる人|毛が生える人|悩んでる人|困ってる人|[0-9]{2}歳のあなた|そこの君|(?:てる|ない|しい)人(?:は)?これ"),
-        "身体的悩み・属性の二人称名指し（一人称の体験描写へ変換必須）",
-    ),
-    (
-        re.compile(r"半額|[0-9０-９]{2}[%％]\s*(?:OFF|オフ|off|引き)|特大セール|バグセール|バグsale|最安|間もなく終了|[0-9０-９,，]{3,}\s*円"),
-        "価格・割引・期限訴求（確認済みオファー時以外は捏造厳禁）",
-    ),
-    (re.compile(r"\d{2,3}\s*[%％]の人が|最短\d+日で実感"), "出典未確認のアンケート・期間保証数値（景表法NG）"),
-    (re.compile(r"検索しても出てこない|二度と出ない動画"), "根拠なき希少性・限定煽り（媒体規約NG）"),
-    (re.compile(r"モテ香水|フェロモン|異性が|彼女いる人は使用禁止"), "異性・挑発訴求（案件規約で許可された商材以外は禁止）"),
 ]
 
 KNOWN_BRAND_KEYWORDS = (
     "ラッシュアディクト",
     "エレキリフト",
-    "エレッキリフト",
     "ウォンジョンヨ",
     "ミルクタッチ",
     "milktouch",
@@ -163,23 +113,60 @@ KNOWN_BRAND_KEYWORDS = (
     "バイユア",
     "リファ",
     "サロニア",
-    "ヨメック",
+    "クオリティファースト",
+    "v3ファンデーション",
+)
+
+# Hard-purge patterns: ANY video matching these is EXCLUDED from the database (zero `模倣禁止` notes!)
+HARD_PURGE_TEXT_RE = re.compile(
+    r"消しゴム|消える|消えた|無くなる|治る|治す|完治|(?:細胞|肌|皮膚|毛根)再生|若返|20代の時みたい|シワと|痩せ|ダイエットサプリ|抜け毛|毛が生える|鎮静|捻転毛.*サラサラ|"
+    r"乾燥知らずの肌になれる|肌になれる|肌綺麗になってきた|肌トラブル全部|全部これで解決|最強|神チーク|神ファンデ|神アイテム|ネ申|コスパも神|効果えぐい|天才美顔器|おじさんでも可愛くなれる|"
+    r"1回で(?:真っ白|めっちゃ白|白く)|めっちゃ白い|歯を白く|歯黄色すぎ|歯黄ばみ|歯の色|歯にムラシャ|黄色く見える歯|上下で色の違う歯|前歯を画面いっぱい|歯のシートを見せる|白くない\?|めっちゃ白くなって|使用前後の変化|"
+    r"(?<![A-Za-z])before(?![A-Za-z])|(?<![A-Za-z])after(?![A-Za-z])|ビフォー|アフター|日付を進め|"
+    r"モテ|メロがる|フェロモン|TWICE|芸能人.*愛用|アイドル.*愛用|1番売れて|一番売れて|今までで1番|第1位|No\.?\s*1|ランキング1位|楽天1位|Amazon1位|"
+    r"[0-9]+ヶ月チャレンジ|Day\s*!?\s*[0-9]|[0-9]+日目|1ヶ月.*自分磨き|面接落とされ|"
+    r"雪降ってる|悩んでる人|困ってる人|困ってるなら|気になる人|気になってる(?:人|子|方)|大変な人はこれ|うねる人この|[0-9]{2}歳のあなた|[0-9]{2}代でショーパン|そこの君|"
+    r"(?:てる|ない|しい|たい)人(?:は|、)?(?:これ|絶対|まじで)|これ使え|絶対使え|絶対使って|これ使ってみて|全員これ使え|全員見て|これ狙ってた人|これだけは絶対見て|絶対見て|これ塗って|みんな使ってほしい|"
+    r"キモい|ブス|デブ|ハゲ|肌汚|肌きたない|肌荒れ|毛穴撲滅|黒ずみ毛穴|毛穴の黒ずみ|日数字幕|経過を撮る|角栓崩壊|毛性角化症|ニキビ跡|ニキビには|殺菌|制汗|引き締め効果|ちぎれちゃう|腐ったチーズ|除毛|毛がなくなって|自まつ毛.*盛れる|ホワイトニング|脱色|"
+    r"おばさんって呼ばれて|おばあちゃんみたい|手がおばあちゃん|黄色い彼女のプレゼント|女として見れない|ニキビ潰して|美容医療|断定は避ける|商品表示に合わせる|"
+    r"使用禁止|見ないで|買わないで|検索しても出てこない|二度と出ない|ぶっかけ|生理|スクイーズ|squeeze|"
+    r"浮気され|告白したので|5年も一緒の親友|5年も付き合った彼|夜中に彼女を突撃|同棲初日の彼女|もしも世界中の|もしも｢|情熱大陸|合法ですか|最後ヤバい|Award|頂点に立ちました|"
+    r"\b0%|95%|300%活用|バグ|過去1最安|過去一安|過去最安|最安きた|最安値|破格|激安|バカ安|めっちゃ安|お安く|こんなに安く|安い今のうちに|安くなって|安くGET|安い#|安さに触れ|この価格|お得|おトク|お値打ち|男に買いちゃい|期間限定|特典|コスパいいのに.*安い|"
+    r"コスパ崩壊|効果も凄|ありえない価格|半額以下|半額の特大|特大セール|1円で買える|買わなきゃ損|大盤振る舞い|福袋|[0-9]日間限定|在庫切れ|買い占めて|チャンス逃すな|割引率|"
+    r"[0-9０-９]{1,3}\s*[%％]\s*(?:以上)?\s*(?:OFF|オフ|off|引き)|[一二三四五六七八九十百]+パーセント(?:オフ|引き)|パーオフ|半額|"
+    r"[0-9０-９,，]+\s*円|相当がなんと|ブラックフライデー|セール|(?<![A-Za-z])SALE(?![A-Za-z])|クーポン|"
+    r"あそまらずキュン|どう考えても君に夢中|ギュルギュルギュン|fuckin|どうか元気でいて|THROW LA|HYDRO SKIN|9点目代わり|化石ケア|トングモネード|アマギャル|怪しいカラコン|白い波線を描いた|馬刺し|激ヤバ商品|PORN",
+    re.I,
+)
+
+HARD_PURGE_CAUTION_RE = re.compile(
+    r"効能範囲を超え|効能範囲外|効能逸脱|最重要リスク|高リスク|表示できない|医療的効果の誤認|直接言及はNG|NGラインに触れ|二重価格|58%OFF|ほぼ半額|身体変化を商品効果に直接",
+    re.I,
+)
+
+CLEAN_CAPTION_WHITELIST_RE = re.compile(
+    r"(?:寝坊した日|麻辣湯|隣でふわっと|サロンで買ってた|不器用な私も|横にライン引くだけで|油のみ取ってくれて)",
+)
+
+LOW_SIGNAL_HOOK_RE = re.compile(
+    r"^(?:この\S+(?:めっちゃいい|凄すぎ|今までで一番|今までで1番)|これめっちゃえぐい|よく質問もらう|とさらで可愛すぎる|商品は本当にきちんと使えます|えっ\?\s*ないないない)"
 )
 
 ASR_FIXES: list[tuple[str, str]] = [
-    ("沿っても沿ってもすぐに怪我入る", "剃っても剃ってもすぐに毛が生える"),
-    ("今バズル巻くってる80新作", "今バズりまくってるYETE新作"),
-    ("バグセル", "バグセール"),
-    ("経過だと", "定価だと"),
-    ("経過で買ってる", "定価で買ってる"),
-    ("エスすぎて正気品か", "安すぎて正規品か"),
-    ("生路は間もなく", "セールは間もなく"),
-    ("タコウカンコンペ", "多幸感ほっぺ"),
-    ("ツヤバッタンチーク", "ツヤ爆誕チーク"),
-    ("特大生育たー", "特大セールきたー"),
-    ("エレッキリフト", "エレキリフト"),
-    ("4万2000円をオフクレンジング", "4万2000円オフ！クレンジング"),
     ("主導 鼻毛カッタ", "手動鼻毛カッター"),
+    ("ビーガン機", "美顔器"),
+    ("バツエク", "マツエク"),
+    ("紙そり", "カミソリ"),
+    ("コリキーファンストのウクルクル", "クオリティファーストの大容量マスク"),
+    ("エラゲカッター", "枝毛カッター"),
+    ("メイッドデミリットを利用して", "メリット・デメリットを正直に"),
+    ("経過だと", "定価だと"),
+    ("タコウカンコンペ", "多幸感ほっぺ"),
+    ("ツヤバッタンチーク", "ツヤ感チーク"),
+    ("エレッキリフト", "エレキリフト"),
+    ("束縛、ブライト", "速報！ブライト"),
+    ("フォンの声に応えて", "ファンの声に応えて"),
+    ("何? 引き上げた", "買ってあげた"),
 ]
 
 
@@ -210,62 +197,129 @@ def clean_ocr_noise(text: str) -> str:
     return " / ".join(filtered[:8])
 
 
-def detect_compliance_note(blob: str, existing_caution: str = "") -> str:
-    hits: list[str] = []
-    for pat, label in RISKY_PATTERNS:
-        if pat.search(blob):
-            hits.append(label)
-    if existing_caution and existing_caution.strip() and existing_caution.strip() != "特になし":
-        hits.append(existing_caution.strip())
-    if not hits:
+def trim_sentence_boundary(text: str, max_len: int) -> str:
+    """Trim cleanly at a natural Japanese sentence/clause boundary without mid-word cutoffs."""
+    s = re.sub(r"\s+", " ", (text or "")).strip()
+    # Remove noisy disclaimer parentheticals or trailing bare 'pr' tokens from captions
+    s = re.sub(r"[（(][^）)]*(?:個人の感想|使用感の感想|効果を保証)[^）)]*[）)]", "", s)
+    s = re.sub(r"\s+\bpr\b$", "", s, flags=re.I).strip()
+    if not s:
         return ""
-    uniq = list(dict.fromkeys(hits))
-    return "※実物の秒割り・見せ方のみ参照（模倣禁止: " + " / ".join(uniq[:2]) + "）"
+
+    bracket_pairs = [("「", "」"), ("『", "』"), ("（", "）"), ("(", ")"), ("【", "】"), ("[", "]")]
+
+    def strip_unclosed(val: str) -> str:
+        out = val
+        for op, cl in bracket_pairs:
+            lo = out.rfind(op)
+            lc = out.rfind(cl)
+            if lo > lc and lo >= int(len(out) * 0.35):
+                out = out[:lo].rstrip(" 、,／/|→")
+        return out.strip()
+
+    if len(s) <= max_len:
+        return strip_unclosed(s)
+
+    sub = strip_unclosed(s[:max_len])
+    min_cut = int(max_len * 0.5)
+    closers = ("。", "！", "!", "？", "?", "」", "』", "）", ")", "】", "]")
+    dividers = (" / ", "／", "→", "、", " ")
+
+    best_idx = -1
+    keep_delim = False
+    for i in range(len(sub) - 1, min_cut - 1, -1):
+        ch = sub[i]
+        if ch in closers:
+            # Avoid cutting right at decimal digits like '1.5' (only '.' has decimals; '。' is safe)
+            best_idx = i + 1
+            keep_delim = True
+            break
+    if best_idx < 0:
+        for i in range(len(sub) - 1, min_cut - 1, -1):
+            if sub[i] in dividers:
+                best_idx = i
+                keep_delim = False
+                break
+
+    if best_idx > 0:
+        out = sub[:best_idx].strip()
+        out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", out).rstrip(" 、,／/|→").strip()
+        return out if keep_delim else (out + "…" if out else "")
+
+    out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", sub).rstrip(" 、,／/|→").strip()
+    return out + "…" if out else ""
 
 
-def classify_vessel(
+def is_clean_compliant_record(blob: str, caution: str = "") -> bool:
+    if caution and HARD_PURGE_CAUTION_RE.search(caution):
+        return False
+    if HARD_PURGE_TEXT_RE.search(blob):
+        return False
+    return True
+
+
+def classify_clean_format(
     blob: str,
-    brand_tier: str,
+    hook_speech: str,
+    frame_hook: str,
+    cleaned_tx: str,
+    why_worked: str,
+    blueprint: str,
     features: dict[str, Any],
+    voice_ratio: float | None,
     duration_sec: float,
 ) -> str:
     low = blob.lower()
-    is_known = brand_tier == "既知・指名商材" or any(k in low for k in KNOWN_BRAND_KEYWORDS)
-    has_offer = bool(
-        features.get("f_price_offer")
-        or re.search(r"半額|[0-9０-９]{2}[%％]\s*(?:off|オフ)|定価|破格|バグセール|バグsale|最安|特大セール", low)
+    # T4: Genuinely non-spoken short physical/visual demo (<= 25s, zero speech/narration in observation/transcript)
+    voice_cue_blob = " ".join([frame_hook, why_worked])
+    is_silent = (
+        features.get("f_no_voice_music_only") is True
+        or features.get("f_has_voice") is False
+        or (voice_ratio is not None and voice_ratio == 0.0)
+        or "説明声なし" in voice_cue_blob
+        or "全編セリフなし" in voice_cue_blob
     )
-    if is_known and has_offer:
-        return "V5_BRAND_PRICE_AUTH"
+    has_real_spoken_hook = bool(hook_speech) and not (
+        features.get("f_has_voice") is False
+        or (voice_ratio is not None and voice_ratio == 0.0)
+        or "説明声なし" in voice_cue_blob
+    )
+    voice_cue_clean = re.sub(
+        r"(?:説明声|説明の声|購入案内|購入先案内|音声での購入案内|明確な購入案内|話し声|会話や反応待ち)[^。、]*?(?:なし|ない)|説明はない",
+        "",
+        voice_cue_blob,
+    )
+    if (
+        is_silent
+        and (duration_sec <= 26.0 or duration_sec == 0.0)
+        and not has_real_spoken_hook
+        and not re.search(
+            r"男性の声|女性の声|男性声|女性声|男性調|女性調|早口|語り|ナレ|喋|しゃべ|声を張|声を伸ば|驚き声|笑い声|読み上げ|問いながら|呼びかける|紹介|案内|告知|ささやく|話し|話す",
+            voice_cue_clean,
+        )
+    ):
+        return "T4_SILENT_DEMO"
 
-    if features.get("f_no_voice_music_only") or (
-        features.get("f_has_voice") is False and duration_sec and duration_sec <= 22
-    ) or re.search(r"day\s*1|1日目|before\s*/\s*day", low):
-        return "V0_SILENT_DEMO"
-
+    # T2: Prior-method friction / daily stopping incident -> switch story (STOP)
     if re.search(
-        r"使用禁止|見ないで|人はこれ|てる人これ|ない人これ|スーツの肩|剃っても剃っても|沿っても沿っても|前髪うねり|迷子さん|そこの君|清潔感がほしい人",
+        r"前は|今まで|ハサミで|クレンジングしても|サロンで買ってた|美容院|アイロンして|変えてから|乗り換え|うねり|カミソリで|立ってるだけで|損してた|無くなっちゃう|不器用な私も|リペア|乾燥しやすい",
         blob,
     ):
-        return "V3_FILTER_FORBIDDEN"
+        return "T2_STOP_SWITCH"
 
-    if re.search(
-        r"前は|今まで|ハサミで|クレンジングしても|サロンに行かんで|美容院|アイロンして|何しても良くなら|変えてから|乗り換え",
-        blob,
-    ):
-        return "V2_SWITCH_PROOF"
-
+    # T3: Skeptic doubt verification / Q&A / 2-person dialogue (CHOOSE)
     if (
         features.get("f_objection_handled")
-        or features.get("f_ba_compare")
+        or features.get("f_dialogue_or_story")
         or re.search(
-            r"しみない|ゾワッと|心配になるけど|ガチ|検証|実験|day\s*1|before|マチアプで|面接落とされた|正直",
+            r"しみない|ゾワッと|本当に良いのかな|本当に変わるの|メリット・デメリット|正直|なんでみんな|練習しないと|半顔で試して|どーゆー構造|ボタンは何をするの|鏡越しに二人|嘘です|コメントが|検証|実験|試してみたい",
             low,
         )
     ):
-        return "V4_SKEPTIC_VERIFICATION"
+        return "T3_CHOOSE_VERIFY"
 
-    return "V1_CONCLUSION_SHATTER"
+    # T1: Result-first / Vlog payoff (PAYOFF)
+    return "T1_PAYOFF_VLOG"
 
 
 def parse_mirror_timestamp(mirror_path: Path) -> str:
@@ -307,55 +361,97 @@ def load_master_map(jsonl_path: Path, fallback_json_path: Path) -> dict[str, dic
     return out
 
 
-def parse_brief_pairs(brief_path: Path, pairs_json_path: Path) -> list[dict[str, Any]]:
-    if not pairs_json_path.exists():
-        return []
-    pairs = json.loads(pairs_json_path.read_text(encoding="utf-8"))
-    brief_text = brief_path.read_text(encoding="utf-8") if brief_path.exists() else ""
+def parse_clean_ab_pairs(
+    raw_videos: dict[str, dict[str, Any]],
+    sqlite_map: dict[str, dict[str, Any]],
+    master_map: dict[str, dict[str, Any]],
+    clean_entry_map: dict[str, dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Return 100% clean, verified same-account A/B pairs whose winning side is in our clean catalog."""
+    today_date = dt.date(2026, 12, 23)
+    verified_specs = [
+        {
+            "handle": "by_hana7",
+            "win_id": "7715027594617441554",
+            "lose_id": "7718000168267894023",
+            "win_hook_override": "0〜2秒 手に塗ったツヤのある茶色と唇の小窓を重ね「可愛いブラウンリップ出てた新色18番、シアーな発色だから重たくなりすぎない」",
+            "lose_hook_override": "保湿力めっちゃあるのに発色良くて最高すぎる！！",
+            "key_diff": "他社品に入れ替えても成立する抽象絶賛（「保湿力あって発色最高」）を捨て、0秒で手と唇の実物色見せを出しながら「ブラウンは重く見える」という購入前の不安を先回り解消している。",
+        },
+        {
+            "handle": "kai_mensbeauty",
+            "win_id": "7718053982320528692",
+            "lose_id": "7716846641403235591",
+            "win_hook_override": "香水って、隣でふわっと香るくらいがちょうどいい。",
+            "lose_hook_override": "「いい店」の基準、彼は味と値段、彼女は話しやすさ。香水も、つける側と隣にいる側じゃ、感じ方が違うんよね。",
+            "key_diff": "同一商品・3日違いの投稿。商材から遠い一般論・比喩（「いい店の基準…」）から入ると離脱され、「隣の距離でふわっと香る」という1場面のPAYOFFだけを1文目で言い切ると日次再生が192倍に跳ねる。",
+        },
+        {
+            "handle": "m_kyna",
+            "win_id": "7711908340363758868",
+            "lose_id": "7720599156204588309",
+            "win_hook_override": "横にライン引くだけで簡単にぷっくり涙袋爆誕するから忙しい朝とか重宝してる",
+            "lose_hook_override": "コラボリップ4種類もあって正直選べなかった",
+            "key_diff": "4種類を並べて結論が定まらないカタログ紹介よりも、「忙しい朝に横に1本ラインを引くだけ」と1動作×1場面の行動変化に絞った構成が日次再生27.4倍を獲得。",
+        },
+    ]
 
-    sections: dict[int, str] = {}
-    for m in re.finditer(r"## ペア(\d+):([\s\S]*?)(?=\n## ペア\d+:|\Z)", brief_text):
-        sections[int(m.group(1))] = m.group(2)
+    def calc_metrics(vid: str) -> tuple[int, float, str]:
+        if vid in clean_entry_map:
+            ce = clean_entry_map[vid]
+            return int(ce["views_per_day"]), float(ce["er_pct"]), str(ce["traffic_class"])
+        v = raw_videos.get(vid, {})
+        s = sqlite_map.get(vid, {})
+        m = master_map.get(vid, {})
+        views = int(v.get("views") or m.get("views") or s.get("views") or 0)
+        likes = int(v.get("likes") or m.get("likes") or s.get("likes") or 0)
+        comments = int(v.get("comments") or m.get("comments") or s.get("comments") or 0)
+        shares = int(v.get("shares") or m.get("shares") or s.get("shares") or 0)
+        pdate = str(v.get("postedAt") or m.get("posted_at") or s.get("posted_at") or "")[:10]
+        age = max(1.0, float((today_date - dt.date.fromisoformat(pdate)).days)) if pdate else 14.0
+        vpd = max(1, round(float(s.get("views_per_day") or m.get("views_per_day") or (views / age))))
+        er = round(
+            float(
+                ((v.get("metrics") or {}).get("er_pct"))
+                or m.get("like_rate_pct")
+                or s.get("like_rate_pct")
+                or ((likes + comments + shares) / max(1, views) * 100.0)
+            ),
+            2,
+        )
+        tc = str(m.get("traffic_class") or s.get("ai_traffic_verdict") or "Shop実績垢")
+        return vpd, er, tc
 
     enriched: list[dict[str, Any]] = []
-    for p in pairs:
-        pno = int(p["pair_no"])
-        sec = sections.get(pno, "")
-        win_hook = ""
-        lose_hook = ""
-        diff_note = ""
-        wh = re.search(r"勝ち動画[\s\S]*?- フック:\s*(.+)", sec)
-        lh = re.search(r"負け/弱動画[\s\S]*?- フック:\s*(.+)", sec)
-        dn = re.search(r"- \*\*事前確認の注目差分\*\*:\s*(.+)", sec)
-        if wh:
-            win_hook = wh.group(1).strip()
-        if lh:
-            lose_hook = lh.group(1).strip()
-        if dn:
-            diff_note = dn.group(1).strip()
-
+    for spec in verified_specs:
+        wid = spec["win_id"]
+        lid = spec["lose_id"]
+        if wid not in clean_entry_map or lid not in raw_videos:
+            continue
+        win_vpd, win_er, win_tc = calc_metrics(wid)
+        lose_vpd, lose_er, lose_tc = calc_metrics(lid)
         enriched.append(
             {
-                "pair_no": pno,
-                "handle": p["handle"],
-                "vpd_ratio": round(float(p["vpd_ratio"]), 1),
+                "pair_no": len(enriched) + 1,
+                "handle": spec["handle"],
+                "vpd_ratio": round(win_vpd / max(1, lose_vpd), 1),
                 "win": {
-                    "id": p["win_id"],
-                    "url": f"https://www.tiktok.com/@{p['handle']}/video/{p['win_id']}",
-                    "views_per_day": round(float(p["win_vpd"])),
-                    "like_rate_pct": p["win_lr"],
-                    "traffic": p["win_traffic"],
-                    "hook": win_hook,
+                    "id": wid,
+                    "url": clean_entry_map[wid].get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{wid}",
+                    "views_per_day": win_vpd,
+                    "like_rate_pct": win_er,
+                    "traffic": win_tc,
+                    "hook": spec["win_hook_override"],
                 },
                 "lose": {
-                    "id": p["lose_id"],
-                    "url": f"https://www.tiktok.com/@{p['handle']}/video/{p['lose_id']}",
-                    "views_per_day": round(float(p["lose_vpd"])),
-                    "like_rate_pct": p["lose_lr"],
-                    "traffic": p["lose_traffic"],
-                    "hook": lose_hook,
+                    "id": lid,
+                    "url": (raw_videos.get(lid) or {}).get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{lid}",
+                    "views_per_day": lose_vpd,
+                    "like_rate_pct": lose_er,
+                    "traffic": lose_tc,
+                    "hook": spec["lose_hook_override"],
                 },
-                "key_diff": diff_note,
+                "key_diff": spec["key_diff"],
             }
         )
     return enriched
@@ -383,7 +479,7 @@ def build_live_payload() -> dict[str, Any]:
         json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
     )
     sqlite_map = load_sqlite_map(sqlite_path)
-    master_map = load_master_map(master_jsonl, CONTENT_DATA_DIR / "winning_videos_100.json")
+    master_map = load_master_map(master_jsonl, WINNING_100_PATH)
     script_pairs = (
         json.loads(script_pairs_path.read_text(encoding="utf-8"))
         if script_pairs_path.exists()
@@ -405,10 +501,12 @@ def build_live_payload() -> dict[str, Any]:
         and (v.get("metrics") or {}).get("period") in ("直近1ヶ月", "直近2〜3ヶ月")
     ]
 
-    # Merge candidates across videos.json (3m active) + master_100 + sqlite ai_analyzed
     candidate_ids: set[str] = set()
     for v in vids_3m:
         candidate_ids.add(str(v["id"]))
+    for vid, v in raw_videos.items():
+        if int(v.get("views") or 0) >= 80000:
+            candidate_ids.add(str(vid))
     for vid in master_map:
         candidate_ids.add(vid)
     for vid, srow in sqlite_map.items():
@@ -416,7 +514,8 @@ def build_live_payload() -> dict[str, Any]:
             candidate_ids.add(vid)
 
     merged_rows: list[dict[str, Any]] = []
-    today_date = dt.date(2026, 12, 22)
+    purged_non_compliant_count = 0
+    today_date = dt.date(2026, 12, 23)
 
     for vid in candidate_ids:
         v = raw_videos.get(vid, {})
@@ -438,7 +537,79 @@ def build_live_payload() -> dict[str, Any]:
         likes = int(v.get("likes") or m.get("likes") or s.get("likes") or 0)
         comments = int(v.get("comments") or m.get("comments") or s.get("comments") or 0)
         shares = int(v.get("shares") or m.get("shares") or s.get("shares") or 0)
-        if views < 150000:
+        min_views = 3000 if vid in master_map else 9000
+        if views < min_views:
+            continue
+
+        caption = str(v.get("text") or m.get("caption") or s.get("caption") or "").strip()
+        raw_tx = normalize_asr_text(
+            str(s.get("transcript") or v.get("transcript") or m.get("auto_sub") or "").strip()
+        )
+        cleaned_tx = clean_ocr_noise(raw_tx)
+
+        raw_hs = str(s.get("hook_speech") or "").strip()
+        hook_speech = "" if "[テロップOCR]" in raw_hs else clean_ocr_noise(normalize_asr_text(raw_hs))
+        if hook_speech and (
+            len(hook_speech) < 12
+            or "/" in hook_speech
+            or re.fullmatch(r"[A-Za-z0-9\s/!！?？.,\-]+", hook_speech)
+        ):
+            hook_speech = ""
+        hook_telop = clean_ocr_noise(normalize_asr_text(str(s.get("hook_telop") or "")))
+        frame_hook = normalize_asr_text(str(m.get("hook_text") or "").strip())
+
+        has_video_analysis = bool(frame_hook or hook_speech or hook_telop or cleaned_tx)
+        if not has_video_analysis:
+            cap_clean = re.sub(r"#\S+", "", caption).strip()
+            if not CLEAN_CAPTION_WHITELIST_RE.search(cap_clean):
+                continue
+            primary_hook = trim_sentence_boundary(cap_clean.replace("\n", " "), 110)
+            hook_source = "確認済み投稿文"
+        else:
+            primary_hook = trim_sentence_boundary(
+                frame_hook
+                or hook_speech
+                or hook_telop
+                or (cleaned_tx if cleaned_tx else ""),
+                110,
+            )
+            hook_source = (
+                "0.1秒実視聴観察"
+                if (frame_hook and primary_hook.startswith(frame_hook[:15]))
+                else "音声文字起こし"
+                if hook_speech
+                else "画面テロップOCR"
+                if hook_telop
+                else "音声/OCR抜粋"
+            )
+
+        if not primary_hook or len(primary_hook) < 10 or LOW_SIGNAL_HOOK_RE.search(primary_hook):
+            continue
+
+        blueprint = normalize_asr_text(
+            str(s.get("ai_reusable_blueprint") or "").strip()
+            or str(m.get("hypothesis") or "").strip()
+        )
+        why_worked = normalize_asr_text(
+            str(s.get("ai_why_it_worked") or "").strip()
+            or str(m.get("observation") or "").strip()
+        )
+        objection_note = normalize_asr_text(str(s.get("ai_objection_handling") or "").strip())
+
+        full_blob = " ".join(
+            [
+                primary_hook,
+                cleaned_tx,
+                caption,
+                why_worked,
+                blueprint,
+                objection_note,
+                str(m.get("observation") or ""),
+            ]
+        )
+        caution_raw = str(s.get("ai_compliance_caution") or "")
+        if not is_clean_compliant_record(full_blob, caution_raw):
+            purged_non_compliant_count += 1
             continue
 
         posted_raw = str(v.get("postedAt") or m.get("posted_at") or s.get("posted_at") or "")[:10]
@@ -466,52 +637,16 @@ def build_live_payload() -> dict[str, Any]:
             float(v.get("durationSeconds") or m.get("duration_sec") or s.get("duration_sec") or 0),
             1,
         )
-        category = (
-            v.get("category")
-            or m.get("category")
-            or s.get("category")
-            or "美容全般"
-        )
+        category = v.get("category") or m.get("category") or s.get("category") or "美容全般"
         period = (v.get("metrics") or {}).get("period") or (
             "直近1ヶ月" if age_days <= 31 else "直近2〜3ヶ月"
-        )
-
-        caption = str(v.get("text") or m.get("caption") or s.get("caption") or "").strip()
-        raw_tx = normalize_asr_text(
-            str(s.get("transcript") or v.get("transcript") or m.get("auto_sub") or "").strip()
-        )
-        cleaned_tx = clean_ocr_noise(raw_tx)
-
-        hook_speech = clean_ocr_noise(normalize_asr_text(str(s.get("hook_speech") or "").strip()))
-        if hook_speech and re.fullmatch(r"[A-Za-z0-9\s/!！?？.,\-]+", hook_speech):
-            hook_speech = ""
-        hook_telop = clean_ocr_noise(normalize_asr_text(str(s.get("hook_telop") or "")))
-        frame_hook = str(m.get("hook_text") or "").strip()
-
-        # Primary hook line shown in catalog & Muse feed
-        primary_hook = (
-            hook_speech
-            or frame_hook
-            or hook_telop
-            or (cleaned_tx[:90] if cleaned_tx else "")
-            or (caption.split("\n")[0][:85] if caption else "")
-        )
-        hook_source = (
-            "音声文字起こし"
-            if hook_speech
-            else "0.1秒実視聴観察"
-            if frame_hook
-            else "画面テロップOCR"
-            if hook_telop
-            else "音声/OCR抜粋"
-            if cleaned_tx
-            else "投稿キャプション"
         )
 
         features = {
             k: m.get(k)
             for k in (
                 "f_has_voice",
+                "f_no_voice_music_only",
                 "f_closeup_hook",
                 "f_problem_visual",
                 "f_ba_compare",
@@ -526,14 +661,31 @@ def build_live_payload() -> dict[str, Any]:
         if not features and m.get("features"):
             features = m["features"]
 
-        brand_tier = str(m.get("brand_tier") or "")
-        if not brand_tier:
-            low_all = (caption + " " + primary_hook + " " + str(s.get("ai_product_name") or "")).lower()
-            brand_tier = (
-                "既知・指名商材"
-                if any(k in low_all for k in KNOWN_BRAND_KEYWORDS)
-                else "無名・新興商材"
-            )
+        voice_ratio = m.get("voice_ratio")
+        if voice_ratio is not None:
+            try:
+                voice_ratio = float(voice_ratio)
+            except (TypeError, ValueError):
+                voice_ratio = None
+
+        vessel_id = classify_clean_format(
+            full_blob,
+            hook_speech,
+            frame_hook,
+            cleaned_tx,
+            why_worked,
+            blueprint,
+            features,
+            voice_ratio,
+            duration_sec,
+        )
+
+        low_brand_blob = (caption + " " + primary_hook + " " + str(s.get("ai_product_name") or "")).lower()
+        raw_bt = str(m.get("brand_tier") or "")
+        if raw_bt == "既知・指名商材" or any(k in low_brand_blob for k in KNOWN_BRAND_KEYWORDS):
+            brand_tier = "有名・定番商材"
+        else:
+            brand_tier = "新興・D2C商材"
 
         traffic_class = str(
             m.get("traffic_class")
@@ -541,29 +693,6 @@ def build_live_payload() -> dict[str, Any]:
             or s.get("traffic_signal")
             or ("Shop明記" if str(v.get("shop_confidence", "")).startswith("A") else "Shop実績垢")
         )
-
-        blob = " ".join(
-            [
-                primary_hook,
-                cleaned_tx,
-                caption,
-                str(s.get("ai_hook_mechanism") or ""),
-                str(s.get("ai_why_it_worked") or ""),
-                str(m.get("observation") or ""),
-            ]
-        )
-        vessel_id = classify_vessel(blob, brand_tier, features, duration_sec)
-        compliance_note = detect_compliance_note(blob, str(s.get("ai_compliance_caution") or ""))
-
-        blueprint = (
-            str(s.get("ai_reusable_blueprint") or "").strip()
-            or str(m.get("hypothesis") or "").strip()
-        )
-        why_worked = (
-            str(s.get("ai_why_it_worked") or "").strip()
-            or str(m.get("observation") or "").strip()
-        )
-        objection_note = str(s.get("ai_objection_handling") or "").strip()
         product_guess = str(s.get("ai_product_name") or "").strip()
 
         shot_med_sec = m.get("shot_med_sec") or s.get("avg_cut_sec")
@@ -575,10 +704,9 @@ def build_live_payload() -> dict[str, Any]:
 
         prod_timing = str(m.get("prod_timing") or "").strip()
 
-        # Priority score so videos with real spoken hooks / frame observations / recent 30d spikes surface well
         richness_bonus = (
-            (1.35 if (hook_speech or frame_hook) else 1.0)
-            * (1.25 if blueprint else 1.0)
+            (1.6 if (hook_speech or frame_hook) else 1.0)
+            * (1.3 if blueprint else 1.0)
             * (1.2 if period == "直近1ヶ月" else 1.0)
         )
 
@@ -603,31 +731,30 @@ def build_live_payload() -> dict[str, Any]:
                 "prod_timing": prod_timing,
                 "hook_text": primary_hook,
                 "hook_source": hook_source,
-                "transcript_excerpt": cleaned_tx[:240] if cleaned_tx else "",
-                "caption_excerpt": caption.replace("\n", " ")[:140],
-                "why_it_worked": why_worked[:260] if why_worked else "",
-                "objection_handling": objection_note[:200] if objection_note else "",
-                "reusable_blueprint": blueprint[:260] if blueprint else "",
-                "compliance_note": compliance_note,
+                "transcript_excerpt": trim_sentence_boundary(cleaned_tx, 220) if cleaned_tx else "",
+                "caption_excerpt": trim_sentence_boundary(re.sub(r"#\S+", "", caption).replace("\n", " "), 130),
+                "why_it_worked": trim_sentence_boundary(why_worked, 230) if why_worked else "",
+                "objection_handling": trim_sentence_boundary(objection_note, 190) if objection_note else "",
+                "reusable_blueprint": trim_sentence_boundary(blueprint, 230) if blueprint else "",
                 "_rank_key": vpd * richness_bonus,
             }
         )
 
     merged_rows.sort(key=lambda r: -r["_rank_key"])
 
-    # Ensure balanced coverage across all 5 vessels (at least 16 per vessel if available) + top overall up to 120
+    # Balanced clean selection across T1..T4 up to 100 ultra-clean entries
     selected: list[dict[str, Any]] = []
     selected_ids: set[str] = set()
-    for vessel in VESSELS:
-        vid_key = vessel["id"]
-        v_matches = [r for r in merged_rows if r["vessel_id"] == vid_key]
-        for r in v_matches[:18]:
+    for fmt in CLEAN_FORMATS:
+        fid = fmt["id"]
+        f_matches = [r for r in merged_rows if r["vessel_id"] == fid]
+        for r in f_matches[:22]:
             if r["id"] not in selected_ids:
                 selected_ids.add(r["id"])
                 selected.append(r)
 
     for r in merged_rows:
-        if len(selected) >= 120:
+        if len(selected) >= 100:
             break
         if r["id"] not in selected_ids:
             selected_ids.add(r["id"])
@@ -638,51 +765,81 @@ def build_live_payload() -> dict[str, Any]:
         r.pop("_rank_key", None)
 
     vessel_counts = {
-        v["id"]: sum(1 for r in selected if r["vessel_id"] == v["id"]) for v in VESSELS
+        f["id"]: sum(1 for r in selected if r["vessel_id"] == f["id"]) for f in CLEAN_FORMATS
     }
 
-    tx_total = sum(
-        1
-        for vid in {str(x["id"]) for x in vids_3m}
-        if (raw_videos.get(vid, {}).get("transcript"))
-        or (sqlite_map.get(vid, {}).get("transcript"))
-        or (vid in master_map)
-    )
+    # Also sanitize legacy winning_videos_100.json joining master_map + sqlite_map + raw_videos so zero hidden violations remain
+    if WINNING_100_PATH.exists():
+        w100 = json.loads(WINNING_100_PATH.read_text(encoding="utf-8"))
+        orig_vids = w100.get("videos", [])
+        clean_w100 = []
+        for item in orig_vids:
+            ivid = str(item.get("id") or "")
+            ihandle = str(item.get("handle") or "").lstrip("@")
+            if ihandle in EXCLUDED_HANDLES:
+                continue
+            sv = sqlite_map.get(ivid, {})
+            rv = raw_videos.get(ivid, {})
+            mv = master_map.get(ivid, {})
+            joined_blob = " ".join(
+                [
+                    json.dumps(item, ensure_ascii=False),
+                    str(mv.get("auto_sub") or ""),
+                    str(mv.get("observation") or ""),
+                    str(sv.get("transcript") or ""),
+                    str(sv.get("hook_speech") or ""),
+                    str(sv.get("hook_telop") or ""),
+                    str(rv.get("text") or ""),
+                ]
+            )
+            if is_clean_compliant_record(joined_blob, str(sv.get("ai_compliance_caution") or "")):
+                clean_w100.append(item)
+        w100["videos"] = clean_w100
+        w100["valid_count"] = len(clean_w100)
+        w100["purged_non_compliant"] = True
+        WINNING_100_PATH.write_text(
+            json.dumps(w100, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+
+    clean_entry_map = {r["id"]: r for r in selected}
+    clean_ab_pairs = parse_clean_ab_pairs(raw_videos, sqlite_map, master_map, clean_entry_map)
 
     payload: dict[str, Any] = {
         "schema": "tiktok_shop_ai_os.winning_hooks_live.v1",
-        "version": "8.0.0",
+        "version": "9.0.0",
         "synced_at": synced_at,
+        "clean_db_policy": "薬機法・景表法リスク、AI偽ビフォーアフター（Day経過の肌/歯消失）、身体的悩みの二人称名指し、挑発禁止フック、根拠不明セール煽りを含む動画および禁止型は同期時点でDBから完全除外済み（模倣禁止注記が必要なノイズ動画 0件）。",
         "source_provenance": {
             "monid_daily_collector": "~/VaultData/tiktok-shop-beauty-daily/videos.json",
             "monid_spreadsheet_url": state.get("spreadsheet_url")
             or "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit",
-            "frame_level_watched_analysis": "outputs/2026-12-17_tiktok100_analysis/master_100.jsonl (0.1s実視聴252本)",
-            "natural_ab_pairs": "outputs/2026-12-17_tiktok100_analysis/astra_ab_pairs.json (同一アカウント天然A/B 10組)",
+            "frame_level_watched_analysis": "outputs/2026-12-17_tiktok100_analysis/master_100.jsonl",
+            "natural_ab_pairs": "outputs/2026-12-17_tiktok100_analysis/astra_ab_pairs.json（クリーン組のみ採用）",
         },
         "stats": {
             "total_collected_videos": len(raw_videos),
             "active_30d_winners": len(vids_1m),
             "active_90d_winners": len(vids_3m),
             "watched_frame_analyzed": 252,
-            "transcribed_or_observed_in_pool": tx_total,
+            "purged_non_compliant_candidates": purged_non_compliant_count,
             "monitored_creators": len(creators),
             "curated_catalog_count": len(selected),
             "monid_daily_calls_used": (state.get("quota") or {}).get("daily_calls", 0),
             "vessel_distribution": vessel_counts,
         },
-        "vessels": VESSELS,
+        "vessels": CLEAN_FORMATS,
         "controlled_script_pairs": script_pairs.get("pairs", []),
         "spoken_exemplars": script_pairs.get("exemplars", []),
-        "same_account_ab_pairs": parse_brief_pairs(ab_brief_md, ab_pairs_json),
-        "do_not_copy": script_pairs.get("do_not_copy", []),
+        "same_account_ab_pairs": clean_ab_pairs,
         "entries": selected,
     }
     return payload
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sync Monid winning DB to content/data/winning_hooks_live.v1.json")
+    parser = argparse.ArgumentParser(
+        description="Sync clean-only Monid winning DB to content/data/winning_hooks_live.v1.json"
+    )
     parser.add_argument("--out", type=Path, default=OUTPUT_JSON_PATH, help="Output JSON path")
     parser.add_argument(
         "--if-source-exists",
@@ -704,8 +861,9 @@ def main() -> int:
     print(
         f"[sync_winning_db] Wrote {args.out} "
         f"(synced_at={payload['synced_at']}, total={st['total_collected_videos']}, "
-        f"30d={st['active_30d_winners']}, 90d={st['active_90d_winners']}, "
-        f"catalog={st['curated_catalog_count']}, vessels={st['vessel_distribution']})"
+        f"30d={st['active_30d_winners']}, purged={st['purged_non_compliant_candidates']}, "
+        f"clean_catalog={st['curated_catalog_count']}, clean_ab={len(payload['same_account_ab_pairs'])}, "
+        f"formats={st['vessel_distribution']})"
     )
     return 0
 
