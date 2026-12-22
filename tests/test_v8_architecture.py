@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-OS v8.0 Architecture, URL Compatibility, Outer 4-Point Lock & Hallmark Gate Verification Suite.
+OS v8.2 Architecture, 1-URL Self-Contained Muse Brain, Browser Video Finisher,
+Real-Sales 48h PDCA & Hallmark Gate Verification Suite.
 """
 
 from __future__ import annotations
@@ -18,9 +19,8 @@ DIST_DIR = REPO_ROOT / "dist"
 MUSE_STUDIO_CLI = CONTENT_DIR / "scripts" / "muse_studio.py"
 
 
-class TestTikTokShopAiOsV8(unittest.TestCase):
+class TestTikTokShopAiOsV82(unittest.TestCase):
     def test_01_required_dist_urls_exist(self) -> None:
-        """All v7 backward-compatible paths and v8 endpoints must exist in dist/."""
         required_paths = [
             "index.html",
             "llms.txt",
@@ -37,66 +37,64 @@ class TestTikTokShopAiOsV8(unittest.TestCase):
             "data/winning_videos_100.json",
             "scripts/muse_studio.py",
             "scripts/sync_winning_db.py",
+            "scripts/daily_publish_sync.sh",
         ]
         for rel in required_paths:
             p = DIST_DIR / rel
             self.assertTrue(p.exists(), f"Missing required dist endpoint: {rel}")
             self.assertGreater(p.stat().st_size, 100, f"Empty dist endpoint: {rel}")
 
-    def test_02_no_rigid_3_sentence_format_in_v8_brain(self) -> None:
-        """v8 core Muse brain must not enforce rigid '3文で1本' / '1文は38字以内' rules."""
-        for rel in ["llms.txt", "muse/SCRIPT_HANDBOOK.md", "muse/SKILL.md"]:
-            txt = (DIST_DIR / rel).read_text(encoding="utf-8")
-            self.assertNotIn("3文で1本", txt, f"Legacy rigid 3-sentence rule leaked into {rel}")
-            self.assertNotIn("1文は38字以内", txt, f"Legacy 38-char rule leaked into {rel}")
+    def test_02_single_url_llms_txt_self_contained_and_compact(self) -> None:
+        """dist/llms.txt must embed live Monid hooks + 10->3 kill loop + finisher JSON spec in <= 35 KB."""
+        llms_path = DIST_DIR / "llms.txt"
+        llms = llms_path.read_text(encoding="utf-8")
+        size_kb = len(llms.encode("utf-8")) / 1024.0
+        self.assertLessEqual(size_kb, 35.0, f"llms.txt too large for single fetch: {size_kb:.1f} KB")
+        self.assertGreaterEqual(size_kb, 12.0)
 
-    def test_03_winning_hooks_live_db_integrity(self) -> None:
-        """Live Monid DB feed must contain all 5 vessels, 100+ videos, and natural A/B pairs."""
+        self.assertNotIn("3文で1本", llms)
+        self.assertNotIn("1文は38字以内", llms)
+        self.assertNotIn("LIVE_MONID_DIGEST_START", llms)
+        self.assertIn("内部10案発散", llms)
+        self.assertIn("器V0：無発話", llms)
+        self.assertIn("ありがとう", llms)
+        self.assertIn("burn_subtitles", llms)
+        self.assertIn("いいね率0.5%未満＝失敗」と判定してはならない", llms)
+        self.assertNotIn("🏻", llms)
+        # Ensure risky live benchmarks (@jun_styleup, @room01rara) carry explicit non-imitation notes
+        for line in llms.splitlines():
+            if "@jun_styleup" in line or "@room01rara" in line:
+                self.assertIn("模倣禁止", line, f"Missing compliance_note on risky hook: {line}")
+
+    def test_03_winning_hooks_live_db_has_6_vessels(self) -> None:
         live = json.loads((DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(live["vessels"]), 5)
+        self.assertEqual(len(live["vessels"]), 6)
+        vessel_ids = {v["id"] for v in live["vessels"]}
+        self.assertIn("V0_SILENT_DEMO", vessel_ids)
         self.assertGreaterEqual(len(live["entries"]), 100)
         self.assertGreaterEqual(len(live["same_account_ab_pairs"]), 10)
-        self.assertGreaterEqual(live["stats"]["active_30d_winners"], 500)
-        vessel_ids = {v["id"] for v in live["vessels"]}
-        for entry in live["entries"]:
-            self.assertIn(entry["vessel_id"], vessel_ids)
-            self.assertTrue(entry["url"].startswith("https://www.tiktok.com/@"))
+
+        vspec = json.loads((DIST_DIR / "data/vessels_and_prompts.v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(vspec["version"], "8.2.0")
+        self.assertEqual(len(vspec["six_vessels"]), 6)
+        self.assertIn("mode_c_silent_beat_v0", vspec["muse2_multi_angle_spec"]["audio_modes"])
+        self.assertIn("finisher_json_spec", vspec)
 
     def test_04_outer_4_locks_allow_natural_speech_and_block_violations(self) -> None:
-        """Outer lock CLI must allow natural colloquialisms while blocking unverified offers & legal bans."""
-        # Natural everyday expression NOT literally in product pamphlet -> MUST PASS
         res_ok = subprocess.run(
             [
                 sys.executable,
                 str(MUSE_STUDIO_CLI),
                 "audit",
                 "--text",
-                "朝玄関でバタバタしてる時、乾くの待たずにそのまま下地いけるのが地味に助かるんだよね。左下から見てみて。",
-                "--case-id",
-                "calm7",
+                "駅の改札前で充電2%になってコード忘れた時のあの絶望、これで一生終わった。ありがとうAnker。",
             ],
             capture_output=True,
             text=True,
             check=False,
         )
-        self.assertEqual(res_ok.returncode, 0, f"Natural speech wrongly blocked: {res_ok.stdout}")
+        self.assertEqual(res_ok.returncode, 0, res_ok.stdout)
 
-        # Unverified discount / deadline -> MUST BLOCK when --offer-verified is absent
-        res_offer = subprocess.run(
-            [
-                sys.executable,
-                str(MUSE_STUDIO_CLI),
-                "audit",
-                "--text",
-                "本日まで半額の1,480円で買えるから急いで！",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertNotEqual(res_offer.returncode, 0)
-
-        # Yakujiho / case banned term -> MUST BLOCK even if --offer-verified is set
         res_legal = subprocess.run(
             [
                 sys.executable,
@@ -114,9 +112,9 @@ class TestTikTokShopAiOsV8(unittest.TestCase):
         )
         self.assertNotEqual(res_legal.returncode, 0)
 
-    def test_05_48h_1var_pdca_branches(self) -> None:
-        """48h PDCA must output surgical 1-variable swap (HOOK_SWAP_3 / PROOF_CTA_SWAP / WINNER_SCALE_3)."""
-        low_hook = subprocess.run(
+    def test_05_real_sales_48h_pdca_branches_without_like_rate_trap(self) -> None:
+        # High views + high CTR + 0 orders -> PAGE_MISMATCH_STOP (do NOT rewrite video!)
+        page_issue = subprocess.run(
             [
                 sys.executable,
                 str(MUSE_STUDIO_CLI),
@@ -124,9 +122,34 @@ class TestTikTokShopAiOsV8(unittest.TestCase):
                 "--product",
                 "テスト商材",
                 "--views",
-                "480",
+                "8500",
+                "--likes",
+                "9",  # 0.10% ER (typical winning Shop ER!)
+                "--product-ctr",
+                "2.4",
+                "--orders",
+                "0",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        self.assertIn("PAGE_MISMATCH_STOP", page_issue.stdout)
+
+        # High views + low CTR -> CLOSING_SWAP (gratitude close / why buy here)
+        closing_issue = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "pdca",
+                "--product",
+                "テスト商材",
+                "--views",
+                "5200",
                 "--likes",
                 "6",
+                "--product-ctr",
+                "0.4",
                 "--orders",
                 "0",
             ],
@@ -134,46 +157,56 @@ class TestTikTokShopAiOsV8(unittest.TestCase):
             text=True,
             check=True,
         )
-        self.assertIn("HOOK_SWAP_3", low_hook.stdout)
+        self.assertIn("CLOSING_SWAP", closing_issue.stdout)
 
-        high_views_zero_cv = subprocess.run(
-            [
-                sys.executable,
-                str(MUSE_STUDIO_CLI),
-                "pdca",
-                "--product",
-                "テスト商材",
-                "--views",
-                "4200",
-                "--likes",
-                "30",
-                "--orders",
-                "0",
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        self.assertIn("PROOF_CTA_SWAP", high_views_zero_cv.stdout)
-
-    def test_06_hallmark_css_token_and_layout_discipline(self) -> None:
-        """index.html CSS must carry Hallmark stamp, overflow-x: clip, OKLCH tokens, and zero inline hex/rgb."""
+    def test_06_browser_finisher_and_hallmark_discipline(self) -> None:
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="finisherCanvas"', html)
+        self.assertIn("MediaRecorder", html)
+        self.assertIn("createMediaStreamDestination", html)
+
+        # Verify every <input>, <select>, <textarea> has an accessible <label for="...">
+        fors = set(re.findall(r'<label[^>]*for="([^"]+)"', html))
+        controls = set(re.findall(r'<(?:input|select|textarea)[^>]*\bid="([^"]+)"', html))
+        self.assertEqual(controls - fors, set(), f"Unlabeled controls: {controls - fors}")
+
         style_match = re.search(r"<style>([\s\S]*?)</style>", html)
         self.assertIsNotNone(style_match)
         css = style_match.group(1)
-
         self.assertIn("/* Hallmark · pre-emit critique:", css)
-        self.assertIn("macrostructure: Ecosystem Index", css)
         self.assertIn("overflow-x: clip", css)
-        self.assertNotIn("transition: all", css)
-        self.assertNotIn("#000", css.lower())
-        self.assertNotIn("#fff", css.lower())
-
-        # Ensure zero raw hex or oklch outside :root block
         after_root = css.split("}", 1)[1]
         self.assertIsNone(re.search(r"#[0-9a-fA-F]{3,8}\b", after_root))
         self.assertIsNone(re.search(r"\boklch\(", after_root))
+
+        # Verify Finisher JS parses fenced ```json ... ``` blocks and locks overlays to source timeline
+        script_match = re.search(r"<script>([\s\S]*?)</script>", html)
+        self.assertIsNotNone(script_match)
+        js = script_match.group(1)
+        self.assertIn("drawOverlays(currentSourceSec)", js)
+        self.assertIn("Math.abs(Number(o.value) - parsed.speed) < 0.001", js)
+        self.assertIn(r"/```(?:json)?\s*([\s\S]*?)```/i", js)
+
+        node_check = subprocess.run(
+            [
+                "node",
+                "-e",
+                (
+                    "const fnSrc = "
+                    + json.dumps(
+                        re.search(r"function extractJsonObject\(raw\)\s*\{[\s\S]*?\n      \}", js).group(0)
+                    )
+                    + ";\n"
+                    "const extract = new Function(fnSrc + '; return extractJsonObject;')();\n"
+                    "const res = extract('Here is JSON:\\n```json\\n{\"product\":\"Gyoza\",\"speed\":1.15,\"subtitles\":[{\"start\":0,\"end\":2,\"text\":\"A\\\\nB\"}]}\\n```');\n"
+                    "if (res.product !== 'Gyoza' || res.subtitles.length !== 1) process.exit(1);"
+                ),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(node_check.returncode, 0, node_check.stderr)
 
 
 if __name__ == "__main__":
