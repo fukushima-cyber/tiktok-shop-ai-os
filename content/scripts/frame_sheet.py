@@ -7,10 +7,14 @@ TikTok Shop AI運用OS：0.5秒刻み精密フレームシート生成 & 参考�
      タイムスタンプ付きグリッド画像で目視特定し、plan.json の start_sec を正確に決める。
   2. 共有Drive等の参考動画（競合ヒット動画）を 1.0秒刻みシート＋（faster-whisper導入時）
      タイムスタンプ付き文字起こしへ分解し、売れた構成・フック秒数を構造分析する。
+  3. Muse Video 2 生成クリップの顔ドリフト・商品ラベル変形・物理破綻を一目で検品するため、
+     マスター画像（KF1/キャラシート）と商品画像（@Image1）を左端に並べて複数クリップの
+     開始〜中盤〜終盤フレームを横並び比較する検品シート（--review）を生成する。
 
 使い方:
   python3 frame_sheet.py --input ./assets/I_apply.mov --out ./work/I_05s.png --step 0.5
   python3 frame_sheet.py --input ./ref_hit.mp4 --out ./work/ref_sheet.png --step 1.0 --transcribe
+  python3 frame_sheet.py --review --master ./kf1.png --product ./prod.png --clips ./c1.mp4 ./c2.mp4 --out ./work/review.png
 """
 
 from __future__ import annotations
@@ -155,9 +159,140 @@ def transcribe_video(video_path: str, model_size: str = "small") -> dict:
     }
 
 
+def _fit_tile(im: Image.Image, tile_w: int, tile_h: int, bg=(20, 20, 20)) -> Image.Image:
+    src = im.convert("RGB")
+    src.thumbnail((tile_w, tile_h), Image.Resampling.LANCZOS)
+    canvas = Image.new("RGB", (tile_w, tile_h), bg)
+    x = (tile_w - src.width) // 2
+    y = (tile_h - src.height) // 2
+    canvas.paste(src, (x, y))
+    return canvas
+
+
+def _draw_badge(im: Image.Image, text: str, font, bg_rgb=(0, 0, 0), fg_rgb=(255, 255, 0)) -> Image.Image:
+    out = im.copy()
+    d = ImageDraw.Draw(out)
+    bbox = d.textbbox((0, 0), text, font=font)
+    lw, lh = bbox[2] - bbox[0], bbox[3] - bbox[1]
+    d.rectangle([6, 6, 6 + lw + 14, 6 + lh + 10], fill=bg_rgb)
+    d.text((13, 10), text, font=font, fill=fg_rgb)
+    return out
+
+
+def render_review_sheet_from_images(
+    clip_rows: list[tuple[str, list[tuple[float, Image.Image]]]],
+    out_png: str,
+    ref_images: list[tuple[str, Image.Image]] | None = None,
+    thumb_w: int = 240,
+    thumb_h: int = 426,
+) -> dict:
+    """Render a side-by-side QC comparison sheet with master/product references on the left."""
+    if not clip_rows:
+        raise ValueError("検品対象のクリップ行がありません")
+
+    refs = ref_images or []
+    max_samples = max(len(frames) for _, frames in clip_rows)
+    total_cols = len(refs) + max_samples
+    total_rows = len(clip_rows)
+    pad = 8
+    sheet_w = total_cols * thumb_w + (total_cols + 1) * pad
+    sheet_h = total_rows * thumb_h + (total_rows + 1) * pad
+
+    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
+    font = load_font(18)
+    sheet = Image.new("RGB", (sheet_w, sheet_h), (16, 16, 18))
+
+    for r_idx, (clip_label, frames) in enumerate(clip_rows):
+        y = pad + r_idx * (thumb_h + pad)
+        for c_idx, (ref_label, ref_im) in enumerate(refs):
+            x = pad + c_idx * (thumb_w + pad)
+            tile = _fit_tile(ref_im, thumb_w, thumb_h)
+            bg = (16, 92, 54) if "MASTER" in ref_label.upper() else (20, 74, 138)
+            tile = _draw_badge(tile, ref_label, font, bg_rgb=bg, fg_rgb=(255, 255, 255))
+            sheet.paste(tile, (x, y))
+
+        for s_idx, (ts, frame_im) in enumerate(frames):
+            x = pad + (len(refs) + s_idx) * (thumb_w + pad)
+            tile = _fit_tile(frame_im, thumb_w, thumb_h)
+            badge = f"{clip_label} {ts:05.2f}s"
+            tile = _draw_badge(tile, badge, font, bg_rgb=(0, 0, 0), fg_rgb=(255, 232, 80))
+            sheet.paste(tile, (x, y))
+
+    sheet.save(out_png)
+    return {
+        "mode": "review_sheet",
+        "clips_checked": len(clip_rows),
+        "references_attached": [lbl for lbl, _ in refs],
+        "samples_per_clip": max_samples,
+        "output_png": os.path.abspath(out_png),
+        "qc_checklist": [
+            "顔・瞳・髪型・服装が全タイムスタンプで MASTER KF1 と一致しているか",
+            "商品形状・色・ラベル文字が PRODUCT @Image1 と一致し回転モーフしていないか",
+            "勝手な開閉・中身の消失/すり替えなど物理破綻がないか",
+            "指の本数・接触・表情（過度な泣き顔/広告笑顔）に不自然さがないか",
+        ],
+    }
+
+
+def make_review_sheet(
+    clips: list[str],
+    out_png: str,
+    master_path: str | None = None,
+    product_path: str | None = None,
+    samples: int = 5,
+    thumb_w: int = 240,
+) -> dict:
+    if not clips:
+        raise ValueError("--clips で1本以上の動画ファイルを指定してください")
+    samples = max(2, min(samples, 12))
+    thumb_h = int(round(thumb_w * 16 / 9))
+
+    refs: list[tuple[str, Image.Image]] = []
+    if master_path:
+        refs.append(("MASTER KF1", Image.open(master_path).convert("RGB")))
+    if product_path:
+        refs.append(("PRODUCT @Image1", Image.open(product_path).convert("RGB")))
+
+    clip_rows: list[tuple[str, list[tuple[float, Image.Image]]]] = []
+    with tempfile.TemporaryDirectory(prefix="review_sheet_") as tmp:
+        for c_idx, clip_path in enumerate(clips):
+            dur = ffprobe_duration(clip_path)
+            t_start = min(0.05, max(0.0, dur * 0.02))
+            t_end = max(t_start, dur - 0.15)
+            times = [
+                round(t_start + (t_end - t_start) * i / (samples - 1), 2)
+                for i in range(samples)
+            ]
+            clip_label = f"C{c_idx + 1}"
+            extracted: list[tuple[float, Image.Image]] = []
+            for f_idx, ts in enumerate(times):
+                jpg = os.path.join(tmp, f"c{c_idx}_{f_idx:02d}.jpg")
+                subprocess.run(
+                    [
+                        "ffmpeg", "-y", "-v", "error",
+                        "-ss", f"{ts:.2f}", "-i", clip_path,
+                        "-frames:v", "1",
+                        "-vf", f"scale={thumb_w}:-2",
+                        jpg,
+                    ],
+                    check=True,
+                )
+                if os.path.isfile(jpg):
+                    extracted.append((ts, Image.open(jpg).convert("RGB")))
+            clip_rows.append((clip_label, extracted))
+
+    return render_review_sheet_from_images(
+        clip_rows=clip_rows,
+        out_png=out_png,
+        ref_images=refs,
+        thumb_w=thumb_w,
+        thumb_h=thumb_h,
+    )
+
+
 def main() -> None:
-    p = argparse.ArgumentParser(description="Generate timestamped 0.5s frame sheet & optional transcript")
-    p.add_argument("--input", required=True, help="Input video file path")
+    p = argparse.ArgumentParser(description="Generate timestamped 0.5s frame sheet, review QC sheet & optional transcript")
+    p.add_argument("--input", help="Input video file path (standard frame sheet mode)")
     p.add_argument("--out", required=True, help="Output PNG path")
     p.add_argument("--step", type=float, default=0.5, help="Interval in seconds (default: 0.5)")
     p.add_argument("--start", type=float, default=0.0, help="Start time in seconds")
@@ -166,7 +301,27 @@ def main() -> None:
     p.add_argument("--max-frames", type=int, default=72, help="Max frames to extract")
     p.add_argument("--transcribe", action="store_true", help="Also transcribe audio with faster-whisper if installed")
     p.add_argument("--whisper-model", default="small", help="Whisper model size (tiny/base/small)")
+    p.add_argument("--review", action="store_true", help="Generate side-by-side QC review sheet against master/product refs")
+    p.add_argument("--clips", nargs="+", help="One or more generated video clips for --review mode")
+    p.add_argument("--master", help="Master character/KF1 reference image path for --review mode")
+    p.add_argument("--product", help="Product @Image1 reference image path for --review mode")
+    p.add_argument("--samples", type=int, default=5, help="Number of sampled timestamps per clip in --review mode (default: 5)")
     args = p.parse_args()
+
+    if args.review:
+        clips = args.clips or ([args.input] if args.input else [])
+        meta = make_review_sheet(
+            clips=clips,
+            out_png=args.out,
+            master_path=args.master,
+            product_path=args.product,
+            samples=args.samples,
+        )
+        print(json.dumps(meta, ensure_ascii=False, indent=2))
+        return
+
+    if not args.input:
+        p.error("--input is required unless --review is set")
 
     meta = make_frame_sheet(
         args.input,

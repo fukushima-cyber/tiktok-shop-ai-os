@@ -36,7 +36,7 @@ ANALYSIS_DIR = (
     / "2026-12-17_tiktok100_analysis"
 )
 
-EXCLUDED_HANDLES = {"naaaaako1227", "littlegirl59363", "52retzsv8yp"}
+EXCLUDED_HANDLES = {"naaaaako1227", "littlegirl59363", "52retzsv8yp", "kiritampo"}
 
 # Fukushima-san's 4 Clean Creative Formats (zero banned/conditional-ban types!)
 CLEAN_FORMATS: list[dict[str, Any]] = [
@@ -155,11 +155,15 @@ LOW_SIGNAL_HOOK_RE = re.compile(
 ASR_FIXES: list[tuple[str, str]] = [
     ("主導 鼻毛カッタ", "手動鼻毛カッター"),
     ("ビーガン機", "美顔器"),
+    ("美顔機", "美顔器"),
+    ("鼻線用のEMS", "鼻専用のEMS"),
+    ("肩に当たる部分は柔らかいシリコン", "肌に当たる部分は柔らかいシリコン"),
+    ("両手が開くから", "両手が空くから"),
     ("バツエク", "マツエク"),
     ("紙そり", "カミソリ"),
     ("コリキーファンストのウクルクル", "クオリティファーストの大容量マスク"),
     ("エラゲカッター", "枝毛カッター"),
-    ("メイッドデミリットを利用して", "メリット・デメリットを正直に"),
+    ("メイッドデミリットを利用して", "メリットとデメリットを正直に"),
     ("経過だと", "定価だと"),
     ("タコウカンコンペ", "多幸感ほっぺ"),
     ("ツヤバッタンチーク", "ツヤ感チーク"),
@@ -167,6 +171,32 @@ ASR_FIXES: list[tuple[str, str]] = [
     ("束縛、ブライト", "速報！ブライト"),
     ("フォンの声に応えて", "ファンの声に応えて"),
     ("何? 引き上げた", "買ってあげた"),
+    ("タイヤー前、オイルとか出てますか?", "ドライヤー前、オイルとかつけてますか？"),
+    ("若干痛みが出てる", "若干傷みが出てる"),
+    ("○○が痛んでいる", "○○が傷んでいる"),
+    ("たまに入るくそがリペアで、今日の朝、写真を送っておらって", "たまに入るお客様のリペアで、今日の朝、写真を送ってもらって"),
+    ("ここはブラウンなんだけど", "ココアブラウンなんだけど"),
+    ("使いやそう", "使いやすそう"),
+    ("グロースが苦手な人のために尽くなれた処方", "グロスが苦手な人のために作られた処方"),
+    ("しっかり揺るおうのに", "しっかり潤うのに"),
+    ("デイリー図解に", "デイリー使いに"),
+    ("グルオレンジ", "グロウオレンジ"),
+    ("青熊や茶熊をカバーする色素勢力が とにかくAVファンデの前に これ仕込むだけ", "青クマや茶クマをカバーする補正力がとにかく高くてファンデの前にこれ仕込むだけ"),
+    ("小鼻の赤身や光角", "小鼻の赤みや口角"),
+    ("干渉小島を目立たなくする 高能", "乾燥による小ジワを目立たなくする効能評価試験済み"),
+    ("セダウンのクッションファンド", "セザンヌのクッションファンデ"),
+    ("ツイヤバーあります", "ツヤ感あります"),
+    ("カバー力もままあります", "カバー力もまあまああります"),
+    ("ツイヤツイヤ", "ツヤツヤ"),
+    ("新らしいDM", "辛辣なDM"),
+    ("めっちゃ気も入ってってくる", "めっちゃ気合入ってる"),
+    ("深い思いさせてしまいました", "不快な思いさせてしまいました"),
+    ("今的には", "個人的には"),
+    ("今も乾燥肌なんだけど", "自分も乾燥肌なんだけど"),
+    ("【CTA】商品リンク誘導", "【購入案内】左下の商品リンクへ誘導"),
+    ("CTAとして", "購入案内として"),
+    ("で即フック", "で最初から目を止める"),
+    ("即フック", "最初から目を止める"),
 ]
 
 
@@ -183,18 +213,28 @@ def clean_ocr_noise(text: str) -> str:
     if not text:
         return ""
     s = text.replace("[テロップOCR]", "").strip()
-    parts = [p.strip() for p in re.split(r"\s*/\s*|\n+", s) if p.strip()]
+    if s in ("未検出", "なし", "不明"):
+        return ""
+    parts = [p.strip() for p in re.split(r"\s*/\s*|\n+|\|", s) if p.strip()]
     filtered: list[str] = []
     seen: set[str] = set()
     for p in parts:
-        if "個人の感想" in p or "効果を保証" in p or len(p) <= 1:
+        if "個人の感想" in p or "効果を保証" in p or len(p) <= 2:
+            continue
+        if re.search(r"[※●▶«»]|W{4,}|w{5,}", p):
+            continue
+        if re.fullmatch(r"[A-Za-z0-9\s.•_\-®]+", p):
             continue
         norm = re.sub(r"\s+", "", p.lower())
         if norm in seen:
             continue
         seen.add(norm)
         filtered.append(p)
-    return " / ".join(filtered[:8])
+    joined = " / ".join(filtered[:8])
+    # Drop short garbled single-fragment transcripts that lack coherent Japanese words
+    if len(joined) < 12 and not re.search(r"[ぁ-んァ-ヶ一-龠]{4,}", joined):
+        return ""
+    return joined
 
 
 def trim_sentence_boundary(text: str, max_len: int) -> str:
@@ -542,10 +582,12 @@ def build_live_payload() -> dict[str, Any]:
             continue
 
         caption = str(v.get("text") or m.get("caption") or s.get("caption") or "").strip()
-        raw_tx = normalize_asr_text(
-            str(s.get("transcript") or v.get("transcript") or m.get("auto_sub") or "").strip()
-        )
+        raw_tx_src = str(s.get("transcript") or v.get("transcript") or m.get("auto_sub") or "").strip()
+        raw_tx = normalize_asr_text(raw_tx_src)
         cleaned_tx = clean_ocr_noise(raw_tx)
+        frame_hook_early = normalize_asr_text(str(m.get("hook_text") or "").strip())
+        if frame_hook_early and ("[テロップOCR]" in raw_tx_src or not s.get("transcript") or len(cleaned_tx) < 55):
+            cleaned_tx = ""
 
         raw_hs = str(s.get("hook_speech") or "").strip()
         hook_speech = "" if "[テロップOCR]" in raw_hs else clean_ocr_noise(normalize_asr_text(raw_hs))
@@ -599,6 +641,7 @@ def build_live_payload() -> dict[str, Any]:
         full_blob = " ".join(
             [
                 primary_hook,
+                raw_tx_src,
                 cleaned_tx,
                 caption,
                 why_worked,

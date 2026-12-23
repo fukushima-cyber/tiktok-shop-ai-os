@@ -245,7 +245,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
                         "caption": "#PR 水も油もいらない冷凍生餃子",
                         "subtitles": [
                             {"start": 0.0, "end": 2.3, "text": "フライパンに餃子が\n張り付いて破れた夜", "accent": "張り付いて"},
-                            {"start": 16.0, "end": 19.5, "text": "ありがとう黒豚肉汁餃子\n続きは左下のリンクから", "accent": "左下のリンク"},
+                            {"start": 16.0, "end": 19.5, "text": "ありがとう黒豚肉汁餃子", "accent": "ありがとう"},
                         ],
                     },
                     ensure_ascii=False,
@@ -355,9 +355,554 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
         self.assertIn('id="copySpaceSetupBtn"', html)
         self.assertIn('id="inpProductError"', html)
         self.assertIn('<details class="disclosure-box"', html)
-        self.assertIn("(OS v9.1)", html)
+        self.assertIn("(OS v9.2)", html)
         llms_head = (DIST_DIR / "llms.txt").read_text(encoding="utf-8").splitlines()[0]
-        self.assertIn("v9.1", llms_head)
+        self.assertIn("v9.2", llms_head)
+
+    def test_08_self_explanatory_3step_ux_and_whole_reply_parser(self) -> None:
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        for required_id in (
+            "stepperItem1",
+            "stepperItem2",
+            "stepperItem3",
+            "step1",
+            "step2",
+            "finisher",
+            "openMuseWebLink",
+            "chkFaceless",
+            "chkSilent",
+            "pasteFinisherBtn",
+            "loadSampleFinisherBtn",
+            "outCaptionPreview",
+            "faqHeading",
+        ):
+            self.assertIn(f'id="{required_id}"', html, f"Missing UX element: {required_id}")
+
+        self.assertIn('href="https://www.meta.ai/"', html)
+
+        # Beginner-facing HTML before #adminDisclosure must have zero leaked internal jargon
+        beginner_html = html.split('id="adminDisclosure"', 1)[0]
+        for jargon in ("MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE", "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA"):
+            self.assertNotIn(jargon, beginner_html, f"Internal jargon leaked into beginner UI: {jargon}")
+        self.assertIsNone(
+            re.search(r"\bBA\b|肌変化BA", beginner_html),
+            "Abbreviation 'BA' leaked into beginner UI",
+        )
+        drive_for_beginner = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        for prod in drive_for_beginner.get("usable_products", []):
+            ng_sum = str(prod.get("ng_summary") or "")
+            self.assertNotIn("AI肌変化BA", ng_sum, f"Jargon 'AI肌変化BA' leaked into Step 1 ng_summary: {prod.get('product_key')}")
+            self.assertIsNone(
+                re.search(r"\bBA\b|肌変化BA", ng_sum),
+                f"Abbreviation 'BA' leaked into Step 1 ng_summary ({prod.get('product_key')}): {ng_sum}",
+            )
+
+        # Also verify clean catalog entries contain zero CTA jargon or broken ASR typos
+        live = json.loads((DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8"))
+        for entry in live["entries"]:
+            entry_blob = " ".join(
+                [
+                    entry.get("hook_text", ""),
+                    entry.get("transcript_excerpt", ""),
+                    entry.get("caption_excerpt", ""),
+                    entry.get("why_it_worked", ""),
+                    entry.get("reusable_blueprint", ""),
+                ]
+            )
+            for bad_token in ("CTA", "ピンフォメラレハンド", "タイヤー前", "鼻線用", "AVファンデ", "干渉小島", "ケア穴"):
+                self.assertNotIn(bad_token, entry_blob, f"Corrupted ASR or jargon in {entry['id']}: {bad_token}")
+
+        # Verify forgiving extractJsonObject handles raw JSON, fenced JSON, and whole Muse prose reply without fences
+        script_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+        fn_match = re.search(
+            r"(function isFinisherObject\([\s\S]*?function extractJsonObject\([\s\S]*?\n      \})",
+            script_js,
+        )
+        self.assertIsNotNone(fn_match, "Could not locate extractJsonObject in inline script")
+        node_test = (
+            fn_match.group(1)
+            + """
+const assert = require('node:assert');
+assert.strictEqual(extractJsonObject('   '), null);
+const wholeReply = [
+  '動画を2本生成しました！保存してから仕上げてください。',
+  '参考メモ: {"note": "ignore this helper"}',
+  '{"product":"マーナ 冷凍ごはん容器","speed":1.15,"caption":"#PR 冷凍ご飯が変わった","subtitles":[{"start":0,"end":2.4,"text":"ラップの冷凍ご飯が\\\\nベチャッとなる夜 {実験}"}]}',
+  '上の動画を保存したら、この返事をそのままコピーして元のページの【手順3】に貼るだけでテロップ入りの完成動画になります。'
+].join('\\n');
+const res = extractJsonObject(wholeReply);
+assert.strictEqual(res.product, 'マーナ 冷凍ごはん容器');
+assert.strictEqual(res.subtitles.length, 1);
+"""
+        )
+        proc = subprocess.run(["node", "-e", node_test], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_09_v93_finisher_silent_hdr_bounce_tts_and_no_double_cta(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        self.assertIsNotNone(spec)
+        fin = importlib.util.module_from_spec(spec)
+        assert spec.loader is not None
+        spec.loader.exec_module(fin)
+
+        # 1. TTS pronunciation guard (built-in official brand readings + plan override + tts_text)
+        self.assertEqual(
+            fin.apply_tts_pronunciations("ありがとうカームセブン、KINUIの美容液"),
+            "ありがとうカーム セブン、きぬゆいの美容液",
+        )
+        self.assertEqual(
+            fin.apply_tts_pronunciations("KINUI・MAGINA・Derma:U・TYMO"),
+            "きぬゆい・マギナ・ダーマユー・タイモ",
+        )
+        custom_plan = {"tts_pronunciations": {"カームセブン": "カーム・セブン", "Anker": "アンカー"}}
+        self.assertEqual(
+            fin.apply_tts_pronunciations("カームセブンとAnker", custom_plan),
+            "カーム・セブンとアンカー",
+        )
+        self.assertEqual(
+            fin.resolve_subtitle_tts_text({"text": "ありがとうカームセブン", "tts_text": "ありがとう カーム セブン"}, {}),
+            "ありがとう カーム セブン",
+        )
+
+        # 2. Audio-less clip fallback (anullsrc), HDR HLG->SDR bt709, clip_trims, bouncing arrow, voice track & room tone
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            c1 = tmp_path / "silent_sdr.mov"
+            c2 = tmp_path / "audio_hdr.mov"
+            vtrack = tmp_path / "voice.wav"
+            c1.write_bytes(b"fake1")
+            c2.write_bytes(b"fake2")
+            vtrack.write_bytes(b"fakewav")
+
+            plan = {
+                "product": "カームセブン",
+                "format": "T3",
+                "speed": 1.0,
+                "burn_subtitles": True,
+                "cta_arrow_from_sec": 3.5,
+                "clip_trims": [
+                    {"start": 0.5, "end": 2.8},
+                    {"start": 1.0, "end": 4.0},
+                ],
+                "subtitles": [
+                    {"start": 0.0, "end": 2.0, "text": "正直とろみ強いと\n朝ヨレると思ってた", "accent": "ヨレる"},
+                    {"start": 3.5, "end": 5.2, "text": "ありがとうカームセブン", "accent": "ありがとう"},
+                ],
+            }
+            clip_infos = [
+                {"duration": 10.0, "has_audio": False, "is_hdr_hlg": False, "probed": True},
+                {"duration": 10.0, "has_audio": True, "is_hdr_hlg": True, "probed": True},
+            ]
+            cmd, overlays = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c1, c2],
+                plan=plan,
+                work_dir=tmp_path,
+                out_video=tmp_path / "out.mp4",
+                clip_infos=clip_infos,
+                voice_track=vtrack,
+                enable_room_tone=True,
+            )
+            fc = cmd[cmd.index("-filter_complex") + 1]
+            self.assertIn("anullsrc=channel_layout=stereo:sample_rate=48000", fc)
+            self.assertIn("trim=start=0.500:end=2.800", fc)
+            self.assertIn("trim=start=1.000:end=4.000", fc)
+            self.assertIn("bt709", fc)
+            self.assertIn(f"x='{fin.ARROW_BOUNCE_X_EXPR}':y='{fin.ARROW_BOUNCE_Y_EXPR}'", fc)
+            self.assertIn("eval=frame:shortest=1", fc)
+            self.assertIn("anoisesrc=color=pink", fc)
+            self.assertIn("[aclip_bed][avoice]amix=inputs=2", fc)
+            self.assertEqual(len(overlays), 3)
+
+            # Verify `-loop 1 -framerate 30 -t <dur>` precedes the arrow PNG input so bounce animates every frame
+            arrow_png_str = str(tmp_path / "cta_arrow.png")
+            arrow_idx = cmd.index(arrow_png_str)
+            self.assertGreaterEqual(arrow_idx, 7)
+            self.assertEqual(cmd[arrow_idx - 7 : arrow_idx - 1], ["-loop", "1", "-framerate", "30", "-t", cmd[arrow_idx - 2]])
+            self.assertEqual(cmd[arrow_idx - 1], "-i")
+            self.assertGreater(float(cmd[arrow_idx - 2]), 5.0)
+
+            cmd_no_rt, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c1],
+                plan=plan,
+                work_dir=tmp_path,
+                out_video=tmp_path / "out2.mp4",
+                clip_infos=[clip_infos[0]],
+                enable_room_tone=False,
+            )
+            fc_no_rt = cmd_no_rt[cmd_no_rt.index("-filter_complex") + 1]
+            self.assertNotIn("anoisesrc", fc_no_rt)
+
+        # 3. No double-CTA (ありがとう + 左下) and official readings + natural Japanese in cases_db.v1.json and dist/llms.txt
+        cases_db = json.loads((DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
+        cases_by_id = {c["case_id"]: c for c in cases_db["cases"]}
+        self.assertEqual(cases_by_id["calm7"]["tts_pronunciations"]["KINUI"], "きぬゆい")
+        self.assertEqual(cases_by_id["senseware_whitemusk"]["tts_pronunciations"]["MAGINA"], "マギナ")
+        cases_blob = json.dumps(cases_db, ensure_ascii=False)
+        self.assertIn("朝も美容液を抜かなくなった", cases_blob)
+        self.assertNotIn("朝に美容液を抜かなくなった", cases_blob)
+        for case in cases_db["cases"]:
+            self.assertIn("tts_pronunciations", case)
+            for ex in case["clean_format_exemplars"]:
+                for beat in ex["spoken_beats"] + ex["conversation_plot"]:
+                    self.assertFalse(
+                        ("ありがとう" in beat and "左下" in beat),
+                        f"Double CTA leaked in cases_db {case['case_id']} {ex['format_id']}: {beat}",
+                    )
+
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        self.assertNotIn("正直この白いとろみ見て、朝塗ったらファンデがヨレると思ってた", llms)
+        for required_rule in (
+            "例文フレーズの流用・言い換えは厳禁",
+            "広報パンフレット締め禁止",
+            "二重CTA禁止",
+            "Visual-First Sync",
+            "tts_pronunciations",
+            "muse_vm_finisher.py",
+        ):
+            self.assertIn(required_rule, llms, f"Missing v9.3 rule in llms.txt: {required_rule}")
+
+        json_block_match = re.search(r"```json\s*([\s\S]*?)```", llms)
+        self.assertIsNotNone(json_block_match)
+        llms_fin_sample = json.loads(json_block_match.group(1))
+        for sub in llms_fin_sample.get("subtitles", []):
+            txt = sub.get("text", "")
+            self.assertFalse("ありがとう" in txt and "左下" in txt, f"Double CTA in llms.txt JSON sample: {txt}")
+
+        # 4. Verify browser finisher v9.5 reference telop, sticker arrow bounce & clip_trims sync
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("let fontSize = 64;", html)
+        self.assertIn("const SUBTITLE_POS_Y = { center: 980, lower: 1310, upper: 420 };", html)
+        self.assertIn("const ACCENT_SCALE = 1.12;", html)
+        self.assertNotIn("const PILL_GAP = 22;", html)
+        self.assertNotIn("drawRoundedPill(", html)
+        self.assertIn("parseTelopSegments(", html)
+        self.assertIn("Math.round(14 * (0.5 + 0.5 * Math.sin(8.8 * timelineSec)))", html)
+        self.assertIn("const ax = 108 - bounce;", html)
+        self.assertIn("const ay = 1595 + bounce;", html)
+        self.assertIn("finisherPlan.clip_trims", html)
+        self.assertIn("videoEl.currentTime = cStart;", html)
+        self.assertIn("videoEl.currentTime >= cEnd", html)
+        self.assertIn("trimmedOffset += (cEnd - cStart);", html)
+
+    def test_10_v94_sticker_exclusion_dropper_copy_pill_gap_and_position_support(self) -> None:
+        import importlib.util
+        from PIL import Image, ImageDraw
+
+        # 1. Verify calm7 yellow "第1位" sticker clips are excluded from drive_assets_live.v1.json
+        sync_spec = importlib.util.spec_from_file_location("sync_drive_assets", CONTENT_DIR / "scripts" / "sync_drive_assets.py")
+        assert sync_spec is not None and sync_spec.loader is not None
+        sync_mod = importlib.util.module_from_spec(sync_spec)
+        sync_spec.loader.exec_module(sync_mod)
+
+        calm_meta = sync_mod.KNOWN_PRODUCT_META["カームセブン素材"]
+        excluded_ids = calm_meta.get("exclude_file_ids", {})
+        self.assertGreaterEqual(len(excluded_ids), 13)
+        self.assertIn("1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5", excluded_ids)  # FCAE3FA0
+        self.assertIn("1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F", excluded_ids)  # 021FE056
+        self.assertIn("1dahYD2vkQL-RRcHbxVeR__R7e141DGBB", excluded_ids)  # 85B10F02
+        for reason in excluded_ids.values():
+            self.assertEqual(reason, "外箱の未確認「第1位」シール映り込み除外")
+
+        drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        calm_entry = next(p for p in drive["usable_products"] if p["product_key"] == "calm7")
+        calm_video_ids = {v["id"] for v in calm_entry["videos"]}
+        self.assertEqual(calm_entry["first_party_video_count"], 5)
+        self.assertEqual(calm_video_ids & set(excluded_ids.keys()), set())
+        self.assertEqual(calm_entry["primary_anchor_asset"]["id"], "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa")
+
+        # 2. Verify dropper-bottle accuracy (zero "2プッシュ" in llms.txt, SCRIPT_HANDBOOK.md, cases_db.v1.json)
+        for rel in ("llms.txt", "muse/SCRIPT_HANDBOOK.md", "data/cases_db.v1.json"):
+            txt = (DIST_DIR / rel).read_text(encoding="utf-8")
+            self.assertNotIn("2プッシュ", txt, f"Dropper bottle physical mismatch ('2プッシュ') still in {rel}")
+        self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "llms.txt").read_text(encoding="utf-8"))
+        self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8"))
+
+        # 3. Verify v9.5 zero-gap inline emphasis, compact 64px sizing & position ("center" | "lower" | "upper")
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        self.assertEqual(fin.SUBTITLE_FONT_SIZE, 64)
+        self.assertEqual(fin.SUBTITLE_MAX_WIDTH, 820)
+        self.assertFalse(hasattr(fin, "PILL_GAP"))
+        self.assertFalse(hasattr(fin, "ACCENT_RGBA"))
+        self.assertEqual(fin.resolve_subtitle_base_y("center"), 980)
+        self.assertEqual(fin.resolve_subtitle_base_y("lower"), 1310)
+        self.assertEqual(fin.resolve_subtitle_base_y("upper"), 420)
+        self.assertEqual((fin.ARROW_TIP_X, fin.ARROW_TIP_Y), (108, 1595))
+        self.assertEqual((fin.ARROW_TAIL_X, fin.ARROW_TAIL_Y), (206, 1497))
+
+        dummy_img = Image.new("RGBA", (fin.CANVAS_W, fin.CANVAS_H), (0, 0, 0, 0))
+        dummy_draw = ImageDraw.Draw(dummy_img)
+        fpath = fin.detect_japanese_font()
+        for sample_ln, sample_acc in [
+            ("ありがとうカームセブン", "カームセブン"),
+            ("カームセブンに変えてから", "カームセブン"),
+            ("朝は1滴なら", "1滴"),
+            ("見た目は{{cyan:濃厚}}なのに", ""),
+        ]:
+            segs = fin.parse_styled_line(sample_ln, accent=sample_acc, accent_color="yellow")
+            fn, fa, _ = fin._load_fitted_fonts(fpath, 0, [segs], dummy_draw)
+            lay = fin._measure_styled_line(segs, fn, fa, dummy_draw)
+            self.assertAlmostEqual(lay["total_w"], sum(lay["widths"]), places=3)
+            self.assertLessEqual(lay["total_w"], fin.SUBTITLE_MAX_WIDTH)
+
+        # Render upper / center / lower subtitle cards and verify vertical centroid ordering
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            centroids: dict[str, float] = {}
+            for pos in ("upper", "center", "lower"):
+                out_png = fin.render_subtitle_card_png(
+                    text="ありがとうカームセブン",
+                    accent="カームセブン",
+                    out_path=tmp_path / f"sub_{pos}.png",
+                    position=pos,
+                )
+                im = Image.open(out_png)
+                alpha = im.getchannel("A")
+                bbox = alpha.getbbox()
+                self.assertIsNotNone(bbox)
+                assert bbox is not None
+                centroids[pos] = (bbox[1] + bbox[3]) / 2.0
+            self.assertLess(abs(centroids["upper"] - 420), 40)
+            self.assertLess(abs(centroids["center"] - 980), 40)
+            self.assertLess(abs(centroids["lower"] - 1310), 40)
+
+    def test_11_v94_documentary_realism_muse2_rules_and_review_sheet(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        # 1. Upgraded Muse 2 prompt brain (14 principles, 16 repair operators, 10-block skeleton, 2 contrastive exemplars)
+        brain = json.loads((DIST_DIR / "data/muse2_prompt_brain.v1.json").read_text(encoding="utf-8"))
+        principle_ids = {p["id"] for p in brain["empirical_principles"]}
+        for pid in (
+            "R11_DOCUMENTARY_ANTI_AD_REALISM",
+            "R12_CHARACTER_SHEET_NEUTRAL_AND_DETAIL_CLOSEUP",
+            "R13_LIVE_ROOM_SOUND_AND_QUOTED_SPEECH_LOCK",
+            "R14_MUSE2_LATEST_DURATION_TAGS_AND_EMOTION_GUARD",
+        ):
+            self.assertIn(pid, principle_ids, f"Missing upgraded Muse 2 principle: {pid}")
+        self.assertEqual(len(brain["realism_10_block_skeleton"]), 10)
+        for rep_id in (
+            "grey_backdrop_or_clone_leak",
+            "overacted_emotion_or_ad_look",
+            "spoken_stage_directions",
+            "unintended_jump_cut_or_physics_swap",
+        ):
+            self.assertIn(rep_id, brain["repair_operators"], f"Missing upgraded repair operator: {rep_id}")
+        self.assertGreaterEqual(len(brain["contrastive_exemplars"]), 2)
+
+        # 2. llms.txt & install_muse_skill.sh wiring while staying under 35.0 KB
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        for marker in (
+            "No poses, no presenting to camera, no theatrical acting",
+            "framing responds a fraction late",
+            "Say only the quoted lines once each",
+            "They carry on with what they are doing as recording stops",
+            "one continuous shot, no cuts",
+            "ignore the grey studio backdrop and the several views",
+            "frame_sheet.py --review",
+        ):
+            self.assertIn(marker, llms, f"Missing realism/Muse2 marker in llms.txt: {marker}")
+
+        installer = (DIST_DIR / "scripts/install_muse_skill.sh").read_text(encoding="utf-8")
+        self.assertIn("muse2_prompt_brain.v1.json", installer)
+        self.assertIn("frame_sheet.py", installer)
+
+        # 3. frame_sheet.py side-by-side master/product review sheet rendering
+        fs_spec = importlib.util.spec_from_file_location("frame_sheet", CONTENT_DIR / "scripts" / "frame_sheet.py")
+        assert fs_spec is not None and fs_spec.loader is not None
+        fs_mod = importlib.util.module_from_spec(fs_spec)
+        fs_spec.loader.exec_module(fs_mod)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            master_im = Image.new("RGB", (360, 640), (140, 140, 145))
+            prod_im = Image.new("RGB", (360, 360), (180, 40, 50))
+            f1 = Image.new("RGB", (360, 640), (70, 90, 110))
+            f2 = Image.new("RGB", (360, 640), (90, 110, 130))
+            f3 = Image.new("RGB", (360, 640), (110, 130, 150))
+            out_png = tmp_path / "qc_review.png"
+            meta = fs_mod.render_review_sheet_from_images(
+                clip_rows=[("C1", [(0.0, f1), (4.5, f2), (9.5, f3)])],
+                out_png=str(out_png),
+                ref_images=[("MASTER KF1", master_im), ("PRODUCT @Image1", prod_im)],
+                thumb_w=180,
+                thumb_h=320,
+            )
+            self.assertEqual(meta["mode"], "review_sheet")
+            self.assertEqual(meta["clips_checked"], 1)
+            self.assertEqual(meta["samples_per_clip"], 3)
+            self.assertEqual(meta["references_attached"], ["MASTER KF1", "PRODUCT @Image1"])
+            self.assertTrue(out_png.exists())
+            with Image.open(out_png) as sheet_im:
+                self.assertGreater(sheet_im.width, 180 * 5)
+                self.assertGreater(sheet_im.height, 320)
+
+    def test_12_v95_reference_telop_and_jetcut_engine(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+
+            # 1. Zero red-pill cushion; verify yellow/pink/cyan inline gradient fills + dark outlines at gap=0
+            def sample_pixels(img_path: Path) -> list[tuple[int, int, int, int]]:
+                im = Image.open(img_path).convert("RGBA")
+                bbox = im.getchannel("A").getbbox()
+                self.assertIsNotNone(bbox)
+                assert bbox is not None
+                cropped = im.crop(bbox)
+                return list(cropped.getdata())
+
+            yellow_png = fin.render_subtitle_card_png(
+                text="朝のとろみ美容液",
+                accent="とろみ美容液",
+                accent_color="yellow",
+                out_path=tmp_path / "t_yellow.png",
+            )
+            ypix = sample_pixels(yellow_png)
+            # No legacy coral-red pill pixels (204, 46, 40)
+            self.assertEqual(
+                sum(1 for r, g, b, a in ypix if a > 200 and 190 <= r <= 220 and 35 <= g <= 60 and 30 <= b <= 55),
+                0,
+            )
+            # Glossy yellow-to-gold gradient pixels + deep dark outline pixels present
+            self.assertGreater(sum(1 for r, g, b, a in ypix if a > 220 and r > 240 and g > 220 and b > 120), 200)
+            self.assertGreater(sum(1 for r, g, b, a in ypix if a > 220 and r > 240 and 180 <= g <= 220 and b < 90), 200)
+            self.assertGreater(sum(1 for r, g, b, a in ypix if a > 220 and r < 30 and g < 30 and b < 35), 1000)
+
+            pink_png = fin.render_subtitle_card_png(
+                text="{{pink:カームセブン}}に変えてから",
+                accent="",
+                out_path=tmp_path / "t_pink.png",
+            )
+            ppix = sample_pixels(pink_png)
+            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 220 and r > 235 and g < 150 and b > 110), 250)
+            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 240 and r > 245 and g > 245 and b > 245), 500)
+
+            cyan_png = fin.render_subtitle_card_png(
+                text="見た目は{{cyan:濃厚}}なのに",
+                accent="",
+                out_path=tmp_path / "t_cyan.png",
+            )
+            cpix = sample_pixels(cyan_png)
+            self.assertGreater(sum(1 for r, g, b, a in cpix if a > 220 and r < 140 and g > 175 and b > 220), 200)
+            self.assertGreater(sum(1 for r, g, b, a in cpix if a > 240 and r > 245 and g > 245 and b > 245), 500)
+
+            # 2. mincho_editorial + tilt + champagne-gold accent
+            mincho_png = fin.render_subtitle_card_png(
+                text="ドバっと出すと\n正直重いけど",
+                accent="正直重い",
+                style="mincho_editorial",
+                angle=-3.5,
+                out_path=tmp_path / "t_mincho.png",
+            )
+            mpix = sample_pixels(mincho_png)
+            self.assertGreater(sum(1 for r, g, b, a in mpix if a > 220 and r > 240 and g > 215 and 95 <= b <= 190), 150)
+
+            # 3. Sticker arrow PNG has vivid red #F42A35 fill, white border, and click-burst ticks
+            arrow_png = fin.render_arrow_overlay_png(tmp_path / "t_arrow.png")
+            apix = sample_pixels(arrow_png)
+            self.assertGreater(sum(1 for r, g, b, a in apix if a > 230 and r > 225 and g < 70 and b < 75), 1500)
+            self.assertGreater(sum(1 for r, g, b, a in apix if a > 230 and r > 245 and g > 245 and b > 245), 1500)
+
+            # 4. Multi-cut clip_trims (reusing clip 0 + zoom/pan), stagger 2-layer pop & pop-in expr
+            c0 = tmp_path / "c0.mov"
+            c1 = tmp_path / "c1.mov"
+            c0.write_bytes(b"c0")
+            c1.write_bytes(b"c1")
+            jet_plan = {
+                "product": "カームセブン",
+                "speed": 1.0,
+                "jet_cut": True,
+                "burn_subtitles": True,
+                "cta_arrow_from_sec": 3.0,
+                "clip_trims": [
+                    {"clip": 0, "start": 1.0, "end": 2.2, "zoom": 1.15, "pan_x": 0.1},
+                    {"clip": 1, "start": 0.5, "end": 1.7, "zoom": 1.04},
+                    {"clip": 0, "start": 4.0, "end": 5.3, "zoom": 1.24},
+                ],
+                "subtitles": [
+                    {"start": 0.0, "end": 1.2, "text": "乾かなくて\nティッシュで押さえてた", "accent": "ティッシュ", "anim": "stagger"},
+                    {"start": 1.2, "end": 2.4, "text": "ドバっと出すと\n正直重いけど", "style": "mincho_editorial", "accent": "正直重い", "angle": -3.5},
+                    {"start": 2.4, "end": 3.7, "text": "ありがとう\nカームセブン", "accent": "カームセブン", "position": "upper"},
+                ],
+            }
+            infos = [
+                {"duration": 10.0, "has_audio": True, "is_hdr_hlg": False, "probed": True},
+                {"duration": 8.0, "has_audio": True, "is_hdr_hlg": False, "probed": True},
+            ]
+            cmd, overlays = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0, c1],
+                plan=jet_plan,
+                work_dir=tmp_path / "work",
+                out_video=tmp_path / "jet.mp4",
+                clip_infos=infos,
+            )
+            fc = cmd[cmd.index("-filter_complex") + 1]
+            # Stagger beat emits 2 separate PNGs + 2 normal beats + 1 arrow = 5 overlays
+            self.assertEqual(len(overlays), 5)
+            self.assertIn("[0:v]split=2[src0_v0][src0_v1]", fc)
+            self.assertIn("crop=1080:1920:", fc)
+            self.assertIn("pow(max(0,1-(t-", fc)
+            self.assertIn("eval=frame:eof_action=pass", fc)
+            self.assertIn("sin(8.8*t)", fc)
+
+        # 5. Python normalize_jet_subtitles splits long multi-line subtitles unless lock_chunk=True
+        split_out = fin.normalize_jet_subtitles(
+            [
+                {"start": 0.0, "end": 3.6, "text": "朝の美容液って\n乾くまで待つの\nほんと面倒だよね", "accent": "面倒"},
+                {"start": 3.6, "end": 6.2, "text": "ここは固定\n分割しない", "lock_chunk": True},
+            ]
+        )
+        self.assertGreaterEqual(len(split_out), 3)
+        self.assertEqual(split_out[-1]["text"], "ここは固定\n分割しない")
+
+        # 6. Browser JS parity check: parseTelopSegments, normalizeJetSubtitles, clip index & zoom
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        script_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+        self.assertIn("drawCoverVideo(videoEl, liveZoom, shotPanX, shotPanY)", script_js)
+        self.assertIn("mincho_editorial", script_js)
+        self.assertIn("animMode === 'stagger'", script_js)
+        self.assertIn("ct && ct.clip !== undefined ? ct.clip : idx", script_js)
+
+        fn_match = re.search(
+            r"(const TELOP_ACCENT_STYLES = \{[\s\S]*?function normalizeJetSubtitles\([\s\S]*?\n      \})",
+            script_js,
+        )
+        self.assertIsNotNone(fn_match, "Could not locate v9.5 telop/jetcut helpers in index.html")
+        node_check = (
+            fn_match.group(1)
+            + """
+const assert = require('node:assert');
+const segs = parseTelopSegments('見た目は{{cyan:濃厚}}なのに', '', 'yellow');
+assert.strictEqual(segs.length, 3);
+assert.strictEqual(segs[1].text, '濃厚');
+assert.strictEqual(segs[1].color, 'cyan');
+const segs2 = parseTelopSegments('朝のとろみ美容液', 'とろみ美容液', 'yellow');
+assert.strictEqual(segs2.length, 2);
+assert.strictEqual(segs2[1].color, 'yellow');
+const jet = normalizeJetSubtitles([
+  { start: 0.0, end: 3.6, text: '朝の美容液って\\n乾くまで待つの\\nほんと面倒だよね', accent: '面倒' },
+  { start: 3.6, end: 6.2, text: '固定ブロック\\nそのまま', lock_chunk: true }
+]);
+assert.ok(jet.length >= 3, 'Expected auto split into >=3 chunks, got ' + jet.length);
+assert.strictEqual(jet[jet.length - 1].text, '固定ブロック\\nそのまま');
+"""
+        )
+        proc = subprocess.run(["node", "-e", node_check], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
 
 
 if __name__ == "__main__":

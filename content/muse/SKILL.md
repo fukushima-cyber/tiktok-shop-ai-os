@@ -3,7 +3,7 @@ name: tiktok-shop-muse2-os
 description: 禁止型・違反リスク動画を完全排除したクリーンDBと福島式・構成＆台本エンジン（MOL×STOP/PAYOFF/CHOOSE → 疑問の会話順プロット＆アイロニー → 当事者独り言原稿 → 敵対的N1選抜）を用い、未知の商品名/URLと実物写真（@Image1）からリサーチ・台本・Muse Image 2 / Video 2 直接生成・仕上げJSON・48h仮説検証PDCAまでを100% Meta Muse内で完結させるスキル。
 compatibility: Meta Muse (Muse Spark + Muse Image 2 + Muse Video 2 + Muse Spaces / Muse Code)
 metadata:
-  version: "9.1"
+  version: "9.2"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   studio_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/"
   finisher_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/#finisher"
@@ -18,7 +18,7 @@ metadata:
   space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"
 ---
 
-# Meta Muse 用 TikTok Shop 勝ち動画OS（v9.1 共有素材ドライブ直結＆初心者おまかせ自動運転）
+# Meta Muse 用 TikTok Shop 勝ち動画OS（v9.2 共有素材ドライブ直結＆初心者おまかせ自動運転）
 
 `guide_url`（1URL自己完結マスター外部脳 `llms.txt`）と `drive_assets_live_url`（共有Google Drive「TTSオートフロー」自動同期カタログ）を読むだけで、初心者からの「商品名1行だけ」の入力でも設定質問ゼロで福島基準の構成・台本・映像生成までを100% Meta Muse内で一貫実行します。
 
@@ -34,7 +34,7 @@ metadata:
    - Stage 2：セリフを書く前に、疑問の会話順で20字×4〜5ビートのプロット（アイロニー＆`ネガ→ニュートラル→ポジ`感情起伏4ルール）を固定します。
    - Stage 3：`EX-005`（1動画1変化・圧縮禁止・売り手知識ゼロ）、当事者の脳内独り言、`EX-011`（温度感×有益×物理デモ画面火力＋★1〜2弱点の正直開示）、画・音・字幕の重複禁止（動作実況ゼロ・証明ピーク1.5秒無言）、`EX-007/008`（タメ読点ゼロ・中央句読点レス息継ぎ改行）、EC専用MOAで原稿へ落とします。
    - Stage 4：内部10案から敵対的N1の4問（機能裏返し・競合名差し替え・約束未回収・複数メリット詰め込み）で7本を処刑し、独立変数が明確に違う比較可能な3案を出します。
-4. **AI顔の偽BA禁止 × `Muse Image 2` / `Muse Video 2` 直接生成 × 仕上げJSON**：
-   - 全クリップで `@Image1`＝商品実物・`@Image2`＝`KF1`（顔・服装・部屋マスター）を固定保持（`KF2`/`KF3` は `@Image3` 以降に追加添付［単一生成時は `@Image3`＝KF2・`@Image4`＝KF3］）して直接生成し、`finisher_app_url` 用の仕上げJSON（元動画秒数そのまま）を末尾に出力します。
+4. **AI顔の偽BA禁止 × 非演技リアリズム `Muse Image 2` / `Muse Video 2` 直接生成 × 横並び検品＆仕上げJSON**：
+   - 全クリップで `@Image1`＝商品実物・`@Image2`＝`KF1`（開眼ニュートラル表情・普通の生活感と欠点・多視点シート時はグレー背景無視句明記）を固定保持し、`prompt_brain_url`（R01〜R14：非演技・カメラ遅延追従/AF1回迷い・部屋の生活音3〜4種・引用符内限定発話・20秒超 `one continuous shot, no cuts`・生活途中ぶつ切り終了）に従って直接生成します。生成後は `frame_sheet.py --review` でマスター＆商品と横並び検品し、`finisher_app_url` 用の仕上げJSON（元動画秒数そのまま）を末尾に出力します。
 5. **投稿48時間後の「MOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」**：
    - TikTok Shop好調動画分析（10万再生超え26本中25本［96.2%］がER 1%以下・24本［92.3%］がER 0.08〜0.43%）を踏まえ、維持率グラフとShop商品CTR・注文数から「MOL未達（冒頭2秒3案差し替え）／プロット崩れ（中盤の崖差し替え）／MOA不足（ラスト3秒差し替え）／商品ページ断絶（動画維持）」の1手だけを返します。

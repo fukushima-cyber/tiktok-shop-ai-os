@@ -45,9 +45,25 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "short_label": "カームセブン",
         "category": "スキンケア・美容液",
         "usable_mode": "direct_files",
-        "color_note": "自社撮影SDR中心（IMG_6035.MOVのみHDR HLGのためSDR変換して連結）",
-        "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AI肌変化BAは禁止。朝のメイク前なじみと1滴の質感で訴求。",
+        "preferred_anchor_id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+        "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
+        "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
         "exclude_filename_re": r"ScreenRecording|参考",
+        "exclude_file_ids": {
+            "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F": "外箱の未確認「第1位」シール映り込み除外",
+            "1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5": "外箱の未確認「第1位」シール映り込み除外",
+            "1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC": "外箱の未確認「第1位」シール映り込み除外",
+            "1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV": "外箱の未確認「第1位」シール映り込み除外",
+            "1dahYD2vkQL-RRcHbxVeR__R7e141DGBB": "外箱の未確認「第1位」シール映り込み除外",
+            "1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL": "外箱の未確認「第1位」シール映り込み除外",
+            "10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN": "外箱の未確認「第1位」シール映り込み除外",
+            "1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz": "外箱の未確認「第1位」シール映り込み除外",
+            "1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF": "外箱の未確認「第1位」シール映り込み除外",
+            "1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6": "外箱の未確認「第1位」シール映り込み除外",
+            "1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5": "外箱の未確認「第1位」シール映り込み除外",
+            "1TC_J25bJbtLXy23jsV3MN_z2edojzFSW": "外箱の未確認「第1位」シール映り込み除外",
+            "1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE": "外箱の未確認「第1位」シール映り込み除外",
+        },
     },
     "センスウェア香水": {
         "product_key": "senseware_whitemusk",
@@ -226,6 +242,7 @@ def build_drive_payload() -> dict[str, Any]:
             }
 
         exclude_re = re.compile(meta.get("exclude_filename_re", r"参考|ScreenRecording"), re.I)
+        exclude_file_ids: dict[str, str] = dict(meta.get("exclude_file_ids") or {})
         collected_images: list[dict[str, str]] = []
         collected_videos: list[dict[str, str]] = []
         usable_folder_urls: list[str] = []
@@ -233,7 +250,7 @@ def build_drive_payload() -> dict[str, Any]:
         if meta["usable_mode"] == "direct_files":
             usable_folder_urls.append(folder_view_url(fid))
             for c in children:
-                if c["kind"] != "file" or exclude_re.search(c["title"]):
+                if c["kind"] != "file" or exclude_re.search(c["title"]) or c["id"] in exclude_file_ids:
                     continue
                 mtype = classify_media_file(c["title"])
                 entry = {
@@ -254,7 +271,7 @@ def build_drive_payload() -> dict[str, Any]:
                     usable_folder_urls.append(folder_view_url(c["id"]))
                     sub_files = list_public_drive_folder(c["id"])
                     for sf in sub_files:
-                        if sf["kind"] != "file" or exclude_re.search(sf["title"]):
+                        if sf["kind"] != "file" or exclude_re.search(sf["title"]) or sf["id"] in exclude_file_ids:
                             continue
                         mtype = classify_media_file(sf["title"])
                         entry = {
@@ -295,7 +312,12 @@ def build_drive_payload() -> dict[str, Any]:
         primary_image = collected_images[0] if collected_images else None
         first_party_videos = [v for v in collected_videos if v.get("source_group") != "RED"]
         red_videos = [v for v in collected_videos if v.get("source_group") == "RED"]
-        primary_anchor = primary_image or (first_party_videos[0] if first_party_videos else collected_videos[0])
+        preferred_anchor_id = str(meta.get("preferred_anchor_id") or "")
+        preferred_anchor = next(
+            (a for a in (collected_images + first_party_videos + red_videos) if a["id"] == preferred_anchor_id),
+            None,
+        )
+        primary_anchor = preferred_anchor or primary_image or (first_party_videos[0] if first_party_videos else collected_videos[0])
 
         usable_products.append(
             {

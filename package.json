@@ -1,9 +1,9 @@
 {
   "name": "tiktok-shop-ai-os",
-  "version": "9.1.0",
+  "version": "9.2.0",
   "private": true,
   "type": "module",
-  "description": "TikTok Shop × Meta Muse 2 外部脳＆共有素材ドライブ直結・初心者1クリック動画母艦（OS v9.1）",
+  "description": "TikTok Shop × Meta Muse 2 外部脳＆共有素材ドライブ直結・説明不要3手順動画メーカー（OS v9.2）",
   "scripts": {
     "sync:db": "python3 content/scripts/sync_winning_db.py --if-source-exists",
     "sync:drive": "python3 content/scripts/sync_drive_assets.py --if-offline-keep",

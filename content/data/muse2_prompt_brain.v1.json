@@ -1,8 +1,8 @@
 {
   "schema": "muse2.prompt_brain.v1",
-  "version": "9.0.0",
+  "version": "9.4.0",
   "updated_at": "2026-12-23",
-  "description": "公式 Meta Muse Image 2 (`muse-image-2.0`) / Muse Video 2 (`muse-video-2.0`) プロンプト工学10原則（1行目アセット役割宣言・人物固有名詞ロック・不要引用符禁止・10秒高追従連結・3モード音声対応）、縦型9:16構図基準、および12種の生成欠陥・実売PDCAリペア辞書。",
+  "description": "公式 Meta Muse Image 2 (`muse-image-2.0`) / Muse Video 2 (`muse-video-2.0`) プロンプト工学14原則（1行目アセット役割宣言・人物固有名詞ロック・不要引用符禁止・ドキュメンタリー非演技リアリズム・多視点キャラシート＆開眼ニュートラル起手・部屋の生活音＆引用符限定発話・4〜30秒最新長尺＆感情語暴走ガード）、縦型9:16構図基準、および16種の生成欠陥・実売PDCAリペア辞書。",
   "empirical_principles": [
     {
       "id": "R01_CONDITIONING_SEPARATION",
@@ -73,7 +73,47 @@
       "title": "『Muse肉声入り』と『生活音Foleyのみ＋TikTok読み上げ＆息継ぎテロップカンペ』の両対応",
       "evidence": "クリエイター運用ではMuseの肉声そのまま投稿したいケースと、生活音（Foley）だけの生映像を書き出してTikTokアプリ内のテキスト読み上げ＋中央テロップを乗せたいケースの2通りがある。",
       "rule": "モードA（Muse肉声入り）ではショット内に自然な口語セリフを割り当て終端0.5秒前に発話完了させる。モードB（生活音のみ）では `strictly zero spoken dialogue, zero voiceover, zero background music — realistic close-mic tactile Foley and quiet room tone only` を指定し、句読点なし・息継ぎ位置改行のテロップカンペを同時出力する。"
+    },
+    {
+      "id": "R11_DOCUMENTARY_ANTI_AD_REALISM",
+      "target": "both",
+      "title": "非演技ドキュメンタリー設計（撮影者のクセ・普通の生活感と欠点・ぶつ切り終了）",
+      "evidence": "「カメラ目線で商品を説明」「slightly shaky」「pretty/flawless skin」「商業リムライト・ボケ背景」は一目でAI広告と見抜かれる。一方、撮影者の存在（反応を撮る構造）、カメラの物理的な遅れ・AF1回迷い、着古した生活感の具体物、生活途中のぶつ切り終了を入れると実写スマホ動画の再現度が跳ね上がる。",
+      "rule": "「beautiful/model/flawless/slightly shaky」等の抽象語を禁止し、①非演技指定（`No poses, no presenting to camera, no theatrical acting`）、②普通の人の微細な生活感（鼻周りのわずかな赤み、ほつれ毛・アホ毛、毛羽立った部屋着ニット、日常の爪、普通の窓光・シーリングライトで過度な商業リムライト禁止）、③具体的なカメラのクセ（`framing responds a fraction late`, `autofocus hunts once when bringing the product closer`, `Leave the background alive`）、④生活途中のぶつ切り終了（`They carry on with what they are doing as recording stops`）を組み込む。"
+    },
+    {
+      "id": "R12_CHARACTER_SHEET_NEUTRAL_AND_DETAIL_CLOSEUP",
+      "target": "both",
+      "title": "多視点キャラシート無視句・開眼ニュートラル起手・小物専用接写（ドリフト＆暴走防止）",
+      "evidence": "テキストのみの人物生成は平均化されたAI美人になり、逆に強いしかめ面や大笑いをKF1に描くと動画化時に泣き顔・ホラー顔へ過剰増幅する。また小物（スポイト先端・刻印・端子・内部構造）は本体写真1枚だけだと途中で別形状へモーフし、キャラシート参照時に背景無視句を省くとグレー背景や分身が出力される。",
+      "rule": "①顔ありKF1は必ず開眼・全顔・リラックスしたニュートラル表情で作り、失敗クリップの切り出しフレームを次クリップ首フレームへ使い回さない（必ずKF1から作り直す）。②複数本・長期運用で人物を完全ロックする場合はグレー背景・多視点キャラシート（正面アップ＋全身正面/側面/背面・服装一致・プロンプトエンハンサーOFF）を `@Image2` とし、参照文に `(ignore the grey studio backdrop and the several views, it is only her/his reference)` を明記する。③小さい重要パーツや中身がある商材は専用接写を別参照画像（`@Image1b` / `@Image3` 等）として追加する。"
+    },
+    {
+      "id": "R13_LIVE_ROOM_SOUND_AND_QUOTED_SPEECH_LOCK",
+      "target": "muse-video-2",
+      "title": "部屋の生活音3〜4種指定・引用符内限定発話・2人会話の距離感差",
+      "evidence": "無音すぎる室内や単一効果音だけでは録音スタジオ臭が残り、セリフ指定が曖昧だと演出ト書きまで声に出して読み上げられることがある。",
+      "rule": "`Live sound:` として具体的な部屋の生活音3〜4種（衣擦れ、容器のクリック音、微かな換気扇/エアコン駆動音、卓上接触音）を列挙し、`strictly no background music` を併記する。発話ありモードでは必ず `Say only the quoted lines once each, in order, casually; keep natural hesitations and breaths` を明記し、T3対話型で2人話す時は撮影側（オフスクリーン）の声を近く大きく・被写体側をやや遠く指定する。"
+    },
+    {
+      "id": "R14_MUSE2_LATEST_DURATION_TAGS_AND_EMOTION_GUARD",
+      "target": "muse-video-2",
+      "title": "Muse Video 2（4〜30秒・最大20枚参照）尺別戦略・裸タグ禁止・ネガ感情語暴走ガード",
+      "evidence": "Muse Video 2 は4〜30秒直出・最大20枚画像/5動画/5音声参照に対応しているが、20秒超では勝手にカット割りを入れやすく、裸タグ（`@Image1` を主語にする等）や背景参照の用途漏れはポスター化・誤結合を起こす。また `crying` / `disgusted frown` / `nose-scrunch` 等の強いネガ感情語は泣き顔へ暴走しやすい。",
+      "rule": "①尺戦略：`≤12秒`は1本直出（最高追従約10秒）、`13〜29秒`の無発話T4は1本直出、`13〜30秒`の発話ありは10秒×2連結（Clip 2冒頭に `Continue seamlessly from the previous video.`）または直出後に自然停頓で裁断・延長修復。20秒超のワンカット時は `one continuous shot, no cuts` を必須明記。②裸タグ禁止：初回は必ず具名＋タグ＋用途（`Yui from @Image2 holds the bottle from @Image1`）、部屋参照は `The whole scene takes place in @ImageN` と明示。③感情語ガード：`crying` / `disgusted frown` / `nose-scrunch` を避け、`brief lip-press, quiet head-shake, relaxed forehead` のような微細動作で書く。④複雑な開閉回転ギミックは1カットで無理に動かさず、開く前/後のカット＋専用接写へ分割して物理破綻を防ぐ。"
     }
+  ],
+  "realism_10_block_skeleton": [
+    "1. Documentary Opener（広告ではなく日常のスマホ録画・観察視点であることを1文で宣言）",
+    "2. Precise Place & Moment（『おしゃれな部屋』ではなく日本の具体的な場所・時間帯・天気）",
+    "3. Ordinary Character Lock（@Image2 の固有名詞・年齢感・着古した日常服・微細な生活感、キャラシート時はグレー背景無視句）",
+    "4. Camera Operator & Perspective（片手自撮り／向かいの人／自分目線POVの立ち位置と具体的な手ブレ・遅延追従）",
+    "5. Product & Close-up Lock（@Image1 本体＋必要に応じ小物接写 @Image1b/@Image3 の形状・ラベル正面保持）",
+    "6. Living Set & Honest Light（窓光・天井灯の自然な明暗差、生活小物、Leave the background alive、過度なボケ/リムライト禁止）",
+    "7. Camera Flaws & Anti-Acting（フレーミング0.2秒遅れ、接近時のAF1回迷い、No poses, no presenting to camera）",
+    "8. Live Sound & Quoted Speech Lock（部屋の生活音3〜4点、BGM完全オフ、Say only the quoted lines once each, in order、息継ぎ保持）",
+    "9. Timed Physical Beats（1.5〜2.5秒刻みの Shot N、1ショット1アクション1カメラ、証明ピークは1.2〜1.8秒無言マクロFoley）",
+    "10. Unguarded Cut-off Ending（They carry on with what they are doing as recording stops、字幕・ロゴ・UI・スローモーション禁止）"
   ],
   "repair_operators": {
     "label_warped": {
@@ -180,7 +220,7 @@
         "尺が足りない",
         "尺不足"
       ],
-      "root_cause": "6秒クリップあたりのモーラ数が多すぎ、終盤0.5秒の余韻フレームが不足した。",
+      "root_cause": "1クリップ（約10秒）あたりのモーラ数が多すぎ、終盤0.5秒の余韻フレームが不足した。",
       "image2_patch": "",
       "video2_patch": "Finish spoken Japanese dialogue 0.6 seconds before the end of the clip, leaving a clean 0.6-second natural room-tone breath at the tail so the final syllable never clips.",
       "pacing_delta": -1.1
@@ -279,6 +319,70 @@
       "image2_patch": "Exact @Image1 package held clearly legible in the upper-center frame with bare natural counter surface across the lower third.",
       "video2_patch": "Bring the full @Image1 package clearly upright into the upper-center frame 1.5 seconds earlier in Scene 3 while tilting slightly downward so bare tabletop fills the lower third.",
       "pacing_delta": 0
+    },
+    "grey_backdrop_or_clone_leak": {
+      "id": "grey_backdrop_or_clone_leak",
+      "label": "キャラシートのグレー背景や分身が動画に出た",
+      "keywords": [
+        "グレー背景",
+        "スタジオ背景",
+        "分身",
+        "2人出た",
+        "シートのまま",
+        "背景が映"
+      ],
+      "root_cause": "多視点キャラシートを参照画像に渡した際、同一人物の参照専用である旨と背景無視指示を省いた。",
+      "image2_patch": "Place the subject naturally inside the lived-in Japanese room; completely ignore the grey studio backdrop and multi-view layout of the character sheet.",
+      "video2_patch": "Use the exact same face, hair, and outfit from @Image2 (strictly ignore the grey studio backdrop and the multiple views in @Image2, it is for identity reference only); the whole scene takes place inside the lived-in Japanese room.",
+      "pacing_delta": 0
+    },
+    "overacted_emotion_or_ad_look": {
+      "id": "overacted_emotion_or_ad_look",
+      "label": "泣き顔・大げさな演技・広告臭いAI美人になった",
+      "keywords": [
+        "泣き顔",
+        "大げさ",
+        "演技くさ",
+        "広告っぽい",
+        "AI美人",
+        "モデルっぽい",
+        "不自然な笑顔"
+      ],
+      "root_cause": "KF1に強い表情を入れたか、プロンプトに `crying` / `disgusted frown` / `pretty` / `presents to camera` を書いたため過剰演技になった。",
+      "image2_patch": "Ordinary unretouched 20s-30s Japanese person with relaxed neutral expression and eyes open, faint natural skin unevenness and flyaway strands, ordinary ceiling or window light, never model-like or airbrushed.",
+      "video2_patch": "No poses, no presenting to camera, no theatrical acting; replace exaggerated facial emotion with subtle physical cues (brief lip-press, quiet head-shake, relaxed forehead), framing responds a fraction late, they carry on naturally as recording stops.",
+      "pacing_delta": 0
+    },
+    "spoken_stage_directions": {
+      "id": "spoken_stage_directions",
+      "label": "セリフ以外のト書き・演出指示まで声に出して読んでしまった",
+      "keywords": [
+        "ト書きを読",
+        "演出を読",
+        "余計なこと喋",
+        "英語を読",
+        "説明を読み上げ"
+      ],
+      "root_cause": "発話対象を引用符内に限定する制約がなく、動作描写やトーン指定をセリフとして読み上げた。",
+      "image2_patch": "",
+      "video2_patch": "Say ONLY the exact Japanese lines inside quotation marks once each, in order, casually with natural breaths; never read stage directions or descriptions aloud.",
+      "pacing_delta": 0
+    },
+    "unintended_jump_cut_or_physics_swap": {
+      "id": "unintended_jump_cut_or_physics_swap",
+      "label": "勝手にカットが入った・複雑な開閉ギミックで中身がすり替わった",
+      "keywords": [
+        "勝手にカット",
+        "跳切",
+        "勝手に開",
+        "中身が消え",
+        "すり替わ",
+        "物理破綻"
+      ],
+      "root_cause": "20秒超でワンカット明示を欠いたか、鍵回し・複雑な回転開閉と中身出現を1ショットに詰め込んで物理補間が破綻した。",
+      "image2_patch": "Show the product cleanly in one stable state (either closed or already opened with dedicated close-up @Image1b) without mid-transition occlusion.",
+      "video2_patch": "Split complex opening mechanics into two clean shots (pre-open handling → Hard cut to already-open close-up referencing dedicated detail @Image1b); if a single unbroken take over 18s is intended, explicitly enforce one continuous shot, no cuts.",
+      "pacing_delta": 0
     }
   },
   "contrastive_exemplars": [
@@ -289,6 +393,14 @@
       "why_bad": "① @Image1 バインディングが無く架空ボトルになる ② 8K/hyper-realistic でCG肌になる ③ ピクセル内日本語字幕が文字化けする ④ 薬機法NG（cures）",
       "good_prompt": "reference_images: [@Image1 (product photo), @Image2 (generated KF1 anchor)]. Shot 1 (0.0–1.8s): Vertical 9:16 24mm handheld smartphone mirror selfie in a lived-in Japanese morning washroom with natural side window light; the exact 26-year-old Japanese woman from @Image2 in an oatmeal ribbed cardigan holds the frosted dropper bottle from @Image1 (exact bottle geometry, cap proportion, and printed label typography untouched) near cheek level while checking her skin before makeup, speaking candidly in brisk conversational Japanese: \"朝のメイク前、美容液が乾くの待ってたら家出る時間過ぎるよね。\". Hard cut to first-person downward 24mm handheld POV in Shot 2 (1.8–3.8s): the exact same hands and oatmeal sleeve cuffs from @Image2 squeeze one milky-white drop from @Image1 onto the back of her hand and glide it once—speaking: \"今までベタつくのが嫌で朝は飛ばしてたんだけど、\". Hard cut to palm-distance angled smartphone macro inspection in Shot 3 (3.8–5.4s): no speech, tactile Foley only—the viscous drop settles instantly into a calm non-sticky skin finish under deep natural room focus as her fingertip taps lightly without tackiness. Audio: crisp dropper glass click, subtle skin tap Foley, quiet room tone, strictly no background music, no musical score, zero burned-in subtitles, zero UI graphics.",
       "why_good": "① @Image1（実物固定）＋ @Image2（KF1人物・袖口・部屋ロック）の二重参照 ② 1.8秒刻みで鏡自撮り→自分目線POV→無言超接写マクロFoleyの3アングル切替（洗面台棒立ちゼロ・動作実況ゼロ） ③ 24mm深ピントで一眼ボケ排除＋BGM・焼き込み字幕完全オフ"
+    },
+    {
+      "id": "EX_CANDID_DOCUMENTARY_02",
+      "genre": "daily_gadget_or_gift",
+      "bad_prompt": "UGC video shot on a phone, slightly shaky camera, pretty 25-year-old woman presents the product to camera with fairy lights behind her, realistic skin, smiling brightly.",
+      "why_bad": "① カメラに向かって商品をプレゼンする『広告ごっこ』で1秒で見抜かれる ② slightly shaky / realistic skin 等の抽象語がAI平均顔・商業ボケを誘発 ③ 部屋の生活音・カメラの物理遅れ・ぶつ切り終了が無い",
+      "good_prompt": "An unguarded ten seconds of real Japanese daily life captured on a vertical 9:16 phone camera. @Image1 is the exact product package (keep exact geometry, color, and printed label untouched). @Image2 is ordinary 27-year-old Japanese office worker Yui in her lived-in Tokyo apartment on a weekday evening (ignore any studio backdrop or multiple views if sheet, identity and outfit reference only): faint natural redness near her nose, stray hairs escaping a claw clip, slightly bobbly cream knit sweater, ordinary overhead room light, two mugs on the wooden table. Leave the background alive. Framing responds a fraction late; autofocus hunts once as she brings @Image1 closer to her hand. No poses, no presenting to camera, no theatrical acting. Live sound: subtle sleeve rustle, crisp plastic click of @Image1, faint fridge hum in the room, quiet room tone, strictly no background music. Say only the quoted Japanese line once, casually with natural breath: \"正直これケース外さないと入らないと思ってた…\" followed by a 1.5-second silent close-up macro of the connector clicking cleanly into the phone. They carry on with what they are doing as recording stops. Natural motion, ordinary exposure, zero burned-in captions, logos, or camera UI.",
+      "why_good": "① 非演技ドキュメンタリー宣言＋普通の人の生活感/欠点＋生きた背景 ② フレーミング遅延・AF1回迷い・生活音3点・引用符限定発話・生活途中ぶつ切り終了まで網羅 ③ 1.5秒無言マクロ証明と @Image1/@Image2 役割宣言を両立"
     }
   ]
 }

@@ -1,4 +1,4 @@
-# Meta Muse 専用スタジオ（Shared Space / 初心者プロンプトゼロ運用ガイド / v9.1）
+# Meta Muse 専用スタジオ（Shared Space / 初心者3手順ガイド / v9.2）
 
 > **方針**：初心者に長いプロンプトを考えさせたり、専門設定（出演ロック・音声モード等）を選ばせたりしません。
 > 共有Google Drive素材置き場（**TTSオートフロー**：`https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`）とも自動連携しており、ドライブ登録商材なら写真添付すら不要で実物素材を直DLして動きます。

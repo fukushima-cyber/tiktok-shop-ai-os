@@ -16,5 +16,14 @@
     "theme": "Newsprint",
     "nav": "N6",
     "footer": "Ft4"
+  },
+  {
+    "date": "2026-12-23",
+    "genre": "modern-minimal",
+    "mode": "app-ui",
+    "macrostructure": "Narrative Workflow",
+    "theme": "Coral",
+    "nav": "N1b",
+    "footer": "Ft1"
   }
 ]

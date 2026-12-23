@@ -1,7 +1,7 @@
 {
   "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
   "version": "9.1.0",
-  "synced_at": "2026-12-23 14:42:16 JST",
+  "synced_at": "2026-12-23 21:06:23 JST",
   "parent_folder_id": "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "parent_folder_url": "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "master_index_file_id": "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
@@ -22,48 +22,20 @@
         "https://drive.google.com/drive/folders/1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P"
       ],
       "image_count": 0,
-      "first_party_video_count": 18,
+      "first_party_video_count": 5,
       "red_video_count": 0,
-      "total_usable_count": 18,
+      "total_usable_count": 5,
       "primary_anchor_asset": {
-        "name": "021FE056-F763-4CD4-B1D8-8C2B315B7C97.MOV",
-        "id": "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F",
+        "name": "36829376-2165-48AF-B3C7-773BBCE41ED5.MOV",
+        "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
         "kind": "video",
         "source_group": "自社撮影",
-        "download_url": "https://drive.google.com/uc?export=download&id=1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F"
+        "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
       },
-      "color_note": "自社撮影SDR中心（IMG_6035.MOVのみHDR HLGのためSDR変換して連結）",
-      "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AI肌変化BAは禁止。朝のメイク前なじみと1滴の質感で訴求。",
+      "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
+      "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
       "images": [],
       "videos": [
-        {
-          "name": "021FE056-F763-4CD4-B1D8-8C2B315B7C97.MOV",
-          "id": "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F"
-        },
-        {
-          "name": "0769D8AD-1F58-491B-B5A3-12ECE4E35EA7.mov",
-          "id": "1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5"
-        },
-        {
-          "name": "0D3D93D0-1A7E-4060-A86C-5C3917E554DA.MOV",
-          "id": "1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC"
-        },
-        {
-          "name": "1524999C-059A-43CC-9723-A98B6D3A8EB0.mov",
-          "id": "1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV"
-        },
         {
           "name": "15A9C73E-CE06-4214-854F-3A9C9ED838AC.MOV",
           "id": "1-Jqlwan6BoDwEXHTVsF7Tbqw3nCGYwMy",
@@ -86,34 +58,6 @@
           "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
         },
         {
-          "name": "85B10F02-A90F-4199-B38F-066E3D783E28.mov",
-          "id": "1dahYD2vkQL-RRcHbxVeR__R7e141DGBB",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1dahYD2vkQL-RRcHbxVeR__R7e141DGBB"
-        },
-        {
-          "name": "8ABB1E35-B5C2-42E0-95F6-6A5C6BBD189C.mov",
-          "id": "1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL"
-        },
-        {
-          "name": "8C61DA29-4DB4-4229-A41B-6CA4A4FA994C.mov",
-          "id": "10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN"
-        },
-        {
-          "name": "B8FBF5CD-FAD5-4DF7-A423-8A60FD8FA40A.mov",
-          "id": "1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz"
-        },
-        {
           "name": "C0135783-81FD-4FCF-B921-D38004C3A02B.MOV",
           "id": "1nHUT1O49OdIVQDPFUd8nSpV_ASALgKE_",
           "kind": "video",
@@ -121,46 +65,11 @@
           "download_url": "https://drive.google.com/uc?export=download&id=1nHUT1O49OdIVQDPFUd8nSpV_ASALgKE_"
         },
         {
-          "name": "CFD2E607-CB4D-43DD-AE42-1C03179252C1.mov",
-          "id": "1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF"
-        },
-        {
-          "name": "E00D9378-3E1D-463F-84D8-BBC79BC9F193.mov",
-          "id": "1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6"
-        },
-        {
-          "name": "FCAE3FA0-C8CB-4DE2-AA65-151018D5DE28.mov",
-          "id": "1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5"
-        },
-        {
           "name": "FCBAE53A-69C9-4590-A957-3B7D30DEF804.MOV",
           "id": "1tYl-7nHugQbekLpMgRc-u-7PFcgLx0_i",
           "kind": "video",
           "source_group": "自社撮影",
           "download_url": "https://drive.google.com/uc?export=download&id=1tYl-7nHugQbekLpMgRc-u-7PFcgLx0_i"
-        },
-        {
-          "name": "IMG_6033.MOV",
-          "id": "1TC_J25bJbtLXy23jsV3MN_z2edojzFSW",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1TC_J25bJbtLXy23jsV3MN_z2edojzFSW"
-        },
-        {
-          "name": "IMG_6035.MOV",
-          "id": "1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE"
         }
       ]
     },

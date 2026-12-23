@@ -129,8 +129,14 @@
     "benchmark_level": "公式 Muse Image 2 / Muse Video 2 プロンプト規約準拠 × 同一人物固有名詞ロック × 1.5〜2.0秒刻みマルチアングル生活動線 × AI顔の偽ビフォーアフター禁止",
     "product_lock": "必ず先頭1行目で `@Image1 is the exact product...` と役割宣言し、`keep exact container geometry, cap proportion, color, and printed label typography untouched from @Image1` を明記する。また `Muse Image 2` では不要な単語を `\"...\"` で囲まない（画像内への不要文字描画を防ぐため）。",
     "official_video2_rules": {
-      "asset_declaration_and_naming": "プロンプト1行目で `@Image1`〜`@Image4` の役割を明示し、`@Image2`（KF1）の人物に固有名詞（例：`Yui from @Image2` / `Ken from @Image2`）を与えて以降の全 `Shot N:` でその名前を使い回す。",
-      "dialogue_and_10s_continuation": "発話セリフは標準引用符 `\"...\"` で囲んでリップシンクさせる。1クリップ約10秒以内で最高の物理追従が出るため、18〜22秒の発話構成を2クリップに分ける際は Clip 2 先頭に公式継続文 `Continue seamlessly from the previous video.` を置く。"
+      "asset_declaration_and_naming": "プロンプト1行目で `@Image1`〜`@Image4` の役割を明示し（裸タグ主語禁止・部屋参照は `The whole scene takes place in @ImageN`）、`@Image2`（KF1または多視点キャラシート）の人物に固有名詞（例：`Yui from @Image2` / `Ken from @Image2`）を与えて以降の全 `Shot N:` でその名前を使い回す。多視点キャラシート参照時は必ず `(ignore the grey studio backdrop and the several views, it is only her/his reference)` を明記する。",
+      "dialogue_and_10s_continuation": "発話セリフは標準引用符 `\"...\"` で囲み、`Say only the quoted lines once each, in order, casually` でト書き読み上げを防止する。1クリップ約10秒以内で最高の物理追従が出るため、18〜22秒の発話構成を2クリップに分ける際は Clip 2 先頭に公式継続文 `Continue seamlessly from the previous video.` を置く。20秒超のワンカット時は `one continuous shot, no cuts` を必須明記する。",
+      "documentary_anti_ad_realism": "「pretty/model/slightly shaky」を禁止し、①非演技（`No poses, no presenting to camera, no theatrical acting`）、②普通の生活感と微細な欠点（鼻周りのわずかな赤み・ほつれ毛・毛羽立った部屋着・普通の室内光）、③カメラの物理クセ（`framing responds a fraction late`・`autofocus hunts once`・`Leave the background alive`）、④部屋の生活音3〜4種（`Live sound:`）＋BGM完全オフ、⑤生活途中のぶつ切り終了（`They carry on with what they are doing as recording stops`）を標準装備する。",
+      "neutral_kf1_and_emotion_guard": "KF1は必ず開眼・全顔・ニュートラル表情から始め、失敗クリップの切り出しフレームを次クリップ首フレームへ再利用しない。`crying` / `disgusted frown` / `nose-scrunch` 等の強いネガ感情語を避け、`brief lip-press, quiet head-shake, relaxed forehead` 等の微細動作で指示する。複雑な開閉ギミックは1カットで無理に動かさず、開閉前後のカット＋専用接写 `@Image1b` に分ける。"
+    },
+    "review_sheet_qc": {
+      "tool": "scripts/frame_sheet.py --review",
+      "rule": "生成直後に `--master KF1 --product @Image1 --clips clip1.mp4 ...` で横並び検品シートを出力し、①顔・瞳・髪型の一貫性、②商品ラベル・形状の非変形、③物理破綻（勝手な開閉・中身のすり替え）、④指・接触の自然さを目視確認してからフィニッシャーへ渡す。"
     },
     "official_oss_and_vm_tools": {
       "secure_vm_skill_installer": "scripts/install_muse_skill.sh（Muse Secure VM の ~/workspace/custom-skills/tiktok-shop-muse2-os/ へ常駐導入）",

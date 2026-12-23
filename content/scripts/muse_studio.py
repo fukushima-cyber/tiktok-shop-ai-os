@@ -132,7 +132,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         f"【厳守手順（福島式4段階エンジン）】\n"
         f"1. 通販レビューとSNSから要約前の生口コミ20件（★4〜5＋★1〜2）を集め、「①前の手段での停止場面（比較相手）」「②買う直前の最大の疑い」「③使った瞬間の身体感覚とできるようになった行動」を抽出してください（5件未満の新商品は捏造せず2択を確認）。\n"
         f"2. いきなりセリフを書かず、①MOL×1シーン目の仕事（STOP/PAYOFF/CHOOSE）×クリーン4型（T1〜T4） → ②疑問の会話順プロット（ネガ/ニュートラル/ポジ起伏＆アイロニー） → ③要素1点化・当事者独り言・★1〜2弱点の正直開示原稿 → ④内部10案から敵対的N1の4問（機能裏返し・競合名差し替え・複数メリット詰め込み・動作実況）で7本処刑を実行し、独立変数が異なる3案（各案のMOL・会話順プロット・秒割り台本付き）を提示してください。\n"
-        f"3. 推奨1案について、公式仕様通り Muse Image 2（KF1〜KF3、不要な引用符ゼロ、KF1の持ち物はShot 1と厳密一致）と Muse Video 2（{persona_video_rule}・2クリップ分割時は `Continue seamlessly from the previous video.` 付与・1.5秒無言マクロ証明ピーク入り）を直接生成し、最後に完成動画仕上げJSON（元動画秒数そのまま）を出力してください（Muse Secure VM上で ffmpeg が使える場合は `{base}/scripts/muse_vm_finisher.py` で完成MP4まで書き出してください）。"
+        f"3. 推奨1案について、公式仕様通り Muse Image 2（KF1〜KF3、開眼ニュートラル表情・普通の生活感と欠点・不要な引用符ゼロ・KF1持ち物とShot 1一致・小物接写時は @Image1b 追加）と Muse Video 2（{persona_video_rule}・非演技＆遅延追従/AF1回迷い・部屋の生活音3〜4種＆BGMなし・引用符内限定発話・生活途中ぶつ切り終了・2クリップ分割時は `Continue seamlessly from the previous video.` 付与・1.5秒無言マクロ証明ピーク入り）を直接生成し、最後に完成動画仕上げJSON（元動画秒数そのまま）を出力してください（Muse Secure VM上で ffmpeg が使える場合は `{base}/scripts/frame_sheet.py --review` で顔・商品ブレ検品後、`{base}/scripts/muse_vm_finisher.py` で完成MP4まで書き出してください）。"
     )
     print(text)
     return 0
