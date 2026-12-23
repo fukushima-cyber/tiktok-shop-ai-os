@@ -10,12 +10,12 @@ cd "$REPO_DIR"
 npm run build
 
 if [[ "${1:-}" == "--push" ]]; then
-  if ! git diff --quiet content/data/winning_hooks_live.v1.json; then
-    git add content/data/winning_hooks_live.v1.json
-    git commit -m "chore(db): daily sync Monid winning hooks ($(date '+%Y-%m-%d %H:%M JST'))"
+  if ! git diff --quiet content/data/winning_hooks_live.v1.json content/data/drive_assets_live.v1.json content/cases/assets-index.md; then
+    git add content/data/winning_hooks_live.v1.json content/data/drive_assets_live.v1.json content/cases/assets-index.md
+    git commit -m "chore(db): daily sync Monid hooks & Google Drive assets ($(date '+%Y-%m-%d %H:%M JST'))"
     git push origin main
-    echo "[daily_publish_sync] Pushed updated winning_hooks_live.v1.json to origin/main."
+    echo "[daily_publish_sync] Pushed updated DB & Drive index to origin/main."
   else
-    echo "[daily_publish_sync] No diff in winning_hooks_live.v1.json; skipping push."
+    echo "[daily_publish_sync] No diff in live JSON feeds; skipping push."
   fi
 fi

@@ -9,10 +9,12 @@ mkdir -p "$SKILL_DIR"
 
 curl -fsSL "$BASE_URL/muse/SKILL.md" -o "$SKILL_DIR/SKILL.md"
 curl -fsSL "$BASE_URL/llms.txt" -o "$SKILL_DIR/llms.txt"
+curl -fsSL "$BASE_URL/data/drive_assets_live.v1.json" -o "$SKILL_DIR/drive_assets_live.v1.json"
 curl -fsSL "$BASE_URL/scripts/muse_vm_finisher.py" -o "$SKILL_DIR/muse_vm_finisher.py"
 curl -fsSL "$BASE_URL/scripts/muse_oss_runner.py" -o "$SKILL_DIR/muse_oss_runner.py"
 chmod +x "$SKILL_DIR/muse_vm_finisher.py" "$SKILL_DIR/muse_oss_runner.py"
 
-echo "[OK] Installed tiktok-shop-muse2-os v9.0 into $SKILL_DIR"
+echo "[OK] Installed tiktok-shop-muse2-os v9.1 into $SKILL_DIR"
 echo "  - Brain & Clean DB: $SKILL_DIR/llms.txt"
+echo "  - Shared Google Drive Catalog: $SKILL_DIR/drive_assets_live.v1.json"
 echo "  - Secure VM FFmpeg Finisher: python3 $SKILL_DIR/muse_vm_finisher.py --clips clip1.mp4 --plan finisher.json --out finished.mp4"

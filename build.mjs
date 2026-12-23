@@ -101,8 +101,9 @@ fs.rmSync(DIST_DIR, { recursive: true, force: true });
 copyDir(CONTENT_DIR, DIST_DIR);
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '');
 
-// 2. Load structured JSON brains & live Monid DB feed
+// 2. Load structured JSON brains, live Monid DB feed & live Google Drive asset catalog
 const liveDb = JSON.parse(readContent('data/winning_hooks_live.v1.json'));
+const driveAssets = JSON.parse(readContent('data/drive_assets_live.v1.json'));
 const vesselsSpec = JSON.parse(readContent('data/vessels_and_prompts.v1.json'));
 const tokensCss = fs.readFileSync(TOKENS_PATH, 'utf8');
 
@@ -126,16 +127,34 @@ function buildLiveMonidDigestMarkdown() {
     '',
     '---',
     '',
-    `## 5. 本日同期のクリーンMonid勝ち動画フック＆同一投稿者A/Bダイジェスト（同期: ${liveDb.synced_at}）`,
+    `## 5. 本日同期の共有素材ドライブ ＆ クリーンMonid勝ち動画ダイジェスト（同期: ${liveDb.synced_at}）`,
     '',
-    `- 集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 違反・禁止型除外済みクリーン収録 ${cleanEntries.length}本（規約リスク・注意書きノイズ 0件）`,
-    '- 使い方：商品名だけ差し替える「横転」は厳禁。下の実物から「1シーン目の役割（STOP/PAYOFF/CHOOSE）・感情の動かし方・秒割り密度」だけをスワイプして自商材の生口コミへ転写すること。',
-    '',
-    '### 5-1. 福島式クリーン4型（T1〜T4）の現役トップ実例',
+    `### 5-0. 共有素材ドライブ（Google Drive：TTSオートフロー）直結カタログ（同期: ${driveAssets.synced_at}）`,
+    `- 親フォルダ（ログイン不要）：\`${driveAssets.parent_folder_url}\` ／ 全商品一覧MD直DL：\`${driveAssets.master_index_download_url}\``,
+    `- 構造化JSON：\`${BASE_URL}/data/drive_assets_live.v1.json\`（※『参考動画』フォルダ内の他人の投稿は映像流用厳禁。HDR HLG素材はSDR bt709へ色変換する）`,
   ];
 
+  for (const dp of driveAssets.usable_products || []) {
+    const cnts = [];
+    if (dp.image_count) cnts.push(`基準静止画${dp.image_count}枚`);
+    if (dp.first_party_video_count) cnts.push(`自社動画${dp.first_party_video_count}本`);
+    if (dp.red_video_count) cnts.push(`RED条件付${dp.red_video_count}本`);
+    const anchorUrl = (dp.primary_anchor_asset && dp.primary_anchor_asset.download_url) || dp.folder_url;
+    lines.push(
+      `- **${dp.display_name}**（${cnts.join('＋')}）：代表素材直DL \`${anchorUrl}\` ｜ フォルダ \`${dp.folder_url}\` ｜ 注意：${dp.ng_summary}`
+    );
+  }
+
+  lines.push(
+    '',
+    `- Monid集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 違反・禁止型除外済みクリーン収録 ${cleanEntries.length}本（規約リスク・注意書きノイズ 0件）`,
+    '- 使い方：商品名だけ差し替える「横転」は厳禁。下の実物から「1シーン目の役割（STOP/PAYOFF/CHOOSE）・感情の動かし方・秒割り密度」だけをスワイプして自商材の生口コミへ転写すること。',
+    '',
+    '### 5-1. 福島式クリーン4型（T1〜T4）の現役トップ実例'
+  );
+
   for (const v of liveDb.vessels || []) {
-    const topForVessel = cleanEntries.filter((e) => e.vessel_id === v.id).slice(0, 3);
+    const topForVessel = cleanEntries.filter((e) => e.vessel_id === v.id).slice(0, 2);
     lines.push(`\n#### [${v.code}] ${v.name}（${v.duration_guide}）`);
     for (const item of topForVessel) {
       const dur = item.duration_sec ? `${item.duration_sec}s` : '-';
@@ -156,6 +175,7 @@ function buildLiveMonidDigestMarkdown() {
 
   lines.push(
     '\n### 5-3. 詳細データ＆公式OSS/Secure VMツール参照先',
+    `- 共有素材ドライブ（TTSオートフロー）直DLカタログJSON: \`${BASE_URL}/data/drive_assets_live.v1.json\``,
     `- クリーン勝ち動画${cleanEntries.length}本＆A/BペアJSON: \`${BASE_URL}/data/winning_hooks_live.v1.json\``,
     `- 福島式4段階エンジン＆クリーン4型JSON: \`${BASE_URL}/data/vessels_and_prompts.v1.json\``,
     `- Muse Secure VM 常駐スキル1行導入: \`${BASE_URL}/scripts/install_muse_skill.sh\``,
@@ -208,11 +228,19 @@ const abSpanLabel = abRatios.length > 0
 const DOC_FEEDS = [
   {
     id: 'llms',
-    title: '1URL自己完結マスター外部脳（llms.txt / v9.0）',
+    title: '1URL自己完結マスター外部脳（llms.txt / v9.1 素材ドライブ＆おまかせ運転対応）',
     path: 'llms.txt',
-    role: '福島式4段階構成＆台本エンジン・クリーン4型・違反ゼロMonid勝ちフック抜粋・公式Muse 2仕様・48h仮説検証PDCAを1ファイルに凝縮',
+    role: '初心者おまかせ自動運転・共有素材ドライブ直DL目録・福島式4段階台本エンジン・クリーン4型・48h仮説検証PDCAを1ファイルに凝縮',
     format: 'Plain Text / Markdown',
     raw: expandedLlms,
+  },
+  {
+    id: 'drive-assets',
+    title: `共有素材ドライブ（TTSオートフロー）自動同期カタログ（実素材${(driveAssets.usable_products || []).length}商材＋共通素材）`,
+    path: 'data/drive_assets_live.v1.json',
+    role: 'Google Drive親フォルダ（1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW）から使える自社素材・基準写真の uc?export=download 直DLリンクを自動抽出（参考動画は除外）',
+    format: 'JSON',
+    raw: readContent('data/drive_assets_live.v1.json'),
   },
   {
     id: 'winning-hooks',
@@ -284,6 +312,7 @@ const clientPayload = {
   baseUrl: BASE_URL,
   builtAt: new Date().toISOString().slice(0, 10),
   syncedAt: liveDb.synced_at,
+  driveAssets,
   stats: liveDb.stats,
   vessels: liveDb.vessels,
   entries: cleanEntries,
@@ -299,7 +328,7 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TikTok Shop × Meta Muse 2 勝ち動画スタジオ母艦（v9.0 福島式エンジン＆クリーンDB）</title>
+  <title>TikTok Shop × Meta Muse 2 かんたん勝ち動画スタジオ（v9.1 福島式エンジン＆素材ドライブ直結）</title>
   <meta name="description" content="禁止型・違反動画を排除したクリーンDBと福島式・構成＆台本スキルを100% Meta Museで実行。未知商材の生口コミN1調査・会話順プロット・マルチアングル動画生成から完成動画書き出し・48h仮説検証PDCAまで一貫実行。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1083,20 +1112,126 @@ ${tokensCss}
       opacity: 1;
       transform: translateY(0);
     }
+
+    .drive-shelf {
+      margin-bottom: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--color-surface);
+      border: var(--rule-hair) solid var(--color-rule-2);
+    }
+    .drive-shelf-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .drive-shelf-title {
+      margin: 0;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-ink);
+    }
+    .drive-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-xs);
+    }
+    .drive-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      min-height: 2.75rem;
+      padding: var(--space-2xs) var(--space-sm);
+      background-color: var(--color-paper);
+      color: var(--color-ink);
+      border: 1px solid var(--color-rule-2);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .drive-pill:hover {
+        background-color: var(--color-paper-2);
+        border-color: var(--color-ink);
+      }
+    }
+    .drive-pill[aria-pressed="true"] {
+      background-color: var(--color-ink);
+      color: var(--color-paper);
+      border-color: var(--color-ink);
+    }
+    .drive-pill-badge {
+      font-family: var(--font-mono);
+      font-size: var(--text-xs);
+      font-weight: 400;
+      opacity: 0.85;
+    }
+    .drive-active-card {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm);
+      background-color: var(--color-paper-2);
+      border-left: 3px solid var(--color-accent);
+      font-size: var(--text-xs);
+      color: var(--color-ink-2);
+    }
+    .beginner-cta-box {
+      margin-top: var(--space-md);
+      padding: var(--space-md);
+      background-color: var(--color-surface);
+      border-top: 2px solid var(--color-ink);
+      border-right: var(--rule-hair) solid var(--color-rule-2);
+      border-bottom: var(--rule-hair) solid var(--color-rule-2);
+      border-left: var(--rule-hair) solid var(--color-rule-2);
+    }
+    .beginner-cta-btn {
+      width: 100%;
+      min-height: 3.25rem;
+      font-size: var(--text-md);
+    }
+    .next-step-steps {
+      margin: var(--space-sm) 0 0;
+      padding-left: 1.25rem;
+      font-size: var(--text-sm);
+      color: var(--color-ink);
+      line-height: 1.65;
+    }
+    .disclosure-box {
+      margin-top: var(--space-sm);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      background-color: var(--color-surface);
+    }
+    .disclosure-summary {
+      display: flex;
+      align-items: center;
+      min-height: 2.75rem;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--color-ink-2);
+      cursor: pointer;
+    }
+    .disclosure-body {
+      padding: var(--space-sm) var(--space-md) var(--space-md);
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
   </style>
 </head>
 <body>
   <div class="page-shell">
     <header class="nav-mast reveal" style="--i: 0">
-      <p class="mast-issue" id="mastIssueLine">100% META MUSE BRAIN · CLEAN DB (違反・禁止型0件) · 同期 ${liveDb.synced_at} · 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本</p>
-      <h1 class="mast-title">TikTok Shop × Muse 2 勝ち動画スタジオ母艦</h1>
-      <p class="mast-sub">美容・ガジェット・食品・日用品すべての未知商材に対応。1URLの外部脳でMuseが「生口コミN1調査→福島式プロット＆原稿選抜→公式Muse 2動画生成」を自走し、そのまま完成動画を書き出せます</p>
+      <p class="mast-issue" id="mastIssueLine">100% META MUSE BRAIN · 素材ドライブ直結 (${(driveAssets.usable_products || []).length}商材自動同期) · クリーンDB ${cleanEntries.length}本 · ${liveDb.synced_at}</p>
+      <h1 class="mast-title">TikTok Shop × Muse 2 かんたん勝ち動画スタジオ</h1>
+      <p class="mast-sub">プロンプト作成も専門設定も不要。素材ドライブから商品を選ぶか、売りたい商品名・URLを1つ入れるだけで、Meta Museが口コミ調査・台本3案・映像生成まで全自動で進めます</p>
       <nav class="mast-nav" aria-label="主要セクション">
-        <a class="mast-link" href="#launch">Museを起動</a>
+        <a class="mast-link" href="#launch">1クリック作成</a>
         <a class="mast-link" href="#finisher">完成動画仕上げ</a>
         <a class="mast-link" href="#catalog">勝ち動画図鑑</a>
         <a class="mast-link" href="#pairs">天然A/B比較</a>
-        <a class="mast-link" href="#feeds">外部脳データ</a>
+        <a class="mast-link" href="#feeds">外部脳・素材DB</a>
       </nav>
       <hr class="mast-rule-double" aria-hidden="true">
     </header>
@@ -1105,47 +1240,74 @@ ${tokensCss}
       <section id="launch" class="hero-diptych reveal" style="--i: 1" aria-labelledby="launchHeading">
         <div>
           <div class="section-head">
-            <h2 class="section-title" id="launchHeading">STEP 1：Meta Museを起動して台本と映像を生成する</h2>
-            <p class="section-desc">読み込ませる外部脳は1本の自己完結URL（llms.txt）だけです。商品名かURLを入れてプロンプトをコピーし、商品の実物写真（@Image1、中身を見せたい商材は中身の写真も追加）と一緒にMeta Museへ貼り付けてください。</p>
+            <h2 class="section-title" id="launchHeading">STEP 1：商品を選ぶか、名前を1つ入れるだけ（プロンプト不要）</h2>
+            <p class="section-desc">難しい指示文を考える必要はありません。共有素材ドライブにある商品はボタンを押すだけ、新しい商品は名前かURLを1行入れて下のボタンを押すだけで、最適な型・台本・映像をMuseが全自動で組み立てます。</p>
           </div>
 
-          <div class="mode-tabs" role="tablist" aria-label="Muse起動モード">
-            <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">今すぐ1本作る</button>
-            <button type="button" class="tab-btn" role="tab" id="tabSpace" aria-selected="false" data-mode="space">Spaceに固定する</button>
-            <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">48hスクショPDCA</button>
+          <div class="mode-tabs" role="tablist" aria-label="作業モード">
+            <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">新しく動画を作る（かんたん自動）</button>
+            <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">投稿48時間後の改善（スクショ2枚）</button>
           </div>
 
           <div id="quickFields">
-            <div class="form-grid form-grid-2">
-              <div class="field">
-                <label class="field-label" for="inpProduct">売りたい商品名 または 商品URL（任意・全ジャンル対応）</label>
-                <input class="input-ctrl" id="inpProduct" type="text" placeholder="例: ウォンジョンヨ 部分パック / Anker直挿し充電器 / 冷凍餃子">
-                <p class="field-hint">空欄のままコピーしてMuse側で入力しても動きます（DB未登録の未知商材OK）</p>
+            <div class="drive-shelf" aria-labelledby="driveShelfHeading">
+              <div class="drive-shelf-head">
+                <h3 class="drive-shelf-title" id="driveShelfHeading">A. 共有素材ドライブ（TTSオートフロー）にある商品から1タップで選ぶ（写真準備も不要）</h3>
+                <a class="link-action" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有素材ドライブを開く</a>
               </div>
-              <div class="field">
-                <label class="field-label" for="inpOffer">確認済みの価格・特典（任意）</label>
-                <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%OFF / 未入力なら価格捏造防止ロック">
-                <p class="field-hint">未入力時は価格数字や割引率を勝手に作らず感謝締め・左下リンク案内のみにします</p>
-              </div>
+              <p class="field-hint" style="margin: 0;">選ぶだけでGoogle Drive上の実物写真・自社撮影動画と案件NGルールがMuseへ自動連携されます。</p>
+              <div class="drive-pills" id="driveProductPills" role="group" aria-label="共有素材ドライブ登録済み商品"></div>
+              <div class="drive-active-card" id="driveSelectedCard" hidden aria-live="polite"></div>
             </div>
-            <div class="form-grid form-grid-2">
-              <div class="field">
-                <label class="field-label" for="selAudio">音声・フォーマット指定</label>
-                <select class="select-ctrl" id="selAudio">
-                  <option value="auto_best">商材に最強の方式をMuseに選ばせる（推奨：無発話T4含む）</option>
-                  <option value="muse_voice">モードA：Muse肉声入り（リップシンク口語セリフ＋生活音Foley）</option>
-                  <option value="foley_tiktok_tts">モードB：生活音Foleyのみ＋TikTok読み上げ2分割原稿</option>
-                  <option value="silent_t4">モードC：無発話・物理デモ＆ありがとう感謝締め（型T4・勝率79%）</option>
-                </select>
-              </div>
-              <div class="field">
-                <label class="field-label" for="selPersona">出演・リアリティ方式</label>
-                <select class="select-ctrl" id="selPersona">
-                  <option value="face_lock">同一人物ロック（顔は冒頭事件と動線のみ・証拠は手元物理マクロ）</option>
-                  <option value="faceless_pov">顔なし手元POVロック（全カット同一袖口・手元・生活卓上）</option>
-                </select>
-              </div>
+
+            <div class="field">
+              <label class="field-label" for="inpProduct">B. または売りたい商品名・商品ページURLを1行だけ入力（ドライブ未登録の未知商材もすべてOK）</label>
+              <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / Anker直挿し充電器 / Amazonや楽天のURL">
+              <p class="field-hint" id="inpProductError" role="alert" hidden style="color: var(--color-accent); font-weight: 600;"></p>
+              <p class="field-hint" id="inpProductHint">美容以外のキッチン用品・家電・食品・雑貨でも、商品名かURLを1つ入れるだけで口コミから自動調査します。</p>
             </div>
+
+            <div class="beginner-cta-box">
+              <div class="prompt-actions" style="margin-bottom: var(--space-xs);">
+                <button type="button" class="btn-primary beginner-cta-btn" id="copyPromptBtn">この商品の「おまかせ作成スタート文」をワンクリックコピー</button>
+                <a class="btn-outline" id="openSharedSpaceLink" href="#" target="_blank" rel="noopener" hidden>共有 Muse Space を直接開く</a>
+                <button type="button" class="btn-outline" id="clearRefBtn" hidden>選択をリセット</button>
+              </div>
+              <ol class="next-step-steps" id="nextStepGuide" aria-live="polite">
+                <li>上のボタンを押して「おまかせ作成スタート文」をコピーします（自分でプロンプトを考える必要はありません）。</li>
+                <li>Meta Muse を開き、<strong>手元にある商品の写真を1枚だけ添付</strong>して、そのまま貼り付けて送信するだけです。</li>
+              </ol>
+            </div>
+
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">こだわり条件を追加する（セール価格が決まっている時・顔出しNG指定の時だけ開く）</summary>
+              <div class="disclosure-body">
+                <div class="form-grid form-grid-2">
+                  <div class="field">
+                    <label class="field-label" for="inpOffer">確認済みの価格・特典（任意）</label>
+                    <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%OFF">
+                    <p class="field-hint">空欄のままなら価格や割引率を勝手に捏造せず、安全な感謝締め・左下リンク案内にします。</p>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="selPersona">出演スタイル（初期値：自動最適）</label>
+                    <select class="select-ctrl" id="selPersona">
+                      <option value="auto_persona" selected>商品に合わせてMuseにおまかせ（推奨）</option>
+                      <option value="face_lock">人物あり固定（冒頭リアクション＋手元マクロ）</option>
+                      <option value="faceless_pov">顔出しなし固定（全カット手元・袖口POVのみ）</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="selAudio">音声・ナレーション方式（初期値：自動最適）</label>
+                  <select class="select-ctrl" id="selAudio">
+                    <option value="auto_best" selected>商品に一番売れる方式をMuseにおまかせ（推奨：無発話T4含む）</option>
+                    <option value="muse_voice">モードA：Muse肉声入り（日本語セリフ＋生活音）</option>
+                    <option value="foley_tiktok_tts">モードB：生活音のみ＋TikTok読み上げ用原稿</option>
+                    <option value="silent_t4">モードC：声なし・物理デモ＆ありがとう感謝締め（型T4）</option>
+                  </select>
+                </div>
+              </div>
+            </details>
           </div>
 
           <div id="pdcaFields" hidden>
@@ -1153,15 +1315,16 @@ ${tokensCss}
             <div class="form-grid form-grid-2">
               <div class="field">
                 <label class="field-label" for="inpPdcaProduct">投稿した商品名</label>
-                <input class="input-ctrl" id="inpPdcaProduct" type="text" placeholder="例: ウォンジョンヨ 部分パック">
-                <p class="field-hint">TikTokの「維持率グラフ」と「Shop売上（CTR・注文）」のスクショ2枚をMuseに同時添付するのが最速です</p>
+                <input class="input-ctrl" id="inpPdcaProduct" type="text" aria-describedby="inpPdcaProductError" placeholder="例: マーナ 冷凍ごはん容器">
+                <p class="field-hint" id="inpPdcaProductError" role="alert" hidden style="color: var(--color-accent); font-weight: 600;"></p>
+                <p class="field-hint">文字で数字を入力しなくても、TikTokの「維持率グラフ」と「Shop売上」のスクショ2枚をMuseに貼るだけで判定できます。</p>
               </div>
               <div class="field">
-                <label class="field-label" for="selPdcaChannel">配信区分</label>
+                <label class="field-label" for="selPdcaChannel">判定方法</label>
                 <select class="select-ctrl" id="selPdcaChannel">
-                  <option value="screenshot_auto">スクショ2枚をMuseに貼って画像認識で自動判定させる（推奨）</option>
+                  <option value="screenshot_auto">かんたん：スクショ2枚をMuseに貼って自動判定（推奨）</option>
                   <option value="organic">数値で指定：オーガニック投稿</option>
-                  <option value="ad_ok">数値で指定：GMV広告（ROI採算クリア）</option>
+                  <option value="ad_ok">数値で指定：GMV広告（採算クリア）</option>
                   <option value="ad_ng">数値で指定：GMV広告（採算未達・注文不足）</option>
                 </select>
               </div>
@@ -1173,33 +1336,44 @@ ${tokensCss}
               </div>
               <div class="field">
                 <label class="field-label" for="inpRet2s">2秒維持率%（任意）</label>
-                <input class="input-ctrl tnum" id="inpRet2s" type="number" min="0" max="100" placeholder="例: 42">
+                <input class="input-ctrl tnum" id="inpRet2s" type="number" min="0" max="100" placeholder="42">
               </div>
               <div class="field">
                 <label class="field-label" for="inpCliffSec">中盤離脱崖の秒（任意）</label>
-                <input class="input-ctrl tnum" id="inpCliffSec" type="number" min="0" max="60" step="0.5" placeholder="例: 7.5">
+                <input class="input-ctrl tnum" id="inpCliffSec" type="number" min="0" max="60" step="0.5" placeholder="7.5">
               </div>
               <div class="field">
                 <label class="field-label" for="inpCtr">商品リンクCTR%（任意）</label>
-                <input class="input-ctrl tnum" id="inpCtr" type="number" min="0" max="100" step="0.1" placeholder="例: 0.6">
+                <input class="input-ctrl tnum" id="inpCtr" type="number" min="0" max="100" step="0.1" placeholder="0.6">
               </div>
               <div class="field">
                 <label class="field-label" for="inpOrders">注文数（CV）</label>
                 <input class="input-ctrl tnum" id="inpOrders" type="number" min="0" value="0">
               </div>
             </div>
+            <div class="beginner-cta-box">
+              <button type="button" class="btn-primary beginner-cta-btn" id="copyPdcaBtn">48時間改善のおまかせ文をワンクリックコピー</button>
+              <p class="field-hint" style="margin: var(--space-xs) 0 0;">コピーしたら Meta Muse を開き、「維持率グラフ」と「Shop売上」のスクショ2枚と一緒に貼り付けて送信するだけです。</p>
+            </div>
           </div>
 
-          <div class="prompt-frame">
-            <div class="prompt-bar">
-              <span class="prompt-caption" id="promptFrameLabel">MUSE 1-URL MASTER PROMPT · 実物写真 @Image1 と一緒に貼り付け</span>
-              <div class="prompt-actions">
-                <button type="button" class="btn-outline" id="clearRefBtn" hidden>参照リセット</button>
-                <button type="button" class="btn-primary" id="copyPromptBtn">プロンプトをコピー</button>
+          <details class="disclosure-box" id="adminDisclosure">
+            <summary class="disclosure-summary">管理者・上級者メニュー（初心者配布用の Shared Space 作成 ／ 裏で送信される指示文の確認）</summary>
+            <div class="disclosure-body">
+              <p class="field-hint" style="margin-top: 0;">
+                <strong>初心者にコピペすらさせたくない場合（初回1回だけ）</strong>：下の「配布用 Shared Space 作成文をコピー」を押して Meta Muse に貼り付け、できた Space の右上「…」→「共有（Shared Space）」からリンクを発行してメンバーに配ってください。受け取った初心者は Space 内で商品ボタンを押すか商品名を1行入れるだけで使えます。
+              </p>
+              <div class="prompt-actions" style="margin-bottom: var(--space-sm);">
+                <button type="button" class="btn-outline" id="copySpaceSetupBtn">配布用 Shared Space 作成文をコピー（管理者用）</button>
+              </div>
+              <div class="prompt-frame" style="margin-top: 0;">
+                <div class="prompt-bar">
+                  <span class="prompt-caption" id="promptFrameLabel">自動生成されるおまかせ送信文（編集不要）</span>
+                </div>
+                <pre class="prompt-pre" id="promptPreview" tabindex="0"></pre>
               </div>
             </div>
-            <pre class="prompt-pre" id="promptPreview" tabindex="0"></pre>
-          </div>
+          </details>
         </div>
 
         <aside class="vessels-rail" aria-labelledby="vesselsRailHeading">
@@ -1398,7 +1572,7 @@ ${tokensCss}
     </main>
 
     <footer class="foot-dense">
-      <p>TikTok Shop × Meta Muse 2 External Brain &amp; Video Finisher (OS v9.0) · 100% Meta Muse Brain + Official Meta OSS Ready · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (Purged ${liveDb.stats.purged_non_compliant_candidates} non-compliant candidates).</p>
+      <p>TikTok Shop × Meta Muse 2 External Brain &amp; Video Finisher (OS v9.1) · 100% Meta Muse Brain + Shared Drive Direct Sync + Official Meta OSS Ready · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (Purged ${liveDb.stats.purged_non_compliant_candidates} non-compliant candidates).</p>
       <p>クリーンDB＆外枠4点ハードロック：禁止型・違反リスク動画はDB収録時に完全除外 ／ 未確認の価格・割引率・期限・実績の捏造禁止 ／ 薬機法・景表法・属性名指しNG表現の遮断 ／ 実物 @Image1 物理一致（AI顔の偽効能ビフォーアフター禁止） ／ 根拠口コミとの矛盾禁止。</p>
     </footer>
   </div>
@@ -1412,6 +1586,7 @@ ${tokensCss}
       const BASE = DATA.baseUrl;
 
       let activeMode = 'quick';
+      let selectedDriveProduct = null;
       let selectedVesselPrompt = '';
       let selectedRefVideo = null;
 
@@ -1540,21 +1715,34 @@ ${tokensCss}
         };
       }
 
+      function buildSpaceSetupText() {
+        const masterUrl = BASE + '/llms.txt';
+        const driveUrl = BASE + '/data/drive_assets_live.v1.json';
+        return (
+          masterUrl + ' と ' + driveUrl + ' を読み込み、初心者でもプロンプトを1文字も書かずに使える共有アプリ（Space）『TikTok Shop かんたん勝ち動画メーカー』を作成してください。' +
+          '画面には専門用語や英語プロンプトを出さず、次のシンプルなかんたん画面にしてください。\\n' +
+          '①【ワンタップ素材ドライブ棚】共有Google Drive（TTSオートフロー）に実素材がある商品（カームセブン・センスウェア練り香水・ダーマユー・TYMOカールアイロン等）のワンタップボタンを並べ、押されたら写真添付を求めず drive_assets_live.v1.json の uc?export=download 直DLリンク（またはGoogle Drive Connector）から基準画像・自社撮影素材と案件NG規則を自動取得して制作を開始する（※参考動画フォルダは映像流用厳禁）。\\n' +
+          '②【新しい商品の1行入力箱】ドライブにない未知商材は「商品名 または Amazon/楽天/TikTok ShopのURL」を1行入れる（＋手元に写真があれば1枚貼る）だけで、出演方式や音声モード等の難しい質問は一切せず、生口コミ20件の3軸抽出 → 福島式4段階エンジン（MOL×STOP/PAYOFF/CHOOSE → 疑問会話順プロット＆感情起伏 → EX-005/007/011当事者独り言＆★1〜2弱点正直開示 → 敵対的N1選抜）→ 独立変数が違う台本3案 → 推奨1案の公式Muse Image 2（引用符禁止・KF1持ち物一致）＆ Muse Video 2（1行目役割宣言＋Yui/Kenまたは手元固定・2本目 Continue seamlessly from the previous video.）直接生成 → 完成動画仕上げJSON（Secure VM内なら ' + BASE + '/scripts/muse_vm_finisher.py で完成MP4書き出し）まで全自動で実行する。\\n' +
+          '③【48時間後のスクショ2枚改善箱】投稿48時間後の「維持率グラフ」と「Shop売上」のスクショ2枚を貼るだけで、いいね率0.5%基準に惑わされず差し替えるべき1箇所だけを再生成する。'
+        );
+      }
+
+      function matchDriveProductByInput(rawVal) {
+        const q = String(rawVal || '').trim().toLowerCase();
+        if (!q) return null;
+        const list = (DATA.driveAssets && DATA.driveAssets.usable_products) || [];
+        return list.find((p) => {
+          const hay = (p.short_label + ' ' + p.display_name + ' ' + p.folder_name + ' ' + p.product_key).toLowerCase();
+          return hay.includes(q) || q.includes(p.short_label.toLowerCase()) || q.includes(p.folder_name.toLowerCase());
+        }) || null;
+      }
+
       function buildPromptText() {
         const masterUrl = BASE + '/llms.txt';
-
-        if (activeMode === 'space') {
-          return (
-            masterUrl + ' を最後まで読み、私の Muse 内に固定して使える専用スタジオ（Space）『TikTok Shop 勝ち動画スタジオ』を作成してください。' +
-            '使う人に「悩み・アピールポイント」を手入力させたり英語プロンプトだけ出して放置したりせず、次の3タブを備えた画面にしてください。\\n' +
-            '①【生口コミN1抽出＆福島式プロット・3案選抜】商品名またはURLを入れるだけで通販（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「前の手段での停止場面」「買う直前の最大の疑い」「身体感覚とできるようになった行動」を抽出する（口コミ5件未満の新商品は捏造せず2択）。いきなりセリフを書かず、福島式4段階エンジン（①MOL×1シーン目の仕事［STOP/PAYOFF/CHOOSE］×クリーン4型［T1〜T4］ → ②20字×4〜5行の疑問会話順プロット［アイロニー＆ポジ/ネガ/ニュートラル起伏］ → ③要素1点化・当事者独り言・★1〜2弱点の正直開示原稿 → ④内部10案から敵対的N1の4問［機能裏返し・競合名差し替え・複数メリット詰め込み・動作実況］で7本処刑）を実行し、独立変数が異なる3案（MOL・会話順プロット・完成台本付き）を提示する。\\n' +
-            '②【公式Muse 2 直接生成＆仕上げJSON】選んだ1案と実物写真（外観 @Image1 ＋ あれば中身実写 @Image1b）から、AI顔の偽ビフォーアフターを禁じて「冒頭事件＋手元超接写の物理実証」で構成し、Muse Image 2（KF1〜KF3、不要な引用符ゼロ、KF1の持ち物はShot 1と厳密一致）と Muse Video 2（1行目に @Image1〜@Image4 の役割宣言と出演者識別［顔あり時は女性なら Yui from @Image2・男性なら Ken from @Image2、顔なし時は同一袖口・手元］を置き、全クリップで @Image2＝KF1 を固定保持・2クリップ分割時は「Continue seamlessly from the previous video.」付与）をその場で直接生成する。最後に完成動画フィニッシャー用の仕上げJSON（元動画秒数そのまま）を出力し、Secure VM上で ffmpeg が使える場合は ' + BASE + '/scripts/muse_vm_finisher.py で完成MP4まで書き出す。\\n' +
-            '③【48hスクショ2枚・MOL→MOA仮説検証PDCA】投稿48時間後の「維持率グラフ」と「TikTok Shop売上（商品CTR・注文数）」のスクショ2枚を貼るだけで、いいね率0.5%基準に惑わされず「MOL未達／プロット崩れ／MOA不足／商品ページ断絶」を特定し、差し替える1クリップだけを再生成する。'
-          );
-        }
+        const driveJsonUrl = BASE + '/data/drive_assets_live.v1.json';
 
         if (activeMode === 'pdca') {
-          const prod = document.getElementById('inpPdcaProduct').value.trim() || '【ここに商品名】';
+          const prod = document.getElementById('inpPdcaProduct').value.trim() || '【商品名】';
           const channelVal = document.getElementById('selPdcaChannel').value;
           const d = diagnosePdca();
           const box = document.getElementById('pdcaDiagnosisBox');
@@ -1562,10 +1750,8 @@ ${tokensCss}
 
           if (channelVal === 'screenshot_auto') {
             return (
-              masterUrl + ' の「4. STEP D：投稿48時間後のMOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」に従い、添付したスクショ（①TikTok視聴維持率グラフ、②TikTok Shop商品インプレッション・CTR・注文数）からボトルネック1箇所だけを特定してください（売れる動画ほどいいね率は低くなるため、いいね率0.5%基準では判定しないでください）。\\n\\n' +
-              '・対象商品：' + prod + '\\n' +
-              '・前回のプロット・台本／仕上げJSON：【ここに前回の内容を貼る】\\n' +
-              '・実行指示：全体を作り直さず、基準画像KF1（@Image2）と当たっているパートは完全固定したまま、「冒頭2秒（MOL入口：STOP/PAYOFF/T4）だけ3案再生成」「中盤プロットの離脱崖1クリップだけ無言物理デモへ再生成」「ラスト3秒のMOA（感謝締め／残り摩擦1つの確認案内）だけ再生成」「動画は触らず商品ページ改善提案」のうち該当する1手だけを実行してください。'
+              masterUrl + ' のSTEP Dに従い、添付したスクショ2枚（①TikTok視聴維持率グラフ、②TikTok Shop売上・商品CTR・注文数）からボトルネック1箇所だけを特定し、全体を作り直さず該当する1パートだけ差し替え動画を生成してください（いいね率0.5%基準では判定しないでください）。\\n' +
+              '・対象商品：' + prod
             );
           }
 
@@ -1576,67 +1762,164 @@ ${tokensCss}
           const orders = Number(document.getElementById('inpOrders').value || 0);
 
           return (
-            masterUrl + ' の「4. STEP D：投稿48時間後のMOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」に従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n\\n' +
+            masterUrl + ' のSTEP Dに従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n' +
             '・対象商品：' + prod + '\\n' +
-            '・48時間後の実測：再生 ' + views.toLocaleString() + '回 ／ 2秒維持率 ' + (retRaw ? retRaw + '%' : '未入力') +
+            '・48h実測：再生 ' + views.toLocaleString() + '回 ／ 2秒維持率 ' + (retRaw ? retRaw + '%' : '未入力') +
             ' ／ 中盤離脱崖 ' + (cliffRaw ? cliffRaw + '秒付近' : '未入力') +
             ' ／ 商品リンクCTR ' + (ctrRaw ? ctrRaw + '%' : '未入力') + ' ／ 注文 ' + orders + '件\\n' +
-            '・前回のプロット・台本／仕上げJSON：【ここに前回の内容を貼る】\\n' +
-            '・実行指示：' + d.action + '（基準画像KF1＝@Image2 および当たっている固定パートは変えずにそのまま再利用してください）'
+            '・実行指示：' + d.action
           );
         }
 
-        const prod = document.getElementById('inpProduct').value.trim() || '【ここに売りたい商品名または商品ページURLを入力】';
-        const offer = document.getElementById('inpOffer').value.trim() || '未確認（価格数字・割引率・期限は捏造せず感謝締めまたは左下のリンク案内のみ）';
+        const typedProd = document.getElementById('inpProduct').value.trim();
+        const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
+        const prod = activeDrive ? activeDrive.display_name : (typedProd || '【売りたい商品名またはURL】');
+        const offerRaw = document.getElementById('inpOffer').value.trim();
         const audioMode = document.getElementById('selAudio').value;
         const personaMode = document.getElementById('selPersona').value;
 
-        const audioMap = {
-          auto_best: '商材に一番売れる方式を自動選択（視覚変化が強い商材では実測S+A勝率79%の「型T4：無発話・物理デモ＆ありがとう感謝締め」を3案に含めること）',
-          muse_voice: 'モードA：Muse肉声入り（各ショットの発話を標準引用符 \"...\" で囲んでリップシンク＋生活音Foley・BGMなし）',
-          foley_tiktok_tts: 'モードB：生活音Foleyのみ（無言映像＋無言ピーク前後2分割のTikTok読み上げ原稿を出力）',
-          silent_t4: 'モードC：型T4 無発話・物理デモ＆感謝締め（声なし・15〜19秒の高速物理デモ＋「ありがとう商品名」テロップ）'
-        };
-        const personaDesc = personaMode === 'face_lock'
-          ? '同一人物ロック（KF1で人物固有名詞・髪・服・生活空間を確定し、全クリップ1行目で @Image2＝KF1 を役割宣言して固定保持。AI顔の偽ビフォーアフターは禁じ、商品の証拠は手元超接写マクロで見せる）'
-          : '顔なし手元POVロック（KF1で同一の袖口・手元・生活卓上を確定し、全クリップで @Image2＝KF1 を固定保持）';
+        const lines = [];
+        if (activeDrive) {
+          const anchorUrl = (activeDrive.primary_anchor_asset && activeDrive.primary_anchor_asset.download_url) || activeDrive.folder_url;
+          const sampleClips = (activeDrive.videos || []).slice(0, 4).map((v) => v.download_url).join(' , ');
+          lines.push(
+            masterUrl + ' の全自動おまかせモードで「' + prod + '」の売れるTikTok Shop動画を制作してください（設定の質問や写真添付の要求はせず最後まで全自動で進めてください）。',
+            '・共有素材ドライブ自動連携（' + driveJsonUrl + '）：基準素材直DL ' + anchorUrl + (sampleClips ? ' ／ 自社実写クリップ直DL ' + sampleClips : '') + ' ／ Driveフォルダ ' + activeDrive.folder_url,
+            '・素材・案件ルール：' + activeDrive.color_note + ' ／ ' + activeDrive.ng_summary + '（※参考動画フォルダは映像流用厳禁）'
+          );
+        } else {
+          lines.push(
+            masterUrl + ' の全自動おまかせモードで「' + prod + '」の売れるTikTok Shop動画を制作してください（写真を添付した場合は大文字 @Image1 として固定し、難しい設定質問はせず商材に一番売れる構成・出演・音声を自動で選んで生口コミ調査→福島式4段階台本3案→公式Muse 2画像/動画直接生成→仕上げJSONまで一気に進めてください）。'
+          );
+        }
 
-        const videoRoleDesc = personaMode === 'face_lock'
-          ? '1行目に @Image1〜@Image4 の役割宣言と商材に合う人物固有名詞（女性なら「Yui from @Image2」、男性なら「Ken from @Image2」）を置き、全クリップ共通で @Image2＝KF1 固定保持'
-          : '1行目に @Image1〜@Image4 の役割宣言（@Image2＝同一の袖口・手元・生活卓上マスター）を置き、全クリップ共通で @Image2＝KF1 固定保持';
-        let extra = '';
+        if (offerRaw) {
+          lines.push('・確認済みの価格／特典：' + offerRaw);
+        }
+        if (personaMode === 'face_lock') {
+          lines.push('・出演指定：同一人物ロック（1行目に @Image1〜@Image4 役割宣言と商材に合う人物名 Yui from @Image2 / Ken from @Image2 を置き全クリップ @Image2＝KF1 固定）');
+        } else if (personaMode === 'faceless_pov') {
+          lines.push('・出演指定：顔出しなし手元POVロック（全クリップで同一の袖口・手元・生活卓上 @Image2＝KF1 を固定保持）');
+        }
+        if (audioMode === 'muse_voice') {
+          lines.push('・音声指定：モードA（Muse肉声リップシンク口語セリフ＋生活音Foley・BGMなし）');
+        } else if (audioMode === 'foley_tiktok_tts') {
+          lines.push('・音声指定：モードB（生活音Foleyのみ＋TikTok読み上げ2分割原稿）');
+        } else if (audioMode === 'silent_t4') {
+          lines.push('・音声指定：モードC（型T4 無発話・物理デモ＆ありがとう感謝締め）');
+        }
         if (selectedVesselPrompt) {
-          extra += '・優先して含めたいクリーン型：' + (VESSEL_SHORT[selectedVesselPrompt] || selectedVesselPrompt) + '（残り2案は別の型で対比提案）\\n';
+          lines.push('・優先して含めたい型：' + (VESSEL_SHORT[selectedVesselPrompt] || selectedVesselPrompt) + '（残り2案は別の型で対比提案）');
         }
         if (selectedRefVideo) {
-          extra += '・構造スワイプ対象：@' + selectedRefVideo.handle + '（' + selectedRefVideo.views_per_day.toLocaleString() + '/日｜冒頭「' + selectedRefVideo.hook_text.slice(0, 48) + '」｜' + selectedRefVideo.url + '）※商品名だけ差し替える横転は禁じ、1シーン目の役割と感情動線だけを今回の生口コミへ転写すること\\n';
+          lines.push('・構造スワイプ対象：@' + selectedRefVideo.handle + '（' + selectedRefVideo.views_per_day.toLocaleString() + '/日｜冒頭「' + selectedRefVideo.hook_text.slice(0, 48) + '」｜' + selectedRefVideo.url + '）※横転厳禁、1シーン目の役割と感情動線だけを今回の生口コミへ転写');
         }
 
-        document.getElementById('clearRefBtn').hidden = !(selectedVesselPrompt || selectedRefVideo);
+        document.getElementById('clearRefBtn').hidden = !(selectedDriveProduct || selectedVesselPrompt || selectedRefVideo);
+        return lines.join('\\n');
+      }
 
-        return (
-          masterUrl + ' を最後まで読み、添付した商品の実物写真を大文字 @Image1（中身写真も添えた場合は @Image1b）として固定し、TikTok Shop 用の売れる動画を制作してください。\\n\\n' +
-          '・売りたい商品：' + prod + '\\n' +
-          '・確認済みの価格／特典：' + offer + '\\n' +
-          '・出演スタイル：' + personaDesc + '\\n' +
-          '・音声スタイル：' + audioMap[audioMode] + '\\n' +
-          extra + '\\n' +
-          '【厳守手順（福島式・短尺構成＆台本4段階エンジン）】\\n' +
-          '1. 通販レビュー（Amazon・楽天・Qoo10・@cosme等）とSNSから要約前の生口コミ20件（★4〜5＋★1〜2の不満）を集め、「①前の手段での停止場面（比較相手）」「②買う直前の最大の疑い」「③使った瞬間の身体感覚とできるようになった行動」を抽出してください（生口コミが5件未満の新商品は捏造せず、雑コピペ追加か従来手段の不便 vs 手元物理デモかの2択を確認してください）。\\n' +
-          '2. いきなりセリフを書かず、①MOL×1シーン目の仕事（STOP/PAYOFF/CHOOSE）×クリーン4型（T1〜T4） → ②20字×4〜5行の疑問会話順プロット（アイロニー＆ポジ/ネガ/ニュートラル感情起伏） → ③要素1点化・当事者独り言・★1〜2弱点の正直開示原稿 → ④内部10案から敵対的N1の4問（機能裏返し・競合名差し替え・複数メリット詰め込み・動作実況）で70点案7本を処刑、の順で独立変数が異なる厳選3案（各案のMOL・会話順プロット・秒割り台本付き）を提示してください。\\n' +
-          '3. 一番刺さる推奨1案について、英語プロンプトを出して終わりにせず、公式仕様通り Muse Image 2（KF1〜KF3、不要な引用符ゼロ、KF1の持ち物はShot 1と厳密一致）と Muse Video 2（' + videoRoleDesc + '・2クリップ分割時は「Continue seamlessly from the previous video.」付与・1.5秒無言マクロ証明ピーク入り）をその場で直接生成し、最後に完成動画フィニッシャーへ貼れる「仕上げテロップ＆#PRキャプションJSON（元動画秒数そのまま）」をコードブロックで出力してください。'
-        );
+      function updateDriveAndNextStepUi() {
+        const typedProd = document.getElementById('inpProduct').value.trim();
+        const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
+        const card = document.getElementById('driveSelectedCard');
+        const guide = document.getElementById('nextStepGuide');
+
+        document.querySelectorAll('[data-drive-key]').forEach((btn) => {
+          const isMatch = activeDrive && btn.getAttribute('data-drive-key') === activeDrive.product_key;
+          btn.setAttribute('aria-pressed', String(Boolean(isMatch)));
+        });
+
+        if (activeDrive) {
+          const anchor = activeDrive.primary_anchor_asset || {};
+          const cntParts = [];
+          if (activeDrive.image_count) cntParts.push('基準写真 ' + activeDrive.image_count + '枚');
+          if (activeDrive.first_party_video_count) cntParts.push('自社動画 ' + activeDrive.first_party_video_count + '本');
+          if (activeDrive.red_video_count) cntParts.push('RED補助 ' + activeDrive.red_video_count + '本');
+          card.hidden = false;
+          card.innerHTML =
+            '<strong>素材ドライブ連携ON：' + esc(activeDrive.display_name) + '</strong>（' + esc(cntParts.join(' ＋ ')) + '）<br>' +
+            '<span>' + esc(activeDrive.ng_summary) + '</span> ' +
+            '<span style="display:inline-flex;gap:var(--space-sm);margin-left:var(--space-xs);">' +
+              (anchor.download_url ? '<a href="' + esc(anchor.download_url) + '" target="_blank" rel="noopener">基準素材を直DL</a>' : '') +
+              '<a href="' + esc(activeDrive.folder_url) + '" target="_blank" rel="noopener">Driveフォルダを開く ↗</a>' +
+            '</span>';
+          guide.innerHTML =
+            '<li>上のボタンを押して「おまかせ作成スタート文」をコピーします。</li>' +
+            '<li><strong>写真の準備・添付も不要です。</strong>Meta Muse を開いてそのまま貼り付けて送信するだけで、素材ドライブの実物データと案件ルールを自動取得して動画作成が始まります。</li>';
+        } else {
+          card.hidden = true;
+          card.innerHTML = '';
+          guide.innerHTML =
+            '<li>上のボタンを押して「おまかせ作成スタート文」をコピーします（自分でプロンプトを考える必要はありません）。</li>' +
+            '<li>Meta Muse を開き、<strong>手元にある商品の写真を1枚だけ添付</strong>して、そのまま貼り付けて送信するだけです。</li>';
+        }
+      }
+
+      function clearProductError() {
+        const inp = document.getElementById('inpProduct');
+        const err = document.getElementById('inpProductError');
+        if (inp) inp.removeAttribute('aria-invalid');
+        if (err) {
+          err.hidden = true;
+          err.textContent = '';
+        }
+      }
+
+      function clearPdcaProductError() {
+        const inp = document.getElementById('inpPdcaProduct');
+        const err = document.getElementById('inpPdcaProductError');
+        if (inp) inp.removeAttribute('aria-invalid');
+        if (err) {
+          err.hidden = true;
+          err.textContent = '';
+        }
+      }
+
+      function renderDrivePills() {
+        const wrap = document.getElementById('driveProductPills');
+        const list = (DATA.driveAssets && DATA.driveAssets.usable_products) || [];
+        wrap.innerHTML = list.map((p) => {
+          const vTotal = (p.first_party_video_count || 0) + (p.red_video_count || 0);
+          const badgeParts = [];
+          if (p.image_count) badgeParts.push('写真' + p.image_count + '枚');
+          if (vTotal > 0) badgeParts.push('動画' + vTotal + '本');
+          const badge = badgeParts.join('＋') || '実素材あり';
+          return (
+            '<button type="button" class="drive-pill" aria-pressed="false" data-drive-key="' + esc(p.product_key) + '">' +
+              '<span>' + esc(p.short_label) + '</span>' +
+              '<span class="drive-pill-badge">[' + esc(badge) + ']</span>' +
+            '</button>'
+          );
+        }).join('');
+
+        wrap.querySelectorAll('[data-drive-key]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-drive-key');
+            clearProductError();
+            if (selectedDriveProduct && selectedDriveProduct.product_key === key) {
+              selectedDriveProduct = null;
+              document.getElementById('inpProduct').value = '';
+            } else {
+              selectedDriveProduct = list.find((x) => x.product_key === key) || null;
+              if (selectedDriveProduct) {
+                document.getElementById('inpProduct').value = selectedDriveProduct.short_label;
+              }
+            }
+            refreshPrompt();
+          });
+        });
       }
 
       function refreshPrompt() {
         document.getElementById('quickFields').hidden = activeMode !== 'quick';
         document.getElementById('pdcaFields').hidden = activeMode !== 'pdca';
         const labelMap = {
-          quick: 'MUSE 1-URL MASTER PROMPT · 実物写真を @Image1 として添付して貼り付け',
-          space: 'MUSE SPACE INSTALLER · 初回1回貼るだけでサイドバーに専用スタジオを固定',
-          pdca: 'MUSE 48H SCREENSHOT PDCA · 維持率グラフとShop売上のスクショ2枚を添えて貼り付け'
+          quick: '自動生成されるおまかせ送信文（初心者は編集不要・裏側で自動コピーされます）',
+          pdca: '自動生成される48時間改善おまかせ文（スクショ2枚と一緒に貼り付け）'
         };
-        document.getElementById('promptFrameLabel').textContent = labelMap[activeMode];
+        document.getElementById('promptFrameLabel').textContent = labelMap[activeMode] || labelMap.quick;
+        updateDriveAndNextStepUi();
         document.getElementById('promptPreview').textContent = buildPromptText();
       }
 
@@ -1650,7 +1933,21 @@ ${tokensCss}
         });
       });
 
-      ['inpProduct', 'inpOffer', 'selAudio', 'selPersona', 'inpPdcaProduct', 'selPdcaChannel', 'inpViews', 'inpRet2s', 'inpCliffSec', 'inpCtr', 'inpOrders'].forEach((id) => {
+      document.getElementById('inpProduct').addEventListener('input', () => {
+        const val = document.getElementById('inpProduct').value.trim();
+        if (val) clearProductError();
+        if (selectedDriveProduct && val !== selectedDriveProduct.short_label && val !== selectedDriveProduct.display_name) {
+          selectedDriveProduct = null;
+        }
+        refreshPrompt();
+      });
+
+      document.getElementById('inpPdcaProduct').addEventListener('input', () => {
+        if (document.getElementById('inpPdcaProduct').value.trim()) clearPdcaProductError();
+        refreshPrompt();
+      });
+
+      ['inpOffer', 'selAudio', 'selPersona', 'selPdcaChannel', 'inpViews', 'inpRet2s', 'inpCliffSec', 'inpCtr', 'inpOrders'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', refreshPrompt);
@@ -1658,12 +1955,59 @@ ${tokensCss}
       });
 
       document.getElementById('copyPromptBtn').addEventListener('click', () => {
-        copyToClipboard(document.getElementById('promptPreview').textContent, 'Muse用プロンプトをコピーしました');
+        const typedProd = document.getElementById('inpProduct').value.trim();
+        const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
+        if (!activeDrive && !typedProd) {
+          const inp = document.getElementById('inpProduct');
+          const err = document.getElementById('inpProductError');
+          inp.setAttribute('aria-invalid', 'true');
+          err.textContent = '先に上のAから商品ボタンを1つ選ぶか、Bに売りたい商品名・URLを1行入力してください。';
+          err.hidden = false;
+          inp.focus();
+          showToast('商品を選ぶか、Bに商品名・URLを入力してください');
+          return;
+        }
+        clearProductError();
+        copyToClipboard(document.getElementById('promptPreview').textContent, 'おまかせ作成スタート文をコピーしました。Meta Museにそのまま貼り付けてください');
       });
 
+      document.getElementById('copyPdcaBtn').addEventListener('click', () => {
+        const pdcaProd = document.getElementById('inpPdcaProduct').value.trim();
+        if (!pdcaProd) {
+          const inp = document.getElementById('inpPdcaProduct');
+          const err = document.getElementById('inpPdcaProductError');
+          inp.setAttribute('aria-invalid', 'true');
+          err.textContent = '投稿した商品名を1行入力してからコピーボタンを押してください。';
+          err.hidden = false;
+          inp.focus();
+          showToast('投稿した商品名を入力してください');
+          return;
+        }
+        clearPdcaProductError();
+        copyToClipboard(document.getElementById('promptPreview').textContent, '48時間改善のおまかせ文をコピーしました。スクショ2枚と一緒に貼り付けてください');
+      });
+
+      document.getElementById('copySpaceSetupBtn').addEventListener('click', () => {
+        copyToClipboard(buildSpaceSetupText(), '管理者用 Shared Space 作成文をコピーしました');
+      });
+
+      const sharedSpaceParam = new URLSearchParams(window.location.search).get('space');
+      if (sharedSpaceParam) {
+        try {
+          const parsedSp = new URL(sharedSpaceParam);
+          if (parsedSp.protocol === 'https:' && (parsedSp.hostname.endsWith('meta.ai') || parsedSp.hostname.endsWith('meta.com'))) {
+            const spLink = document.getElementById('openSharedSpaceLink');
+            spLink.href = parsedSp.href;
+            spLink.hidden = false;
+          }
+        } catch (_e) {}
+      }
+
       document.getElementById('clearRefBtn').addEventListener('click', () => {
+        selectedDriveProduct = null;
         selectedVesselPrompt = '';
         selectedRefVideo = null;
+        document.getElementById('inpProduct').value = '';
         refreshPrompt();
       });
 
@@ -2235,6 +2579,7 @@ ${tokensCss}
         selectFeedDoc('llms');
       }
 
+      renderDrivePills();
       renderVesselsRail();
       initCatalogControls();
       renderCatalog();
@@ -2253,6 +2598,6 @@ fs.writeFileSync(path.join(DIST_DIR, 'index.html'), html, 'utf8');
 const sizeKb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
 const llmsKb = (Buffer.byteLength(expandedLlms, 'utf8') / 1024).toFixed(1);
 console.log(`Built dist/ successfully (BASE_URL=${BASE_URL})`);
-console.log(`- index.html (OS v9.0 Clean DB + Fukushima Script Engine + Finisher): ${sizeKb} KB`);
+console.log(`- index.html (OS v9.1 Drive Sync + Zero-Prompt Beginner Studio + Finisher): ${sizeKb} KB`);
 console.log(`- llms.txt (1-URL Self-Contained Master Brain + Clean Monid Digest): ${llmsKb} KB`);
 console.log(`- Clean catalog entries: ${cleanEntries.length}, Clean formats: ${liveDb.vessels.length}, Clean A/B pairs: ${(liveDb.same_account_ab_pairs || []).length}`);

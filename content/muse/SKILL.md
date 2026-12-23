@@ -3,10 +3,12 @@ name: tiktok-shop-muse2-os
 description: 禁止型・違反リスク動画を完全排除したクリーンDBと福島式・構成＆台本エンジン（MOL×STOP/PAYOFF/CHOOSE → 疑問の会話順プロット＆アイロニー → 当事者独り言原稿 → 敵対的N1選抜）を用い、未知の商品名/URLと実物写真（@Image1）からリサーチ・台本・Muse Image 2 / Video 2 直接生成・仕上げJSON・48h仮説検証PDCAまでを100% Meta Muse内で完結させるスキル。
 compatibility: Meta Muse (Muse Spark + Muse Image 2 + Muse Video 2 + Muse Spaces / Muse Code)
 metadata:
-  version: "9.0"
+  version: "9.1"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   studio_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/"
   finisher_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/#finisher"
+  drive_assets_live_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/drive_assets_live.v1.json"
+  drive_parent_folder_url: "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW"
   winning_hooks_live_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/winning_hooks_live.v1.json"
   vessels_and_prompts_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/vessels_and_prompts.v1.json"
   script_handbook_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SCRIPT_HANDBOOK.md"
@@ -16,9 +18,12 @@ metadata:
   space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"
 ---
 
-# Meta Muse 用 TikTok Shop 勝ち動画OS（v9.0 福島式エンジン＆クリーンDB）
+# Meta Muse 用 TikTok Shop 勝ち動画OS（v9.1 共有素材ドライブ直結＆初心者おまかせ自動運転）
 
-`guide_url`（1URL自己完結マスター外部脳 `llms.txt`）を読むだけで、模倣禁止ノイズ0件のクリーンDBと福島基準の短尺構成・台本スキルを100% Meta Muse内で一貫実行します。
+`guide_url`（1URL自己完結マスター外部脳 `llms.txt`）と `drive_assets_live_url`（共有Google Drive「TTSオートフロー」自動同期カタログ）を読むだけで、初心者からの「商品名1行だけ」の入力でも設定質問ゼロで福島基準の構成・台本・映像生成までを100% Meta Muse内で一貫実行します。
+
+0. **共有素材ドライブ（TTSオートフロー）自動照合＆初心者おまかせ運転**：
+   - 利用者から商品名またはURLが1行だけ届いたら、まず `drive_assets_live_url`（親フォルダ `1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`）を照合します。登録商材（カームセブン・センスウェア・ダーマユー・TYMO等）なら写真添付を求めず `uc?export=download&id=<FILE_ID>` から基準画像・自社撮影素材を自動取得して制作し（`参考動画` フォルダは流用厳禁）、未登録商材でも出演・音声・型を質問せず最適設定で自動進行します。
 
 1. **クリーンDB原則（禁止型・違反リスク動画は収録時点で完全排除）**：
    - 挑発禁止フック、未確認時に事故を起こすセール価格煽り型、AIによる肌・歯の偽ビフォーアフター経過型、および薬機法・景表法・属性名指しリスクのある動画はDBから完全除外されており、どの構造見本を選んでも安全に転用できます。

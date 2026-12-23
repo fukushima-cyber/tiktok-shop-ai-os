@@ -33,6 +33,8 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             "muse/SPACE_APP.md",
             "muse/SKILL.md",
             "muse/SCRIPT_HANDBOOK.md",
+            "cases/assets-index.md",
+            "data/drive_assets_live.v1.json",
             "data/winning_hooks_live.v1.json",
             "data/vessels_and_prompts.v1.json",
             "data/cases_db.v1.json",
@@ -43,6 +45,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             "data/winning_videos_100.json",
             "scripts/muse_studio.py",
             "scripts/sync_winning_db.py",
+            "scripts/sync_drive_assets.py",
             "scripts/daily_publish_sync.sh",
             "scripts/muse_vm_finisher.py",
             "scripts/muse_oss_runner.py",
@@ -78,7 +81,9 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             self.assertIn(marker, llms, f"Missing Fukushima/Muse2 marker in llms.txt: {marker}")
 
         # Zero `模倣禁止` disclaimer clutter or banned hook pollution in Section 5 digest
-        digest_section = llms.split("## 5. 本日同期のクリーンMonid", 1)[1]
+        digest_section = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        self.assertIn("1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW", digest_section)
+        self.assertIn("uc?export=download&id=", digest_section)
         for banned in ["模倣禁止", "毛穴消しゴム", "雪降ってる人", "剃っても剃っても", "バグセール", "彼女いる人は使用禁止", "🏻"]:
             self.assertNotIn(banned, digest_section, f"Banned pattern leaked into clean digest: {banned}")
 
@@ -323,6 +328,36 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
         self.assertIn("drawOverlays(currentSourceSec)", js)
         self.assertIn("Math.abs(Number(o.value) - parsed.speed) < 0.001", js)
         self.assertIn(r"/```(?:json)?\s*([\s\S]*?)```/i", js)
+        with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as tf:
+            tf.write(js)
+            js_tmp = tf.name
+        syntax_res = subprocess.run(["node", "--check", js_tmp], capture_output=True, text=True)
+        self.assertEqual(syntax_res.returncode, 0, syntax_res.stderr)
+
+    def test_07_shared_drive_sync_and_beginner_zero_prompt_ui(self) -> None:
+        drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(drive["parent_folder_id"], "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW")
+        keys = {p["product_key"] for p in drive["usable_products"]}
+        for expected_key in ("calm7", "senseware_whitemusk", "derma_u", "tymo_curl"):
+            self.assertIn(expected_key, keys)
+        for p in drive["usable_products"]:
+            anchor = p["primary_anchor_asset"]
+            self.assertTrue(anchor["download_url"].startswith("https://drive.google.com/uc?export=download&id="))
+        for ref in drive["reference_only_folders"]:
+            self.assertFalse(ref["usable_for_video"])
+        drive_blob = json.dumps(drive["usable_products"], ensure_ascii=False)
+        self.assertNotIn("1ZAqVpWiA1IGaNSffQuhDPHL0wKOpb7B2", drive_blob)
+        self.assertNotIn("とうあや", drive_blob)
+        self.assertNotIn("red_1118_A_whowants_spray", drive_blob)
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="driveProductPills"', html)
+        self.assertIn('id="copySpaceSetupBtn"', html)
+        self.assertIn('id="inpProductError"', html)
+        self.assertIn('<details class="disclosure-box"', html)
+        self.assertIn("(OS v9.1)", html)
+        llms_head = (DIST_DIR / "llms.txt").read_text(encoding="utf-8").splitlines()[0]
+        self.assertIn("v9.1", llms_head)
 
 
 if __name__ == "__main__":

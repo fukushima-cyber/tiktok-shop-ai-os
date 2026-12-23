@@ -22,6 +22,7 @@ import math
 import shutil
 import subprocess
 import tempfile
+import urllib.request
 from pathlib import Path
 from typing import Any
 
@@ -313,20 +314,52 @@ def generate_overlays_and_ffmpeg_cmd(
     return cmd, overlay_files
 
 
+def download_drive_file(file_id: str, dest_dir: Path, idx: int) -> Path:
+    """Download a public Google Drive asset directly via uc?export=download&id=<FILE_ID>."""
+    url = f"https://drive.google.com/uc?export=download&id={file_id.strip()}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    out_path = dest_dir / f"drive_clip_{idx:02d}.mp4"
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        cd = resp.headers.get("Content-Disposition", "")
+        if ".mov" in cd.lower():
+            out_path = dest_dir / f"drive_clip_{idx:02d}.mov"
+        elif ".jpg" in cd.lower() or ".jpeg" in cd.lower():
+            out_path = dest_dir / f"drive_asset_{idx:02d}.jpg"
+        out_path.write_bytes(resp.read())
+    return out_path
+
+
 def main() -> int:
-    p = argparse.ArgumentParser(description="Meta Muse Secure VM & Local FFmpeg Video Finisher")
-    p.add_argument("--clips", nargs="+", required=True, help="Input MP4/MOV clips from Muse Video 2")
+    p = argparse.ArgumentParser(description="Meta Muse Secure VM & Local FFmpeg Video Finisher (Drive Direct Fetch Ready)")
+    p.add_argument("--clips", nargs="*", default=[], help="Local input MP4/MOV clips from Muse Video 2")
+    p.add_argument(
+        "--drive-ids",
+        nargs="*",
+        default=[],
+        help="Optional Google Drive file IDs from TTSオートフロー (auto-downloaded via uc?export=download)",
+    )
     p.add_argument("--plan", required=True, help="Path to Finisher JSON file")
     p.add_argument("--out", default="tiktok_shop_finished.mp4", help="Output MP4 path")
     p.add_argument("--font", default="", help="Optional Japanese Gothic Bold TTF/TTC path")
     p.add_argument("--dry-run", action="store_true", help="Render PNG overlays and print FFmpeg command without running FFmpeg")
     args = p.parse_args()
 
+    work_dir = Path(tempfile.mkdtemp(prefix="muse_finisher_"))
     clips = [Path(c) for c in args.clips]
+    for idx, fid in enumerate(args.drive_ids):
+        if args.dry_run:
+            dummy = work_dir / f"drive_clip_{idx:02d}_{fid}.mp4"
+            dummy.write_bytes(b"drive_placeholder")
+            clips.append(dummy)
+        else:
+            clips.append(download_drive_file(fid, work_dir, idx))
+
+    if not clips:
+        raise SystemExit("[muse_vm_finisher] --clips または --drive-ids のいずれかを1本以上指定してください。")
+
     plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
     out_video = Path(args.out)
 
-    work_dir = Path(tempfile.mkdtemp(prefix="muse_finisher_"))
     cmd, overlays = generate_overlays_and_ffmpeg_cmd(
         clips=clips,
         plan=plan,
