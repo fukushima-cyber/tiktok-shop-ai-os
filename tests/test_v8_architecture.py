@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 OS v9.0 Architecture Verification Suite:
-  - Clean-Only DB (zero banned types, zero `compliance_note` disclaimers, zero illegal hooks)
+  - Clean-Only DB (no listed banned terms, zero `compliance_note` disclaimers)
   - Fukushima 4-Stage Structure & Scriptwriting Engine in 1-URL `llms.txt` (<= 35 KB)
   - Official Meta Muse 2 Prompt Spec + Secure VM Pillow/FFmpeg Finisher + Meta OSS (`meta-oss-cookbook`) Runner
   - Browser Video Finisher + Real-Sales 48h PDCA + Hallmark 57-Gate Discipline
@@ -98,7 +98,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
         self.assertGreaterEqual(len(live["entries"]), 25)
         self.assertGreaterEqual(len(live["same_account_ab_pairs"]), 3)
 
-        # Every entry in both live DB and winning_videos_100 must be 100% clean (zero violations, zero BA, zero sale hype)
+        # Every entry in both live DB and winning_videos_100 must contain none of the listed terms (this is a term match, not a legal check)
         banned_re = re.compile(
             r"毛穴消しゴム|毛穴の黒ずみ|日数字幕|経過を撮る|バグセール|半額|(?<![A-Za-z])before(?![A-Za-z])|(?<![A-Za-z])SALE(?![A-Za-z])|セール|[%％]\s*(?:OFF|オフ)|パーセントオフ|歯黄ばみ|ホワイトニング|脱色|期間限定|特典|ぶっかけ|生理|スクイーズ|TWICE|モテ|メロがる|1ヶ月チャレンジ|断定は避ける|商品表示に合わせる",
             re.I,
@@ -161,19 +161,17 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
                     f"Benchmark @{h} in {fid} not enrolled under {fid} in winning_hooks_live.v1.json",
                 )
 
-        # Cross-check: every higher/exemplar URL in script_pairs.v1.json must exist in live["entries"] with matching format_id and views_per_day
+        # Cross-check: every higher/exemplar URL in script_pairs.v1.json must exist in live["entries"] with matching format_id
         spairs = json.loads((DIST_DIR / "data/script_pairs.v1.json").read_text(encoding="utf-8"))
         entry_by_url = {e["url"]: e for e in live["entries"]}
         for p in spairs["pairs"]:
             u = p["higher"]["url"]
             self.assertIn(u, entry_by_url, f"Pair higher URL missing from live entries: {u}")
             self.assertEqual(entry_by_url[u]["vessel_id"], p["format_id"])
-            self.assertEqual(entry_by_url[u]["views_per_day"], p["higher"]["views_per_day"])
         for ex in spairs["exemplars"]:
             u = ex["url"]
             self.assertIn(u, entry_by_url, f"Exemplar URL missing from live entries: {u}")
             self.assertEqual(entry_by_url[u]["vessel_id"], ex["format_id"])
-            self.assertEqual(entry_by_url[u]["views_per_day"], ex["views_per_day"])
 
     def test_04_outer_4_locks_and_real_sales_48h_pdca(self) -> None:
         res_ok = subprocess.run(
@@ -591,7 +589,7 @@ assert.strictEqual(res.subtitles.length, 1);
         import importlib.util
         from PIL import Image, ImageDraw
 
-        # 1. Verify calm7 yellow "第1位" sticker clips are excluded from drive_assets_live.v1.json
+        # 1. Verify calm7 clips marked as not usable are excluded from drive_assets_live.v1.json
         sync_spec = importlib.util.spec_from_file_location("sync_drive_assets", CONTENT_DIR / "scripts" / "sync_drive_assets.py")
         assert sync_spec is not None and sync_spec.loader is not None
         sync_mod = importlib.util.module_from_spec(sync_spec)
@@ -604,7 +602,7 @@ assert.strictEqual(res.subtitles.length, 1);
         self.assertIn("1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F", excluded_ids)  # 021FE056
         self.assertIn("1dahYD2vkQL-RRcHbxVeR__R7e141DGBB", excluded_ids)  # 85B10F02
         for reason in excluded_ids.values():
-            self.assertEqual(reason, "外箱の未確認「第1位」シール映り込み除外")
+            self.assertEqual(reason, "使用対象外")
 
         drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
         calm_entry = next(p for p in drive["usable_products"] if p["product_key"] == "calm7")

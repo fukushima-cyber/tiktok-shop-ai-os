@@ -6,10 +6,10 @@ Core Rule (Fukushima-san 2026-12-23):
   - 「禁止する型があるくらいならデータベースから消した方が負担減る」
   - Do NOT include banned types (provocative forbidden hooks, unverified bug-sale price hype,
     miraculous Day1->28 skin/teeth fake Before/After) and slap `模倣禁止` disclaimers on them.
-  - Hard-purge every non-compliant / legally grey / attribute-shaming / price-hype video BEFORE
-    writing `winning_hooks_live.v1.json` (and clean `winning_videos_100.json`), so 100% of
-    entries in the database are clean, compliant, zero-disclaimer exemplars organized by
+  - Drop every video that matches the registered NG phrases BEFORE writing
+    `winning_hooks_live.v1.json` (and `winning_videos_100.json`), and organize the rest by
     Fukushima-san's 4 Clean Creative Formats (`T1`..`T4`).
+  - This is phrase matching only. It does not judge legality, so scripts still need a human check.
 """
 
 from __future__ import annotations
@@ -86,8 +86,8 @@ CLEAN_FORMATS: list[dict[str, Any]] = [
         "id": "T4_SILENT_DEMO",
         "code": "T4",
         "name": "無発話・物理デモ没入型（視覚STOP×PAYOFF・感謝締め）",
-        "duration_guide": "15〜19秒（実測S+A勝率79% / 1.0〜1.6秒刻み）",
-        "best_for": "液のとろみ・シート密着・固形バーム塗布・羽根つき餃子が剥がれる瞬間・端子の直挿しなど、実物の物理現象だけで一目で凄さが伝わる商材（AI音声の違和感をゼロにして量産したい時に最強）",
+        "duration_guide": "15〜19秒（1.0〜1.6秒刻み）",
+        "best_for": "液のとろみ・シート密着・固形バーム塗布・羽根つき餃子が剥がれる瞬間・端子の直挿しなど、実物の物理現象だけで一目で凄さが伝わる商材（AI音声の違和感を避けたい時に向く）",
         "opening_rule": "ナレーション音声ゼロ。0〜2秒は一人称の失敗場面テロップ＋手元の初動アップから即スタートする（AIによる肌や歯の偽ビフォーアフター経過は厳禁）。",
         "flow_beats": [
             "Beat 1 [無言事件フック・ネガ] 従来の不便場面の手元アップ＋画面中央の息継ぎ改行テロップ（商品名はまだ出さない）",
@@ -362,6 +362,31 @@ def classify_clean_format(
     return "T1_PAYOFF_VLOG"
 
 
+def views_per_day_as_of(views: int, posted_at: str, today: dt.date) -> int | None:
+    """最後に確認した再生数を、投稿日から today までの日数で割る。投稿日が読めなければ None。"""
+    try:
+        posted = dt.date.fromisoformat(posted_at[:10])
+    except ValueError:
+        return None
+    return round(views / max(1, (today - posted).days))
+
+
+def refresh_script_pair_metrics(
+    script_pairs: dict[str, Any], raw_videos: dict[str, dict[str, Any]], today: dt.date
+) -> None:
+    """対照ペアの1日平均再生を、掲載一覧と同じ数え方で計算して書き込む。"""
+    items = list(script_pairs.get("exemplars", []))
+    for pair in script_pairs.get("pairs", []):
+        items.extend([pair["higher"], *pair["lower"]])
+    for item in items:
+        v = raw_videos.get(str(item["url"]).rstrip("/").rsplit("/", 1)[-1])
+        if not v:
+            continue
+        vpd = views_per_day_as_of(int(v.get("views") or 0), str(v.get("postedAt") or ""), today)
+        if vpd is not None:
+            item["views_per_day"] = vpd
+
+
 def parse_mirror_timestamp(mirror_path: Path) -> str:
     if mirror_path.exists():
         head = mirror_path.read_text(encoding="utf-8", errors="ignore")[:500]
@@ -406,9 +431,9 @@ def parse_clean_ab_pairs(
     sqlite_map: dict[str, dict[str, Any]],
     master_map: dict[str, dict[str, Any]],
     clean_entry_map: dict[str, dict[str, Any]],
+    today_date: dt.date,
 ) -> list[dict[str, Any]]:
-    """Return 100% clean, verified same-account A/B pairs whose winning side is in our clean catalog."""
-    today_date = dt.date(2026, 12, 23)
+    """Return same-account A/B pairs whose winning side is in our catalog."""
     verified_specs = [
         {
             "handle": "by_hana7",
@@ -424,7 +449,7 @@ def parse_clean_ab_pairs(
             "lose_id": "7716846641403235591",
             "win_hook_override": "香水って、隣でふわっと香るくらいがちょうどいい。",
             "lose_hook_override": "「いい店」の基準、彼は味と値段、彼女は話しやすさ。香水も、つける側と隣にいる側じゃ、感じ方が違うんよね。",
-            "key_diff": "同一商品・3日違いの投稿。商材から遠い一般論・比喩（「いい店の基準…」）から入ると離脱され、「隣の距離でふわっと香る」という1場面のPAYOFFだけを1文目で言い切ると日次再生が192倍に跳ねる。",
+            "key_diff": "同一商品・3日違いの投稿。商材から遠い一般論・比喩（「いい店の基準…」）から入ると離脱され、「隣の距離でふわっと香る」という1場面のPAYOFFだけを1文目で言い切った側が伸びた。",
         },
         {
             "handle": "m_kyna",
@@ -432,7 +457,7 @@ def parse_clean_ab_pairs(
             "lose_id": "7720599156204588309",
             "win_hook_override": "横にライン引くだけで簡単にぷっくり涙袋爆誕するから忙しい朝とか重宝してる",
             "lose_hook_override": "コラボリップ4種類もあって正直選べなかった",
-            "key_diff": "4種類を並べて結論が定まらないカタログ紹介よりも、「忙しい朝に横に1本ラインを引くだけ」と1動作×1場面の行動変化に絞った構成が日次再生27.4倍を獲得。",
+            "key_diff": "4種類を並べて結論が定まらないカタログ紹介よりも、「忙しい朝に横に1本ラインを引くだけ」と1動作×1場面の行動変化に絞った構成の側が伸びた。",
         },
     ]
 
@@ -448,8 +473,7 @@ def parse_clean_ab_pairs(
         comments = int(v.get("comments") or m.get("comments") or s.get("comments") or 0)
         shares = int(v.get("shares") or m.get("shares") or s.get("shares") or 0)
         pdate = str(v.get("postedAt") or m.get("posted_at") or s.get("posted_at") or "")[:10]
-        age = max(1.0, float((today_date - dt.date.fromisoformat(pdate)).days)) if pdate else 14.0
-        vpd = max(1, round(float(s.get("views_per_day") or m.get("views_per_day") or (views / age))))
+        vpd = max(1, views_per_day_as_of(views, pdate, today_date) or round(views / 14.0))
         er = round(
             float(
                 ((v.get("metrics") or {}).get("er_pct"))
@@ -497,7 +521,8 @@ def parse_clean_ab_pairs(
     return enriched
 
 
-def build_live_payload() -> dict[str, Any]:
+def build_live_payload(today_date: dt.date | None = None) -> dict[str, Any]:
+    today_date = today_date or dt.date.today()
     videos_path = VAULT_DATA_DIR / "videos.json"
     creators_path = VAULT_DATA_DIR / "creators.json"
     state_path = VAULT_DATA_DIR / "state.json"
@@ -525,6 +550,8 @@ def build_live_payload() -> dict[str, Any]:
         if script_pairs_path.exists()
         else {}
     )
+
+    refresh_script_pair_metrics(script_pairs, raw_videos, today_date)
 
     synced_at = parse_mirror_timestamp(mirror_path)
 
@@ -555,7 +582,6 @@ def build_live_payload() -> dict[str, Any]:
 
     merged_rows: list[dict[str, Any]] = []
     purged_non_compliant_count = 0
-    today_date = dt.date(2026, 12, 23)
 
     for vid in candidate_ids:
         v = raw_videos.get(vid, {})
@@ -666,7 +692,7 @@ def build_live_payload() -> dict[str, Any]:
         else:
             age_days = max(1.0, age_days or 14.0)
 
-        vpd = round(float(s.get("views_per_day") or m.get("views_per_day") or (views / age_days)))
+        vpd = round(views / age_days)
         er_pct = round(
             float(
                 ((v.get("metrics") or {}).get("er_pct"))
@@ -766,6 +792,7 @@ def build_live_payload() -> dict[str, Any]:
                 "traffic_class": traffic_class,
                 "product_hint": product_guess,
                 "views": views,
+                "views_checked_at": str(v.get("last_seen_at") or "")[:10],
                 "views_per_day": vpd,
                 "likes": likes,
                 "er_pct": er_pct,
@@ -840,24 +867,23 @@ def build_live_payload() -> dict[str, Any]:
         w100["videos"] = clean_w100
         w100["valid_count"] = len(clean_w100)
         w100["purged_non_compliant"] = True
+        w100.pop("source_spreadsheet_id", None)
         WINNING_100_PATH.write_text(
             json.dumps(w100, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
 
     clean_entry_map = {r["id"]: r for r in selected}
-    clean_ab_pairs = parse_clean_ab_pairs(raw_videos, sqlite_map, master_map, clean_entry_map)
+    clean_ab_pairs = parse_clean_ab_pairs(raw_videos, sqlite_map, master_map, clean_entry_map, today_date)
 
     payload: dict[str, Any] = {
         "schema": "tiktok_shop_ai_os.winning_hooks_live.v1",
         "version": "9.0.0",
         "synced_at": synced_at,
-        "clean_db_policy": "薬機法・景表法リスク、AI偽ビフォーアフター（Day経過の肌/歯消失）、身体的悩みの二人称名指し、挑発禁止フック、根拠不明セール煽りを含む動画および禁止型は同期時点でDBから完全除外済み（模倣禁止注記が必要なノイズ動画 0件）。",
+        "clean_db_policy": "薬機法・景表法リスク、AI偽ビフォーアフター（Day経過の肌/歯消失）、身体的悩みの二人称名指し、挑発禁止フック、根拠不明セール煽りに当たる登録語句を含む動画は、同期時に掲載から外しています。語句の一致だけを見ているため、適法性や安全性は保証しません。使う前に人の目で確認してください。",
         "source_provenance": {
-            "monid_daily_collector": "~/VaultData/tiktok-shop-beauty-daily/videos.json",
-            "monid_spreadsheet_url": state.get("spreadsheet_url")
-            or "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit",
-            "frame_level_watched_analysis": "outputs/2026-12-17_tiktok100_analysis/master_100.jsonl",
-            "natural_ab_pairs": "outputs/2026-12-17_tiktok100_analysis/astra_ab_pairs.json（クリーン組のみ採用）",
+            "daily_collector": "日次収集した公開動画の一覧（非公開）",
+            "frame_level_watched_analysis": "動画の実視聴分析（2026-12-17）",
+            "natural_ab_pairs": "同じ投稿者の動画比較（登録語句に当たらない組だけを採用）",
         },
         "stats": {
             "total_collected_videos": len(raw_videos),
@@ -867,6 +893,7 @@ def build_live_payload() -> dict[str, Any]:
             "purged_non_compliant_candidates": purged_non_compliant_count,
             "monitored_creators": len(creators),
             "curated_catalog_count": len(selected),
+            "latest_entry_posted_at": max((r["posted_at"] for r in selected), default=""),
             "monid_daily_calls_used": (state.get("quota") or {}).get("daily_calls", 0),
             "vessel_distribution": vessel_counts,
         },

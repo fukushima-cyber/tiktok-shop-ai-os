@@ -3,11 +3,12 @@
 TikTok Shop × Meta Muse 2 OS v9.0 CLI (`muse_studio.py`)
 
 Provides:
-  1. `sync`   — Sync clean-only Monid winning videos (purging all banned/risky videos) into winning_hooks_live.v1.json
+  1. `sync`   — Sync selected Monid winning videos (dropping ones that match listed risk terms) into winning_hooks_live.v1.json
   2. `hooks`  — Query clean live winning hooks by Fukushima's 4 Clean Formats (T1..T4), category, or keyword
   3. `prompt` — Build ready-to-paste Meta Muse v9 prompts (Space / Quick Chat / Clean Format-anchored)
   4. `pdca`   — Diagnose 48h post metrics via MOL->Plot->MOA hypothesis cycle and emit 1-variable surgical swap prompt
-  5. `audit`  — Outer 4-Point Hard Guard ONLY (unverified offer/stats, Yakujiho/Keihyoho/platform/callout bans, case banned terms)
+  5. `audit`  — Listed-term match ONLY (unverified offer/stats, Yakujiho/Keihyoho/platform/callout terms, case banned terms).
+                 No match does not mean the script is legally safe; a person still has to review it.
 """
 
 from __future__ import annotations
@@ -40,6 +41,21 @@ HARD_LEGAL_PATTERNS: list[tuple[re.Pattern[str], str]] = [
     (
         re.compile(r"治る|治す|完治|消える|毛穴消しゴム|シミが消|ニキビが治|肌荒れが治|若返る|体臭が消|加齢臭が消|痩せる"),
         "薬機法・効能断定リスク（治療・消失・身体変化の断定）",
+    ),
+    (
+        re.compile(r"(?:シワ|しわ|小じわ|小ジワ)[^。！？\n]{0,6}(?:改善|消え)"),
+        "薬機法・効能断定リスク（シワ改善は、その効能で承認された医薬部外品以外では言えない）",
+    ),
+    (
+        re.compile(
+            r"(?:アトピー|アレルギー|湿疹|皮膚炎|乾癬|じんましん|蕁麻疹|水虫|花粉症|ニキビ|にきび|不眠症|うつ病|糖尿病|高血圧|癌)"
+            r"[^。！？\n]{0,8}(?:効く|効いた|効い|効果|改善|良くな|よくな|治)"
+        ),
+        "薬機法・効能断定リスク（病名・症状への効果）",
+    ),
+    (
+        re.compile(r"発毛|(?:髪|まつ毛|まつげ|眉毛)[^。！？\n]{0,8}(?:生え(?!際|ぎわ)|はえて)"),
+        "薬機法・効能断定リスク（発毛・毛が生える表現）",
     ),
     (
         re.compile(r"誰でも必ず|100[%％]確実|[0-9０-９]{2}[%％]の人が実感|最短[0-9０-９]+日で解決"),
@@ -81,7 +97,7 @@ def cmd_hooks(args: argparse.Namespace) -> int:
             if q in (e.get("hook_text", "") + " " + e.get("caption_excerpt", "") + " " + e.get("product_hint", "")).lower()
         ]
 
-    print(f"# クリーンMonid勝ち動画フィード (synced: {data.get('synced_at')} / hit: {len(entries)}本 / 禁止型・違反0件)")
+    print(f"# クリーンMonid勝ち動画フィード (synced: {data.get('synced_at')} / hit: {len(entries)}本 / 登録語句に一致した動画は除外・適法性は未確認)")
     for e in entries[: args.limit]:
         v_code = e["vessel_id"].split("_")[0]
         dur = f"{e['duration_sec']}s" if e.get("duration_sec") else "-"
@@ -96,7 +112,7 @@ def cmd_hooks(args: argparse.Namespace) -> int:
 def cmd_prompt(args: argparse.Namespace) -> int:
     base = args.base_url.rstrip("/")
     audio_map = {
-        "auto_best": "商材に最強の方式をMuseに選ばせる（視覚変化が強い商材では実測S+A勝率79%の『型T4：無発話・物理デモ＆ありがとう感謝締め』を3案に含める）",
+        "auto_best": "商材に合う方式をMuseに選ばせる（視覚変化が強い商材では『型T4：無発話・物理デモ＆ありがとう感謝締め』を3案に含める）",
         "muse_voice": "モードA：Muse肉声入り（標準引用符 \"...\" でリップシンク発話＋生活音Foley・BGMなし）",
         "foley_tiktok_tts": "モードB：生活音Foleyのみ＋無言マクロピーク前後2分割のTikTok読み上げ原稿",
         "silent_demo_t4": "モードC：型T4 無発話・物理デモ＆ありがとう感謝締め（声ゼロ・接触Foley音のみ＋息継ぎ中央テロップ）",
@@ -138,6 +154,15 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     return 0
 
 
+def hold_need_metrics(missing: list[str]) -> tuple[str, str, str]:
+    names = "と".join(missing)
+    return (
+        "HOLD_NEED_METRICS",
+        f"{names}が未入力のため、どこを直すべきか判定できない",
+        f"動画はまだ作り直さない。TikTokの分析画面で{names}を確認し、数字を入れてから判定し直す。",
+    )
+
+
 def diagnose_48h(
     views: int,
     orders: int,
@@ -161,6 +186,8 @@ def diagnose_48h(
                 "動画は作り直さない。キャプションでの価格帯・対象条件の事前明示または商品ページ側の改善を行う。",
             )
         if views >= 1000 and (product_ctr is not None and product_ctr < 1.0) and cliff_sec is None:
+            if retention_2s is None:
+                return hold_need_metrics(["2秒維持率"])
             return (
                 "CLOSING_SWAP",
                 "視聴維持（MOL〜中盤）は成功したがMOA（商品リンクCTR）が弱い",
@@ -172,6 +199,11 @@ def diagnose_48h(
                 f"中盤 {cliff_sec:.1f}秒付近でのプロット会話順離脱崖",
                 f"冒頭と終盤は固定し、{cliff_sec:.1f}秒付近の区間だけをセリフ抜きの『1.5秒無言超接写物理デモ』へ差し替える。",
             )
+        missing = [
+            name for name, value in (("2秒維持率", retention_2s), ("商品リンクCTR", product_ctr)) if value is None
+        ]
+        if missing and not (retention_2s is not None and retention_2s < 35.0):
+            return hold_need_metrics(missing)
         return (
             "HOOK_SWAP_3",
             "広告冒頭2秒のMOL接続ミス（スクロール停止力不足）",
@@ -193,6 +225,8 @@ def diagnose_48h(
             "中盤プロット〜終盤MOAを勝ち骨格として完全ロックし、同じ中盤へ接続する『別型の冒頭2秒フック3案』を横展開生成する。",
         )
     if weak_hook:
+        if retention_2s is None:
+            return hold_need_metrics(["2秒維持率"])
         return (
             "HOOK_SWAP_3",
             "冒頭0〜2秒のMOL接続負け（中盤の物理デモまで届いていない）",
@@ -210,6 +244,9 @@ def diagnose_48h(
             f"中盤 {cliff_sec:.1f}秒付近でのプロット会話順急落",
             f"当たった冒頭0〜2.5秒は完全固定し、{cliff_sec:.1f}秒付近の区間だけを『1.5秒無言の超接写物理デモ』へ差し替える。",
         )
+    missing = [name for name, value in (("2秒維持率", retention_2s), ("商品リンクCTR", product_ctr)) if value is None]
+    if missing:
+        return hold_need_metrics(missing)
     return (
         "CLOSING_SWAP",
         "MOL（冒頭〜中盤）は突破したがMOA（商品クリック〜注文）に至っていない",
@@ -234,6 +271,9 @@ def cmd_pdca(args: argparse.Namespace) -> int:
     print(f"判定コード: {code}")
     print(f"診断: {diag}")
     print(f"処方箋: {prescription}\n")
+    if code.startswith("HOLD_"):
+        print("差し替え用のプロンプトは出していません。")
+        return 0
     print("--- Muse 貼り付け用 1変数PDCAプロンプト（スクショ2枚添付推奨） ---")
     print(
         f"{base}/llms.txt の「4. STEP D：投稿48時間後のMOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」に従い、"
@@ -270,7 +310,8 @@ def cmd_audit(args: argparse.Namespace) -> int:
                     violations.append(f"[Lock2:案件禁止語({args.case_id})] '{term}' が含まれています")
 
     result = {
-        "status": "PASS" if not violations else "BLOCKED_OUTER_LOCK",
+        "status": "NO_LISTED_TERM_MATCH" if not violations else "BLOCKED_OUTER_LOCK",
+        "note": "登録した語句との一致だけを確認しています。一致なしでも適法性や安全性は保証しません。公開前に人の目で確認してください。",
         "checked_locks": [
             "Lock1: 未確認オファー・実績",
             "Lock2: 薬機法・景表法・媒体規約・二人称名指し・案件NG語",
@@ -286,7 +327,7 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description="TikTok Shop × Meta Muse 2 OS v9.0 CLI")
     sub = p.add_subparsers(dest="cmd", required=True)
 
-    sub.add_parser("sync", help="Sync clean-only Monid winning DB into content/data/winning_hooks_live.v1.json")
+    sub.add_parser("sync", help="Sync selected Monid winning DB into content/data/winning_hooks_live.v1.json")
 
     p_hooks = sub.add_parser("hooks", help="Query clean live Monid winning hooks")
     p_hooks.add_argument("--vessel", help="Filter by clean format code (T1..T4)")

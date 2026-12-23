@@ -2,7 +2,7 @@
   "schema": "muse2.cases_db.v2_compat",
   "version": "9.0.0",
   "updated_at": "2026-12-23T04:40:00+09:00",
-  "description": "TikTok Shop × Meta Muse 2 検証済みサンプル案件ドシエ（v9.0）。禁止型・機能裏返し例をDBから完全排除し、福島式の構成・台本スキル（MOL×STOP/PAYOFF/CHOOSE → 会話順プロット＆アイロニー → 当事者独り言原稿）によるクリーン4型（T1〜T4）見本を収録。",
+  "description": "TikTok Shop × Meta Muse 2 サンプル案件ドシエ（v9.0）。禁止型・機能裏返し例を外し、福島式の構成・台本スキル（MOL×STOP/PAYOFF/CHOOSE → 会話順プロット＆アイロニー → 当事者独り言原稿）によるクリーン4型（T1〜T4）見本を収録。",
   "cases": [
     {
       "case_id": "calm7",

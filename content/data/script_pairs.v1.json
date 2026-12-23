@@ -1,21 +1,19 @@
 {
   "schema_version": "script_pairs.v2_clean",
-  "purpose": "台本を書き終えた後、案を選ぶ時のクリーン対照ペア。薬機法・景表法リスク、セール価格煽り、AI偽ビフォーアフターを含む動画は除外し、そのまま構造と感情動線をスワイプできる実在ペアだけを収録。",
+  "purpose": "台本を書き終えた後、案を選ぶ時のクリーン対照ペア。薬機法・景表法リスク、セール価格煽り、AI偽ビフォーアフターに当たる登録語句を含む動画は外している。語句の一致だけを見ているため、参考にする時は人の目で確認する。",
   "source": {
-    "spreadsheet_id": "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE",
     "tabs": ["直近1ヶ月・好調動画（gid=102）", "直近3ヶ月・好調動画（gid=103）"],
     "fetched_at": "2026-12-23",
-    "metric": "views_per_day は再生数を投稿からの経過日数で割った1日平均再生。"
+    "metric": "1日平均再生（再生数÷投稿からの経過日数）はこのファイルには書かず、同期時に計算して winning_hooks_live.v1.json へ載せる。"
   },
   "pairs": [
     {
       "id": "P01",
       "format_id": "T1_PAYOFF_VLOG",
       "theme": "商材から遠い一般論や比喩から入るより、手に入った距離感・場面（PAYOFF）を1文目で言い切る",
-      "control": "同一アカウント（@kai_mensbeauty）、同一商品（センスウェア 練り香水）、3日違いの投稿（日次再生 192.0倍差）",
+      "control": "同一アカウント（@kai_mensbeauty）、同一商品（センスウェア 練り香水）、3日違いの投稿",
       "higher": {
         "url": "https://www.tiktok.com/@kai_mensbeauty/photo/7718053982320528692",
-        "views_per_day": 109253,
         "sec": null,
         "excerpt": [
           "香水って、隣でふわっと香るくらいがちょうどいい。"
@@ -25,7 +23,6 @@
       "lower": [
         {
           "url": "https://www.tiktok.com/@kai_mensbeauty/photo/7716846641403235591",
-          "views_per_day": 569,
           "sec": null,
           "excerpt": [
             "「いい店」の基準、彼は味と値段、彼女は話しやすさ。香水も、つける側と隣にいる側じゃ、感じ方が違うんよね。"
@@ -39,10 +36,9 @@
       "id": "P02",
       "format_id": "T1_PAYOFF_VLOG",
       "theme": "他社品に入れ替えても成立する抽象絶賛より、実物の色見せと買う前の不安解消を同時に出す",
-      "control": "同一アカウント（@by_hana7）のリップ投稿比較（日次再生 4,314.4倍差）",
+      "control": "同一アカウント（@by_hana7）のリップ投稿比較",
       "higher": {
         "url": "https://www.tiktok.com/@by_hana7/video/7715027594617441554",
-        "views_per_day": 73344,
         "sec": 22.0,
         "excerpt": [
           "ミルクタッチから可愛いブラウンリップ出てた新色18番",
@@ -53,7 +49,6 @@
       "lower": [
         {
           "url": "https://www.tiktok.com/@by_hana7/video/7718000168267894023",
-          "views_per_day": 17,
           "sec": 13.0,
           "excerpt": [
             "保湿力めっちゃあるのに発色良くて最高すぎる！！"
@@ -70,7 +65,6 @@
       "format_id": "T2_STOP_SWITCH",
       "theme": "毎日の面倒な拘束時間を『できるようになった新しい行動』の一言でひっくり返す",
       "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
-      "views_per_day": 21322,
       "sec": 24.0,
       "excerpt": [
         "立ってるだけで髪乾かせる時代きた"
@@ -82,7 +76,6 @@
       "format_id": "T1_PAYOFF_VLOG",
       "theme": "過酷な日常シーン1つだけで耐久・実力を一発証明する",
       "url": "https://www.tiktok.com/@miyabichan27/video/7720937023128800519",
-      "views_per_day": 237787,
       "sec": 58.0,
       "excerpt": [
         "麻辣湯たべても色残ってるのすごくない〜？"

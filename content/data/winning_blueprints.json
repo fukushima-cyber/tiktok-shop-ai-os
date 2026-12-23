@@ -6,13 +6,7 @@
     "valid_beauty_videos": 202,
     "unique_accounts": 116,
     "ab_same_account_pairs": 13,
-    "monid_good_3m_total": 1279,
-    "live_spreadsheet_id": "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE",
-    "live_csv_urls": {
-      "month1": "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102",
-      "month3": "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=103",
-      "watched_db": "https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201"
-    }
+    "monid_good_3m_total": 1279
   },
   "empirical_benchmarks": {
     "traffic_lanes": {
@@ -276,7 +270,7 @@
       "target_duration_sec": [32, 50],
       "target_shot_sec": [1.8, 2.5],
       "recommended_layout": "chunks",
-      "when_to_use": "顔出しまたは2人の掛け合い素材が撮れる案件向け。202本統計の最強勝ち変数（+22.3pt）。顔なし案件では自動除外。",
+      "when_to_use": "顔出しまたは2人の掛け合い素材が撮れる案件向け。顔なし案件では自動除外。",
       "example_video_nos": [1, 6, 65],
       "beats": [
         { "beat": "B1", "sec": "0.0-4.0", "role": "日常の覗き見・身内サプライズ導入（AV03）", "visual": "扉越し・日常の自然体（商品色はゼロ）", "audio_rule": "商品紹介ゼロ。相手との日常のやり取り・事件から自然に入る。", "palette": "chunks", "sfx": "none" },

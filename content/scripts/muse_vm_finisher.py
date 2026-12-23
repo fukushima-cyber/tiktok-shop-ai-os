@@ -161,14 +161,12 @@ CANDIDATE_MINCHO_FONTS: list[tuple[str, int]] = [
 ]
 
 FFMPEG_FALLBACK_PATHS = [
-    "/Users/zankokunakegashitatokihagaze/.local/share/reason/desktop/ffmpeg/9.1/ffmpeg",
     str(Path.home() / ".local/share/reason/desktop/ffmpeg/9.1/ffmpeg"),
     "/opt/homebrew/bin/ffmpeg",
     "/usr/local/bin/ffmpeg",
 ]
 
 FFPROBE_FALLBACK_PATHS = [
-    "/Users/zankokunakegashitatokihagaze/.local/share/reason/desktop/ffprobe/9.1/ffprobe",
     str(Path.home() / ".local/share/reason/desktop/ffprobe/9.1/ffprobe"),
     "/opt/homebrew/bin/ffprobe",
     "/usr/local/bin/ffprobe",
@@ -1372,7 +1370,7 @@ def _build_scale_crop_filter(zoom: float, pan_x: float, pan_y: float) -> str:
     if z <= 1.001:
         return (
             f"scale={CANVAS_W}:{CANVAS_H}:force_original_aspect_ratio=increase,"
-            f"crop={CANVAS_W}:{CANVAS_H}"
+            f"crop={CANVAS_W}:{CANVAS_H},setsar=1"
         )
     zw = int(round(CANVAS_W * z))
     zh = int(round(CANVAS_H * z))
@@ -1390,7 +1388,7 @@ def _build_scale_crop_filter(zoom: float, pan_x: float, pan_y: float) -> str:
     cy = max(0, min(zh - CANVAS_H, cy))
     return (
         f"scale={zw}:{zh}:force_original_aspect_ratio=increase,"
-        f"crop={zw}:{zh},crop={CANVAS_W}:{CANVAS_H}:{cx}:{cy}"
+        f"crop={zw}:{zh},crop={CANVAS_W}:{CANVAS_H}:{cx}:{cy},setsar=1"
     )
 
 

@@ -1,7 +1,7 @@
 {
   "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
   "version": "9.1.0",
-  "synced_at": "2026-12-23 21:06:23 JST",
+  "synced_at": "2026-12-24 04:14:08 JST",
   "parent_folder_id": "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "parent_folder_url": "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "master_index_file_id": "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
@@ -32,7 +32,7 @@
         "source_group": "自社撮影",
         "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
       },
-      "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
+      "color_note": "自社撮影SDR 5本のみ収録",
       "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
       "images": [],
       "videos": [
@@ -80,8 +80,8 @@
       "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
       "short_label": "センスウェア 練り香水",
       "category": "ボディ・香り・オーラル",
-      "folder_id": "1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
-      "folder_url": "https://drive.google.com/drive/folders/1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
+      "folder_id": "1XNnSKbXVoAo2Jm5p-DZdwp_4CZDYLCA8",
+      "folder_url": "https://drive.google.com/drive/folders/1XNnSKbXVoAo2Jm5p-DZdwp_4CZDYLCA8",
       "usable_subfolder_urls": [
         "https://drive.google.com/drive/folders/1XNnSKbXVoAo2Jm5p-DZdwp_4CZDYLCA8"
       ],
@@ -97,7 +97,7 @@
         "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
         "download_url": "https://drive.google.com/uc?export=download&id=1nLcQ439nYJ4LSoefNwozmsvQ5PvPa181"
       },
-      "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須。ベルガモット単独缶08とRED転載フォルダは除外済み）",
+      "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須）",
       "ng_summary": "価格（円・半額・お得）・無料単独・モテ・フェロモン・体臭が消える断定は厳禁。黒い平缶の白い固形バーム（スプレー描写厳禁）。",
       "images": [],
       "videos": [
@@ -214,8 +214,8 @@
       "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
       "short_label": "ダーマユー ヘアケア",
       "category": "ヘアケア",
-      "folder_id": "1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
-      "folder_url": "https://drive.google.com/drive/folders/1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
+      "folder_id": "1wY8T9RREHC6dgdO_l4puDUzWdcQ3vrl3",
+      "folder_url": "https://drive.google.com/drive/folders/1wY8T9RREHC6dgdO_l4puDUzWdcQ3vrl3",
       "usable_subfolder_urls": [
         "https://drive.google.com/drive/folders/1wY8T9RREHC6dgdO_l4puDUzWdcQ3vrl3"
       ],
@@ -397,8 +397,8 @@
       "display_name": "TYMO 自動巻きカールアイロン",
       "short_label": "TYMO カールアイロン",
       "category": "美容家電・ツール",
-      "folder_id": "1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
-      "folder_url": "https://drive.google.com/drive/folders/1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
+      "folder_id": "1UuaIw0Ss-usf3zkNzy04lSMW2OzOTgA3",
+      "folder_url": "https://drive.google.com/drive/folders/1UuaIw0Ss-usf3zkNzy04lSMW2OzOTgA3",
       "usable_subfolder_urls": [
         "https://drive.google.com/drive/folders/1UuaIw0Ss-usf3zkNzy04lSMW2OzOTgA3"
       ],
@@ -414,7 +414,7 @@
         "usage_note": "商品基準写真（IMG_8010.jpg）",
         "download_url": "https://drive.google.com/uc?export=download&id=1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij"
       },
-      "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
+      "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画は映像流用禁止。",
       "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で訴求。",
       "images": [
         {
@@ -465,57 +465,41 @@
   "reference_only_folders": [
     {
       "folder_name": "AHRES香水",
-      "folder_id": "1kNmHouRbp4F0w4mk6WEq6XyHExQQcnTF",
-      "folder_url": "https://drive.google.com/drive/folders/1kNmHouRbp4F0w4mk6WEq6XyHExQQcnTF",
       "usable_for_video": false,
       "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
     },
     {
       "folder_name": "TYMO/参考動画",
-      "folder_id": "114W8s5ga9-0WJTTPkHEfRMA9dYMwBN09",
-      "folder_url": "https://drive.google.com/drive/folders/114W8s5ga9-0WJTTPkHEfRMA9dYMwBN09",
       "usable_for_video": false,
       "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
     },
     {
       "folder_name": "イトシルクリーム",
-      "folder_id": "1jD9BeaVJQP6CsbUpL2zuPH6nIFSV8EX2",
-      "folder_url": "https://drive.google.com/drive/folders/1jD9BeaVJQP6CsbUpL2zuPH6nIFSV8EX2",
       "usable_for_video": false,
       "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
     },
     {
       "folder_name": "コレオロジー カットゼリー",
-      "folder_id": "1y1BLx-84HExqLZ2NbjjshOQGskH5s-Vl",
-      "folder_url": "https://drive.google.com/drive/folders/1y1BLx-84HExqLZ2NbjjshOQGskH5s-Vl",
       "usable_for_video": false,
       "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
     },
     {
       "folder_name": "センスウェア香水/RED",
-      "folder_id": "1AV59RlMztj7T7aQTJ6KKO07SLFFcgran",
-      "folder_url": "https://drive.google.com/drive/folders/1AV59RlMztj7T7aQTJ6KKO07SLFFcgran",
       "usable_for_video": false,
       "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
     },
     {
       "folder_name": "ダーマユー/参考動画",
-      "folder_id": "1SwJ78psMimE-DaUocLqPKOcfi-o3_w2k",
-      "folder_url": "https://drive.google.com/drive/folders/1SwJ78psMimE-DaUocLqPKOcfi-o3_w2k",
       "usable_for_video": false,
       "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
     },
     {
       "folder_name": "ビオルチア まつ毛美容液",
-      "folder_id": "1XVneZERFBx2D4wjIc-cwz6xiUH09y6A6",
-      "folder_url": "https://drive.google.com/drive/folders/1XVneZERFBx2D4wjIc-cwz6xiUH09y6A6",
       "usable_for_video": false,
       "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
     },
     {
       "folder_name": "相互フォロー参考動画",
-      "folder_id": "1ob4MGS80VMl1GdMSA_g-yOx0ov8XiET2",
-      "folder_url": "https://drive.google.com/drive/folders/1ob4MGS80VMl1GdMSA_g-yOx0ov8XiET2",
       "usable_for_video": false,
       "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
     }
