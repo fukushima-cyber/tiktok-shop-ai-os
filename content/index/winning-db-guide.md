@@ -1,18 +1,11 @@
 # 伸びている実演動画252本の共通パターン
 
-> **このページの内容**：実際に再生や売上につながっているTikTok Shop動画（直近3ヶ月の好調動画1,279本と、秒単位で動きを確認した実演動画252本）からわかった「見続けられる見せ方のルール」をまとめています。
+> **このページの内容**：実際に再生が伸びているTikTok Shop動画（直近3ヶ月の好調動画1,279本と、秒単位で動きを確認した実演動画252本）からわかった「見続けられる見せ方のルール」をまとめています。
 
 ---
 
-## 1. ライブスプレッドシートDB（誰でも認証なしで参照可能）
+## 1. 参照できるデータ
 
-毎日自動収集されている最新美容TikTok Shopデータベースです。
-
-- **スプレッドシート本体**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/edit`
-- **🏆勝ち動画DB_実視聴（公開CSV直読み・アストラ分析追加で自動増加）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=201`
-- **📐勝ち型・演出ルールDB（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=202`
-- **直近1ヶ月・好調動画（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=102`
-- **直近3ヶ月・好調動画（公開CSV直読み）**：`https://docs.google.com/spreadsheets/d/1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE/export?format=csv&gid=103`
 - **ローカル内蔵スナップショット＆構造インデックス**：`./data/winning_videos_100.json`（有効美容252本）＆ `./data/structure_index.v1.json`（全252本の卓上再現スクリーニング＋観察イベント索引）＆ `./data/proof_profiles.v1.json`（異業種対応の物理実証プロファイル）
 
 ### 標準2コマンド制作＆DB構造照合（`./scripts/shop.py` ＋ `./scripts/sheet_db.py`）
@@ -52,7 +45,7 @@ python3 ./scripts/sheet_db.py next-brief --product "商材名" --category "カ�
 - **動画尺（好調1,279本）**：16〜25秒が最多（562本）の割に埋もれやすく、GMV直球セールは **26〜40秒**、オーガニック爆発は **41〜60秒以上** のストーリー尺が伸びる。
 
 ### 3ヶ月DBと1ヶ月DBの使い分け（寿命ルール）
-- **構成・編集の骨格（型）**：3ヶ月DBから拾って問題ない。60日超でも直近増分が伸び続けているGMV動画（稼働率52.6%）は長期ROIで勝ち抜いた最強のお手本。
+- **構成・編集の骨格（型）**：3ヶ月DBから拾って問題ない。60日超でも直近増分が伸び続けているGMV動画（稼働率52.6%）は長く配信され続けている参考例。
 - **冒頭フックの切り口・季節悩み・セール文言**：直近1ヶ月（14〜30日）を優先参照する。セール期は価格・完売訴求が大きく跳ね、過去の季節ネタや擦られた冒頭画は反応が落ちる。
 
 ---

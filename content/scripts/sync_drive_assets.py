@@ -46,23 +46,23 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "category": "スキンケア・美容液",
         "usable_mode": "direct_files",
         "preferred_anchor_id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-        "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
+        "color_note": "自社撮影SDR 5本のみ収録",
         "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
         "exclude_filename_re": r"ScreenRecording|参考",
         "exclude_file_ids": {
-            "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F": "外箱の未確認「第1位」シール映り込み除外",
-            "1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5": "外箱の未確認「第1位」シール映り込み除外",
-            "1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC": "外箱の未確認「第1位」シール映り込み除外",
-            "1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV": "外箱の未確認「第1位」シール映り込み除外",
-            "1dahYD2vkQL-RRcHbxVeR__R7e141DGBB": "外箱の未確認「第1位」シール映り込み除外",
-            "1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL": "外箱の未確認「第1位」シール映り込み除外",
-            "10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN": "外箱の未確認「第1位」シール映り込み除外",
-            "1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz": "外箱の未確認「第1位」シール映り込み除外",
-            "1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF": "外箱の未確認「第1位」シール映り込み除外",
-            "1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6": "外箱の未確認「第1位」シール映り込み除外",
-            "1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5": "外箱の未確認「第1位」シール映り込み除外",
-            "1TC_J25bJbtLXy23jsV3MN_z2edojzFSW": "外箱の未確認「第1位」シール映り込み除外",
-            "1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE": "外箱の未確認「第1位」シール映り込み除外",
+            "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F": "使用対象外",
+            "1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5": "使用対象外",
+            "1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC": "使用対象外",
+            "1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV": "使用対象外",
+            "1dahYD2vkQL-RRcHbxVeR__R7e141DGBB": "使用対象外",
+            "1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL": "使用対象外",
+            "10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN": "使用対象外",
+            "1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz": "使用対象外",
+            "1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF": "使用対象外",
+            "1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6": "使用対象外",
+            "1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5": "使用対象外",
+            "1TC_J25bJbtLXy23jsV3MN_z2edojzFSW": "使用対象外",
+            "1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE": "使用対象外",
         },
     },
     "センスウェア香水": {
@@ -73,7 +73,7 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "category": "ボディ・香り・オーラル",
         "usable_mode": "subfolders",
         "usable_subfolders": {"自社素材": "自社撮影（HDR HLG→SDR変換して使用）"},
-        "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須。ベルガモット単独缶08とRED転載フォルダは除外済み）",
+        "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須）",
         "ng_summary": "価格（円・半額・お得）・無料単独・モテ・フェロモン・体臭が消える断定は厳禁。黒い平缶の白い固形バーム（スプレー描写厳禁）。",
         "exclude_filename_re": r"参考|ScreenRecording|08_can_rotate_logo",
     },
@@ -97,7 +97,7 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "category": "美容家電・ツール",
         "usable_mode": "subfolders",
         "usable_subfolders": {"素材": "商品基準写真（IMG_8010.jpg）"},
-        "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
+        "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画は映像流用禁止。",
         "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で訴求。",
         "exclude_filename_re": r"参考|ScreenRecording|とうあや|YouTube",
     },
@@ -209,8 +209,6 @@ def build_drive_payload() -> dict[str, Any]:
             reference_only.append(
                 {
                     "folder_name": title,
-                    "folder_id": fid,
-                    "folder_url": folder_view_url(fid),
                     "usable_for_video": False,
                     "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）",
                 }
@@ -245,10 +243,10 @@ def build_drive_payload() -> dict[str, Any]:
         exclude_file_ids: dict[str, str] = dict(meta.get("exclude_file_ids") or {})
         collected_images: list[dict[str, str]] = []
         collected_videos: list[dict[str, str]] = []
-        usable_folder_urls: list[str] = []
+        usable_folder_ids: list[str] = []
 
         if meta["usable_mode"] == "direct_files":
-            usable_folder_urls.append(folder_view_url(fid))
+            usable_folder_ids.append(fid)
             for c in children:
                 if c["kind"] != "file" or exclude_re.search(c["title"]) or c["id"] in exclude_file_ids:
                     continue
@@ -268,7 +266,7 @@ def build_drive_payload() -> dict[str, Any]:
             wanted_subs: dict[str, str] = meta.get("usable_subfolders", {})
             for c in children:
                 if c["kind"] == "folder" and c["title"] in wanted_subs:
-                    usable_folder_urls.append(folder_view_url(c["id"]))
+                    usable_folder_ids.append(c["id"])
                     sub_files = list_public_drive_folder(c["id"])
                     for sf in sub_files:
                         if sf["kind"] != "file" or exclude_re.search(sf["title"]) or sf["id"] in exclude_file_ids:
@@ -290,8 +288,6 @@ def build_drive_payload() -> dict[str, Any]:
                     reference_only.append(
                         {
                             "folder_name": f"{title}/{c['title']}",
-                            "folder_id": c["id"],
-                            "folder_url": folder_view_url(c["id"]),
                             "usable_for_video": False,
                             "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）",
                         }
@@ -301,8 +297,6 @@ def build_drive_payload() -> dict[str, Any]:
             reference_only.append(
                 {
                     "folder_name": title,
-                    "folder_id": fid,
-                    "folder_url": folder_view_url(fid),
                     "usable_for_video": False,
                     "rule": "実素材未検出（参考動画のみのため映像流用禁止）",
                 }
@@ -327,9 +321,10 @@ def build_drive_payload() -> dict[str, Any]:
                 "display_name": meta["display_name"],
                 "short_label": meta["short_label"],
                 "category": meta["category"],
-                "folder_id": fid,
-                "folder_url": folder_view_url(fid),
-                "usable_subfolder_urls": usable_folder_urls,
+                # 親フォルダには流用できない素材も入るため、案内するのは使える素材のフォルダだけにする
+                "folder_id": usable_folder_ids[0],
+                "folder_url": folder_view_url(usable_folder_ids[0]),
+                "usable_subfolder_urls": [folder_view_url(x) for x in usable_folder_ids],
                 "image_count": len(collected_images),
                 "first_party_video_count": len(first_party_videos),
                 "red_video_count": len(red_videos),

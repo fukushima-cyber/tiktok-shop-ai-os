@@ -47,7 +47,19 @@ BLUEPRINTS_PATH = DATA_DIR / "winning_blueprints.json"
 VIDEOS_100_PATH = DATA_DIR / "winning_videos_100.json"
 STRUCT_INDEX_PATH = DATA_DIR / "structure_index.v1.json"
 
-DEFAULT_SHEET_ID = "1__ps-1BpqcdVjVMiYTdsH6PtIDyJTfFc7SzkoZLgpaE"
+COLLECTOR_STATE_PATH = Path.home() / "VaultData" / "tiktok-shop-beauty-daily" / "state.json"
+
+
+def default_sheet_id() -> str:
+    """参照シートのIDを環境変数か手元の収集設定から読む。無ければ空文字（内蔵DBだけを使う）。"""
+    env_id = os.environ.get("TIKTOK_SHOP_SHEET_ID", "").strip()
+    if env_id:
+        return env_id
+    if COLLECTOR_STATE_PATH.exists():
+        return str(load_json(COLLECTOR_STATE_PATH).get("spreadsheet_id") or "")
+    return ""
+
+
 LIVE_GIDS = {"1m": 102, "3m": 103, "watched": 201, "blueprints": 202}
 JST = dt.timezone(dt.timedelta(hours=9))
 
@@ -406,7 +418,7 @@ def load_reference_pool(sheet_id: str, window: str, offline: bool) -> tuple[list
     watched_live_rows: list[dict[str, Any]] = []
     live_rows: list[dict[str, Any]] = []
 
-    if not offline:
+    if not offline and sheet_id:
         try:
             raw_w = fetch_live_sheet_csv(sheet_id, LIVE_GIDS["watched"])
             for rr in raw_w:
@@ -1637,7 +1649,7 @@ def build_parser() -> argparse.ArgumentParser:
     pn.add_argument("--state", default="./ledger/account_state.json", help="自アカウント・商材PDCA台帳パス")
     pn.add_argument("--patterns", default="./ledger/local_patterns.json", help="ローカル学習済み型ファイルパス")
     pn.add_argument("--window", choices=["1m", "3m"], default="1m")
-    pn.add_argument("--sheet-id", default=DEFAULT_SHEET_ID)
+    pn.add_argument("--sheet-id", default=default_sheet_id())
     pn.add_argument("--offline", action="store_true")
     pn.add_argument("--json", action="store_true")
     pn.set_defaults(func=cmd_next_brief)
@@ -1652,7 +1664,7 @@ def build_parser() -> argparse.ArgumentParser:
     pq.add_argument("--window", choices=["1m", "3m"], default="1m")
     pq.add_argument("--limit", type=int, default=5)
     pq.add_argument("--max-per-handle", type=int, default=1, help="同一アカウントの最大表示本数（デフォルト1）")
-    pq.add_argument("--sheet-id", default=DEFAULT_SHEET_ID)
+    pq.add_argument("--sheet-id", default=default_sheet_id())
     pq.add_argument("--offline", action="store_true")
     pq.add_argument("--json", action="store_true")
     pq.set_defaults(func=cmd_query)

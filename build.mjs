@@ -145,10 +145,10 @@ function buildLiveMonidDigestMarkdown() {
 
   lines.push(
     '',
-    `- Monid集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 違反・禁止型除外済みクリーン収録 ${cleanEntries.length}本（規約リスク・注意書きノイズ 0件）`,
+    `- Monid集計母数：累計収集 ${liveDb.stats.total_collected_videos.toLocaleString()}本 ／ 直近30日好調 ${liveDb.stats.active_30d_winners.toLocaleString()}本 ／ 掲載 ${cleanEntries.length}本（解析済みなどから選択・最新投稿 ${liveDb.stats.latest_entry_posted_at}・適法性は未確認）`,
     '- 使い方：商品名だけ差し替える「横転」は厳禁。下の実物から「1シーン目の役割（STOP/PAYOFF/CHOOSE）・感情の動かし方・秒割り密度」だけをスワイプして自商材の生口コミへ転写すること。',
     '',
-    '### 5-1. 福島式クリーン4型（T1〜T4）の現役トップ実例'
+    '### 5-1. 福島式クリーン4型（T1〜T4）の掲載実例'
   );
 
   for (const v of liveDb.vessels || []) {
@@ -163,7 +163,7 @@ function buildLiveMonidDigestMarkdown() {
     }
   }
 
-  lines.push(`\n### 5-2. 同一投稿者・クリーン天然A/Bペア（${ratioSpan}）から判明した絶対法則`);
+  lines.push(`\n### 5-2. 同一投稿者・クリーン天然A/Bペア（${ratioSpan}）の比較`);
   for (const p of (liveDb.same_account_ab_pairs || []).slice(0, 6)) {
     const winHook = cleanDigestText(p.win.hook || '0秒実演直撃', 72);
     lines.push(
@@ -248,9 +248,9 @@ const DOC_FEEDS = [
   },
   {
     id: 'winning-hooks',
-    title: `日次クリーンMonid勝ち動画図鑑${cleanEntries.length}本＆A/BペアJSON（違反・禁止型0件）`,
+    title: `クリーンMonid勝ち動画図鑑${cleanEntries.length}本＆A/BペアJSON（適法性は未確認）`,
     path: 'data/winning_hooks_live.v1.json',
-    role: `直近30日好調${liveDb.stats.active_30d_winners}本から違反・禁止型${liveDb.stats.purged_non_compliant_candidates}件を自動除外した純粋クリーンデータ`,
+    role: `収集した動画のうち、解析済みなどから選んだ${cleanEntries.length}本（最新の投稿日 ${liveDb.stats.latest_entry_posted_at}）。登録語句に一致した${liveDb.stats.purged_non_compliant_candidates}件は掲載から外しています`,
     format: 'JSON',
     raw: JSON.stringify({ ...liveDb, entries: liveDb.entries.slice(0, 6) }, null, 2) + `\n// ... 全${cleanEntries.length}本収録（生ファイルを参照）`,
   },
@@ -1686,7 +1686,7 @@ ${tokensCss}
                   <div class="field">
                     <label class="field-label" for="inpOffer">確認済みのセール価格・特典（任意）</label>
                     <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%OFF">
-                    <p class="field-hint">空欄のままなら価格や割引率を勝手に作らず、事実だけの安全な案内にします。</p>
+                    <p class="field-hint">空欄のままなら価格や割引率を勝手に作らず、事実だけの案内にします。</p>
                   </div>
                   <div class="field">
                     <label class="field-label" for="selPersona">出演スタイルの詳細設定</label>
@@ -1864,21 +1864,22 @@ ${tokensCss}
             <input class="input-ctrl tnum" id="inpViews" type="number" min="0" value="1400">
           </div>
           <div class="field">
-            <label class="field-label" for="inpRet2s">2秒維持率%（任意）</label>
-            <input class="input-ctrl tnum" id="inpRet2s" type="number" min="0" max="100" placeholder="42">
+            <label class="field-label" for="inpRet2s">2秒維持率%</label>
+            <input class="input-ctrl tnum" id="inpRet2s" type="number" min="0" max="100" placeholder="42" aria-describedby="pdcaMetricsHint">
           </div>
           <div class="field">
             <label class="field-label" for="inpCliffSec">離脱が多い秒数（任意）</label>
             <input class="input-ctrl tnum" id="inpCliffSec" type="number" min="0" max="60" step="0.5" placeholder="7.5">
           </div>
           <div class="field">
-            <label class="field-label" for="inpCtr">商品リンク押下率%（任意）</label>
-            <input class="input-ctrl tnum" id="inpCtr" type="number" min="0" max="100" step="0.1" placeholder="0.6">
+            <label class="field-label" for="inpCtr">商品リンク押下率%</label>
+            <input class="input-ctrl tnum" id="inpCtr" type="number" min="0" max="100" step="0.1" placeholder="0.6" aria-describedby="pdcaMetricsHint">
           </div>
           <div class="field">
             <label class="field-label" for="inpOrders">注文数</label>
             <input class="input-ctrl tnum" id="inpOrders" type="number" min="0" value="0">
           </div>
+          <p class="field-hint" id="pdcaMetricsHint">2秒維持率か商品リンク押下率が空欄で直す場所を決められない時は、判定を保留します。</p>
         </div>
 
         <div class="action-row">
@@ -1926,7 +1927,7 @@ ${tokensCss}
       <section id="catalog" class="section-block" aria-labelledby="catalogHeading">
         <div class="section-head">
           <h2 class="section-title" id="catalogHeading">売れ筋のお手本動画から構成を選ぶ（任意）</h2>
-          <p class="section-desc">どんな切り口にするか迷った時は、実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押してください。誇大表現や規約リスクのある動画は事前にすべて除外してあるため、どれを選んでもあなたの商品向けに安全な台本へ自動で組み替えます。</p>
+          <p class="section-desc">どんな切り口にするか迷った時は、実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押してください。掲載しているのは、中身を解析した動画などから選んだ${cleanEntries.length}本です（いちばん新しい投稿は${liveDb.stats.latest_entry_posted_at}）。新しく伸びた動画が自動で増えるわけではありません。誇大表現などの登録語句を含む動画は外していますが、語句が一致するかを見ているだけです。できた台本は、投稿する前に必ずご自身で確認してください。</p>
         </div>
 
         <div class="vessel-chips" role="group" aria-label="動画の切り口で絞り込む" id="vesselChips"></div>
@@ -1949,8 +1950,8 @@ ${tokensCss}
           <div class="field">
             <label class="field-label" for="fltPeriod">集計期間</label>
             <select class="select-ctrl" id="fltPeriod">
-              <option value="">直近90日の好調動画</option>
-              <option value="直近1ヶ月">直近30日以内の急上昇のみ</option>
+              <option value="">掲載中のすべての期間</option>
+              <option value="直近1ヶ月">直近1か月の動画のみ</option>
             </select>
           </div>
           <div class="field">
@@ -1995,7 +1996,7 @@ ${tokensCss}
                 </div>
                 <div class="stat-cell">
                   <span class="stat-num">${liveDb.stats.active_30d_winners.toLocaleString()}</span>
-                  <span class="stat-label">直近30日以内の好調動画</span>
+                  <span class="stat-label">うち直近30日の好調動画（未掲載を含む）</span>
                 </div>
                 <div class="stat-cell">
                   <span class="stat-num">${liveDb.stats.watched_frame_analyzed.toLocaleString()}</span>
@@ -2006,7 +2007,7 @@ ${tokensCss}
                   <span class="stat-label">日次集計中のShop投稿者</span>
                 </div>
               </div>
-              <p class="faq-answer" style="margin-bottom: var(--space-md);">同じ投稿者でフォロワー数も同じでありながら、最初の2秒の見せ方で1日あたり再生数が${abSpanLabel}変わった実測ペアです。この法則はコピーされる指示文の参照データに最初から組み込まれています。</p>
+              <p class="faq-answer" style="margin-bottom: var(--space-md);">同じ投稿者の動画どうしで、1日あたりの平均再生数に${abSpanLabel}の差があった組です。冒頭の見せ方のほかに投稿日なども違うため、差の原因は特定できていません。コピーされる指示文の参照データにも入っています。</p>
               <table class="spec-table tnum" aria-label="同一アカウント比較表">
                 <thead>
                   <tr>
@@ -2077,7 +2078,7 @@ ${tokensCss}
         </div>
       </div>
       <p class="foot-tagline">商品名を1つ入れるだけで、Meta Muse による口コミ調査、台本作成、映像生成から、テロップと矢印入りの完成動画保存まで迷わず進められます。</p>
-      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v9.2) · 100% Meta Muse Brain + Shared Drive Direct Sync · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (Purged ${liveDb.stats.purged_non_compliant_candidates} non-compliant candidates).</p>
+      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v9.2) · 100% Meta Muse Brain + Shared Drive Direct Sync · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (${liveDb.stats.purged_non_compliant_candidates} candidates dropped by listed-term match).</p>
     </footer>
   </div>
 
@@ -2222,6 +2223,15 @@ ${tokensCss}
         }
       }
 
+      function holdNeedMetrics(missing) {
+        const names = missing.join('と');
+        return {
+          code: 'HOLD_NEED_METRICS',
+          title: names + 'が空欄のため、直す場所をまだ決められない',
+          action: '動画はまだ作り直しません。TikTokの分析画面で' + names + 'を確認し、数字を入れてから判定してください。'
+        };
+      }
+
       function diagnosePdca() {
         const channelVal = document.getElementById('selPdcaChannel').value;
         document.getElementById('pdcaManualNums').hidden = channelVal === 'screenshot_auto';
@@ -2267,6 +2277,7 @@ ${tokensCss}
           };
         }
         if (weakHook) {
+          if (ret2s === null) return holdNeedMetrics(['2秒維持率']);
           return {
             code: 'HOOK_SWAP_3',
             title: '最初の2秒でスクロールされている（本編の実演まで届いていない）',
@@ -2287,6 +2298,10 @@ ${tokensCss}
             action: '当たっている最初の2秒とラストは固定し、' + cliffSec.toFixed(1) + '秒付近の1カットだけを説明抜きの「1.5秒アップ実演映像」へ差し替えます。'
           };
         }
+        const missing = [];
+        if (ret2s === null) missing.push('2秒維持率');
+        if (ctr === null) missing.push('商品リンク押下率');
+        if (missing.length > 0) return holdNeedMetrics(missing);
         return {
           code: 'CLOSING_SWAP',
           title: '最後まで見られているが商品リンクがあまり押されていない',
@@ -2340,8 +2355,11 @@ ${tokensCss}
           const ctrRaw = document.getElementById('inpCtr').value.trim();
           const orders = Number(document.getElementById('inpOrders').value || 0);
 
+          const isHold = d.code.startsWith('HOLD_');
           return (
-            masterUrl + ' のSTEP Dに従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n' +
+            (isHold
+              ? masterUrl + ' のSTEP Dに従い、判定は【' + d.code + '：' + d.title + '】のため、動画の作り直しや差し替え生成はしないでください。次に確認する数字と、その見方だけを教えてください。\\n'
+              : masterUrl + ' のSTEP Dに従い、全体を作り直さず【' + d.code + '：' + d.title + '】の1変数差し替えだけを実行・生成してください。\\n') +
             '・対象商品：' + prod + '\\n' +
             '・48h実測：再生 ' + views.toLocaleString() + '回 ／ 2秒維持率 ' + (retRaw ? retRaw + '%' : '未入力') +
             ' ／ 中盤離脱崖 ' + (cliffRaw ? cliffRaw + '秒付近' : '未入力') +
@@ -3453,6 +3471,18 @@ ${tokensCss}
         mediaSource.connect(destNode);
         if (!recordMode) mediaSource.connect(audioCtx.destination);
 
+        // 画面が隠れると描画が止まり、録画に抜けができる。続きから録らず、やり直してもらう
+        let hiddenWhileRecording = false;
+        const onVisibilityChange = () => {
+          if (!recordMode || !document.hidden) return;
+          hiddenWhileRecording = true;
+          videoEl.pause();
+        };
+        const assertStillVisible = () => {
+          if (hiddenWhileRecording) throw new Error('hidden while recording');
+        };
+        document.addEventListener('visibilitychange', onVisibilityChange);
+
         if (recorder) recorder.start(100);
         const clipTrims = (finisherPlan && Array.isArray(finisherPlan.clip_trims))
           ? finisherPlan.clip_trims
@@ -3530,6 +3560,7 @@ ${tokensCss}
             }
             videoEl.playbackRate = speed;
             await audioCtx.resume();
+            assertStillVisible();
             await videoEl.play();
 
             await new Promise((resolve) => {
@@ -3560,6 +3591,7 @@ ${tokensCss}
               }
               requestAnimationFrame(stepFrame);
             });
+            assertStillVisible();
 
             rawSourceOffset += rawDur;
             trimmedOffset += (cEnd - cStart);
@@ -3571,6 +3603,7 @@ ${tokensCss}
               recorder.onstop = () => resolve();
               recorder.stop();
             });
+            assertStillVisible();
             const isMp4 = mime.includes('mp4');
             const ext = isMp4 ? 'mp4' : 'webm';
             const blob = new Blob(chunks, { type: mime });
@@ -3586,8 +3619,15 @@ ${tokensCss}
             statusEl.textContent = '実動画プレビュー完了（' + outTimelineElapsed.toFixed(1) + '秒）· 「完成動画を書き出す」で保存用ファイルを作成できます';
           }
         } catch (err) {
-          statusEl.textContent = '書き出しエラー：' + (err && err.message ? err.message : String(err));
+          if (hiddenWhileRecording) {
+            statusEl.textContent = '画面が隠れて録画が途切れました。この画面を開いたまま、もう一度「完成動画を書き出す」を押してください';
+            showToast('画面が隠れたため、書き出しをやり直してください');
+          } else {
+            statusEl.textContent = '書き出しエラー：' + (err && err.message ? err.message : String(err));
+          }
         } finally {
+          document.removeEventListener('visibilitychange', onVisibilityChange);
+          if (recorder && recorder.state !== 'inactive') recorder.stop();
           clipUrls.forEach((u) => URL.revokeObjectURL(u));
           audioCtx.close().catch(() => {});
           isRendering = false;
@@ -3684,7 +3724,7 @@ ${tokensCss}
         const moreWrap = document.getElementById('loadMoreWrap');
         const countLbl = document.getElementById('catalogCountLabel');
 
-        countLbl.textContent = '表示中 ' + filtered.length + '本（全' + DATA.entries.length + '本 · 更新 ' + DATA.syncedAt + '）';
+        countLbl.textContent = '表示中 ' + filtered.length + '本（全' + DATA.entries.length + '本 · 最新の投稿 ' + DATA.stats.latest_entry_posted_at + ' · 再生数の集計 ' + DATA.syncedAt + '）';
 
         if (filtered.length === 0) {
           grid.innerHTML = '';
