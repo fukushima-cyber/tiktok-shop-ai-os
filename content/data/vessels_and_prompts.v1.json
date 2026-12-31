@@ -52,6 +52,14 @@
       "non_fatiguing_3s_rule": "無関係な動物・流行ネタでターゲット外まで釣って広告学習を狂わせず、また単一属性名指しで狭めすぎず、『商品に紐づく日常の行動・景色・物理変化』で広く受け止めて選別する。"
     },
     "stage_2_conversation_plot_and_emotion_coaster": {
+      "ban_predictable_70pt_review": "『とろみ強いとベタつくと思った→使ってみたらスッとなじむ→助かる』のような1秒でオチが読める使用感レポートや、『邪魔にならない・使いやすい』というマイナスゼロの防御メリットだけを20秒言い換え連呼する構成を厳禁とする。",
+      "sales_writing_4_pillars": [
+        "1. 衝撃（0〜2.2秒）：①『出てきすぎて逆に怪しくてスルーしてたけど』等の本音の警戒告白、②自分の損・無駄遣い自爆告白（人の不幸→アイロニー）、③見た目と触感のギャップ（液けっこうドロッとしてるのに全然ベタベタしない等）、④従来習慣の卒業宣言（洗面所に並べてた美容液、結局これ1本だけになった等）のいずれかで強制停止（PR名札フック禁止）。",
+        "2. 目新しさ（3〜9秒：新認知・理解転換点）：既知の褒め言葉ではなく、今まで失敗していた真因→この商品の具体的な中身・成分同居・構造の新事実を実物ラベル・断面の接写証拠と一致させて渡し認識を転換する。",
+        "3. 飽きない面白さ（9〜16秒：3〜4秒ごとのカード転換）：同じメリットの言い換え反復を禁止し、『衝撃→アイロニー実演→新認知の種明かし→★1〜2正直な弱点（スポイト吸いにくい等）＋リアルな使い方（夜2滴・朝1滴等）』へ展開を切る。音は控えめなBGMベッド（--bgm-track）＋転換の節目3〜5箇所の軽快な定番効果音ラボSE（sfx_density:\"selective\"）を標準とし和太鼓の全カット連打を禁止。",
+        "4. 買いたくなるディール納得（16〜22秒）：本能が欲しがる仕上がりを主役にし、『お金はこの1本の商品に払う』原則で『買う言い訳（公式で11万個以上売れてるのも使ったら普通に納得だった等）』を渡してから左下公式リンク→カート追加へ誘導する。",
+        "※強い口語フック全面解禁＆書き言葉の業者臭4禁：消すのは口頭で言わない書き言葉の業者臭（仕様の名詞圧縮『無臭ノンシリコン』『11万本売れのこれ1本』・ライター比喩『白い練乳』・AI解説調『〜な方も多いのではないでしょうか』『最適なアプローチ』・絵文字ベタ貼り）のみ。外枠4点を守った実測300万〜1,200万再生の強い口語フック（『正直もっと早く買っとけばよかった』『これ知らないと普通に損する』『単品で買うのちょっと待って』『バズり散らかしてるこれ気になってた人』『これに変えて大正解』『マジで助かる』『迷わずカートに入れた』）は全面解禁・必須化し、説明文向けに丸めない。"
+      ],
       "plot_before_copy": "『言いたいこと（プロット）』と『言い方（原稿）』を必ず分ける。友達との自然な会話で相手が『自分の話だ→マジで？（アイロニー：思い込みが覆る驚き）→でも〜じゃないの？→なるほど（仕組み1行＋物理証拠）→見てみようかな』と動く疑問の会話順で、20字前後×4〜5ビートのプロットを先に固定する（聞く気がない冒頭に成分や仕組みの説得を置かない）。",
       "emotion_coaster_4_rules": [
         "1. 動画内で最低1回『ネガ（日常の詰まり・疑念）→ ポジ（解放・納得）』の転換を入れる",
@@ -62,15 +70,20 @@
       "half_step_above_benefit": "ベネフィットは『安心・便利・ストレス減』の抽象語で止めず、かつ想像を超える大風呂敷（宮殿レベル）も避け、買い手がリアルに想像できる『理想の半歩〜一段階上の行動変化（雨の日も髪を下ろせる、昼休みに無音で塗り直せる）』に着地させる。"
     },
     "stage_3_copy_operators_and_4_quadrant_av": {
-      "ex005_one_element_natural_jp": "1動画＝1事件×1変化のみ。短くする時に助詞や述語を削って複数要素を名詞圧縮しない。2番目以降のメリットは別案へ捨て、普通の話し言葉で言い切る。買い手が脳内で使わない売り手用語・型番略称（『DM』『A1653』等）・成分数/フリー数はゼロにする。",
+      "ex005_one_element_natural_jp": "1動画＝1事件×1新認知×1ディール。短くする時に助詞や述語を削って複数要素を名詞圧縮しない。買い手が脳内で使わない売り手用語・型番略称（『DM』『A1653』等）・無意味な成分数/フリー数の読み上げはゼロにする（ラベル記載の具体成分名や構造事実は新認知の種明かしとして使う）。",
       "inner_monologue_and_causal_bridge": "『〜な方も多いのではないでしょうか』『試してみてください』の外野解説・先生締めを禁じ、当事者の脳内独り言で書く。『何をするから → 手元の何が変わり → どの行動ができるようになったか』を普通の言葉で因果接続する。",
-      "ex011_temperature_x_utility_x_visual_power": "お行儀のいい80点マニュアルを捨て、①使っている人間の本音・ズボラさ・★1〜2の弱点や非対応条件の正直な先出し（押し売り警戒＝リアクタンス解除）× ②持ち帰れる明確な判断材料 × ③一目で目が釘付けになる物理デモ画面火力の3つを掛け合わせる。",
-      "av_no_duplication": "映像で見えている動作を口でもテロップでも実況しない（『蓋を開けて』『並べていく』禁止）。超接写マクロの証明ピーク（1.2〜1.8秒）は声もテロップも止めて接触Foley音と画だけで信じさせる。",
-      "ex007_008_telop_and_comma": "『これ、』『ここ、』『だから選んだのが、〇〇。』のタメ読点禁止。テロップは画面中央揃え・句読点（、。）削除・文字数機械割りではなく声に出して息を継ぐ位置で改行・最終行1文字孤立ゼロ。",
-      "ec_moa_closing": "EC（TikTok Shop）でリード獲得用の『相談・診断』や押し売り命令（『今すぐ買わないと損』）を使わない。①売り込み臭ゼロの当事者感謝締め（『ありがとう[商品名]』＋左下矢印）、または②購入直前の残り摩擦1つ（対応サイズ・色・確認済み価格/公式店）を確かめる軽い案内に絞る。"
+      "ex011_temperature_x_utility_x_visual_power": "お行儀のいい80点マニュアルを捨て、①使っている人間の本音・自爆・★1〜2の弱点や非対応条件の正直な先出し（押し売り警戒＝リアクタンス解除）× ②持ち帰れる明確な判断材料 × ③一目で目が釘付けになる物理デモ画面火力の3つを掛け合わせる。",
+      "av_no_duplication": "映像で見えている動作を口でもテロップでも実況しない（『蓋を開けて』『並べていく』禁止）。T1〜T3は控えめなBGMベッド＋節目4〜6箇所の軽快な定番効果音ラボSE（sfx_density:\"selective\"）で0.9〜1.5秒の短句ジェットカットを刻む。声ゼロは型T4-A/T4-Bのみ。",
+      "horizontal_0deg_lock": "300本分析上位および参考実物に従い、画面上のテロップ・見出し・左下誘導文字はすべて完全水平0°（angle: 0、斜め回転禁止）に固定する。",
+      "ex007_008_telop_and_comma": "『これ、』『ここ、』『だから選んだのが、〇〇。』のタメ読点禁止。テロップは画面中央揃え・水平0°・句読点（、。）削除・文字数機械割りではなく声に出して息を継ぐ位置で改行・最終行1文字孤立ゼロ。絵文字ベタ貼り厳禁（1動画0〜1個・基本ゼロ、例外はT4-Bの😢→😎1文字のみ）。色強調（accent）も全体の7〜8割は素の白文字＋黒フチ（accent:\"\"）にし、本当に刺したい2〜3箇所だけ単色強調に絞る。",
+      "ec_moa_closing": "EC（TikTok Shop）ではリード獲得用の『相談・診断』、①実視聴0件の創作感謝締め、②通常期に脈絡なく『今の価格チェックしてみて』へ逃げる弱い誘導、③二重CTAを厳禁とし、高CVR定番3択のみを使う。A. 通常期・体験解決型の王道（既定）：『買う言い訳／不満の1息呼び戻し → 左下の公式リンクから → カートに追加してみて』＋オレンジ商品バー真上（y<1420安全圏）の水平0°『ここから買えるよ』＋真っ直ぐ下向き赤矢印（#F42434・垂直バウンスのみ）。B. 確認済みセール・価格ギャップ時のみ：『セール終わって通常価格に戻る前に、左下の公式リンクからカートに追加して』（未確認オファー捏造厳禁）＋真っ直ぐ赤下矢印。C. 無発話T4-A/T4-B・2人掛け合い余韻時：声ゼロで商品正面（ロゴがy<1420に収まる上寄り配置）＋水平1行白文字コピー＆真っ直ぐ赤下矢印2〜2.5秒ホールド。"
     },
     "stage_4_adversarial_n1_selection": {
-      "ab_variable_contract": "3案出す時は語尾違いを禁じ、『1シーン目の仕事（STOP / PAYOFF / CHOOSE）× クリーン4型（T1〜T4）× 切る疑い/停止場面』の独立変数を変えた比較可能な異角度3案にする。",
+      "ab_variable_contract": "3案出す時は語尾違いを禁じ、『1シーン目の仕事（STOP / PAYOFF / CHOOSE）× クリーン4型（T1〜T4）× 切る疑い/停止場面』の独立変数を変えた比較可能な異角度3案にする。さらに商品適性別の型使い分け則として、①前後比較が使える商品（ヘアケア・美容家電・メイク発色・掃除/汚れ落とし・衣類シワ伸ばし・収納等、見た目変化が1秒で伝わり薬機法の治療断定に触れない商品）は、おまかせ3案でT4-B一択にも喋り一択にもせず必ず『素人の話し言葉レビュー型（T1〜T3）2案＋台本なし2カット強ビフォー×曲ドロップ型（T4-B）1案』を混在提案して使い分け・2本出しA/Bができるようにする（型指定がある時は指定型を最優先）。②前後比較が不適・禁止の商品（美容液/化粧水の肌悩み消失・サプリ等の薬機NG、香水等の不可視商品、充電器等の機能ガジェット、食品）はT4-Bを出さず『話し言葉レビュー型（T1〜T3）＋台本なし手元物理シズル型（T4-A）』で3案を組む（前後比較希望時も理由を一言添えて安全なT4-AまたはT2/T3へ自動切替）。",
+      "product_eligibility_format_switch": {
+        "before_after_eligible_true": "ヘアケア・美容家電・メイク発色・掃除/汚れ落とし・衣類シワ伸ばし・収納等（見た目変化が1秒で伝わり薬機法の治療断定に触れない商品）：おまかせ3案は必ず『T1〜T3（素人の話し言葉レビュー型）2案 ＋ T4-B（台本なし2カット強ビフォー×曲ドロップ型）1案』を混在提案（型指定時は指定型最優先）。",
+        "before_after_eligible_false": "美容液/化粧水の肌悩み消失・サプリ等の薬機NG、香水等の不可視商品、充電器等の機能ガジェット、食品：T4-Bは出さず『T1〜T3（話し言葉レビュー型）＋ T4-A（台本なし手元物理シズル型）』で3案を構成（前後比較希望時も理由を一言添えて安全なT4-AまたはT2/T3へ自動切替）。"
+      },
       "four_kill_questions": [
         "Q1 1秒目の自分事化：機能の機械的裏返し（『香りを広げたい人は見ないで』等）になっておらず、0.5秒で具体的な日常場面が浮かぶか？",
         "Q2 競合名差し替えテスト：商品名を他社品に書き換えてもそのまま成立する凡庸な褒め言葉（『神アイテム』『話題で可愛い』）になっていないか？",
@@ -88,7 +101,7 @@
       "clean_benchmarks": [
         "@aisa.1029 (290,818再生/日・552万再生): 寝坊した日もスキンケアのあとこれ塗るだけでベース終わるの助かりすぎる",
         "@miyabichan27 (237,787再生/日・95万再生): 麻辣湯たべても色残ってるのすごくない〜？",
-        "@kai_mensbeauty (109,253再生/日・131万再生): 香水って、隣でふわっと香るくらいがちょうどいい。"
+        "@by_hana7 (73,344再生/日・84万再生・22s): 手と唇の色見せから『ブラウンは重たい』という購入前の迷いを即解消"
       ]
     },
     {
@@ -116,8 +129,12 @@
     {
       "id": "T4_SILENT_DEMO",
       "code": "T4",
-      "name": "無発話・物理デモ没入型（視覚STOP×PAYOFF・感謝締め）",
-      "recommended_sec": "15〜19秒（実測S+A勝率79% / 7〜10カット）",
+      "name": "無発話・物理デモ＆曲ドロップBA型（T4-A 物理マクロ ／ T4-B 曲ドロップ×1絵文字BA）",
+      "recommended_sec": "T4-A: 15〜19秒 ／ T4-B: 11〜14秒（0〜4.2s Before＋😢＋左上legal_note → 4.2s rgb_flash曲ドロップAfter＋😎 → ラスト2s商品正面＋真っ直ぐ赤下矢印）",
+      "sub_routes": {
+        "T4-A": "ナレーション声ゼロ。0.0秒から一番気持ちいい物理現象の接写＋1息状況テロップを接触Foley音だけで見せ切り、商品正面（y<1420）＋『ここから買えるよ』＋真っ直ぐ赤下矢印2.5秒ホールド。",
+        "T4-B": "ヘアケア・アイロン・保湿/メイクツヤ等の視覚変化が明快な実写限定。弱いビフォー禁止：0〜4.2sは①毛先や対象部位をカメラ手前65%以上に持ち上げたホウキ状のバサバサ乾燥・絡まり超接写（0〜2.1s）＋②クシが途中で引っかかる全体のボサボサ広がり後ろ姿（2.1〜4.2s）の2カット＋中央😢1個で落差を最大化し、4.2s曲ドロップ＋transition:\"rgb_flash\"で同一空間の水光まとまりAfter実写＋中央😎1個 → ラスト2s商品ボトル＋上部水平1行白文字＋真っ直ぐ赤下矢印。左上legal_noteにブロー併用イメージ注記＋個人感想・個人差注記を常時表示（薬機法違反の医療効能断定・AI架空肌治療BAは厳禁）。"
+      },
       "clean_benchmarks": [
         "@tamukun_36 (103,086再生/日・17s): ナレーション声ゼロ。頬へのシート密着と仕上がりの視覚テンポだけで完視聴させる",
         "@x8_oe_ (26,574再生/日・22s): ナレーション声ゼロ。鏡に映る箱を指で横に並べ、硬い接触打音（Foley）だけで見せる",
@@ -130,13 +147,23 @@
     "product_lock": "必ず先頭1行目で `@Image1 is the exact product...` と役割宣言し、`keep exact container geometry, cap proportion, color, and printed label typography untouched from @Image1` を明記する。また `Muse Image 2` では不要な単語を `\"...\"` で囲まない（画像内への不要文字描画を防ぐため）。",
     "official_video2_rules": {
       "asset_declaration_and_naming": "プロンプト1行目で `@Image1`〜`@Image4` の役割を明示し（裸タグ主語禁止・部屋参照は `The whole scene takes place in @ImageN`）、`@Image2`（KF1または多視点キャラシート）の人物に固有名詞（例：`Yui from @Image2` / `Ken from @Image2`）を与えて以降の全 `Shot N:` でその名前を使い回す。多視点キャラシート参照時は必ず `(ignore the grey studio backdrop and the several views, it is only her/his reference)` を明記する。",
-      "dialogue_and_10s_continuation": "発話セリフは標準引用符 `\"...\"` で囲み、`Say only the quoted lines once each, in order, casually` でト書き読み上げを防止する。1クリップ約10秒以内で最高の物理追従が出るため、18〜22秒の発話構成を2クリップに分ける際は Clip 2 先頭に公式継続文 `Continue seamlessly from the previous video.` を置く。20秒超のワンカット時は `one continuous shot, no cuts` を必須明記する。",
-      "documentary_anti_ad_realism": "「pretty/model/slightly shaky」を禁止し、①非演技（`No poses, no presenting to camera, no theatrical acting`）、②普通の生活感と微細な欠点（鼻周りのわずかな赤み・ほつれ毛・毛羽立った部屋着・普通の室内光）、③カメラの物理クセ（`framing responds a fraction late`・`autofocus hunts once`・`Leave the background alive`）、④部屋の生活音3〜4種（`Live sound:`）＋BGM完全オフ、⑤生活途中のぶつ切り終了（`They carry on with what they are doing as recording stops`）を標準装備する。",
-      "neutral_kf1_and_emotion_guard": "KF1は必ず開眼・全顔・ニュートラル表情から始め、失敗クリップの切り出しフレームを次クリップ首フレームへ再利用しない。`crying` / `disgusted frown` / `nose-scrunch` 等の強いネガ感情語を避け、`brief lip-press, quiet head-shake, relaxed forehead` 等の微細動作で指示する。複雑な開閉ギミックは1カットで無理に動かさず、開閉前後のカット＋専用接写 `@Image1b` に分ける。"
+      "dialogue_and_10s_continuation": "発話セリフは標準引用符 `\"...\"` で囲み、`Say only the quoted lines once each, in order, casually` でト書き読み上げを防止し、さらに物理音と人間発話を分離して擬音語（『ガサガサ』等）の人間発話バグを防ぐ（Generate all environmental and contact sounds strictly from physical objects and actions — NEVER let characters vocalize onomatopoeia）。1クリップ約10秒以内で最高の物理追従が出るため、18〜22秒の発話構成を2クリップに分ける際は Clip 2 先頭に公式継続文 `Continue seamlessly from the previous video.` を置く。20秒超のワンカット時は `one continuous shot, no cuts` を必須明記する。",
+      "documentary_anti_ad_realism": "「pretty/model/slightly shaky」を禁止し、①非演技（`No poses, no presenting to camera, no theatrical acting`）と録画のきっかけ、②普通の生活感と微細な欠点（鼻周りのわずかな赤み・ほつれ毛・毛羽立った部屋着・普通の室内光）、③撮影者が気づく前に変化を先回りして映さない遅延追従（`framing responds a fraction late`・`autofocus hunts once`・`Leave the background alive`）、④部屋の生活音3〜4種（`Live sound:`）＋BGM完全オフ、⑤両手が必要になってスマホを置く等の録画が終わる物理理由でのぶつ切り終了（`They carry on with what they are doing as recording stops`）を標準装備する。EC適用境界としてX/Reels流の冒頭4秒無為な間はTikTok Shop販売動画へ持ち込まず、冒頭1.2〜2.0s生活リアクションまたはT3掛け合いのみに適用し商品容器のAI改変は厳禁。",
+      "neutral_kf1_and_emotion_guard": "KF1は必ず開眼・全顔・ニュートラル表情から始め、最終動作から髪型・袖口・服装を逆算して決め、失敗クリップの切り出しフレームを次クリップ首フレームへ再利用しない。セリフで言及する部位と実際の容器開閉構造を1:1で一致させる。`crying` / `disgusted frown` / `nose-scrunch` 等の強いネガ感情語を避け、`brief lip-press, quiet head-shake, relaxed forehead` 等の微細動作で指示する。複雑な開閉ギミックは1カットで無理に動かさず、開閉前後のカット＋専用接写 `@Image1b` に分ける。"
     },
     "review_sheet_qc": {
       "tool": "scripts/frame_sheet.py --review",
       "rule": "生成直後に `--master KF1 --product @Image1 --clips clip1.mp4 ...` で横並び検品シートを出力し、①顔・瞳・髪型の一貫性、②商品ラベル・形状の非変形、③物理破綻（勝手な開閉・中身のすり替え）、④指・接触の自然さを目視確認してからフィニッシャーへ渡す。"
+    },
+    "hybrid_asset_gapfill_spec": {
+      "principle_id": "R15_HYBRID_REAL_AI_CONTINUITY_LOCK",
+      "modes": [
+        "1. 実写完結：共有Driveや手元の実写動画で台本の全カットが揃う時は100%実写をジェットカット",
+        "2. ハイブリッド差分補完：商品ラベル接写・肌や手元の質感マクロ・終盤ボトル正面は実写を100%優先し、足りない1〜3カット（冒頭0〜2秒の日常失敗場面・引きの生活動線・別アングル反応等）のみ Muse Image 2 + Muse Video 2 で追加生成",
+        "3. 写真起点フルAI生成：動画0本・基準写真のみ（TYMOや写真1枚商材）は @Image1 固定で全カット生成"
+      ],
+      "continuity_lock": "同じ手元距離で実写（ネイル・袖・HDR色味）とAI素爪を直結させず画角を2段階以上変える。同一空間で繋ぐAIカットは `scripts/frame_sheet.py --extract-ref <real_video> --at 0.5 --out ref_sdr.png` で実写からSDR bt709変換済み基準静止画を切り出して `@Image2` に渡し、壁面・色温度・袖口・爪の特徴を一致させる。",
+      "finisher_contract": "混在時は仕上げJSONに `clip_sources`（`clip` / `kind: \"muse_video\" | \"drive\"` / `drive_id` / `label`）と `clip_trims` を出力し、`scripts/muse_vm_finisher.py` および公開サイト `#finisher` で自動整列・bt709統一・-46dB音床統一して1本に結合する。"
     },
     "official_oss_and_vm_tools": {
       "secure_vm_skill_installer": "scripts/install_muse_skill.sh（Muse Secure VM の ~/workspace/custom-skills/tiktok-shop-muse2-os/ へ常駐導入）",
@@ -157,24 +184,24 @@
       "mode_a_muse_voice": {
         "id": "muse_voice",
         "label": "モードA：Muse肉声入り（ワンストップ生成）",
-        "prompt_rule": "各 `Shot` 内に自然な日本語口語セリフを割り当て（1秒7.0〜8.5文字以内・終端0.5秒前に言い切る）、マクロ証明ピークは無言＋接触Foley音のみ。末尾に `strictly no background music, no musical score, zero burned-in subtitles` を必須付与する。"
+        "prompt_rule": "各 `Shot` 内に自然な日本語口語セリフを割り当て（1秒7.0〜8.5文字以内・終端0.5秒前に言い切る）、T1〜T3はマクロ接写中も声を止めず0.9〜1.4秒の短句ジェットカットで体感ワードを畳みかける（声ゼロの接触音専用は型T4のみ）。末尾に `strictly no background music, no musical score, zero burned-in subtitles` を必須付与する。"
       },
       "mode_b_foley_plus_tiktok_tts": {
         "id": "foley_tiktok_tts",
         "label": "モードB：生活音Foleyのみ＋TikTok読み上げ2分割原稿",
-        "prompt_rule": "`strictly zero spoken dialogue, zero voiceover, zero background music — realistic close-mic tactile Foley (<product-specific physical sounds>) and quiet room tone only, zero burned-in text` で映像を生成し、1.2〜1.8秒の無言マクロピーク前後で【前半枠】【後半枠】に2分割したTikTok読み上げ原稿を添える。"
+        "prompt_rule": "`strictly zero spoken dialogue, zero voiceover, zero background music — realistic close-mic tactile Foley (<product-specific physical sounds>) and quiet room tone only, zero burned-in text` で映像を生成し、T1〜T3はマクロ接写中も声を止めず0.9〜1.4秒の短句ジェットカットで体感ワードを畳みかける後録TTS原稿を添える（声ゼロの接触音専用は型T4のみ）。"
       },
       "mode_c_silent_demo_t4": {
         "id": "silent_demo_t4",
-        "label": "モードC：T4 無発話・物理デモ＆ありがとう感謝締め",
-        "prompt_rule": "ナレーション声ゼロ・接触Foley音のみで15〜19秒の高速物理デモ映像を生成し、句読点なしの息継ぎ改行テロップとラスト『ありがとう [商品名]』＋左下矢印の仕上げJSONを出力する。"
+        "label": "モードC：T4 無発話・物理デモ連続＆無言矢印ホールド",
+        "prompt_rule": "ナレーション声ゼロ・接触Foley音のみで15〜19秒の高速物理デモ映像を生成し、句読点なしの1息状況テロップと、口頭CTAなし・商品正面＋上部1行テロップ（左下の公式ショップからチェック または商品名）＋左下赤バウンス矢印2〜3秒ホールドの仕上げJSONを出力する。"
       }
     }
   },
   "finisher_json_spec": {
     "target_ui": "https://fukushima-cyber.github.io/tiktok-shop-ai-os/#finisher",
     "timestamp_rule": "`start`・`end`・`cta_arrow_from_sec` には必ず `Muse Video 2` プロンプトの元動画の秒数（倍速換算前の秒数）をそのまま記載する。ブラウザ側のフィニッシャーが `speed` 倍速に合わせて自動同期するため、1.15等で割る計算は行わない。",
-    "subtitle_rule": "句読点（、。）なし、息継ぎ位置での `\\n` 改行（1行8〜13字目安・末尾1文字孤立ゼロ）、無言マクロ証明ピーク区間は `subtitles` を空けて映像に集中させる。`accent` にはそのカード内で視線を止めたい1フレーズを指定する。",
+    "subtitle_rule": "句読点（、。）なし、息継ぎ位置での `\\n` 改行（1行8〜13字目安・末尾1文字孤立ゼロ）。T1〜T3はマクロ接写中も声を止めず0.9〜1.4秒の短句ジェットカットで体感ワードを畳みかけ、強調色は1本最大2色に絞る（声ゼロの接触音専用は型T4のみ）。`accent` にはそのカード内で視線を止めたい1フレーズを指定する。",
     "required_fields": ["product", "format", "speed", "trim_tail_sec", "burn_subtitles", "cta_arrow_from_sec", "caption", "subtitles"]
   },
   "outer_4_locks": [
@@ -218,13 +245,13 @@
         "id": "MID_CLIFF_SWAP",
         "condition": "再生 1,000以上で冒頭は通過したが、維持率グラフの中盤特定秒数で急落している",
         "diagnosis": "中盤プロットの会話順崩れ（早すぎる説明・動作実況・AI人物の不自然さによる離脱）",
-        "action": "【冒頭フックと終盤は固定】。グラフが落ちた秒数の区間だけを、セリフを削った『手元・質感・密着の1.5秒無言超接写物理デモ』へ差し替え生成する。"
+        "action": "【冒頭フックと終盤は固定】。グラフが落ちた秒数の区間だけを、動作実況を削った『手元・質感・密着の超接写物理デモ（T1〜T3は0.9〜1.4秒の短句ジェットカットで体感ワードを畳みかけ、声ゼロの接触音専用は型T4のみ）』へ差し替え生成する。"
       },
       {
         "id": "CLOSING_SWAP",
         "condition": "完視聴率・平均視聴時間は良好なのに、商品リンククリック率（CTR）が低い（目安1.0%未満）",
         "diagnosis": "MOLは成功したがMOA（今左下を押す理由・警戒解除）が不適切",
-        "action": "【冒頭〜中盤は完全固定】。ラスト3秒だけを『感謝締め（ありがとう[商品名]＋左下矢印）』または『購入直前の残り摩擦1つ（対応仕様・確認済みオファー）の確認案内』へ差し替える。"
+        "action": "【冒頭〜中盤は完全固定】。ラスト3秒だけを『本編不満の1息呼び戻し → 左下の公式リンクからカートに追加してみて ＋ オレンジ商品バー真上（y<1420）の水平「ここから買えるよ」＋真っ直ぐ赤下矢印』（無発話T4は上寄り商品正面＋真っ直ぐ赤下矢印2.5秒ホールド）へ差し替える。"
       },
       {
         "id": "PAGE_MISMATCH_STOP",

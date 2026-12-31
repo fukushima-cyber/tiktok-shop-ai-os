@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -33,9 +34,11 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             "muse/SPACE_APP.md",
             "muse/SKILL.md",
             "muse/SCRIPT_HANDBOOK.md",
+            "muse/PRODUCTION_FLOW.md",
             "cases/assets-index.md",
             "data/drive_assets_live.v1.json",
             "data/winning_hooks_live.v1.json",
+            "data/win_loss_benchmarks.v1.json",
             "data/vessels_and_prompts.v1.json",
             "data/cases_db.v1.json",
             "data/muse2_prompt_brain.v1.json",
@@ -182,7 +185,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
                 str(MUSE_STUDIO_CLI),
                 "audit",
                 "--text",
-                "駅の改札前で充電2%になってコード忘れた時のあの絶望、これで一生終わった。ありがとうAnker。",
+                "駅の改札前で充電2%になってコード忘れた時のあの絶望、これで一生終わった。朝のコード忘れをなくしたいなら、左下の公式リンクからカートに追加してみて。",
             ],
             capture_output=True,
             text=True,
@@ -245,7 +248,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
                         "caption": "#PR 水も油もいらない冷凍生餃子",
                         "subtitles": [
                             {"start": 0.0, "end": 2.3, "text": "フライパンに餃子が\n張り付いて破れた夜", "accent": "張り付いて"},
-                            {"start": 16.0, "end": 19.5, "text": "ありがとう黒豚肉汁餃子", "accent": "ありがとう"},
+                            {"start": 16.0, "end": 19.5, "text": "左下の公式ショップから\nチェック", "accent": "公式ショップ"},
                         ],
                     },
                     ensure_ascii=False,
@@ -382,7 +385,8 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
 
         # Beginner-facing HTML before #adminDisclosure must have zero leaked internal jargon
         beginner_html = html.split('id="adminDisclosure"', 1)[0]
-        for jargon in ("MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE", "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA"):
+        beginner_jargon = ("MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE", "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA", "商材")
+        for jargon in beginner_jargon:
             self.assertNotIn(jargon, beginner_html, f"Internal jargon leaked into beginner UI: {jargon}")
         self.assertIsNone(
             re.search(r"\bBA\b|肌変化BA", beginner_html),
@@ -397,9 +401,40 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
                 f"Abbreviation 'BA' leaked into Step 1 ng_summary ({prod.get('product_key')}): {ng_sum}",
             )
 
-        # Also verify clean catalog entries contain zero CTA jargon or broken ASR typos
+        # Also verify clean catalog entries and #pairsDisclosure A/B pairs contain zero jargon or broken ASR typos
         live = json.loads((DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8"))
+        for pair in live.get("same_account_ab_pairs", []):
+            pair_blob = " ".join(
+                [
+                    str((pair.get("win") or {}).get("hook") or ""),
+                    str((pair.get("lose") or {}).get("hook") or ""),
+                    str(pair.get("key_diff") or ""),
+                ]
+            )
+            for jargon in beginner_jargon:
+                self.assertNotIn(jargon, pair_blob, f"Internal jargon leaked into #pairsDisclosure A/B pair @{pair.get('handle')}: {jargon}")
+            self.assertIsNone(
+                re.search(r"\bBA\b|肌変化BA", pair_blob),
+                f"Abbreviation 'BA' leaked into #pairsDisclosure A/B pair @{pair.get('handle')}",
+            )
         for entry in live["entries"]:
+            card_blob = " ".join(
+                [
+                    entry.get("hook_text", ""),
+                    entry.get("why_it_worked", ""),
+                    entry.get("reusable_blueprint", ""),
+                ]
+            )
+            for jargon in beginner_jargon:
+                self.assertNotIn(
+                    jargon,
+                    card_blob,
+                    f"Internal jargon leaked into #catalog entry {entry['id']} (@{entry.get('handle')}): {jargon}",
+                )
+            self.assertIsNone(
+                re.search(r"\bBA\b|肌変化BA", card_blob),
+                f"Abbreviation 'BA' leaked into #catalog entry {entry['id']} (@{entry.get('handle')})",
+            )
             entry_blob = " ".join(
                 [
                     entry.get("hook_text", ""),
@@ -488,7 +523,7 @@ assert.strictEqual(res.subtitles.length, 1);
                 ],
                 "subtitles": [
                     {"start": 0.0, "end": 2.0, "text": "正直とろみ強いと\n朝ヨレると思ってた", "accent": "ヨレる"},
-                    {"start": 3.5, "end": 5.2, "text": "ありがとうカームセブン", "accent": "ありがとう"},
+                    {"start": 3.5, "end": 5.2, "text": "左下の公式リンクから\nカートに追加してみて", "accent": "公式リンク"},
                 ],
             }
             clip_infos = [
@@ -571,17 +606,31 @@ assert.strictEqual(res.subtitles.length, 1);
             txt = sub.get("text", "")
             self.assertFalse("ありがとう" in txt and "左下" in txt, f"Double CTA in llms.txt JSON sample: {txt}")
 
-        # 4. Verify browser finisher v9.5 reference telop, sticker arrow bounce & clip_trims sync
+        # 4. Verify browser finisher v9.9 reference telop + 2-tier line_scales + hook_tag + camera_motion + enlarged UGC stamp bounce
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
-        self.assertIn("let fontSize = 64;", html)
-        self.assertIn("const SUBTITLE_POS_Y = { center: 980, lower: 1310, upper: 420 };", html)
+        self.assertIn("let fontSize = requestedFs;", html)
+        self.assertIn("const SUBTITLE_POS_Y = { center: 980, lower: 1310, upper: 360 };", html)
         self.assertIn("const ACCENT_SCALE = 1.12;", html)
+        self.assertIn("activeSub.line_scales", html)
+        self.assertIn("finisherPlan.hook_tag", html)
+        self.assertIn("animMode === 'impact'", html)
+        self.assertIn("shotMotion === 'punch_in'", html)
+        self.assertIn("shotMotion === 'push_in'", html)
         self.assertNotIn("const PILL_GAP = 22;", html)
         self.assertNotIn("drawRoundedPill(", html)
         self.assertIn("parseTelopSegments(", html)
-        self.assertIn("Math.round(14 * (0.5 + 0.5 * Math.sin(8.8 * timelineSec)))", html)
-        self.assertIn("const ax = 108 - bounce;", html)
-        self.assertIn("const ay = 1595 + bounce;", html)
+        self.assertIn("function splitEmojiRuns(", html)
+        self.assertIn("function drawColorEmojiRun(", html)
+        self.assertIn("Math.round(16 * (0.5 + 0.5 * Math.sin(8.8 * timelineSec)))", html)
+        self.assertIn("const arrowCx = 154;", html)
+        self.assertIn("ctx.fillStyle = '#F42434';", html)
+        self.assertIn("finisherPlan.legal_note", html)
+        self.assertIn("shotTransition === 'rgb_flash'", html)
+        self.assertIn("posKey === 'upper_mid' ? 520 : (SUBTITLE_POS_Y[posKey] || 980)", html)
+        self.assertNotIn("ctx.rotate((-8 * Math.PI) / 180);", html)
+        self.assertNotIn("tracePill(", html)
+        self.assertNotIn("traceArrowPoly(", html)
+        self.assertIn("finisherPlan.cta_badge_text", html)
         self.assertIn("finisherPlan.clip_trims", html)
         self.assertIn("videoEl.currentTime = cStart;", html)
         self.assertIn("videoEl.currentTime >= cEnd", html)
@@ -620,27 +669,32 @@ assert.strictEqual(res.subtitles.length, 1);
         self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "llms.txt").read_text(encoding="utf-8"))
         self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8"))
 
-        # 3. Verify v9.5 zero-gap inline emphasis, compact 64px sizing & position ("center" | "lower" | "upper")
+        # 3. Verify v9.5 zero-gap inline emphasis, compact 56px sizing & position ("center" | "lower" | "upper")
         fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
         assert fin_spec is not None and fin_spec.loader is not None
         fin = importlib.util.module_from_spec(fin_spec)
         fin_spec.loader.exec_module(fin)
 
-        self.assertEqual(fin.SUBTITLE_FONT_SIZE, 64)
+        self.assertEqual(fin.SUBTITLE_FONT_SIZE, 62)
         self.assertEqual(fin.SUBTITLE_MAX_WIDTH, 820)
         self.assertFalse(hasattr(fin, "PILL_GAP"))
         self.assertFalse(hasattr(fin, "ACCENT_RGBA"))
         self.assertEqual(fin.resolve_subtitle_base_y("center"), 980)
         self.assertEqual(fin.resolve_subtitle_base_y("lower"), 1310)
-        self.assertEqual(fin.resolve_subtitle_base_y("upper"), 420)
-        self.assertEqual((fin.ARROW_TIP_X, fin.ARROW_TIP_Y), (108, 1595))
-        self.assertEqual((fin.ARROW_TAIL_X, fin.ARROW_TAIL_Y), (206, 1497))
+        self.assertEqual(fin.resolve_subtitle_base_y("upper"), 360)
+        self.assertEqual(fin.resolve_subtitle_base_y("upper_mid"), 520)
+        self.assertEqual(fin.DEFAULT_CTA_BADGE_TEXT, "ここから買えるよ")
+        self.assertEqual((fin.CTA_STAMP_X_MIN, fin.CTA_STAMP_X_MAX), (22, 288))
+        self.assertEqual(fin.CTA_STAMP_Y_MIN, 1168)
+        self.assertFalse(hasattr(fin, "ARROW_RED_RGBA"))
+        self.assertEqual(fin.ARROW_BOUNCE_X_EXPR, "0")
+        self.assertIn("16*", fin.ARROW_BOUNCE_Y_EXPR)
 
         dummy_img = Image.new("RGBA", (fin.CANVAS_W, fin.CANVAS_H), (0, 0, 0, 0))
         dummy_draw = ImageDraw.Draw(dummy_img)
         fpath = fin.detect_japanese_font()
         for sample_ln, sample_acc in [
-            ("ありがとうカームセブン", "カームセブン"),
+            ("左下の公式ショップから", "公式ショップ"),
             ("カームセブンに変えてから", "カームセブン"),
             ("朝は1滴なら", "1滴"),
             ("見た目は{{cyan:濃厚}}なのに", ""),
@@ -657,8 +711,8 @@ assert.strictEqual(res.subtitles.length, 1);
             centroids: dict[str, float] = {}
             for pos in ("upper", "center", "lower"):
                 out_png = fin.render_subtitle_card_png(
-                    text="ありがとうカームセブン",
-                    accent="カームセブン",
+                    text="カートに\n追加してみて",
+                    accent="カートに",
                     out_path=tmp_path / f"sub_{pos}.png",
                     position=pos,
                 )
@@ -668,7 +722,7 @@ assert.strictEqual(res.subtitles.length, 1);
                 self.assertIsNotNone(bbox)
                 assert bbox is not None
                 centroids[pos] = (bbox[1] + bbox[3]) / 2.0
-            self.assertLess(abs(centroids["upper"] - 420), 40)
+            self.assertLess(abs(centroids["upper"] - 360), 40)
             self.assertLess(abs(centroids["center"] - 980), 40)
             self.assertLess(abs(centroids["lower"] - 1310), 40)
 
@@ -788,8 +842,9 @@ assert.strictEqual(res.subtitles.length, 1);
                 out_path=tmp_path / "t_pink.png",
             )
             ppix = sample_pixels(pink_png)
-            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 220 and r > 235 and g < 150 and b > 110), 250)
-            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 240 and r > 245 and g > 245 and b > 245), 500)
+            # Native TikTok pink: pure white core (#FFFFFF) + thick coral-rose outline (#E42C6A = 228,44,106)
+            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 220 and 205 <= r <= 245 and g < 85 and 80 <= b <= 135), 400)
+            self.assertGreater(sum(1 for r, g, b, a in ppix if a > 240 and r > 245 and g > 245 and b > 245), 800)
 
             cyan_png = fin.render_subtitle_card_png(
                 text="見た目は{{cyan:濃厚}}なのに",
@@ -798,7 +853,7 @@ assert.strictEqual(res.subtitles.length, 1);
             )
             cpix = sample_pixels(cyan_png)
             self.assertGreater(sum(1 for r, g, b, a in cpix if a > 220 and r < 140 and g > 175 and b > 220), 200)
-            self.assertGreater(sum(1 for r, g, b, a in cpix if a > 240 and r > 245 and g > 245 and b > 245), 500)
+            self.assertGreater(sum(1 for r, g, b, a in cpix if a > 240 and r > 245 and g > 245 and b > 245), 350)
 
             # 2. mincho_editorial + tilt + champagne-gold accent
             mincho_png = fin.render_subtitle_card_png(
@@ -809,13 +864,16 @@ assert.strictEqual(res.subtitles.length, 1);
                 out_path=tmp_path / "t_mincho.png",
             )
             mpix = sample_pixels(mincho_png)
-            self.assertGreater(sum(1 for r, g, b, a in mpix if a > 220 and r > 240 and g > 215 and 95 <= b <= 190), 150)
+            self.assertGreater(sum(1 for r, g, b, a in mpix if a > 220 and r > 240 and g > 215 and 95 <= b <= 190), 120)
 
-            # 3. Sticker arrow PNG has vivid red #F42A35 fill, white border, and click-burst ticks
+            # 3. Horizontal 0deg CTA badge (公式ここ‼️) + straight downward vivid red arrow (#F42434), ZERO diagonal tilt / pill box
             arrow_png = fin.render_arrow_overlay_png(tmp_path / "t_arrow.png")
             apix = sample_pixels(arrow_png)
-            self.assertGreater(sum(1 for r, g, b, a in apix if a > 230 and r > 225 and g < 70 and b < 75), 1500)
-            self.assertGreater(sum(1 for r, g, b, a in apix if a > 230 and r > 245 and g > 245 and b > 245), 1500)
+            # Vivid red straight arrow (#F42434 = 244,36,52)
+            self.assertGreater(sum(1 for r, g, b, a in apix if a > 220 and r >= 230 and 20 <= g <= 55 and 35 <= b <= 70), 2000)
+            # Coral-rose badge stroke (#E42C6A = 228,44,106) + pure white fill
+            self.assertGreater(sum(1 for r, g, b, a in apix if a > 200 and 205 <= r <= 245 and g < 85 and 80 <= b <= 135), 1000)
+            self.assertGreater(sum(1 for r, g, b, a in apix if a > 230 and r > 245 and g > 245 and b > 245), 800)
 
             # 4. Multi-cut clip_trims (reusing clip 0 + zoom/pan), stagger 2-layer pop & pop-in expr
             c0 = tmp_path / "c0.mov"
@@ -836,7 +894,7 @@ assert.strictEqual(res.subtitles.length, 1);
                 "subtitles": [
                     {"start": 0.0, "end": 1.2, "text": "乾かなくて\nティッシュで押さえてた", "accent": "ティッシュ", "anim": "stagger"},
                     {"start": 1.2, "end": 2.4, "text": "ドバっと出すと\n正直重いけど", "style": "mincho_editorial", "accent": "正直重い", "angle": -3.5},
-                    {"start": 2.4, "end": 3.7, "text": "ありがとう\nカームセブン", "accent": "カームセブン", "position": "upper"},
+                    {"start": 2.4, "end": 3.7, "text": "左下の公式ショップから", "accent": "公式ショップ", "position": "upper"},
                 ],
             }
             infos = [
@@ -903,6 +961,2981 @@ assert.strictEqual(jet[jet.length - 1].text, '固定ブロック\\nそのまま'
         )
         proc = subprocess.run(["node", "-e", node_check], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_13_v96_empirical_winning_hook_body_cta_fidelity(self) -> None:
+        import importlib.util
+        from unittest import mock
+        from PIL import Image
+
+        # 1. dist/llms.txt <= 35.0 KB, empirical high-CVR CTA rules present, and JSON sample uses bridge -> official link -> add-to-cart CTA
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        for marker in (
+            "開始3.5秒以内",
+            "定番CTA忠実ロック",
+            "カートに追加してみて",
+            "ここから買えるよ",
+            "無言矢印ホールド",
+        ):
+            self.assertIn(marker, llms, f"Missing v9.8 empirical rule in llms.txt: {marker}")
+
+        json_block_match = re.search(r"```json\s*([\s\S]*?)```", llms)
+        self.assertIsNotNone(json_block_match)
+        llms_fin_sample = json.loads(json_block_match.group(1))
+        for sub in llms_fin_sample.get("subtitles", []):
+            txt = sub.get("text", "")
+            self.assertNotIn("ありがとう", txt, f"Invented CTA leaked into llms.txt sample: {sub}")
+            self.assertNotIn("今の価格", txt, f"Weak disconnected price-check CTA leaked into llms.txt sample: {sub}")
+        self.assertTrue(
+            any("左下の公式リンクから" in s.get("text", "") for s in llms_fin_sample.get("subtitles", [])),
+            "llms.txt JSON sample must use official-link CTA",
+        )
+        self.assertTrue(
+            any("カートに追加してみて" in s.get("text", "") for s in llms_fin_sample.get("subtitles", [])),
+            "llms.txt JSON sample must use concrete add-to-cart CTA",
+        )
+
+        # 2. Zero "ありがとう" and zero weak disconnected "今の価格チェックしてみて" in cases_db, vessels, SAMPLE_FINISHER_JSON, and calm7 plan
+        cases_text = (DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
+        self.assertNotIn("ありがとう", cases_text)
+        self.assertNotIn("今の価格チェックしてみて", cases_text)
+        self.assertIn("カートに追加してみて", cases_text)
+
+        vessels_text = (DIST_DIR / "data/vessels_and_prompts.v1.json").read_text(encoding="utf-8")
+        self.assertNotIn("ありがとう", vessels_text)
+
+        live_db = json.loads((DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8"))
+        vessels_blob = json.dumps(live_db.get("vessels", []), ensure_ascii=False)
+        self.assertNotIn("ありがとう", vessels_blob)
+        self.assertNotIn("今の価格チェックしてみて", vessels_blob)
+
+        handbook_text = (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8")
+        self.assertIn("カートに追加してみて", handbook_text)
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        payload_match = re.search(r'<script id="osPayload" type="application/json">([\s\S]*?)</script>', html)
+        self.assertIsNotNone(payload_match)
+        os_payload = json.loads(payload_match.group(1))
+        sample_fin_str = os_payload.get("sampleFinisherJson", "")
+        self.assertNotIn("ありがとう", sample_fin_str)
+        self.assertNotIn("今の価格チェックしてみて", sample_fin_str)
+        self.assertNotIn("今の価格", sample_fin_str)
+        sample_fin = json.loads(sample_fin_str)
+        self.assertEqual(sample_fin["cta_arrow_from_sec"], 10.8)
+        self.assertEqual(sample_fin["cta_badge_text"], "ここから買えるよ")
+        self.assertTrue(any("左下の公式リンクから" in s["text"] for s in sample_fin["subtitles"]))
+        self.assertTrue(any("カートに追加してみて" in s["text"] for s in sample_fin["subtitles"]))
+
+        calm7_plan_path = REPO_ROOT / "workspace" / "work" / "calm7_v95_jetcut_plan.json"
+        calm7_text = calm7_plan_path.read_text(encoding="utf-8")
+        self.assertNotIn("ありがとう", calm7_text)
+        self.assertNotIn("今の価格チェックしてみて", calm7_text)
+        self.assertNotIn("今の価格", calm7_text)
+        calm7_plan = json.loads(calm7_text)
+        self.assertEqual(calm7_plan["format"], "T3")
+        self.assertEqual(calm7_plan["cta_badge_text"], "公式ここ‼️")
+        self.assertTrue(any("左下の公式リンクから" in s["text"] for s in calm7_plan["subtitles"]))
+        self.assertTrue(any("カートに追加してみて" in s["text"] for s in calm7_plan["subtitles"]))
+
+        # 3. muse_studio.py audit passes on all cases_db spoken_beats AND full calm7 plan script + caption
+        cases_db = json.loads(cases_text)
+        for case in cases_db.get("cases", []):
+            cid = case["case_id"]
+            for ex in case.get("clean_format_exemplars", []):
+                joined_beats = "\n".join(ex.get("spoken_beats", []))
+                self.assertIn("カートに追加してみて", joined_beats, f"Missing add-to-cart CTA in {cid}/{ex['format_id']}")
+                res = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--text", joined_beats, "--case-id", cid],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res.returncode, 0, f"Audit failed for {cid}/{ex['format_id']}: {res.stdout}")
+
+        calm7_full_text = "\n".join(s["text"] for s in calm7_plan["subtitles"]) + "\n" + calm7_plan.get("caption", "")
+        res_calm7 = subprocess.run(
+            [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--text", calm7_full_text, "--case-id", "calm7"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_calm7.returncode, 0, f"Calm-7 plan audit failed: {res_calm7.stdout}")
+
+        # 4. Safe-zone arrow + badge alpha bbox strictly above TikTok Shop orange bar (y=1440..1520) even at +14px max bounce
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        with tempfile.TemporaryDirectory() as tmp_arrow:
+            tp = Path(tmp_arrow)
+            arrow_with_badge = fin.render_arrow_overlay_png(tp / "arrow_badge.png", badge_text="公式ここ‼️")
+            im_badge = Image.open(arrow_with_badge)
+            bbox_badge = im_badge.getchannel("A").getbbox()
+            self.assertIsNotNone(bbox_badge)
+            assert bbox_badge is not None
+            self.assertGreaterEqual(bbox_badge[0], 22, f"UGC stamp intrudes left of x=22: bbox={bbox_badge}")
+            self.assertLess(bbox_badge[2], 300, f"UGC stamp intrudes right of x=300 (bottle risk): bbox={bbox_badge}")
+            self.assertGreaterEqual(bbox_badge[1], 1168, f"UGC stamp intrudes above y=1168: bbox={bbox_badge}")
+            self.assertLess(
+                bbox_badge[3] + 18,
+                1440,
+                f"UGC stamp bottom at max +18px bounce ({bbox_badge[3] + 18}) intrudes into TikTok Shop bar y>=1440",
+            )
+
+            arrow_no_badge = fin.render_arrow_overlay_png(tp / "arrow_plain.png", badge_text="")
+            im_plain = Image.open(arrow_no_badge)
+            bbox_plain = im_plain.getchannel("A").getbbox()
+            self.assertIsNotNone(bbox_plain)
+            assert bbox_plain is not None
+            self.assertGreater(bbox_plain[1], bbox_badge[1] + 40, f"Empty badge_text should omit top text line: badge={bbox_badge}, plain={bbox_plain}")
+            self.assertLess(bbox_plain[3] + 18, 1440)
+
+        # 5. build_jetcut_voice_track / cta_arrow_from_sec locks to the start of "左下の公式リンクから" for 3-beat CTAs
+        three_beat_cta_entries = [
+            (0, {"text": "こんなにとろみ強いと\n朝はベタつくと思ってた", "position": "center"}, "こんなにとろみ強いと朝はベタつくと思ってた"),
+            (1, {"text": "朝の乾き待ちを\nなくしたいなら", "position": "center"}, "朝の乾き待ちをなくしたいなら"),
+            (2, {"text": "左下の公式リンクから", "position": "upper"}, "左下の公式リンクから"),
+            (3, {"text": "カートに追加してみて", "position": "upper"}, "カートに追加してみて"),
+        ]
+        bounds = [(0.0, 1.5), (1.5, 2.8), (2.8, 3.9), (3.9, 5.2)]
+        self.assertEqual(fin.resolve_cta_arrow_start_sec(three_beat_cta_entries, bounds, speed=1.0), 2.8)
+        self.assertEqual(fin.resolve_cta_arrow_start_sec(three_beat_cta_entries, bounds, speed=1.15), round(2.8 * 1.15, 4))
+
+        # End-to-end mocked build_jetcut_voice_track check
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_path = Path(tmp)
+            mock_plan = {
+                "product": "カームセブン",
+                "format": "T3",
+                "speed": 1.0,
+                "cta_arrow_from_sec": 99.0,
+                "subtitles": [
+                    {"start": 0.0, "end": 1.2, "text": "朝の乾き待ちを\nなくしたいなら", "position": "center"},
+                    {"start": 1.2, "end": 2.4, "text": "左下の公式リンクから", "position": "upper"},
+                    {"start": 2.4, "end": 3.8, "text": "カートに追加してみて", "position": "upper"},
+                ],
+            }
+
+            def fake_run(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+                out_path = Path(cmd[-1])
+                out_path.write_bytes(b"RIFFfake")
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            with (
+                mock.patch.object(fin, "find_edge_tts_binary", return_value="edge-tts"),
+                mock.patch.object(fin, "find_ffmpeg_binary", return_value="ffmpeg"),
+                mock.patch.object(fin.subprocess, "run", side_effect=fake_run),
+                mock.patch.object(fin, "probe_duration_sec", side_effect=[1.2, 1.1, 1.3, 4.0]),
+            ):
+                _, updated = fin.build_jetcut_voice_track(
+                    plan=mock_plan,
+                    work_dir=tmp_path,
+                    inter_gap_sec=0.025,
+                )
+            # Beat 0: 0.0 -> 1.2 (+0.025 gap => Beat 1 starts at 1.225), Beat 2 starts at 2.35
+            self.assertAlmostEqual(updated["cta_arrow_from_sec"], 1.225, places=3)
+
+    def test_14_v98_ugc_color_emoji_tts_strip_and_rich_sfx(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        # 1. Color emoji rendering at non-strike sizes (56, 70) produces non-empty colorful pixels without invalid pixel size error
+        for em_char, px_sz in [("🥹", 56), ("👇", 70), ("‼️", 56)]:
+            em_img = fin.render_emoji_cluster_rgba(em_char, px_sz)
+            bb = em_img.getchannel("A").getbbox()
+            self.assertIsNotNone(bb, f"Emoji {em_char} rendered empty at {px_sz}px")
+            pix = list(em_img.crop(bb).getdata())
+            colorful = sum(1 for r, g, b, a in pix if a > 180 and (max(r, g, b) - min(r, g, b)) > 35)
+            self.assertGreater(colorful, 150, f"Emoji {em_char} missing colorful pixels at {px_sz}px")
+
+        # Full-width Japanese `！！！！！！` stays inside Japanese text runs (not split as emoji)
+        self.assertEqual(fin.split_emoji_runs("残らない！！！！！！"), [("残らない！！！！！！", False)])
+        self.assertEqual(
+            fin.split_emoji_runs("抜かなくなった🥹🫶"),
+            [("抜かなくなった", False), ("🥹", True), ("🫶", True)],
+        )
+
+        # Subtitle PNG with both `！！！！！！` and color emojis renders cleanly with pink outline & emoji color
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+            sub_bang = fin.render_subtitle_card_png(
+                text="全然ペタペタ\n残らない！！！！！！",
+                accent="残らない！！！！！！",
+                accent_color="pink",
+                out_path=tp / "sub_bang.png",
+            )
+            im_bang = Image.open(sub_bang).convert("RGBA")
+            self.assertIsNotNone(im_bang.getchannel("A").getbbox())
+
+            sub_em = fin.render_subtitle_card_png(
+                text="朝も美容液を\n抜かなくなった🥹🫶",
+                accent="抜かなくなった",
+                accent_color="yellow",
+                out_path=tp / "sub_em.png",
+            )
+            im_em = Image.open(sub_em).convert("RGBA")
+            self.assertIsNotNone(im_em.getchannel("A").getbbox())
+
+        # 2. TTS emoji & repeated-exclamation stripper protects edge-tts from speaking emoji names aloud
+        self.assertEqual(
+            fin.resolve_edge_tts_text({"text": "朝ベタつくと思ってた💦🥹🫶‼️⁉️👇"}),
+            "朝ベタつくと思ってた",
+        )
+        self.assertEqual(
+            fin.resolve_edge_tts_text({"text": "全然ペタペタ\n残らない！！！！！！"}),
+            "全然ペタペタ残らない！",
+        )
+        self.assertEqual(
+            fin.resolve_edge_tts_text({"text": "メイク前に使ってみたら…"}),
+            "メイク前に使ってみたら、",
+        )
+        self.assertEqual(
+            fin.resolve_subtitle_tts_text({"text": "左下の公式リンクから🛒✨"}),
+            "左下の公式リンクから",
+        )
+        self.assertEqual(
+            fin.apply_tts_pronunciations("下地にいけるの助かりすぎる"),
+            "したじにいけるのたすかりすぎる",
+        )
+
+        # 3. Purge 6 unfamiliar/rejected SFX, verify 100% classic 効果音ラボ SFX, Voice-Pocket EQ, 2-tier line_scales, punch_in motion & hook_tag
+        sfx_dir = REPO_ROOT / "workspace" / "sfx"
+        rejected_sfx_files = [
+            "bubble-pop.wav",
+            "boyon.wav",
+            "shutter.wav",
+            "tap.mp3",
+            "teardrop.mp3",
+            "cute-pop.wav",
+        ]
+        for fname in rejected_sfx_files:
+            self.assertFalse((sfx_dir / fname).exists(), f"Rejected/unfamiliar SFX must be purged: {fname}")
+            stem = Path(fname).stem
+            self.assertNotIn(stem, fin.AUTO_UGC_SFX_CYCLE, f"Rejected SFX stem leaked into AUTO_UGC_SFX_CYCLE: {stem}")
+
+        expected_classic_sfx = [
+            "drum-japanese2.mp3",
+            "drum-japanese-kaka1.mp3",
+            "whip-gesture1.mp3",
+            "punch-swing1.mp3",
+            "sceneswitch1.mp3",
+            "pa.mp3",
+            "kotsudumi.mp3",
+            "cork-pop.wav",
+            "hyoushigi1.mp3",
+            "pikon.mp3",
+            "kira1.mp3",
+            "kiran.mp3",
+            "shakin1.mp3",
+            "bishi.mp3",
+            "shock.mp3",
+            "tin1_short.mp3",
+            "jajan.mp3",
+        ]
+        for fname in expected_classic_sfx:
+            fp = sfx_dir / fname
+            self.assertTrue(fp.is_file(), f"Missing classic 効果音ラボ SFX file: {fp}")
+            self.assertGreater(fp.stat().st_size, 1000, f"Empty classic SFX file: {fp}")
+
+        self.assertGreaterEqual(fin.DEFAULT_SFX_VOLUME, 0.40)
+
+        calm7_plan = json.loads((REPO_ROOT / "workspace" / "work" / "calm7_v95_jetcut_plan.json").read_text(encoding="utf-8"))
+        sfx_shot_count = sum(1 for ct in calm7_plan.get("clip_trims", []) if str(ct.get("sfx") or "").strip())
+        self.assertGreaterEqual(sfx_shot_count, 12, f"Expected >= 12 SFX shots in Calm-7 plan, got {sfx_shot_count}")
+        rejected_stems = {Path(f).stem for f in rejected_sfx_files}
+        for ct in calm7_plan.get("clip_trims", []):
+            self.assertNotIn(str(ct.get("sfx") or ""), rejected_stems)
+
+        # 2-tier line_scales=[0.86, 1.30] renders Line 2 visibly taller & wider than Line 1 (never shrinking climax below normal 56px)
+        with tempfile.TemporaryDirectory() as tmp_v99:
+            tp = Path(tmp_v99)
+            l0_png = fin.render_subtitle_card_png(
+                text="全然ペタペタ\n残らない！！！！",
+                accent="残らない！！！！",
+                accent_color="pink",
+                line_scales=[0.86, 1.30],
+                line_indices=[0],
+                out_path=tp / "climax_l0.png",
+            )
+            l1_png = fin.render_subtitle_card_png(
+                text="全然ペタペタ\n残らない！！！！",
+                accent="残らない！！！！",
+                accent_color="pink",
+                line_scales=[0.86, 1.30],
+                line_indices=[1],
+                out_path=tp / "climax_l1.png",
+            )
+            norm_png = fin.render_subtitle_card_png(
+                text="前の美容液は",
+                accent="",
+                out_path=tp / "normal_56.png",
+            )
+            bb0 = Image.open(l0_png).getchannel("A").getbbox()
+            bb1 = Image.open(l1_png).getchannel("A").getbbox()
+            bbn = Image.open(norm_png).getchannel("A").getbbox()
+            self.assertIsNotNone(bb0)
+            self.assertIsNotNone(bb1)
+            self.assertIsNotNone(bbn)
+            assert bb0 is not None and bb1 is not None and bbn is not None
+            h0 = bb0[3] - bb0[1]
+            h1 = bb1[3] - bb1[1]
+            hn = bbn[3] - bbn[1]
+            self.assertGreater(h1, h0 * 1.25, f"Line 2 climax must be visibly taller than Line 1: h1={h1}, h0={h0}")
+            self.assertGreater(h1, hn * 1.15, f"Climax line must never shrink smaller than normal 56px card: h1={h1}, hn={hn}")
+
+            # Top hook_tag renders cleanly centered around Y=265
+            ht_png = fin.render_hook_tag_png("朝のメイク前ガチ検証💄", tp / "hook_tag.png")
+            ht_bb = Image.open(ht_png).getchannel("A").getbbox()
+            self.assertIsNotNone(ht_bb)
+            assert ht_bb is not None
+            ht_cy = (ht_bb[1] + ht_bb[3]) / 2.0
+            self.assertLess(abs(ht_cy - 265), 25, f"hook_tag centroid should be near Y=265, got {ht_cy}")
+
+            # Enlarged bottom-left UGC stamp satisfies bbox[3] + 18 < 1440 and bbox[2] < 300
+            st_png = fin.render_arrow_overlay_png(tp / "stamp_v99.png", badge_text="公式ここ‼️")
+            st_bb = Image.open(st_png).getchannel("A").getbbox()
+            self.assertIsNotNone(st_bb)
+            assert st_bb is not None
+            self.assertLess(st_bb[3] + 18, 1440, f"Enlarged stamp bounce exceeds y=1440: bbox={st_bb}")
+            self.assertLess(st_bb[2], 300, f"Enlarged stamp exceeds x=300: bbox={st_bb}")
+
+        # Dynamic camera_motion="punch_in" builds eval=frame zoom filter, auto-SFX + stagger_sfx + hook_tag + Voice-Pocket EQ
+        punch_filter = fin._build_scale_crop_filter(1.18, 0.0, 0.0, camera_motion="punch_in", dur_sec=1.45)
+        self.assertIn("eval=frame", punch_filter)
+        self.assertIn("scale=w='max(1080,trunc(1080*(", punch_filter)
+        self.assertIn("crop=1080:1920:", punch_filter)
+
+        with tempfile.TemporaryDirectory() as tmp_sfx:
+            tp = Path(tmp_sfx)
+            c0 = tp / "c0.mov"
+            c0.write_bytes(b"fake")
+            auto_plan = {
+                "product": "テスト",
+                "speed": 1.0,
+                "jet_cut": True,
+                "burn_subtitles": True,
+                "cta_arrow_from_sec": 3.0,
+                "hook_tag": {"text": "朝のメイク前ガチ検証💄", "start": 0.0, "end_beat": 2},
+                "clip_trims": [
+                    {"clip": 0, "start": 0.0, "end": 1.0, "zoom": 1.18, "camera_motion": "punch_in"},
+                    {"clip": 0, "start": 1.0, "end": 2.0, "zoom": 1.14, "camera_motion": "push_in"},
+                    {"clip": 0, "start": 2.0, "end": 3.0},
+                    {"clip": 0, "start": 3.0, "end": 4.0},
+                    {"clip": 0, "start": 4.0, "end": 5.0},
+                ],
+                "subtitles": [
+                    {"start": 0.0, "end": 1.4, "text": "1行目\n2行目", "anim": "stagger", "stagger_sfx": "drum-japanese-kaka1", "stagger_sfx_gain": 0.46},
+                    {"start": 1.4, "end": 2.8, "text": "全然ペタペタ\n残らない！！！！", "accent": "残らない！！！！", "accent_color": "pink", "anim": "impact", "line_scales": [0.86, 1.30]},
+                ],
+            }
+            cmd, overlays = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0],
+                plan=auto_plan,
+                work_dir=tp / "work",
+                out_video=tp / "out.mp4",
+                clip_infos=[{"duration": 10.0, "has_audio": False, "is_hdr_hlg": False, "probed": True}],
+                sfx_dir=sfx_dir,
+            )
+            fc = cmd[cmd.index("-filter_complex") + 1]
+            self.assertIn(f"volume={fin.DEFAULT_SFX_VOLUME:.3f}", fc)
+            self.assertGreaterEqual(fc.count("[sfx"), 5, "Auto-SFX (4/5 shots) + stagger_sfx should yield >=5 SFX tracks")
+            self.assertIn("eval=frame", fc)
+            self.assertIn("sin(3.14159*(t-", fc)
+            self.assertTrue(any(p.name == "hook_tag.png" for p in overlays), "hook_tag.png should be rendered")
+            if fin.find_ffmpeg_binary():
+                self.assertIn("equalizer=f=2800:t=q:w=1.2:g=-2.0", fc)
+
+        # 4. dist/llms.txt size <= 35.0 KB with v9.9 classic 効果音ラボ & impact guidelines
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        for marker in ("素人UGC感テロップ", "非業者スタンプ誘導", "高密度UGC効果音", "効果音ラボ", "line_scales", "camera_motion"):
+            self.assertIn(marker, llms, f"Missing v9.9 guideline in llms.txt: {marker}")
+
+    def test_15_v100_hybrid_real_plus_ai_gapfill(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+        ffmpeg_bin = fin.find_ffmpeg_binary() or "ffmpeg"
+        frame_sheet_cli = CONTENT_DIR / "scripts" / "frame_sheet.py"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+
+            # 1. frame_sheet.py --extract-ref SDR keyframe extraction
+            test_mp4 = tp / "real_sample.mp4"
+            subprocess.run(
+                [
+                    ffmpeg_bin, "-y", "-v", "error",
+                    "-f", "lavfi", "-i", "testsrc=duration=1.5:size=360x640:rate=15",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p",
+                    str(test_mp4),
+                ],
+                check=True,
+            )
+            ref_png = tp / "real_ref_sdr.png"
+            ext_res = subprocess.run(
+                [
+                    sys.executable,
+                    str(frame_sheet_cli),
+                    "--extract-ref",
+                    str(test_mp4),
+                    "--at",
+                    "0.6",
+                    "--out",
+                    str(ref_png),
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            ext_meta = json.loads(ext_res.stdout)
+            self.assertTrue(ref_png.exists(), "frame_sheet --extract-ref did not create output PNG")
+            self.assertEqual(ext_meta["size"], [360, 640])
+            self.assertAlmostEqual(ext_meta["at_sec"], 0.6, places=2)
+            with Image.open(ref_png) as im:
+                self.assertEqual(im.size, (360, 640))
+
+            # 2. muse_vm_finisher.py clip_sources hybrid interleaving (without --drive-ids CLI flag)
+            gap0 = tp / "gap0.mp4"
+            gap2 = tp / "gap2.mp4"
+            local_drive = tp / "01_1HybridDriveRealA.mov"
+            gap0.write_bytes(b"gap0")
+            gap2.write_bytes(b"gap2")
+            local_drive.write_bytes(b"real_drive_local")
+
+            hybrid_plan = {
+                "product": "カームセブン",
+                "format": "T2",
+                "speed": 1.0,
+                "jet_cut": True,
+                "burn_subtitles": True,
+                "cta_arrow_from_sec": 3.5,
+                "clip_sources": [
+                    {"clip": 0, "kind": "muse_video", "label": "AI補完：朝の失敗場面"},
+                    {"clip": 1, "kind": "drive", "drive_id": "1HybridDriveRealA", "label": "実写：スポイト1滴"},
+                    {"clip": 2, "kind": "muse_video", "label": "AI補完：お出かけ前"},
+                ],
+                "clip_trims": [
+                    {"clip": 0, "start": 0.0, "end": 1.2},
+                    {"clip": 1, "start": 0.4, "end": 1.8},
+                    {"clip": 2, "start": 0.0, "end": 1.1},
+                    {"clip": 1, "start": 2.0, "end": 3.2},
+                ],
+                "subtitles": [
+                    {"start": 0.0, "end": 1.2, "text": "朝の失敗場面💦", "accent": "失敗"},
+                    {"start": 1.2, "end": 2.6, "text": "実写の1滴で✨", "accent": "1滴"},
+                    {"start": 2.6, "end": 4.9, "text": "左下の公式リンクから\nカートに追加してみて‼️", "accent": "カートに追加", "position": "upper"},
+                ],
+            }
+            plan_path = tp / "hybrid_plan.json"
+            plan_path.write_text(json.dumps(hybrid_plan, ensure_ascii=False), encoding="utf-8")
+
+            # 2a. --clips gap0.mp4 gap2.mp4 with ZERO --drive-ids -> interleaves drive placeholder at slot 1
+            res_hybrid = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_VM_FINISHER),
+                    "--clips",
+                    str(gap0),
+                    str(gap2),
+                    "--plan",
+                    str(plan_path),
+                    "--out",
+                    str(tp / "out_hybrid.mp4"),
+                    "--dry-run",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            info_hybrid = json.loads(res_hybrid.stdout)
+            resolved_a = info_hybrid["resolved_clips"]
+            self.assertEqual(len(resolved_a), 3)
+            self.assertEqual(Path(resolved_a[0]).resolve(), gap0.resolve())
+            self.assertIn("1HybridDriveRealA", Path(resolved_a[1]).name)
+            self.assertEqual(Path(resolved_a[2]).resolve(), gap2.resolve())
+
+            ffmpeg_cmd = info_hybrid["ffmpeg_cmd"]
+            i_args = [ffmpeg_cmd[i + 1] for i in range(len(ffmpeg_cmd) - 1) if ffmpeg_cmd[i] == "-i"]
+            self.assertEqual(i_args[:3], resolved_a)
+
+            # 2b. Smart dedup when local file contains drive_id in filename
+            res_dedup = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_VM_FINISHER),
+                    "--clips",
+                    str(gap0),
+                    str(local_drive),
+                    str(gap2),
+                    "--plan",
+                    str(plan_path),
+                    "--out",
+                    str(tp / "out_dedup.mp4"),
+                    "--dry-run",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            info_dedup = json.loads(res_dedup.stdout)
+            resolved_b = info_dedup["resolved_clips"]
+            self.assertEqual(len(resolved_b), 3)
+            self.assertEqual(Path(resolved_b[0]).resolve(), gap0.resolve())
+            self.assertEqual(Path(resolved_b[1]).resolve(), local_drive.resolve())
+            self.assertEqual(Path(resolved_b[2]).resolve(), gap2.resolve())
+
+        # 3. Prompt Brain R15 + hybrid_continuity_mismatch & dist/llms.txt <= 35.0 KB
+        brain = json.loads((DIST_DIR / "data/muse2_prompt_brain.v1.json").read_text(encoding="utf-8"))
+        principle_ids = {p["id"] for p in brain["empirical_principles"]}
+        self.assertIn("R15_HYBRID_REAL_AI_CONTINUITY_LOCK", principle_ids)
+        self.assertIn("hybrid_continuity_mismatch", brain["repair_operators"])
+
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        for marker in ("clip_sources", "--extract-ref", "ハイブリッド"):
+            self.assertIn(marker, llms, f"Missing v10.0 hybrid marker in llms.txt: {marker}")
+        self.assertNotIn("次首フレーム", llms, "Unnatural loanword '次首フレーム' still in llms.txt")
+        digest_section5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        self.assertNotIn("(…", digest_section5, "Dangling '(…' truncation in dist/llms.txt Section 5")
+        self.assertNotIn("（…", digest_section5, "Dangling '（…' truncation in dist/llms.txt Section 5")
+        self.assertIsNone(
+            re.search(r"→\s*【[^】]*】?\s*…", digest_section5),
+            "Dangling '→【...】…' truncation in dist/llms.txt Section 5",
+        )
+
+        live_hooks_txt = (DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8")
+        self.assertNotIn(
+            "『公式はここ』付き赤白バウンス矢印",
+            live_hooks_txt,
+            "Legacy arrow copy still present in winning_hooks_live.v1.json",
+        )
+
+        # 4. Web UI Hybrid Checklist & Node unit test for DRIVE_FILE_INDEX + matchClipsToSourceSlots + autoAlignClipsToSources
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="hybridClipChecklist"', html)
+        self.assertIn('id="selectedClipsOrder"', html)
+        self.assertLess(
+            html.index('for="inpFinisherJson"'),
+            html.index('id="clipFilesHeading"'),
+            "Step 3 should put Muse reply paste (1) before video file picker (2)",
+        )
+
+        script_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+        fn_match = re.search(
+            r"(function sanitizeBeginnerText\([\s\S]*?function autoAlignClipsToSources\([\s\S]*?\n      \})",
+            script_js,
+        )
+        self.assertIsNotNone(fn_match, "Could not locate hybrid clip helpers in dist/index.html")
+        drive_json_str = (DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8")
+        node_test = (
+            "const DATA = { driveAssets: "
+            + drive_json_str
+            + " };\n"
+            + fn_match.group(1)
+            + """
+const assert = require('node:assert');
+// Sanitizer strips all banned/internal jargon cleanly
+const cleaned = sanitizeBeginnerText('実写POV CTA CTR Foley JSON MOL MOA PAYOFF CHOOSE STOP Monid オーガニック AI肌変化BA BA R15 EX-011 商材');
+for (const tok of ['POV', 'CTA', 'CTR', 'Foley', 'JSON', 'MOL', 'MOA', 'PAYOFF', 'CHOOSE', 'STOP', 'Monid', 'オーガニック', 'R15', 'EX-011', '商材']) {
+  assert.ok(!cleaned.includes(tok), 'Token leaked after sanitizeBeginnerText: ' + tok + ' in ' + cleaned);
+}
+assert.ok(!/\\bBA\\b/.test(cleaned), 'BA leaked in ' + cleaned);
+
+// 4a. Real .mp4 Drive clip (derma_u v01.mp4 via DRIVE_FILE_INDEX) + muse_hook.mp4 reordering
+const dermaDriveId = '1LmjqseWpnB3RG1WdVdkFGLuAIjEpaoFP';
+assert.strictEqual(DRIVE_FILE_INDEX[dermaDriveId].name, 'v01.mp4');
+const sourcesDerma = normalizeClipSources({
+  clip_sources: [
+    { clip: 1, kind: 'drive', drive_id: dermaDriveId, label: '実写POV：手元' },
+    { clip: 0, kind: 'muse_video', label: 'AI補完：朝の失敗' }
+  ]
+});
+assert.strictEqual(sourcesDerma.length, 2);
+assert.strictEqual(sourcesDerma[0].clip, 0);
+assert.strictEqual(sourcesDerma[0].kind, 'muse_video');
+assert.strictEqual(sourcesDerma[1].clip, 1);
+assert.strictEqual(sourcesDerma[1].driveId, dermaDriveId);
+assert.strictEqual(sourcesDerma[1].driveFileName, 'v01.mp4');
+assert.ok(sourcesDerma[1].downloadUrl.includes('id=' + dermaDriveId));
+assert.ok(!sourcesDerma[1].label.includes('POV'), 'Expected beginner label sanitization, got ' + sourcesDerma[1].label);
+
+const resMp4 = autoAlignClipsToSources(
+  [{ name: 'v01.mp4' }, { name: 'muse_hook.mp4' }],
+  sourcesDerma
+);
+assert.strictEqual(resMp4.reordered, true);
+assert.deepStrictEqual(resMp4.files.map((f) => f.name), ['muse_hook.mp4', 'v01.mp4']);
+
+// Duplicate download suffix "v01 (1).mp4" also matches v01.mp4 cleanly
+const resDup = autoAlignClipsToSources(
+  [{ name: 'v01 (1).mp4' }, { name: 'muse_hook.mp4' }],
+  sourcesDerma
+);
+assert.strictEqual(resDup.reordered, true);
+assert.deepStrictEqual(resDup.files.map((f) => f.name), ['muse_hook.mp4', 'v01 (1).mp4']);
+
+// 4b. Partial selection: Slot 0 = drive, Slot 1 = muse_video, user selected ONLY muse_hook.mp4
+const sourcesDriveFirst = normalizeClipSources({
+  clip_sources: [
+    { clip: 0, kind: 'drive', drive_id: dermaDriveId, label: '実写：手元' },
+    { clip: 1, kind: 'muse_video', label: 'AI補完：朝の失敗' }
+  ]
+});
+const partialMatch = matchClipsToSourceSlots([{ name: 'muse_hook.mp4' }], sourcesDriveFirst);
+assert.strictEqual(partialMatch.slotFiles[0], null, 'Slot 0 Drive must NOT be falsely matched to muse_hook.mp4');
+assert.ok(partialMatch.slotFiles[1] && partialMatch.slotFiles[1].name === 'muse_hook.mp4');
+"""
+        )
+        proc = subprocess.run(["node", "-e", node_test], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+    def test_16_v110_saleswriting_horizontal_and_ba_drop(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        # 1. Horizontal 0deg lock, upper_mid=520, giant 112px emoji BA cards, and zero "angle" in sample JSONs
+        self.assertEqual(fin.SUBTITLE_DEFAULT_FONT_SIZE, 62)
+        self.assertEqual(fin.HOOK_TAG_TILT_DEG, 0.0)
+        self.assertEqual(fin.CTA_STAMP_TILT_DEG, 0.0)
+        self.assertEqual(fin.ARROW_BOUNCE_X_EXPR, "0")
+        self.assertEqual(fin.resolve_subtitle_base_y("upper_mid"), 520)
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        payload_match = re.search(r'<script id="osPayload" type="application/json">([\s\S]*?)</script>', html)
+        self.assertIsNotNone(payload_match)
+        sample_fin_str = json.loads(payload_match.group(1)).get("sampleFinisherJson", "")
+        self.assertNotIn('"angle"', sample_fin_str, 'SAMPLE_FINISHER_JSON must not contain "angle"')
+
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        json_block_match = re.search(r"```json\s*([\s\S]*?)```", llms)
+        self.assertIsNotNone(json_block_match)
+        self.assertNotIn('"angle"', json_block_match.group(1), 'llms.txt JSON sample must not contain "angle"')
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+
+            # Giant 112px single-emoji BA cards (😢 / 😎)
+            for idx, em in enumerate(("😢", "😎")):
+                em_png = fin.render_subtitle_card_png(
+                    text=em,
+                    accent="",
+                    font_size=112,
+                    position="center",
+                    out_path=tp / f"ba_emoji_{idx}.png",
+                )
+                bb = Image.open(em_png).getchannel("A").getbbox()
+                self.assertIsNotNone(bb)
+                assert bb is not None
+                self.assertGreaterEqual(bb[3] - bb[1], 95, f"Giant emoji {em} at 112px rendered too small: {bb}")
+
+            # Clean straight red arrow safe-zone invariants
+            arr_png = fin.render_arrow_overlay_png(tp / "arrow_v11.png", badge_text="公式ここ‼️")
+            arr_bb = Image.open(arr_png).getchannel("A").getbbox()
+            self.assertIsNotNone(arr_bb)
+            assert arr_bb is not None
+            self.assertLess(arr_bb[3] + 18, 1440)
+            self.assertLess(arr_bb[2], 300)
+
+            # Top-left legal_note overlay PNG
+            ln_png = fin.render_legal_note_png(
+                "※あくまで個人の感想です。\n※個人差があり効果効能を保証するものではありません。",
+                tp / "legal_note.png",
+            )
+            ln_bb = Image.open(ln_png).getchannel("A").getbbox()
+            self.assertIsNotNone(ln_bb)
+            assert ln_bb is not None
+            self.assertGreaterEqual(ln_bb[0], 25)
+            self.assertLess(ln_bb[0], 50)
+            self.assertGreaterEqual(ln_bb[1], 115)
+            self.assertLess(ln_bb[3], 220)
+
+            # 2. transition="rgb_flash", legal_note, --bgm-track mixing, and sfx_density="selective"
+            c0 = tp / "c0.mp4"
+            bgm = tp / "bgm.mp3"
+            voice = tp / "voice.wav"
+            c0.write_bytes(b"clip")
+            bgm.write_bytes(b"bgm")
+            voice.write_bytes(b"voice")
+
+            sel_plan = {
+                "product": "カームセブン",
+                "format": "T3",
+                "speed": 1.0,
+                "jet_cut": True,
+                "burn_subtitles": True,
+                "sfx_density": "selective",
+                "legal_note": "※あくまで個人の感想です。",
+                "cta_arrow_from_sec": 3.0,
+                "clip_trims": [
+                    {"clip": 0, "start": 0.0, "end": 1.5, "sfx": "pikon"},
+                    {"clip": 0, "start": 1.5, "end": 3.0, "transition": "rgb_flash"},
+                    {"clip": 0, "start": 3.0, "end": 4.5},
+                    {"clip": 0, "start": 4.5, "end": 6.0},
+                ],
+                "subtitles": [
+                    {"start": 0.0, "end": 2.0, "text": "テスト字幕", "position": "upper_mid"},
+                ],
+            }
+            sfx_dir = REPO_ROOT / "workspace" / "sfx"
+            cmd_voice, overlays_v = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0],
+                plan=sel_plan,
+                work_dir=tp / "w_voice",
+                out_video=tp / "out_voice.mp4",
+                clip_infos=[{"duration": 10.0, "has_audio": False, "is_hdr_hlg": False, "probed": True}],
+                voice_track=voice,
+                sfx_dir=sfx_dir,
+                bgm_track=bgm,
+                bgm_volume=-1.0,
+            )
+            fc_v = cmd_voice[cmd_voice.index("-filter_complex") + 1]
+            self.assertIn("[abgm]", fc_v)
+            self.assertIn("volume=0.0950", fc_v)
+            self.assertIn("afade=t=out", fc_v)
+            self.assertIn("-stream_loop", cmd_voice)
+            # Only 1 explicit SFX shot in selective mode -> exactly 1 [sfx0] node (2 occurrences: define + amix)
+            self.assertEqual(fc_v.count("[sfx0]"), 2)
+            self.assertEqual(fc_v.count("[sfx1]"), 0)
+            self.assertTrue(any(p.name == "legal_note.png" for p in overlays_v))
+            self.assertTrue(("rgbashift" in fc_v) or ("eq=brightness=0.11" in fc_v))
+
+            # Voice-less T4 BA drop auto-resolves BGM volume to 0.80 and mutes raw clip audio by default
+            cmd_t4, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0],
+                plan=sel_plan,
+                work_dir=tp / "w_t4",
+                out_video=tp / "out_t4.mp4",
+                clip_infos=[{"duration": 10.0, "has_audio": True, "is_hdr_hlg": False, "probed": True}],
+                voice_track=None,
+                sfx_dir=sfx_dir,
+                bgm_track=bgm,
+                bgm_volume=-1.0,
+            )
+            fc_t4 = cmd_t4[cmd_t4.index("-filter_complex") + 1]
+            self.assertIn("volume=0.8000", fc_t4)
+            self.assertIn("[aclip]volume=0.0[amain_raw]", fc_t4)
+            self.assertNotIn("[0:a]asplit=", fc_t4)
+
+            # keep_clip_audio=True preserves raw clip audio even when bgm_track is active
+            cmd_t4_keep, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0],
+                plan=sel_plan,
+                work_dir=tp / "w_t4_keep",
+                out_video=tp / "out_t4_keep.mp4",
+                clip_infos=[{"duration": 10.0, "has_audio": True, "is_hdr_hlg": False, "probed": True}],
+                voice_track=None,
+                sfx_dir=sfx_dir,
+                bgm_track=bgm,
+                bgm_volume=-1.0,
+                keep_clip_audio=True,
+            )
+            fc_t4_keep = cmd_t4_keep[cmd_t4_keep.index("-filter_complex") + 1]
+            self.assertIn("[aclip]anull[amain_raw]", fc_t4_keep)
+            self.assertIn("[0:a]asplit=", fc_t4_keep)
+
+            # plan["mute_clip_audio"] silences raw clip mic hiss even when voice_track is active
+            muted_voice_plan = dict(sel_plan, mute_clip_audio=True)
+            cmd_voice_muted, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[c0],
+                plan=muted_voice_plan,
+                work_dir=tp / "w_voice_muted",
+                out_video=tp / "out_voice_muted.mp4",
+                clip_infos=[{"duration": 10.0, "has_audio": True, "is_hdr_hlg": False, "probed": True}],
+                voice_track=voice,
+                sfx_dir=sfx_dir,
+                bgm_track=bgm,
+                bgm_volume=-1.0,
+            )
+            fc_vm = cmd_voice_muted[cmd_voice_muted.index("-filter_complex") + 1]
+            self.assertIn("[aclip]volume=0.0[aclip_bed]", fc_vm)
+            self.assertNotIn("[0:a]asplit=", fc_vm)
+
+        # 3. Sales-writing 4 pillars + T4-B + horizontal 0deg + R16 1-sec visual hooks in dist/llms.txt & brain
+        for marker in ("衝撃", "目新しさ", "飽きない", "ディール", "買う言い訳", "T4-B", "rgb_flash", "legal_note", "水平", "R16", "split_v"):
+            self.assertIn(marker, llms, f"Missing v11.0/v11.1 sales-writing/R16 marker in llms.txt: {marker}")
+
+        brain = json.loads((DIST_DIR / "data/muse2_prompt_brain.v1.json").read_text(encoding="utf-8"))
+        brain_ids = {p["id"] for p in brain["empirical_principles"]}
+        self.assertIn("R16_FIRST_1SEC_VISUAL_HOOK_14", brain_ids)
+
+        # 4. v11.1 zoom=2.12 + pan_x trunc(...) expression (no round()) & 2-split layout (split_v / split_h)
+        macro_filter = fin._build_scale_crop_filter(2.12, -0.14, 0.22, camera_motion="push_in", dur_sec=2.8)
+        self.assertIn("trunc((iw-1080)*", macro_filter)
+        self.assertIn("trunc((ih-1920)*", macro_filter)
+        self.assertNotIn("round(", macro_filter)
+        self.assertIn("scale=2290:4072:", macro_filter)
+
+        with tempfile.TemporaryDirectory() as tmp_split:
+            tp_s = Path(tmp_split)
+            sa = tp_s / "sa.mp4"
+            sb = tp_s / "sb.mp4"
+            sa.write_bytes(b"a")
+            sb.write_bytes(b"b")
+            split_plan = {
+                "product": "テスト",
+                "format": "T3",
+                "speed": 1.0,
+                "jet_cut": False,
+                "burn_subtitles": False,
+                "cta_arrow_from_sec": 2.0,
+                "clip_trims": [
+                    {"clip": 0, "start": 0.0, "end": 1.5, "layout": "split_v", "secondary_clip": 1, "secondary_start": 0.2},
+                    {"clip": 0, "start": 1.5, "end": 3.0, "layout": "split_h", "secondary_clip": 1, "secondary_start": 0.4},
+                ],
+                "subtitles": [],
+            }
+            cmd_split, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[sa, sb],
+                plan=split_plan,
+                work_dir=tp_s / "w_split",
+                out_video=tp_s / "out_split.mp4",
+                clip_infos=[
+                    {"duration": 6.0, "has_audio": False, "is_hdr_hlg": False, "probed": True},
+                    {"duration": 6.0, "has_audio": False, "is_hdr_hlg": False, "probed": True},
+                ],
+            )
+            fc_split = cmd_split[cmd_split.index("-filter_complex") + 1]
+            self.assertIn("vstack=inputs=2", fc_split)
+            self.assertIn("drawbox=x=0:y=957:w=1080:h=6:color=white:t=fill", fc_split)
+            self.assertIn("hstack=inputs=2", fc_split)
+            self.assertIn("drawbox=x=537:y=0:w=6:h=1920:color=white:t=fill", fc_split)
+
+        cases_db = json.loads((DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
+        for cid in ("calm7", "senseware_whitemusk"):
+            case = next(c for c in cases_db["cases"] if c["case_id"] == cid)
+            for ex in case["clean_format_exemplars"]:
+                joined = "\n".join(ex["spoken_beats"])
+                res = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--text", joined, "--case-id", cid],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(res.returncode, 0, f"v11.0 audit failed for {cid}/{ex['format_id']}: {res.stdout}")
+
+    def test_17_v120_amateur_ugc_zero_emoji_spam_and_visceral_ba(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        # 1. SAMPLE_FINISHER_JSON, llms.txt JSON sample, and calm7_v11_saleswriting_plan.json:
+        #    0 emojis across all subtitles, <=3 accented beats (majority plain white), cta_badge_text == "ここから買えるよ"
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        payload_match = re.search(r'<script id="osPayload" type="application/json">([\s\S]*?)</script>', html)
+        self.assertIsNotNone(payload_match)
+        sample_fin = json.loads(json.loads(payload_match.group(1))["sampleFinisherJson"])
+
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        self.assertIn("マーケター構文4禁", llms)
+        self.assertIn("絵文字ベタ貼り厳禁", llms)
+        self.assertIn("弱いビフォー禁止", llms)
+        json_block_match = re.search(r"```json\s*([\s\S]*?)```", llms)
+        self.assertIsNotNone(json_block_match)
+        llms_fin = json.loads(json_block_match.group(1))
+
+        calm7_v11_path = REPO_ROOT / "workspace" / "work" / "calm7_v11_saleswriting_plan.json"
+        calm7_v11_raw = calm7_v11_path.read_text(encoding="utf-8")
+        calm7_v11 = json.loads(calm7_v11_raw)
+
+        for label, plan_obj in (
+            ("SAMPLE_FINISHER_JSON", sample_fin),
+            ("llms.txt JSON sample", llms_fin),
+            ("calm7_v11_saleswriting_plan.json", calm7_v11),
+        ):
+            self.assertEqual(
+                plan_obj.get("cta_badge_text"),
+                "ここから買えるよ",
+                f"{label} must use zero-emoji cta_badge_text='ここから買えるよ'",
+            )
+            for sub in plan_obj.get("subtitles", []):
+                em_hits = fin.EMOJI_CLUSTER_RE.findall(str(sub.get("text") or ""))
+                self.assertEqual(em_hits, [], f"Emoji spam leaked into {label} subtitle: {sub}")
+
+        calm7_subs = calm7_v11.get("subtitles", [])
+        self.assertEqual(len(calm7_subs), 11)
+        accented_beats = [s for s in calm7_subs if str(s.get("accent") or "").strip()]
+        plain_beats = [s for s in calm7_subs if not str(s.get("accent") or "").strip()]
+        self.assertLessEqual(len(accented_beats), 3, f"Expected <=3 accented beats in calm7_v11, got {len(accented_beats)}")
+        self.assertGreater(len(plain_beats), len(accented_beats), "Majority of calm7_v11 beats must be plain white")
+
+        # Verify calm7_v11 passes muse_studio.py audit
+        calm7_full_txt = "\n".join(s["text"] for s in calm7_subs) + "\n" + calm7_v11.get("caption", "")
+        res_c7 = subprocess.run(
+            [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--text", calm7_full_txt, "--case-id", "calm7"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_c7.returncode, 0, f"calm7_v11 audit failed: {res_c7.stdout}")
+
+        # 2. Zero banned copywriter phrases in cases_db.v1.json and calm7_v11_saleswriting_plan.json
+        cases_raw = (DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
+        banned_copywriter_phrases = ("買わないで", "白い練乳", "ノンシリコン", "11万本売れのこれ1本")
+        for phrase in banned_copywriter_phrases:
+            self.assertNotIn(phrase, cases_raw, f"Banned copywriter phrase '{phrase}' in cases_db.v1.json")
+            self.assertNotIn(phrase, calm7_v11_raw, f"Banned copywriter phrase '{phrase}' in calm7_v11_saleswriting_plan.json")
+
+        # 3. Derma:U v12.0 2-cut visceral Before (0-2.1s & 2.1-4.2s) -> 4.2s rgb_flash -> 😎 -> 9.4-11.4s upper plain white + 3-line legal_note
+        dermau_path = REPO_ROOT / "workspace" / "work" / "dermau_v11_ba_drop_plan.json"
+        dermau = json.loads(dermau_path.read_text(encoding="utf-8"))
+        trims = dermau.get("clip_trims", [])
+        self.assertGreaterEqual(len(trims), 5)
+        self.assertAlmostEqual(trims[0]["end"] - trims[0]["start"], 2.1, places=2)
+        self.assertAlmostEqual(trims[1]["end"] - trims[1]["start"], 2.1, places=2)
+        self.assertEqual(trims[2].get("transition"), "rgb_flash")
+        self.assertEqual(dermau.get("cta_badge_text"), "")
+
+        d_subs = dermau.get("subtitles", [])
+        self.assertEqual(len(d_subs), 3)
+        self.assertEqual((d_subs[0]["start"], d_subs[0]["end"], d_subs[0]["text"]), (0.0, 4.2, "😢"))
+        self.assertEqual((d_subs[1]["start"], d_subs[1]["end"], d_subs[1]["text"]), (4.2, 9.4, "😎"))
+        self.assertEqual((d_subs[2]["start"], d_subs[2]["end"], d_subs[2]["position"]), (9.4, 11.4, "upper"))
+        self.assertEqual(str(d_subs[2].get("accent") or ""), "")
+        self.assertEqual(fin.EMOJI_CLUSTER_RE.findall(str(d_subs[2].get("text") or "")), [])
+
+        legal_lines = [ln.strip() for ln in str(dermau.get("legal_note") or "").split("\n") if ln.strip()]
+        self.assertEqual(len(legal_lines), 3, f"Expected 3-line legal_note in Derma:U plan, got {legal_lines}")
+        self.assertIn("ブロー・ブラッシング併用時", legal_lines[0])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+            ln3_png = fin.render_legal_note_png(dermau["legal_note"], tp / "legal_3line.png")
+            ln3_bb = Image.open(ln3_png).getchannel("A").getbbox()
+            self.assertIsNotNone(ln3_bb)
+            assert ln3_bb is not None
+            self.assertLess(ln3_bb[3], 235, f"3-line legal_note rendered too low: {ln3_bb}")
+
+            arr_v12 = fin.render_arrow_overlay_png(tp / "arrow_v12.png", badge_text="ここから買えるよ")
+            arr_bb = Image.open(arr_v12).getchannel("A").getbbox()
+            self.assertIsNotNone(arr_bb)
+            assert arr_bb is not None
+            self.assertGreaterEqual(arr_bb[0], 22)
+            self.assertLess(arr_bb[2], 300)
+            self.assertLess(arr_bb[3] + 18, 1440)
+
+    def test_18_universal_product_quality_normalizer(self) -> None:
+        import importlib.util
+
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin)
+
+        gyoza_messy_plan = {
+            "product": "黒豚冷凍餃子",
+            "format": "T2",
+            "cta_badge_text": "公式ここ‼️",
+            "hook_tag": {"text": "冷凍庫革命🥟", "start": 0.0, "end": 2.0, "angle": -6},
+            "subtitles": [
+                {"start": 0.0, "end": 1.6, "text": "フライパンに皮が\n張り付いて破れた夜😭💦", "accent": "破れた夜😭", "angle": -5},
+                {"start": 1.6, "end": 3.2, "text": "水も油もいらない\n黒豚冷凍餃子に変えた🥟", "accent": "黒豚冷凍餃子", "angle": -5},
+                {"start": 3.2, "end": 4.8, "text": "フタして5分焼くだけで\nパリッと羽根が出る✨", "accent": "パリッと羽根", "angle": -5},
+                {"start": 4.8, "end": 6.4, "text": "お皿にひっくり返したら\nつるんと剥がれるのが快感‼️", "accent": "つるんと剥がれる", "angle": -5},
+                {"start": 6.4, "end": 8.0, "text": "噛んだ瞬間に肉汁が\nじゅわっと溢れる✨🥟", "accent": "肉汁が", "angle": -5},
+                {"start": 8.0, "end": 9.6, "text": "正直冷凍庫の場所は\nちょっと取るけど💦", "accent": "冷凍庫の場所", "angle": -5},
+                {"start": 9.6, "end": 11.2, "text": "夕飯作りたくない日の\n救世主になった", "accent": "救世主", "angle": -5},
+                {"start": 11.2, "end": 13.0, "text": "左下の公式リンクから\nカートに追加してみて‼️", "accent": "カートに追加", "angle": -5},
+            ],
+        }
+
+        ba_iron_plan = {
+            "product": "カールアイロン",
+            "format": "T4-B",
+            "cta_badge_text": "",
+            "subtitles": [
+                {"start": 0.0, "end": 4.2, "text": "😢", "accent": "", "angle": -4},
+                {"start": 4.2, "end": 9.4, "text": "😎", "accent": "", "angle": 3},
+                {"start": 9.4, "end": 11.4, "text": "左下の公式ショップから見てみて😍", "accent": "公式ショップ", "angle": -2},
+            ],
+        }
+
+        # 1. Python normalize_amateur_ugc_plan verification
+        py_gyoza = fin.normalize_amateur_ugc_plan(gyoza_messy_plan)
+        self.assertEqual(py_gyoza["cta_badge_text"], "ここから買えるよ")
+        self.assertEqual(py_gyoza["hook_tag"]["angle"], 0.0)
+        py_gyoza_subs = py_gyoza["subtitles"]
+        self.assertEqual(len(py_gyoza_subs), 8)
+        for sub in py_gyoza_subs:
+            self.assertEqual(sub["angle"], 0.0)
+            self.assertEqual(fin.EMOJI_CLUSTER_RE.findall(sub["text"]), [], f"Emoji remained in {sub}")
+        self.assertEqual(py_gyoza_subs[-1]["accent"], "")
+        py_accented_indices = [i for i, s in enumerate(py_gyoza_subs) if str(s.get("accent") or "").strip()]
+        self.assertLessEqual(len(py_accented_indices), 3)
+        self.assertEqual(len(py_accented_indices), 3)
+
+        py_ba = fin.normalize_amateur_ugc_plan(ba_iron_plan)
+        self.assertEqual(py_ba["cta_badge_text"], "")
+        self.assertEqual(py_ba["subtitles"][0]["text"], "😢")
+        self.assertEqual(py_ba["subtitles"][1]["text"], "😎")
+        self.assertEqual(py_ba["subtitles"][2]["accent"], "")
+        for sub in py_ba["subtitles"]:
+            self.assertEqual(sub["angle"], 0.0)
+
+        # Preserve raw decorations escape hatch
+        raw_bypass = fin.normalize_amateur_ugc_plan({**gyoza_messy_plan, "preserve_raw_decorations": True})
+        self.assertEqual(raw_bypass["cta_badge_text"], "公式ここ‼️")
+        self.assertEqual(raw_bypass["subtitles"][0]["angle"], -5)
+
+        # Skin-tone modifier (😭☝🏻) + empty inline tag ({{yellow: }}) parity
+        skin_tone_plan = {
+            "product": "テスト美容液",
+            "format": "T3",
+            "subtitles": [
+                {"start": 0.0, "end": 1.6, "text": "これ知らずに損してた😭☝🏻{{yellow: }}", "accent": "損してた☝🏻"},
+                {"start": 1.6, "end": 3.2, "text": "今すぐ変えて正解だった{{yellow: 😭☝🏻}}", "accent": ""},
+            ],
+        }
+        py_skin = fin.normalize_amateur_ugc_plan(skin_tone_plan)
+        for sub in py_skin["subtitles"]:
+            self.assertNotIn("🏻", sub["text"])
+            self.assertNotIn("🏻", str(sub.get("accent") or ""))
+            self.assertNotIn("{{yellow:", sub["text"])
+        self.assertEqual(py_skin["subtitles"][0]["text"], "これ知らずに損してた")
+        self.assertEqual(py_skin["subtitles"][0]["accent"], "損してた")
+        self.assertEqual(py_skin["subtitles"][1]["text"], "今すぐ変えて正解だった")
+
+        # 2. Browser JS normalizeAmateurUgcPlan parity (extracted from dist/index.html & run via node -e)
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        script_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+        norm_fn_match = re.search(
+            r"(function normalizeAmateurUgcPlan\([\s\S]*?\n      \})",
+            script_js,
+        )
+        self.assertIsNotNone(norm_fn_match, "Could not locate normalizeAmateurUgcPlan in dist/index.html")
+        self.assertIn("const emptyTagRe = /\\{\\{(?:yellow|gold|pink|cyan):\\s*\\}\\}/g;", norm_fn_match.group(1))
+        self.assertIn("function parseFinisherInput(", script_js)
+
+        node_script = (
+            norm_fn_match.group(1)
+            + f"""
+const assert = require('node:assert');
+const emojiRe = /(?:\\p{{Extended_Pictographic}}(?:\\p{{Emoji_Modifier}}|\\uFE0F|\\u20E3)*(?:\\u200D\\p{{Extended_Pictographic}}(?:\\p{{Emoji_Modifier}}|\\uFE0F|\\u20E3)*)*|[#*0-9]\\uFE0F?\\u20E3|[\\u203C\\u2049\\u2139\\u26A0\\u2728\\u2757\\u2764]\\uFE0F?)/gu;
+
+const gyozaIn = {json.dumps(gyoza_messy_plan, ensure_ascii=False)};
+const gyozaOut = normalizeAmateurUgcPlan(gyozaIn);
+assert.strictEqual(gyozaOut.cta_badge_text, 'ここから買えるよ');
+assert.strictEqual(gyozaOut.hook_tag.angle, 0);
+assert.strictEqual(gyozaOut.subtitles.length, 8);
+for (const sub of gyozaOut.subtitles) {{
+  assert.strictEqual(sub.angle, 0);
+  assert.strictEqual(sub.text.match(emojiRe), null, 'Emoji leaked: ' + sub.text);
+}}
+assert.strictEqual(gyozaOut.subtitles[7].accent, '');
+const jsAccentedIdx = gyozaOut.subtitles
+  .map((s, i) => (String(s.accent || '').trim() ? i : -1))
+  .filter((i) => i >= 0);
+assert.strictEqual(jsAccentedIdx.length, 3);
+assert.deepStrictEqual(jsAccentedIdx, {json.dumps(py_accented_indices)});
+
+const baIn = {json.dumps(ba_iron_plan, ensure_ascii=False)};
+const baOut = normalizeAmateurUgcPlan(baIn);
+assert.strictEqual(baOut.cta_badge_text, '');
+assert.strictEqual(baOut.subtitles[0].text, '😢');
+assert.strictEqual(baOut.subtitles[1].text, '😎');
+assert.strictEqual(baOut.subtitles[2].accent, '');
+for (const sub of baOut.subtitles) {{
+  assert.strictEqual(sub.angle, 0);
+}}
+
+const skinIn = {json.dumps(skin_tone_plan, ensure_ascii=False)};
+const skinOut = normalizeAmateurUgcPlan(skinIn);
+for (const sub of skinOut.subtitles) {{
+  assert.strictEqual(sub.text.includes('🏻'), false, 'Skin-tone modifier leaked: ' + sub.text);
+  assert.strictEqual(String(sub.accent || '').includes('🏻'), false, 'Skin-tone modifier leaked in accent: ' + sub.accent);
+  assert.strictEqual(sub.text.includes('{{{{yellow:'), false, 'Empty tag leaked: ' + sub.text);
+}}
+assert.strictEqual(skinOut.subtitles[0].text, 'これ知らずに損してた');
+assert.strictEqual(skinOut.subtitles[0].accent, '損してた');
+assert.strictEqual(skinOut.subtitles[1].text, '今すぐ変えて正解だった');
+
+const bypassOut = normalizeAmateurUgcPlan(Object.assign({{}}, gyozaIn, {{ preserve_raw_decorations: true }}));
+assert.strictEqual(bypassOut.cta_badge_text, '公式ここ‼️');
+assert.strictEqual(bypassOut.subtitles[0].angle, -5);
+"""
+        )
+        proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr)
+
+        # 3. Universal 5-category routing in dist/llms.txt (<=35.0 KiB) & SCRIPT_HANDBOOK.md
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")) / 1024.0, 35.0)
+        handbook = (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8")
+        for marker in ("全商材ジャンル別オート設計", "美容・コスメ", "ヘアケア", "ガジェット・日用品", "食品・キッチン", "アパレル・バッグ・ペット"):
+            self.assertIn(marker, llms, f"Missing 5-category routing marker in dist/llms.txt: {marker}")
+            self.assertIn(marker, handbook, f"Missing 5-category routing marker in SCRIPT_HANDBOOK.md: {marker}")
+
+        # 4. muse_studio.py audit --ugc-strict catches stiff written copywriter/AI prose & emoji spam (while allowing strong spoken consumer hooks)
+        res_cliche = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "audit",
+                "--ugc-strict",
+                "--offer-verified",
+                "--text",
+                "白い練乳みたいでノンシリコン無臭、11万本売れのこれ1本、最適なアプローチです😭💦✨",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertNotEqual(res_cliche.returncode, 0)
+        cliche_data = json.loads(res_cliche.stdout)
+        joined_v = "\n".join(cliche_data["violations"])
+        for tok in ("白い練乳", "ノンシリコン無臭", "11万本売れのこれ1本", "最適なアプローチ", "絵文字連打"):
+            self.assertIn(tok, joined_v, f"Expected --ugc-strict to flag '{tok}': {joined_v}")
+
+        res_spoken_ok = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "audit",
+                "--ugc-strict",
+                "--text",
+                "単品で買うのちょっと待って！これ知らないと普通に損する。正直もっと早く買っとけばよかった。買わないで後悔するより先にチェック。",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_spoken_ok.returncode, 0, f"Spoken consumer hooks must pass --ugc-strict: {res_spoken_ok.stdout}")
+
+        # 5. Calm-7 v12.1 real footage starts at Beat 2 (<= 2.5s) and passes --ugc-strict
+        calm7_plan = json.loads((REPO_ROOT / "workspace/work/calm7_v11_saleswriting_plan.json").read_text(encoding="utf-8"))
+        self.assertEqual(calm7_plan["clip_trims"][0]["clip"], 5)
+        self.assertEqual(calm7_plan["clip_trims"][1]["clip"], 2)
+        self.assertLessEqual(calm7_plan["subtitles"][1]["start"], 2.5)
+        calm7_spoken = "\n".join(s["text"] for s in calm7_plan["subtitles"])
+        res_clean = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "audit",
+                "--ugc-strict",
+                "--case-id",
+                "calm7",
+                "--text",
+                calm7_spoken,
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_clean.returncode, 0, res_clean.stdout)
+
+    def test_19_product_dependent_ba_vs_format_switcher(self) -> None:
+        import importlib.util
+
+        # 1. drive_assets_live.v1.json and sync_drive_assets.py carry accurate before_after_eligible flags
+        drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        by_key = {p["product_key"]: p for p in drive["usable_products"]}
+        expected_ba = {
+            "calm7": False,
+            "senseware_whitemusk": False,
+            "derma_u": True,
+            "tymo_curl": True,
+        }
+        for key, flag in expected_ba.items():
+            self.assertIn(key, by_key, f"Missing product_key in drive_assets_live.v1.json: {key}")
+            self.assertIs(
+                by_key[key].get("before_after_eligible"),
+                flag,
+                f"Expected {key}.before_after_eligible == {flag}, got {by_key[key].get('before_after_eligible')}",
+            )
+
+        sync_spec = importlib.util.spec_from_file_location("sync_drive_assets", CONTENT_DIR / "scripts" / "sync_drive_assets.py")
+        assert sync_spec is not None and sync_spec.loader is not None
+        sync_mod = importlib.util.module_from_spec(sync_spec)
+        sync_spec.loader.exec_module(sync_mod)
+        meta_by_key = {m["product_key"]: m for m in sync_mod.KNOWN_PRODUCT_META.values()}
+        for key, flag in expected_ba.items():
+            self.assertIs(meta_by_key[key].get("before_after_eligible"), flag)
+
+        # 2. dist/index.html contains #selVideoStyle with all 4 options & zero leaked jargon before #adminDisclosure
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        beginner_html = html.split('id="adminDisclosure"', 1)[0]
+        self.assertIn('for="selVideoStyle"', beginner_html)
+        self.assertIn('id="selVideoStyle"', beginner_html)
+        for opt_val in ("auto_mix", "spoken_ugc", "before_after_drop", "silent_macro"):
+            self.assertIn(f'value="{opt_val}"', beginner_html, f"Missing selVideoStyle option: {opt_val}")
+
+        beginner_jargon = (
+            "MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE",
+            "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA", "商材",
+        )
+        for jargon in beginner_jargon:
+            self.assertNotIn(jargon, beginner_html, f"Jargon leaked into beginner HTML: {jargon}")
+        self.assertIsNone(re.search(r"\bBA\b|肌変化BA", beginner_html), "Abbreviation 'BA' leaked into beginner HTML")
+
+        # Verify safety auto-switch banner & recommended style lines exist in inline script
+        self.assertIn("使用前後の比較」が使えないため", html)
+        self.assertIn("おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・使用前後の比較（両方作れます）", html)
+        self.assertIn("おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・手元の実演", html)
+
+        # 3. dist/llms.txt <= 35.00 KiB (35,840 bytes) and locks the T1〜T3 + T4-B mixed vs T4-A fallback rule
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        llms_bytes = len(llms.encode("utf-8"))
+        self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
+        for marker in ("商品適性別の型使い分け則", "前後比較が使える商品", "T1〜T3", "T4-B", "前後比較が不適・禁止の商品", "T4-A"):
+            self.assertIn(marker, llms, f"Missing product-dependent switcher rule in dist/llms.txt: {marker}")
+
+        handbook = (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8")
+        self.assertIn("商品適性別の型使い分け則", handbook)
+        self.assertIn("T4-B", handbook)
+        self.assertIn("T4-A", handbook)
+
+        vessels = json.loads((DIST_DIR / "data/vessels_and_prompts.v1.json").read_text(encoding="utf-8"))
+        ab_contract = vessels["fukushima_script_engine"]["stage_4_adversarial_n1_selection"]["ab_variable_contract"]
+        self.assertIn("T1〜T3", ab_contract)
+        self.assertIn("T4-B", ab_contract)
+        self.assertIn("T4-A", ab_contract)
+
+    def test_20_v130_self_correcting_production_flow_and_preflight_gate(self) -> None:
+        # 1. Empirical win/loss benchmark DB, PRODUCTION_FLOW.md, repo AGENTS.md exist and llms.txt <= 35.00 KiB
+        bm_path = DIST_DIR / "data/win_loss_benchmarks.v1.json"
+        flow_path = DIST_DIR / "muse/PRODUCTION_FLOW.md"
+        agents_path = REPO_ROOT / "AGENTS.md"
+        for req in (bm_path, flow_path, agents_path):
+            self.assertTrue(req.exists(), f"Missing v13.0 file: {req}")
+            self.assertGreater(req.stat().st_size, 300, f"Too small v13.0 file: {req}")
+
+        bm = json.loads(bm_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(bm.get("four_winning_engines") or []), 4)
+        self.assertEqual(len(bm.get("dead_flop_traps") or []), 4)
+        for eng_id in (
+            "E1_OFFER_SHOCK",
+            "E2_RIVAL_RANKING_1ST",
+            "E3_HUMAN_STORY_GAP",
+            "E4_VISCERAL_PHYSICAL_DROP",
+        ):
+            self.assertIn(eng_id, {e["id"] for e in bm["four_winning_engines"]})
+        for flop_id in (
+            "FLOP_01_MINUS_ZERO_PASSIVE",
+            "FLOP_02_PARTS_ONLY_MONOTONY_OVER_16S",
+            "FLOP_03_PHOTO_POEM_ON_VIDEO",
+            "FLOP_04_GENERIC_LECTURE_OPENING",
+        ):
+            self.assertIn(flop_id, {t["id"] for t in bm["dead_flop_traps"]})
+
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        llms_bytes = len(llms.encode("utf-8"))
+        self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35.00 KiB: {llms_bytes}")
+        for marker in ("即死3トラップ", "4大勝ちエンジン", "win_loss_benchmarks.v1.json", "PRODUCTION_FLOW.md"):
+            self.assertIn(marker, llms, f"Missing v13.0 marker in dist/llms.txt: {marker}")
+
+        # 2. muse_studio.py benchmark --query "センスウェア" --json returns >=100k video winners, separated photo carousels, and <=300 dead flops
+        bm_res = subprocess.run(
+            [sys.executable, str(MUSE_STUDIO_CLI), "benchmark", "--query", "センスウェア", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        bm_out = json.loads(bm_res.stdout)
+        winners = bm_out.get("top_winners") or []
+        photos = bm_out.get("photo_carousels_excluded") or []
+        flops = bm_out.get("dead_flops") or []
+        self.assertTrue(
+            any(w.get("media_type") == "video" and int(w.get("views") or 0) >= 100000 for w in winners),
+            f"Expected >=100k video winner for センスウェア: {winners}",
+        )
+        self.assertTrue(
+            any(w.get("handle") == "kai_mensbeauty" and w.get("media_type") == "video" for w in winners),
+            f"Expected @kai_mensbeauty video winner: {winners}",
+        )
+        self.assertTrue(
+            any(p.get("media_type") == "photo" for p in photos),
+            f"Expected separated /photo/ carousel warning: {photos}",
+        )
+        self.assertTrue(
+            any(int(f.get("views") or 0) <= 300 and f.get("handle") == "shiba_sele" for f in flops),
+            f"Expected <=300 dead flop (@shiba_sele): {flops}",
+        )
+
+        # 3. muse_studio.py preflight PASSES on calm7 v14 traced, dermau v11, and senseware v14 traced 15s
+        passing_cases = [
+            (
+                REPO_ROOT / "workspace/work/calm7_v14_traced_plan.json",
+                REPO_ROOT / "workspace/output/09_calm7_v14_traced_20s.mp4",
+                "calm7",
+            ),
+            (
+                REPO_ROOT / "workspace/work/dermau_v11_ba_drop_plan.json",
+                REPO_ROOT / "workspace/output/05_dermau_ba_drop_v11.mp4",
+                "",
+            ),
+            (
+                REPO_ROOT / "workspace/work/senseware_v15_crossreviewed_plan.json",
+                REPO_ROOT / "workspace/output/10_senseware_v15_crossreviewed.mp4",
+                "senseware_whitemusk",
+            ),
+        ]
+        for plan_p, video_p, cid in passing_cases:
+            self.assertTrue(plan_p.exists(), f"Missing plan: {plan_p}")
+            cmd = [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(plan_p), "--json"]
+            if video_p.exists():
+                cmd.extend(["--video", str(video_p)])
+            if cid:
+                cmd.extend(["--case-id", cid])
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, f"Expected preflight PASS for {plan_p.name}: {res.stdout}\n{res.stderr}")
+            data = json.loads(res.stdout)
+            self.assertEqual(data["status"], "PASS")
+            self.assertEqual(data["failures"], [])
+
+        # 4. muse_studio.py preflight FAILS automatically on weak senseware_v12_ugc_plan.json
+        neg_plan = REPO_ROOT / "workspace/work/senseware_v12_ugc_plan.json"
+        self.assertTrue(neg_plan.exists(), "Negative regression fixture senseware_v12_ugc_plan.json must be preserved")
+        neg_cmd = [
+            sys.executable,
+            str(MUSE_STUDIO_CLI),
+            "preflight",
+            "--plan",
+            str(neg_plan),
+            "--case-id",
+            "senseware_whitemusk",
+            "--json",
+        ]
+        neg_video = REPO_ROOT / "workspace/output/06_senseware_ugc_v12.mp4"
+        if neg_video.exists():
+            neg_cmd.extend(["--video", str(neg_video)])
+        neg_res = subprocess.run(neg_cmd, capture_output=True, text=True, check=False)
+        self.assertNotEqual(neg_res.returncode, 0, "Preflight MUST reject senseware_v12_ugc_plan.json automatically!")
+        neg_data = json.loads(neg_res.stdout)
+        self.assertEqual(neg_data["status"], "REJECTED")
+        joined_fail = "\n".join(neg_data.get("failures") or [])
+        self.assertIn("FLOP_01_MINUS_ZERO_PASSIVE", joined_fail)
+        self.assertIn("FLOP_02_MONOTONOUS_CLOSEUP_OVER_16S", joined_fail)
+
+        # 5. Zero /photo/ carousel posts in winning_hooks_live.v1.json & dist/llms.txt Section 5 (FLOP_03 consistency)
+        live_raw = (DIST_DIR / "data/winning_hooks_live.v1.json").read_text(encoding="utf-8")
+        self.assertNotIn("/photo/", live_raw, "/photo/ static carousel leaked into winning_hooks_live.v1.json")
+        live_json = json.loads(live_raw)
+        self.assertGreaterEqual(len(live_json.get("entries") or []), 25)
+        self.assertGreaterEqual(len(live_json.get("same_account_ab_pairs") or []), 3)
+        for entry in live_json.get("entries") or []:
+            self.assertGreater(float(entry.get("duration_sec") or 0), 0, f"Zero-duration entry: {entry.get('id')}")
+        llms_sec5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        self.assertNotIn("/photo/", llms_sec5, "/photo/ static carousel leaked into dist/llms.txt Section 5")
+        self.assertNotIn("香水って、隣でふわっと香るくらいがちょうどいい", llms_sec5)
+
+        # 6. Zero trailing unclosed quotes in win_loss_benchmarks.v1.json ai_watched_observation
+        def _assert_no_unclosed_obs(obj: object) -> None:
+            if isinstance(obj, dict):
+                obs = obj.get("ai_watched_observation")
+                if isinstance(obs, str):
+                    for op, cl in (("「", "」"), ("『", "』"), ("（", "）")):
+                        self.assertLessEqual(
+                            obs.rfind(op),
+                            obs.rfind(cl),
+                            f"Unclosed quote {op} in ai_watched_observation ({obj.get('id')}): {obs}",
+                        )
+                for val in obj.values():
+                    _assert_no_unclosed_obs(val)
+            elif isinstance(obj, list):
+                for item in obj:
+                    _assert_no_unclosed_obs(item)
+
+        _assert_no_unclosed_obs(bm)
+
+        # 7. Gate 1 hardening: preflight STILL blocks '今日まで', '第1位', and case banned 'お得' even when offer_verified=True
+        sw_plan_path = REPO_ROOT / "workspace/work/senseware_v13_offer_plan.json"
+        sw_plan_obj = json.loads(sw_plan_path.read_text(encoding="utf-8"))
+        self.assertFalse(sw_plan_obj.get("offer_verified"), "senseware_v13_offer_plan.json must have offer_verified=False")
+        self.assertTrue(sw_plan_obj.get("pre_publish_check"), "senseware_v13_offer_plan.json must include pre_publish_check")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            for label, bad_line, expected_tok in (
+                ("deadline", "今日まで期間限定で2個ついてくる", "今日まで"),
+                ("ranking", "ランキング1位の練り香水が今だけ", "ランキング1位"),
+                ("case_banned_otoku", "1個の値段でお得にもう1個ついてくる", "お得"),
+            ):
+                bad_plan = json.loads(json.dumps(sw_plan_obj, ensure_ascii=False))
+                bad_plan["offer_verified"] = True
+                bad_plan["subtitles"][1]["text"] = bad_line
+                bad_p = Path(tmp) / f"bad_{label}.json"
+                bad_p.write_text(json.dumps(bad_plan, ensure_ascii=False), encoding="utf-8")
+                bad_res = subprocess.run(
+                    [
+                        sys.executable,
+                        str(MUSE_STUDIO_CLI),
+                        "preflight",
+                        "--plan",
+                        str(bad_p),
+                        "--case-id",
+                        "senseware_whitemusk",
+                        "--offer-verified",
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(
+                    bad_res.returncode,
+                    0,
+                    f"Preflight MUST reject {label} ('{expected_tok}') even with offer_verified=True: {bad_res.stdout}",
+                )
+                bad_out = json.loads(bad_res.stdout)
+                self.assertFalse(bad_out["gates"]["gate_1_compliance"]["passed"])
+                self.assertIn(expected_tok, "\n".join(bad_out["gates"]["gate_1_compliance"]["errors"]))
+
+    def test_21_v140_timeline_trace_unneutered_hooks_and_muse_3_rules(self) -> None:
+        # 1. Un-neutered spoken consumer hooks PASS audit --ugc-strict; stiff AI/copywriter jargon FAILS
+        for hook in (
+            "正直もっと早く買っとけばよかった",
+            "これ知らないと普通に損する",
+            "単品で買うのちょっと待って",
+            "バズり散らかしてるこれ気になってた人",
+        ):
+            res_ok = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--ugc-strict", "--text", hook],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_ok.returncode, 0, f"Consumer hook must pass --ugc-strict: {hook} -> {res_ok.stdout}")
+
+        for stiff in (
+            "白い練乳みたいなテクスチャ",
+            "ノンシリコン無臭で使いやすい",
+            "これが最適なアプローチです",
+            "お悩みの方も多いのではないでしょうか",
+        ):
+            res_ng = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--ugc-strict", "--text", stiff],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(res_ng.returncode, 0, f"Stiff prose must fail --ugc-strict: {stiff}")
+
+        # 2. win_loss_benchmarks.v1.json & muse_studio.py benchmark --json expose TRACE_BP_01..04 with real TikTok URLs
+        bm = json.loads((DIST_DIR / "data/win_loss_benchmarks.v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(bm.get("version"), "14.0.0")
+        bps = bm.get("timeline_trace_blueprints") or []
+        expected_bp_ids = {
+            "TRACE_BP_01_FAST_OFFER_15S",
+            "TRACE_BP_02_SWITCH_REGRET_20S",
+            "TRACE_BP_03_TWO_PERSON_BANTER_22S",
+            "TRACE_BP_04_BEAT_DROP_BA_12S",
+        }
+        self.assertEqual({b["id"] for b in bps}, expected_bp_ids)
+        for bp in bps:
+            refs = bp.get("watched_references") or []
+            self.assertGreaterEqual(len(refs), 1, f"Missing watched_references in {bp['id']}")
+            for r in refs:
+                self.assertTrue(
+                    str(r.get("url") or "").startswith("https://www.tiktok.com/@"),
+                    f"Expected real TikTok URL in {bp['id']}: {r}",
+                )
+
+        bm_cli = subprocess.run(
+            [sys.executable, str(MUSE_STUDIO_CLI), "benchmark", "--query", "センスウェア", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        bm_cli_data = json.loads(bm_cli.stdout)
+        self.assertEqual({b["id"] for b in (bm_cli_data.get("timeline_trace_blueprints") or [])}, expected_bp_ids)
+
+        # 3. preflight REJECTS BOTH senseware_v12_ugc_plan.json AND senseware_v13_offer_plan.json,
+        #    while PASSING 08_senseware_v14_traced_15s.mp4 and 09_calm7_v14_traced_20s.mp4
+        for old_plan_name, expect_tokens in (
+            ("senseware_v12_ugc_plan.json", ("FLOP_01_MINUS_ZERO_PASSIVE", "FLOP_02_MONOTONOUS_CLOSEUP_OVER_16S")),
+            ("senseware_v13_offer_plan.json", ("FLOP_04_HANDLESS_STATIC_OPENING", "Gate4:冒頭5秒カット密度不足", "Gate4:平均カット尺超過")),
+        ):
+            old_p = REPO_ROOT / "workspace/work" / old_plan_name
+            self.assertTrue(old_p.exists(), f"Preserved regression fixture missing: {old_p}")
+            res_old = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "preflight",
+                    "--plan",
+                    str(old_p),
+                    "--case-id",
+                    "senseware_whitemusk",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(res_old.returncode, 0, f"Preflight MUST reject {old_plan_name}: {res_old.stdout}")
+            old_out = json.loads(res_old.stdout)
+            self.assertEqual(old_out["status"], "REJECTED")
+            joined_errs = "\n".join(old_out.get("failures") or [])
+            for tok in expect_tokens:
+                self.assertIn(tok, joined_errs, f"Expected '{tok}' in {old_plan_name} failures: {joined_errs}")
+
+        for plan_rel, video_rel, cid in (
+            ("workspace/work/senseware_v15_crossreviewed_plan.json", "workspace/output/10_senseware_v15_crossreviewed.mp4", "senseware_whitemusk"),
+            ("workspace/work/calm7_v14_traced_plan.json", "workspace/output/09_calm7_v14_traced_20s.mp4", "calm7"),
+        ):
+            pp = REPO_ROOT / plan_rel
+            vp = REPO_ROOT / video_rel
+            self.assertTrue(pp.exists(), f"Missing v14 plan: {pp}")
+            self.assertTrue(vp.exists(), f"Missing v14 rendered MP4: {vp}")
+            res_v14 = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "preflight",
+                    "--plan",
+                    str(pp),
+                    "--video",
+                    str(vp),
+                    "--case-id",
+                    cid,
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res_v14.returncode, 0, f"Expected v14 preflight PASS for {pp.name}: {res_v14.stdout}")
+            v14_out = json.loads(res_v14.stdout)
+            self.assertEqual(v14_out["status"], "PASS")
+            g4 = v14_out["gates"]["gate_4_shot_pacing"]
+            self.assertLessEqual(float(g4["avg_shot_sec"]), 1.85)
+            self.assertLessEqual(float(g4["rendered_avg_shot_sec"]), 1.85)
+            self.assertGreaterEqual(int(g4["opening_5s_cuts"]), 3)
+
+        # 4. muse2_prompt_brain.v1.json v14.0 contains all 3 @lucky_note_lab realism rules + 2 EC boundaries
+        brain_path = DIST_DIR / "data/muse2_prompt_brain.v1.json"
+        brain = json.loads(brain_path.read_text(encoding="utf-8"))
+        self.assertEqual(brain.get("version"), "14.0.0")
+        brain_raw = brain_path.read_text(encoding="utf-8")
+        for marker in (
+            "NEVER let characters vocalize onomatopoeia",
+            "擬音語",
+            "先回り",
+            "物理的理由",
+            "冒頭4秒無為な間",
+            "最終動作からの髪型・袖口",
+            "容器開閉構造",
+        ):
+            self.assertIn(marker, brain_raw, f"Missing @lucky_note_lab Muse 2 rule marker: {marker}")
+
+        # 5. dist/llms.txt <= 35,840 bytes with zero unclosed quotes/truncation in Section 5
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")), 35840, "dist/llms.txt exceeded 35,840 bytes")
+        sec5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        for line in sec5.splitlines():
+            for op, cl in (("「", "」"), ("『", "』"), ("（", "）")):
+                self.assertLessEqual(
+                    line.rfind(op),
+                    line.rfind(cl),
+                    f"Unclosed quote {op} in dist/llms.txt Section 5: {line}",
+                )
+
+    def test_22_v150_carbon_fable_astra_cross_review_harness(self) -> None:
+        # 1. muse_studio.py cross-review --mode packet --case-id calm7 --json exposes full 4-model roster & Round1/2/3 protocol
+        pkt_res = subprocess.run(
+            [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "packet", "--case-id", "calm7", "--json"],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        pkt = json.loads(pkt_res.stdout)
+        roster = pkt.get("roster") or {}
+        self.assertEqual(roster.get("orchestrator", {}).get("model"), "gemini-4-carbon")
+        self.assertEqual(roster.get("orchestrator", {}).get("providerInstanceId"), "antigravity")
+        self.assertEqual(roster.get("fable", {}).get("model"), "claude-fable-5-2")
+        self.assertEqual(roster.get("fable", {}).get("providerInstanceId"), "claudeAgent")
+        self.assertEqual(roster.get("astra", {}).get("model"), "gpt-6.3-astra")
+        self.assertEqual(roster.get("astra", {}).get("providerInstanceId"), "codex")
+        self.assertEqual(roster.get("neon", {}).get("model"), "gemini-4-neon")
+        self.assertEqual(roster.get("neon", {}).get("providerInstanceId"), "antigravity")
+
+        self.assertTrue(pkt.get("confirmed_facts"))
+        self.assertTrue(pkt.get("ng_boundaries"))
+        self.assertEqual((pkt.get("usable_drive_assets") or {}).get("product_key"), "calm7")
+        self.assertGreaterEqual(len((pkt.get("empirical_benchmarks") or {}).get("timeline_trace_blueprints") or []), 4)
+
+        for key in (
+            "round1_fable_brief",
+            "round1_astra_brief",
+            "round2_fable_reviews_astra_template",
+            "round2_astra_reviews_fable_template",
+        ):
+            self.assertGreater(len(str(pkt.get(key) or "")), 50, f"Missing or empty packet prompt: {key}")
+
+        graft = pkt.get("carbon_graft_rules") or {}
+        self.assertEqual(graft.get("policy"), "no_compromise_graft")
+        self.assertIn("折衷禁止", str(graft.get("japanese_rule") or ""))
+
+        # 2. cross-review --mode verify & preflight --require-cross-review reject missing/same-vendor/incomplete receipts and pass valid ones
+        base_plan = json.loads((REPO_ROOT / "workspace/work/calm7_v14_traced_plan.json").read_text(encoding="utf-8"))
+        valid_receipt = {
+            "orchestrator": "gemini-4-carbon",
+            "fable_model": "claude-fable-5-2",
+            "astra_model": "gpt-6.3-astra",
+            "fable_thread_or_id": "thread:delegated-task:test-fable-r1-0001",
+            "astra_thread_or_id": "thread:delegated-task:test-astra-r1-0002",
+            "fable_draft_sha256": "a" * 64,
+            "astra_draft_sha256": "b" * 64,
+            "round1_fable_summary": "消費者本音の怪しみ告白から重ね塗り卒業を強口語フックで設計",
+            "round1_astra_summary": "TRACE_BP_02準拠13カット・平均1.58s・13.4moras/s・Tier1準拠を検証",
+            "fable_reviews_astra": [
+                {
+                    "id": "F-A-01",
+                    "beat": 1,
+                    "class": "TASTE",
+                    "quoted_text": "見て、こんなに糸を引いてる",
+                    "observed": "冒頭2ビートが説明寄りだったため消費者本音の後悔フックへ温度を引き上げる必要がある。",
+                    "replacement": "正直もっと早く\n買っとけばよかった",
+                }
+            ],
+            "astra_reviews_fable": [
+                {
+                    "id": "A-F-01",
+                    "beat": 8,
+                    "class": "HARD",
+                    "quoted_text": "PDRNもナイアシンアミドもシカも入ってるし",
+                    "observed": "Beat8〜9で発話モーラが16.2moras/sへ超過リスクがあったため助詞と冗長語を削り13.4moras/sへ収める。",
+                    "replacement": "PDRNもシカも\n入ってるし",
+                }
+            ],
+            "base_selected": "fable",
+            "layer_bases": {"text": "fable", "visual": "astra", "tempo": "astra"},
+            "grafts": [
+                {
+                    "from": "astra",
+                    "target_beat": 8,
+                    "finding_id": "A-F-01",
+                    "before": "過密モーラ16.2moras/s",
+                    "after": "圧縮13.4moras/s＆実写クリップ1:1同期",
+                    "reason": "Fableの強口語フックを無傷で残しつつ二重倍速リスクを解消",
+                }
+            ],
+            "preserved_spikes": [
+                {
+                    "author": "fable",
+                    "beat": 1,
+                    "text": "正直もっと早く買っとけばよかった",
+                }
+            ],
+        }
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+
+            # (a) Missing cross_review -> REJECTED by both verify and preflight --require-cross-review
+            p_missing = tp / "missing_cr.json"
+            p_missing.write_text(json.dumps(base_plan, ensure_ascii=False), encoding="utf-8")
+            for subcmd in (
+                ["cross-review", "--mode", "verify", "--plan", str(p_missing), "--case-id", "calm7", "--json"],
+                ["preflight", "--plan", str(p_missing), "--case-id", "calm7", "--require-cross-review", "--json"],
+            ):
+                r = subprocess.run([sys.executable, str(MUSE_STUDIO_CLI), *subcmd], capture_output=True, text=True, check=False)
+                self.assertNotEqual(r.returncode, 0, f"Expected REJECTED when cross_review missing: {r.stdout}")
+                out = json.loads(r.stdout)
+                self.assertFalse(out["gates"]["gate_6_cross_review"]["passed"])
+
+            # (b) Same-vendor self-review (both Claude / missing Astra) -> REJECTED
+            same_vendor_plan = json.loads(json.dumps(base_plan, ensure_ascii=False))
+            same_vendor_plan["cross_review"] = {**valid_receipt, "astra_model": "claude-opus-5-5"}
+            p_same = tp / "same_vendor.json"
+            p_same.write_text(json.dumps(same_vendor_plan, ensure_ascii=False), encoding="utf-8")
+            r_same = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(p_same), "--case-id", "calm7", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(r_same.returncode, 0, f"Expected REJECTED on same-vendor self-review: {r_same.stdout}")
+            self.assertFalse(json.loads(r_same.stdout)["gates"]["gate_6_cross_review"]["passed"])
+
+            # (c) Empty mutual reviews / empty grafts -> REJECTED
+            for bad_field, bad_val in (
+                ("fable_reviews_astra", []),
+                ("astra_reviews_fable", "短い"),
+                ("grafts", []),
+            ):
+                bad_cr_plan = json.loads(json.dumps(base_plan, ensure_ascii=False))
+                bad_cr_plan["cross_review"] = {**valid_receipt, bad_field: bad_val}
+                p_bad = tp / f"bad_{bad_field}.json"
+                p_bad.write_text(json.dumps(bad_cr_plan, ensure_ascii=False), encoding="utf-8")
+                r_bad = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(p_bad), "--case-id", "calm7", "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(r_bad.returncode, 0, f"Expected REJECTED for empty {bad_field}: {r_bad.stdout}")
+                self.assertFalse(json.loads(r_bad.stdout)["gates"]["gate_6_cross_review"]["passed"])
+
+            # (d) Valid cross-reviewed plan -> PASSES all 6 gates + exposes moras_per_sec <= 15.5
+            ok_plan = json.loads(json.dumps(base_plan, ensure_ascii=False))
+            ok_plan["cross_review"] = valid_receipt
+            p_ok = tp / "valid_cr.json"
+            p_ok.write_text(json.dumps(ok_plan, ensure_ascii=False), encoding="utf-8")
+            r_ok = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(p_ok), "--case-id", "calm7", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_ok.returncode, 0, f"Expected valid cross-reviewed plan PASS: {r_ok.stdout}")
+            ok_out = json.loads(r_ok.stdout)
+            self.assertEqual(ok_out["status"], "PASS")
+            self.assertEqual(ok_out["publish_readiness"], "CROSS_REVIEW_VERIFIED_NO_VIDEO")
+            self.assertTrue(ok_out["gates"]["gate_6_cross_review"]["passed"])
+            g4 = ok_out["gates"]["gate_4_shot_pacing"]
+            self.assertGreater(int(g4.get("estimated_total_moras") or 0), 100)
+            self.assertLessEqual(float(g4.get("moras_per_sec") or 99.0), 15.5)
+
+            # (e) Over-dense mora rate (>15.5 moras/s double-speed chipmunk risk) -> REJECTED by Gate 4
+            fast_plan = json.loads(json.dumps(ok_plan, ensure_ascii=False))
+            for sub in fast_plan["subtitles"]:
+                sub["tts_text"] = str(sub.get("tts_text") or sub["text"]) * 2
+            p_fast = tp / "fast_mora.json"
+            p_fast.write_text(json.dumps(fast_plan, ensure_ascii=False), encoding="utf-8")
+            r_fast = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(p_fast), "--case-id", "calm7", "--require-cross-review", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(r_fast.returncode, 0, f"Expected Gate 4 rejection for >15.5 moras/s: {r_fast.stdout}")
+            fast_out = json.loads(r_fast.stdout)
+            self.assertFalse(fast_out["gates"]["gate_4_shot_pacing"]["passed"])
+            self.assertIn("発話モーラ過密", "\n".join(fast_out["gates"]["gate_4_shot_pacing"]["errors"]))
+
+    def test_23_v150_anti_rubber_stamp_anti_sanding_and_rendered_v15_videos(self) -> None:
+        sw_plan_path = REPO_ROOT / "workspace/work/senseware_v15_crossreviewed_plan.json"
+        sw_video_path = REPO_ROOT / "workspace/output/10_senseware_v15_crossreviewed.mp4"
+        c7_plan_path = REPO_ROOT / "workspace/work/calm7_v15_crossreviewed_plan.json"
+        c7_video_path = REPO_ROOT / "workspace/output/11_calm7_v15_crossreviewed.mp4"
+        for p in (sw_plan_path, sw_video_path, c7_plan_path, c7_video_path):
+            self.assertTrue(p.exists(), f"Missing v15 deliverable: {p}")
+        self.assertTrue(Path(f"{sw_video_path}.render_receipt.json").exists())
+        self.assertTrue(Path(f"{c7_video_path}.render_receipt.json").exists())
+
+        sw_plan = json.loads(sw_plan_path.read_text(encoding="utf-8"))
+        c7_plan = json.loads(c7_plan_path.read_text(encoding="utf-8"))
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+
+            # 1. Rubber-stamp spoof receipt (same ID + ["OK"] + base_selected="hybrid_graft") MUST FAIL Gate 6 with multiple errors
+            spoof_plan = json.loads(json.dumps(c7_plan, ensure_ascii=False))
+            spoof_plan["cross_review"] = {
+                "orchestrator": "gemini-4-carbon",
+                "fable_model": "claude-fable-5-2",
+                "astra_model": "gpt-6.3-astra",
+                "fable_thread_or_id": "same",
+                "astra_thread_or_id": "same",
+                "fable_reviews_astra": ["OK"],
+                "astra_reviews_fable": ["OK"],
+                "base_selected": "hybrid_graft",
+                "grafted_improvements": ["OK"],
+            }
+            p_spoof = tp / "spoof_cr.json"
+            p_spoof.write_text(json.dumps(spoof_plan, ensure_ascii=False), encoding="utf-8")
+            r_spoof = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(p_spoof), "--case-id", "calm7", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(r_spoof.returncode, 0, f"Rubber-stamp spoof MUST FAIL Gate 6: {r_spoof.stdout}")
+            spoof_out = json.loads(r_spoof.stdout)
+            g6_errs = spoof_out["gates"]["gate_6_cross_review"]["errors"]
+            self.assertGreaterEqual(len(g6_errs), 5, f"Expected multiple Gate 6 errors on spoof receipt: {g6_errs}")
+            g6_blob = "\n".join(g6_errs)
+            for tok in ("同一実行ID禁止", "形骸化レビュー禁止", "ベース選定不正", "構造化接ぎ木ログ不在", "尖りフック保護不在"):
+                self.assertIn(tok, g6_blob, f"Missing expected spoof rejection '{tok}': {g6_blob}")
+
+            # 2. Removing a declared preserved_spikes phrase from subtitles MUST FAIL with SANDED_HARD
+            sanded_plan = json.loads(json.dumps(sw_plan, ensure_ascii=False))
+            sanded_plan["subtitles"][10]["text"] = "香りは試さないと\n分からないから"
+            p_sanded = tp / "sanded_spike.json"
+            p_sanded.write_text(json.dumps(sanded_plan, ensure_ascii=False), encoding="utf-8")
+            r_sanded = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(p_sanded), "--case-id", "senseware_whitemusk", "--json"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(r_sanded.returncode, 0, f"Deleted spike MUST FAIL Gate 6: {r_sanded.stdout}")
+            sanded_out = json.loads(r_sanded.stdout)
+            self.assertIn("Gate6:SANDED_HARD", "\n".join(sanded_out["gates"]["gate_6_cross_review"]["errors"]))
+
+            # 3. Senseware 4 Tier-1 violations individually FAIL Gate 1
+            # (3a) Missing offer comma '、'
+            sw_no_comma = json.loads(json.dumps(sw_plan, ensure_ascii=False))
+            sw_no_comma["subtitles"][2]["text"] = "今期間限定で\n1個の値段で"
+            # (3b) Missing ホワイトムスク before offer
+            sw_no_wm = json.loads(json.dumps(sw_plan, ensure_ascii=False))
+            sw_no_wm["subtitles"][1]["text"] = "センスウェアの\n練り香水"
+            # (3c) Scent ceiling exceeded ('石けんみたいに')
+            sw_scent = json.loads(json.dumps(sw_plan, ensure_ascii=False))
+            sw_scent["subtitles"][6]["text"] = "近くにいるときだけ\n石けんみたいにふわっと"
+            # (3d) First-half forbidden sequence 04 -> 06 -> 01
+            sw_seq = json.loads(json.dumps(sw_plan, ensure_ascii=False))
+            sw_seq["clip_trims"][4]["clip"] = 4  # 04
+            sw_seq["clip_trims"][5]["clip"] = 8  # 06
+            sw_seq["clip_trims"][6]["clip"] = 5  # 01
+
+            for label, mutated, expected_code in (
+                ("missing_comma", sw_no_comma, "SW_SEC3_OFFER_EXACT"),
+                ("missing_whitemusk", sw_no_wm, "SW_SEC4_PRODUCT_BEFORE_OFFER"),
+                ("scent_ceiling", sw_scent, "SW_SEC3_SCENT_CEILING"),
+                ("forbidden_seq", sw_seq, "SW_SEC5_FORBIDDEN_SEQUENCE"),
+            ):
+                mp = tp / f"sw_{label}.json"
+                mp.write_text(json.dumps(mutated, ensure_ascii=False), encoding="utf-8")
+                mr = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(mp), "--case-id", "senseware_whitemusk", "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(mr.returncode, 0, f"Senseware violation '{label}' MUST FAIL Gate 1: {mr.stdout}")
+                mout = json.loads(mr.stdout)
+                self.assertFalse(mout["gates"]["gate_1_compliance"]["passed"])
+                self.assertIn(expected_code, "\n".join(mout["gates"]["gate_1_compliance"]["errors"]))
+
+            # 4. render_receipt.json double-speed (>1.45) -> Gate 4 FAIL; video_sha256 mismatch -> Gate 5 FAIL
+            orig_receipt = json.loads(Path(f"{c7_video_path}.render_receipt.json").read_text(encoding="utf-8"))
+            for label, patch_dict, gate_key, expected_tok in (
+                ("double_speed", {"effective_voice_speed": 1.792}, "gate_4_shot_pacing", "Gate4:二重倍速TTS禁止"),
+                ("sha_mismatch", {"video_sha256": "0" * 64}, "gate_5_rendered_mp4", "Gate5:レンダー証跡ハッシュ不一致"),
+            ):
+                v_copy = tp / f"c7_{label}.mp4"
+                shutil.copy2(c7_video_path, v_copy)
+                r_copy = Path(f"{v_copy}.render_receipt.json")
+                r_copy.write_text(json.dumps({**orig_receipt, **patch_dict}, ensure_ascii=False), encoding="utf-8")
+                res_r = subprocess.run(
+                    [
+                        sys.executable,
+                        str(MUSE_STUDIO_CLI),
+                        "cross-review",
+                        "--mode",
+                        "verify",
+                        "--plan",
+                        str(c7_plan_path),
+                        "--video",
+                        str(v_copy),
+                        "--case-id",
+                        "calm7",
+                        "--json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(res_r.returncode, 0, f"Receipt violation '{label}' MUST FAIL: {res_r.stdout}")
+                rout = json.loads(res_r.stdout)
+                self.assertFalse(rout["gates"][gate_key]["passed"])
+                self.assertIn(expected_tok, "\n".join(rout["gates"][gate_key]["errors"]))
+
+        # 5. Real rendered v15.0 videos PASS all 6 gates with exact publish_readiness states
+        for pp, vp, cid, expected_pr in (
+            (sw_plan_path, sw_video_path, "senseware_whitemusk", "RENDER_VERIFIED_PENDING_OFFER_CONFIRMATION"),
+            (c7_plan_path, c7_video_path, "calm7", "RENDER_VERIFIED"),
+        ):
+            r_real = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "cross-review",
+                    "--mode",
+                    "verify",
+                    "--plan",
+                    str(pp),
+                    "--video",
+                    str(vp),
+                    "--case-id",
+                    cid,
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_real.returncode, 0, f"v15 video MUST PASS all 6 gates ({pp.name}): {r_real.stdout}")
+            out_real = json.loads(r_real.stdout)
+            self.assertEqual(out_real["status"], "PASS")
+            self.assertEqual(out_real["publish_readiness"], expected_pr)
+            self.assertEqual(out_real["failures"], [])
+            self.assertLessEqual(float(out_real["gates"]["gate_4_shot_pacing"]["effective_voice_speed"]), 1.45)
+            self.assertEqual(int(out_real["gates"]["gate_5_rendered_mp4"]["video_info"]["freeze_intervals"]), 0)
+
+    def test_24_v152_three_new_patterns_banter_dermau_and_silent_t4a(self) -> None:
+        # 0. Sync pronunciation dictionary additions across finisher and studio
+        import importlib.util
+
+        def _load_py(mod_name: str, path: Path):
+            spec = importlib.util.spec_from_file_location(mod_name, str(path))
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+
+        fin_mod = _load_py("muse_vm_finisher_v152", MUSE_VM_FINISHER)
+        studio_mod = _load_py("muse_studio_v152", MUSE_STUDIO_CLI)
+        for key in ("95%", "95％", "3種", "3種類", "肌管理発想"):
+            self.assertIn(key, fin_mod.DEFAULT_TTS_PRONUNCIATIONS)
+            self.assertIn(key, studio_mod.FALLBACK_DEFAULT_TTS_PRONUNCIATIONS)
+
+        p1_plan = REPO_ROOT / "workspace/work/calm7_v15_banter_t3_plan.json"
+        p1_video = REPO_ROOT / "workspace/output/12_calm7_v15_banter_t3.mp4"
+        p2_plan = REPO_ROOT / "workspace/work/dermau_v15_spoken_t2_plan.json"
+        p2_video = REPO_ROOT / "workspace/output/13_dermau_v15_spoken_t2.mp4"
+        p3_plan = REPO_ROOT / "workspace/work/senseware_v15_silent_t4a_plan.json"
+        p3_video = REPO_ROOT / "workspace/output/14_senseware_v15_silent_t4a.mp4"
+
+        for p in (p1_plan, p1_video, p2_plan, p2_video, p3_plan, p3_video):
+            self.assertTrue(p.exists(), f"Missing Batch 2 deliverable: {p}")
+        for vp in (p1_video, p2_video, p3_video):
+            self.assertTrue(Path(f"{vp}.render_receipt.json").exists(), f"Missing receipt for {vp}")
+
+        # 1. Pattern P1: Calm-7 T3 two-voice banter with Keita + Nanami & tail_pad_sec=1.35
+        r1_receipt = json.loads(Path(f"{p1_video}.render_receipt.json").read_text(encoding="utf-8"))
+        self.assertIn("ja-JP-KeitaNeural", r1_receipt.get("voices_used") or [])
+        self.assertIn("ja-JP-NanamiNeural", r1_receipt.get("voices_used") or [])
+        self.assertAlmostEqual(float(r1_receipt.get("tail_pad_sec") or 0.0), 1.35, places=2)
+
+        res_p1 = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "cross-review",
+                "--mode",
+                "verify",
+                "--plan",
+                str(p1_plan),
+                "--video",
+                str(p1_video),
+                "--case-id",
+                "calm7",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_p1.returncode, 0, f"P1 MUST PASS all 6 gates: {res_p1.stdout}")
+        out_p1 = json.loads(res_p1.stdout)
+        self.assertEqual(out_p1["status"], "PASS")
+        self.assertEqual(out_p1["publish_readiness"], "RENDER_VERIFIED")
+        self.assertEqual(out_p1["failures"], [])
+        self.assertLessEqual(float(out_p1["gates"]["gate_4_shot_pacing"]["effective_voice_speed"]), 1.45)
+        self.assertGreaterEqual(float(out_p1["gates"]["gate_4_shot_pacing"]["median_shot_sec"]), 1.2)
+        self.assertEqual(int(out_p1["gates"]["gate_5_rendered_mp4"]["video_info"]["freeze_intervals"]), 0)
+
+        # 2. Pattern P2: Derma:U T2 spoken switch (real v18 + bottles_clean only, no AI before/v12)
+        p2_data = json.loads(p2_plan.read_text(encoding="utf-8"))
+        for src in p2_data.get("clip_sources") or []:
+            fstr = str(src.get("file") or "")
+            self.assertNotIn("dermau_before", fstr)
+            self.assertNotIn("v12.mp4", fstr)
+        high_zoom_p2 = sum(1 for t in (p2_data.get("clip_trims") or []) if float(t.get("zoom") or 1.0) >= 1.8)
+        self.assertLessEqual(high_zoom_p2, 2)
+        r2_receipt = json.loads(Path(f"{p2_video}.render_receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(r2_receipt.get("voices_used"), ["ja-JP-NanamiNeural"])
+
+        res_p2 = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "cross-review",
+                "--mode",
+                "verify",
+                "--plan",
+                str(p2_plan),
+                "--video",
+                str(p2_video),
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_p2.returncode, 0, f"P2 MUST PASS all 6 gates: {res_p2.stdout}")
+        out_p2 = json.loads(res_p2.stdout)
+        self.assertEqual(out_p2["status"], "PASS")
+        self.assertEqual(out_p2["publish_readiness"], "RENDER_VERIFIED_PENDING_OFFER_CONFIRMATION")
+        self.assertEqual(out_p2["failures"], [])
+        self.assertLessEqual(float(out_p2["gates"]["gate_4_shot_pacing"]["effective_voice_speed"]), 1.45)
+        self.assertEqual(int(out_p2["gates"]["gate_5_rendered_mp4"]["video_info"]["freeze_intervals"]), 0)
+
+        # 3. Pattern P3: Senseware T4-A silent macro (voices_used == []) + non-jet_cut SW_SEC5 overlap guard
+        r3_receipt = json.loads(Path(f"{p3_video}.render_receipt.json").read_text(encoding="utf-8"))
+        self.assertEqual(r3_receipt.get("voices_used"), [])
+        self.assertIsNone(r3_receipt.get("voice_name"))
+        self.assertEqual(float(r3_receipt.get("effective_voice_speed") or 0.0), 1.0)
+
+        res_p3 = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "cross-review",
+                "--mode",
+                "verify",
+                "--plan",
+                str(p3_plan),
+                "--video",
+                str(p3_video),
+                "--case-id",
+                "senseware_whitemusk",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(res_p3.returncode, 0, f"P3 MUST PASS all 6 gates: {res_p3.stdout}")
+        out_p3 = json.loads(res_p3.stdout)
+        self.assertEqual(out_p3["status"], "PASS")
+        self.assertEqual(out_p3["publish_readiness"], "RENDER_VERIFIED_PENDING_OFFER_CONFIRMATION")
+        self.assertEqual(out_p3["failures"], [])
+        self.assertEqual(out_p3["gates"]["gate_5_rendered_mp4"]["video_info"]["color_space"], "bt709")
+        self.assertEqual(int(out_p3["gates"]["gate_5_rendered_mp4"]["video_info"]["freeze_intervals"]), 0)
+
+        # Verify time-interval overlap guard catches asset '14' on a jet_cut=false (8 subtitles x 11 cuts) plan
+        p3_data = json.loads(p3_plan.read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_p3 = json.loads(json.dumps(p3_data, ensure_ascii=False))
+            # Cut 5 (idx=4, 3.4-5.2s) overlaps subtitle 3 ("センスウェアのホワイトムスク")
+            bad_p3["clip_sources"][4]["file"] = "/tmp/senseware_drive_clips/senseware_add20261031_14_single_can_gray_raw.mp4"
+            bad_path = Path(tmp) / "p3_bad14.json"
+            bad_path.write_text(json.dumps(bad_p3, ensure_ascii=False), encoding="utf-8")
+            res_bad = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "preflight",
+                    "--plan",
+                    str(bad_path),
+                    "--case-id",
+                    "senseware_whitemusk",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(res_bad.returncode, 0, f"Expected SW_SEC5_SCENT_ASSET_GUARD rejection on jet_cut=false: {res_bad.stdout}")
+            bad_out = json.loads(res_bad.stdout)
+            self.assertIn("SW_SEC5_SCENT_ASSET_GUARD", "\n".join(bad_out["gates"]["gate_1_compliance"]["errors"]))
+
+    def test_25_v160_drive_fonts_center_lock_and_low_cognitive_load(self) -> None:
+        import hashlib
+        import importlib.util
+
+        expected_black_sha = "d5981a59ccc5f00da1bd3ae46750fa95cd165b0e6b3a5fc7a1945f94c59449e3"
+        required_font_files = (
+            "MPLUSRounded1c-Black.ttf",
+            "MPLUSRounded1c-ExtraBold.ttf",
+            "MPLUSRounded1c-Bold.ttf",
+            "ZenMaruGothic-Black.ttf",
+            "KleeOne-SemiBold.ttf",
+            "OFL_MPLUSRounded1c.txt",
+            "OFL_ZenMaruGothic.txt",
+            "OFL_KleeOne.txt",
+            "ライセンス.md",
+            "manifest.json",
+        )
+
+        # 1. Bundled Drive fonts, OFL licenses, manifest.json, drive_assets_live, and @font-face in dist/index.html
+        for root_dir in (CONTENT_DIR / "fonts", DIST_DIR / "fonts"):
+            self.assertTrue(root_dir.is_dir(), f"Missing fonts dir: {root_dir}")
+            for fname in required_font_files:
+                fp = root_dir / fname
+                self.assertTrue(fp.is_file(), f"Missing bundled font/license file: {fp}")
+            actual_sha = hashlib.sha256((root_dir / "MPLUSRounded1c-Black.ttf").read_bytes()).hexdigest()
+            self.assertEqual(actual_sha, expected_black_sha)
+            manifest = json.loads((root_dir / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["fonts"]["rounded_black"]["sha256"], expected_black_sha)
+
+        drive_live = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        ca = drive_live.get("common_assets") or {}
+        self.assertIn("1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido", str(ca.get("fonts_folder_url") or ""))
+        font_names = {f.get("name") for f in (ca.get("fonts") or [])}
+        self.assertIn("MPLUSRounded1c-Black.ttf", font_names)
+        self.assertIn("MPLUSRounded1c-Bold.ttf", font_names)
+        self.assertGreaterEqual(len(ca.get("arrows") or []), 2)
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("font-family: 'MPLUSRounded1c';", html)
+        self.assertIn("./fonts/MPLUSRounded1c-Black.ttf", html)
+        self.assertIn('document.fonts.load(\'900 66px "MPLUSRounded1c"\')', html)
+
+        # Legacy pre-v16 fixtures ledger exists and stays frozen at 8 items
+        legacy_ledger = json.loads((CONTENT_DIR / "data/legacy_pre_v16_fixtures.v1.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(legacy_ledger.get("fixtures") or []), 8)
+
+        # 2. Python apply_v16_layout & browser JS applyV16Layout parity
+        spec = importlib.util.spec_from_file_location("muse_vm_finisher_v16", str(MUSE_VM_FINISHER))
+        assert spec is not None and spec.loader is not None
+        fin = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(fin)
+
+        sample_t3_raw = {
+            "product": "テスト美容液",
+            "format": "T3",
+            "hook_tag": {"text": "上見出しテスト", "start": 0.0, "end": 3.0, "angle": -2},
+            "subtitles": [
+                {"start": 0.0, "end": 1.4, "text": "それまた\n拭くの？", "position": "upper", "mic_profile": "camera", "anim": "pop"},
+                {"start": 1.4, "end": 2.8, "text": "拭かないよ\nこれでいいの", "position": "upper_mid", "mic_profile": "subject", "anim": "impact"},
+            ],
+        }
+        py_v16 = fin.apply_v16_layout(fin.normalize_amateur_ugc_plan(sample_t3_raw))
+        self.assertEqual(py_v16["layout_version"], 16)
+        self.assertEqual(py_v16["subtitle_anchor_y"], 960)
+        self.assertIs(py_v16["hook_tag"]["enabled"], False)
+        self.assertEqual(py_v16["subtitles"][0]["position"], "center")
+        self.assertEqual(py_v16["subtitles"][1]["position"], "center")
+        self.assertEqual(py_v16["subtitles"][0]["speaker_tint"], "ice_cyan")
+        self.assertEqual(py_v16["subtitles"][1]["speaker_tint"], "white")
+        self.assertEqual(py_v16["subtitles"][0]["anim"], "none")
+        self.assertEqual(py_v16["subtitles"][1]["anim"], "impact")
+
+        # Pure-emoji T4-B & preserve_raw_decorations bypass check
+        t4b_plan = {
+            "product": "テストヘアケア",
+            "format": "T4-B",
+            "subtitles": [
+                {"start": 0.0, "end": 4.2, "text": "😢", "position": "center"},
+                {"start": 4.2, "end": 9.0, "text": "😎", "position": "center"},
+                {"start": 9.0, "end": 11.0, "text": "左下から見てね", "position": "upper"},
+            ],
+        }
+        py_t4b = fin.apply_v16_layout(t4b_plan)
+        self.assertEqual(py_t4b["subtitles"][2]["position"], "upper")
+        py_raw = fin.apply_v16_layout({**sample_t3_raw, "preserve_raw_decorations": True})
+        self.assertEqual(py_raw["subtitles"][0]["position"], "upper")
+        self.assertNotIn("enabled", py_raw["hook_tag"])
+
+        # Browser JS applyV16Layout parity via node -e
+        script_js = re.search(r"<script>([\s\S]*?)</script>", html).group(1)
+        v16_fn_match = re.search(r"(function applyV16Layout\([\s\S]*?\n      \})", script_js)
+        self.assertIsNotNone(v16_fn_match, "Could not locate applyV16Layout in dist/index.html")
+        node_v16_test = (
+            v16_fn_match.group(1)
+            + f"""
+const assert = require('node:assert');
+const t3In = {json.dumps(sample_t3_raw, ensure_ascii=False)};
+const t3Out = applyV16Layout(t3In);
+assert.strictEqual(t3Out.layout_version, 16);
+assert.strictEqual(t3Out.subtitle_anchor_y, 960);
+assert.strictEqual(t3Out.hook_tag.enabled, false);
+assert.strictEqual(t3Out.subtitles[0].position, 'center');
+assert.strictEqual(t3Out.subtitles[1].position, 'center');
+assert.strictEqual(t3Out.subtitles[0].speaker_tint, 'ice_cyan');
+assert.strictEqual(t3Out.subtitles[1].speaker_tint, 'white');
+assert.strictEqual(t3Out.subtitles[0].anim, 'none');
+assert.strictEqual(t3Out.subtitles[1].anim, 'impact');
+
+const t4bIn = {json.dumps(t4b_plan, ensure_ascii=False)};
+const t4bOut = applyV16Layout(t4bIn);
+assert.strictEqual(t4bOut.subtitles[2].position, 'upper');
+
+const rawOut = applyV16Layout(Object.assign({{}}, t3In, {{ preserve_raw_decorations: true }}));
+assert.strictEqual(rawOut.subtitles[0].position, 'upper');
+"""
+        )
+        js_proc = subprocess.run(["node", "-e", node_v16_test], capture_output=True, text=True)
+        self.assertEqual(js_proc.returncode, 0, js_proc.stderr)
+
+        # 3. muse_studio.py preflight REJECTS all 5 v16 violations on a non-legacy plan
+        v16_base_plan = json.loads((REPO_ROOT / "workspace/work/calm7_v16_center_t2_plan.json").read_text(encoding="utf-8"))
+        v16_base_video = REPO_ROOT / "workspace/output/16_calm7_v16_center_t2.mp4"
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+            # (i) non-center position
+            m_pos = json.loads(json.dumps(v16_base_plan, ensure_ascii=False))
+            m_pos["subtitles"][0]["position"] = "upper"
+            # (ii) active hook_tag
+            m_ht = json.loads(json.dumps(v16_base_plan, ensure_ascii=False))
+            m_ht["hook_tag"] = {"text": "上見出し復活", "start": 0.0, "end": 3.0, "angle": 0}
+            # (iii) line > 10 chars
+            m_len = json.loads(json.dumps(v16_base_plan, ensure_ascii=False))
+            m_len["subtitles"][0]["text"] = "十一文字以上ある長い一行目\n二行目"
+            # (iv) split_v layout
+            m_split = json.loads(json.dumps(v16_base_plan, ensure_ascii=False))
+            m_split["clip_trims"][0]["layout"] = "split_v"
+
+            for label, mutated, expected_tok in (
+                ("non_center", m_pos, "Gate2:中央固定違反"),
+                ("active_hook_tag", m_ht, "Gate2:二重見出し禁止"),
+                ("line_too_long", m_len, "Gate2:1行文字数超過"),
+                ("split_v", m_split, "Gate2:上下2画面分割禁止"),
+            ):
+                mp = tp / f"v16_bad_{label}.json"
+                mp.write_text(json.dumps(mutated, ensure_ascii=False), encoding="utf-8")
+                mr = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(mp), "--case-id", "calm7", "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(mr.returncode, 0, f"v16 preflight MUST reject {label}: {mr.stdout}")
+                mout = json.loads(mr.stdout)
+                self.assertFalse(mout["gates"]["gate_2_ugc_and_tts"]["passed"])
+                self.assertIn(expected_tok, "\n".join(mout["gates"]["gate_2_ugc_and_tts"]["errors"]))
+
+            # (v) fallback system font receipt -> Gate 5 REJECT
+            v_copy = tp / "c7_v16_badfont.mp4"
+            shutil.copy2(v16_base_video, v_copy)
+            orig_rec = json.loads(Path(f"{v16_base_video}.render_receipt.json").read_text(encoding="utf-8"))
+            Path(f"{v_copy}.render_receipt.json").write_text(
+                json.dumps({**orig_rec, "font_file": "ヒラギノ角ゴシック W8.ttc", "font_sha256": "f" * 64}, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            r_bf = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "preflight",
+                    "--plan",
+                    str(REPO_ROOT / "workspace/work/calm7_v16_center_t2_plan.json"),
+                    "--video",
+                    str(v_copy),
+                    "--case-id",
+                    "calm7",
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(r_bf.returncode, 0, f"Fallback system font receipt MUST FAIL Gate 5: {r_bf.stdout}")
+            bf_out = json.loads(r_bf.stdout)
+            self.assertFalse(bf_out["gates"]["gate_5_rendered_mp4"]["passed"])
+            self.assertIn("Gate5:同梱Driveフォント不一致", "\n".join(bf_out["gates"]["gate_5_rendered_mp4"]["errors"]))
+
+        # 4. All 5 newly rendered v16 videos (15..19) PASS all 6 gates & v16 low-cognitive-load metrics
+        v16_deliverables = (
+            ("workspace/work/senseware_v16_center_t1_plan.json", "workspace/output/15_senseware_v16_center_t1.mp4", "senseware_whitemusk"),
+            ("workspace/work/calm7_v16_center_t2_plan.json", "workspace/output/16_calm7_v16_center_t2.mp4", "calm7"),
+            ("workspace/work/calm7_v16_center_banter_t3_plan.json", "workspace/output/17_calm7_v16_center_banter_t3.mp4", "calm7"),
+            ("workspace/work/dermau_v16_center_spoken_t2_plan.json", "workspace/output/18_dermau_v16_center_spoken_t2.mp4", ""),
+            ("workspace/work/senseware_v16_center_silent_t4a_plan.json", "workspace/output/19_senseware_v16_center_silent_t4a.mp4", "senseware_whitemusk"),
+        )
+        for plan_rel, vid_rel, cid in v16_deliverables:
+            pp = REPO_ROOT / plan_rel
+            vp = REPO_ROOT / vid_rel
+            self.assertTrue(pp.exists(), f"Missing v16 plan: {pp}")
+            self.assertTrue(vp.exists(), f"Missing v16 video: {vp}")
+            self.assertTrue(Path(f"{vp}.render_receipt.json").exists(), f"Missing v16 receipt: {vp}")
+            cmd = [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "cross-review",
+                "--mode",
+                "verify",
+                "--plan",
+                str(pp),
+                "--video",
+                str(vp),
+                "--json",
+            ]
+            if cid:
+                cmd.extend(["--case-id", cid])
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, f"v16 deliverable MUST PASS all 6 gates ({vp.name}): {res.stdout}")
+            out = json.loads(res.stdout)
+            self.assertEqual(out["status"], "PASS")
+            self.assertEqual(out["failures"], [])
+            vi = out["gates"]["gate_5_rendered_mp4"]["video_info"]
+            g4 = out["gates"]["gate_4_shot_pacing"]
+            self.assertEqual(vi["layout_version"], 16)
+            self.assertEqual(vi["font_file"], "MPLUSRounded1c-Black.ttf")
+            self.assertEqual(vi["font_sha256"], expected_black_sha)
+            self.assertEqual(vi["subtitle_anchor_y"], 960)
+            self.assertIs(vi["hook_tag_rendered"], False)
+            self.assertEqual(vi["position_jump_count"], 0)
+            self.assertGreater(int(vi["max_rendered_card_width_px"]), 0)
+            self.assertLessEqual(int(vi["max_rendered_card_width_px"]), 720)
+            self.assertLess(int(vi["max_card_right_x"]), 920)
+            self.assertEqual(vi["blank_transition_frames"], 0)
+            self.assertEqual(int(vi["freeze_intervals"]), 0)
+            self.assertLessEqual(float(g4["effective_voice_speed"]), 1.45)
+
+        # 5. dist/llms.txt <= 35,840 bytes with v16 center-lock rules documented
+        llms_bytes = len((DIST_DIR / "llms.txt").read_bytes())
+        self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
+
+    def test_26_v161_non_beauty_cross_category_videos(self) -> None:
+        import importlib.util
+        from PIL import Image
+
+        expected_black_sha = "d5981a59ccc5f00da1bd3ae46750fa95cd165b0e6b3a5fc7a1945f94c59449e3"
+
+        spec_fin = importlib.util.spec_from_file_location("muse_vm_finisher_v161", str(MUSE_VM_FINISHER))
+        assert spec_fin is not None and spec_fin.loader is not None
+        fin = importlib.util.module_from_spec(spec_fin)
+        spec_fin.loader.exec_module(fin)
+
+        spec_st = importlib.util.spec_from_file_location("muse_studio_v161", str(MUSE_STUDIO_CLI))
+        assert spec_st is not None and spec_st.loader is not None
+        st = importlib.util.module_from_spec(spec_st)
+        spec_st.loader.exec_module(st)
+
+        # 1. Backward-compatible _build_scale_crop_filter (aspect_pan_x=None unchanged) & full-width 16:9 aspect_pan_x
+        self.assertEqual(
+            fin._build_scale_crop_filter(1.0, 0.0, 0.0),
+            "scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920",
+        )
+        self.assertEqual(
+            fin._build_scale_crop_filter(1.24, -0.5, 0.5),
+            "scale=1340:2382:force_original_aspect_ratio=increase,crop=1340:2382,crop=1080:1920:65:346",
+        )
+        apx_left = fin._build_scale_crop_filter(1.06, 0.0, -1.0, aspect_pan_x=-0.40)
+        self.assertIn("scale=w=1146:h=2036:force_original_aspect_ratio=increase,crop=1080:1920:", apx_left)
+        self.assertIn("trunc((iw-1080)*0.3000)", apx_left)
+        self.assertIn("trunc((ih-1920)*0.0000)", apx_left)
+        self.assertNotIn("crop=1146:2036", apx_left)
+
+        apx_dyn = fin._build_scale_crop_filter(1.15, 0.0, 0.0, camera_motion="push_in", dur_sec=1.2, aspect_pan_x=0.38)
+        self.assertIn("force_original_aspect_ratio=increase:eval=frame", apx_dyn)
+        self.assertIn("trunc((iw-1080)*0.6900)", apx_dyn)
+
+        # Verify actual FFmpeg 16:9 full-width horizontal pan reaches far-left (red) and far-right (blue)
+        ffmpeg_bin = fin.find_ffmpeg_binary()
+        if ffmpeg_bin:
+            with tempfile.TemporaryDirectory() as tmp:
+                tp = Path(tmp)
+                src_png = tp / "tri_16x9.png"
+                im = Image.new("RGB", (1280, 720), (0, 220, 0))
+                im.paste(Image.new("RGB", (400, 720), (230, 20, 20)), (0, 0))
+                im.paste(Image.new("RGB", (400, 720), (20, 40, 230)), (880, 0))
+                im.save(src_png)
+
+                for tag, apx, expected_dom in (("left", -1.0, 0), ("center", 0.0, 1), ("right", 1.0, 2)):
+                    out_png = tp / f"crop_{tag}.png"
+                    vf = fin._build_scale_crop_filter(1.0, 0.0, 0.0, aspect_pan_x=apx)
+                    res_ff = subprocess.run(
+                        [ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error", "-i", str(src_png), "-vf", vf, "-frames:v", "1", str(out_png)],
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(res_ff.returncode, 0, res_ff.stderr)
+                    cropped = Image.open(out_png).convert("RGB")
+                    self.assertEqual(cropped.size, (1080, 1920))
+                    px = cropped.getpixel((540, 960))
+                    self.assertGreater(px[expected_dom], 180, f"aspect_pan_x={apx} failed to reach {tag} region: rgb={px}")
+
+        # 2. Non-beauty TTS pronunciation dictionary synced in finisher, studio, and dist/index.html
+        expected_nonbeauty_prons = {
+            "強火": "つよび",
+            "中火": "ちゅうび",
+            "空焚き": "からだき",
+            "薄焼き卵": "うすやきたまご",
+            "炒り卵": "いりたまご",
+            "溶き卵": "ときたまご",
+            "1枚": "いちまい",
+            "粉派": "コナハ",
+            "焙煎": "ばいせん",
+            "珈琲豆": "コーヒーまめ",
+            "珈琲": "コーヒー",
+        }
+        for k, v in expected_nonbeauty_prons.items():
+            self.assertEqual(fin.DEFAULT_TTS_PRONUNCIATIONS.get(k), v)
+            self.assertEqual(st.FALLBACK_DEFAULT_TTS_PRONUNCIATIONS.get(k), v)
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("shotAspectPanX", html)
+        self.assertIn("aspectPanX = null", html)
+
+        # 3. All 3 non-beauty v16 deliverables (20, 21, 22) PASS all 6 gates & v16 metrics
+        nonbeauty_deliverables = (
+            ("workspace/work/fryingpan_v16_center_kitchen_t2_plan.json", "workspace/output/20_fryingpan_v16_center_kitchen_t2.mp4", "T2"),
+            ("workspace/work/coffee_v16_center_banter_t3_plan.json", "workspace/output/21_coffee_v16_center_banter_t3.mp4", "T3"),
+            ("workspace/work/fryingpan_v16_center_silent_t4a_plan.json", "workspace/output/22_fryingpan_v16_center_silent_t4a.mp4", "T4"),
+        )
+        for plan_rel, vid_rel, expected_fmt in nonbeauty_deliverables:
+            pp = REPO_ROOT / plan_rel
+            vp = REPO_ROOT / vid_rel
+            self.assertTrue(pp.exists(), f"Missing non-beauty v16 plan: {pp}")
+            self.assertTrue(vp.exists(), f"Missing non-beauty v16 video: {vp}")
+            rec_path = Path(f"{vp}.render_receipt.json")
+            self.assertTrue(rec_path.exists(), f"Missing non-beauty v16 receipt: {rec_path}")
+
+            plan_data = json.loads(pp.read_text(encoding="utf-8"))
+            self.assertEqual(plan_data.get("format"), expected_fmt)
+            self.assertEqual(plan_data.get("speed"), 1.0)
+
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "cross-review",
+                    "--mode",
+                    "verify",
+                    "--plan",
+                    str(pp),
+                    "--video",
+                    str(vp),
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, f"Non-beauty v16 MUST PASS all 6 gates ({vp.name}): {res.stdout}")
+            out = json.loads(res.stdout)
+            self.assertEqual(out["status"], "PASS")
+            self.assertEqual(out["failures"], [])
+            vi = out["gates"]["gate_5_rendered_mp4"]["video_info"]
+            g4 = out["gates"]["gate_4_shot_pacing"]
+            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(vi["layout_version"], 16)
+            self.assertEqual(vi["font_file"], "MPLUSRounded1c-Black.ttf")
+            self.assertEqual(vi["font_sha256"], expected_black_sha)
+            self.assertEqual(vi["subtitle_anchor_y"], 960)
+            self.assertIs(vi["hook_tag_rendered"], False)
+            self.assertEqual(vi["position_jump_count"], 0)
+            self.assertGreater(int(vi["max_rendered_card_width_px"]), 0)
+            self.assertLessEqual(int(vi["max_rendered_card_width_px"]), 720)
+            self.assertLess(int(vi["max_card_right_x"]), 920)
+            self.assertEqual(vi["blank_transition_frames"], 0)
+            self.assertEqual(int(vi["freeze_intervals"]), 0)
+            self.assertLessEqual(float(g4["effective_voice_speed"]), 1.45)
+
+            if expected_fmt == "T3":
+                self.assertEqual(set(rec.get("voices_used") or []), {"ja-JP-KeitaNeural", "ja-JP-NanamiNeural"})
+            elif expected_fmt == "T4":
+                self.assertEqual(rec.get("voices_used"), [])
+                self.assertAlmostEqual(float(rec.get("total_duration_sec") or 0.0), 15.5, delta=0.05)
+
+            # Egg-flip landing frame protection via declarative `protected_source` (7.83..9.00s, >= 39 frames)
+            if "fryingpan" in vp.name:
+                expected_prot = [9, 12] if expected_fmt == "T2" else [7, 10]
+                actual_prot = [
+                    idx
+                    for idx, ct in enumerate(plan_data.get("clip_trims") or [])
+                    if isinstance(ct.get("protected_source"), dict)
+                ]
+                self.assertEqual(actual_prot, expected_prot, f"{vp.name} protected_source indices mismatch: {actual_prot}")
+                shot_durs = rec.get("shot_durations_sec") or []
+                for idx in actual_prot:
+                    ct = plan_data["clip_trims"][idx]
+                    st_sec = float(ct["start"])
+                    dur_sec = float(shot_durs[idx])
+                    end_sec = min(9.98, st_sec + dur_sec)
+                    actual_st = max(0.0, end_sec - dur_sec)
+                    self.assertLessEqual(actual_st, 7.83, f"{vp.name} cut {idx + 1} start too late: {actual_st}")
+                    self.assertGreaterEqual(end_sec, 9.00, f"{vp.name} cut {idx + 1} end before landing: {end_sec}")
+                    self.assertGreaterEqual(round(dur_sec * 30), 39, f"{vp.name} cut {idx + 1} frames < 39")
+                if expected_fmt == "T4":
+                    # Opening 2 cliffhanger cuts (index 0, 1) must stop before landing (<= 8.75s)
+                    for idx in (0, 1):
+                        end_cliff = float(plan_data["clip_trims"][idx]["end"])
+                        self.assertLessEqual(end_cliff, 8.75, f"{vp.name} cliffhanger cut {idx + 1} end > 8.75s: {end_cliff}")
+
+    def test_27_v170_climax_flash_forward_whip_transition_and_saleswriting_gates(self) -> None:
+        import importlib.util
+        from PIL import Image, ImageChops, ImageStat
+
+        spec_fin = importlib.util.spec_from_file_location("muse_vm_finisher_v170", str(MUSE_VM_FINISHER))
+        assert spec_fin is not None and spec_fin.loader is not None
+        fin = importlib.util.module_from_spec(spec_fin)
+        spec_fin.loader.exec_module(fin)
+
+        spec_st = importlib.util.spec_from_file_location("muse_studio_v170", str(MUSE_STUDIO_CLI))
+        assert spec_st is not None and spec_st.loader is not None
+        st = importlib.util.module_from_spec(spec_st)
+        spec_st.loader.exec_module(st)
+
+        # 1. TTS pronunciation sync for v17.0 additions
+        for k, v in (
+            ("料理下手", "りょうりべた"),
+            ("挽いた", "ひいた"),
+            ("挽く", "ひく"),
+            ("空振り", "からぶり"),
+        ):
+            self.assertEqual(fin.DEFAULT_TTS_PRONUNCIATIONS.get(k), v)
+            self.assertEqual(st.FALLBACK_DEFAULT_TTS_PRONUNCIATIONS.get(k), v)
+
+        # 2. Browser finisher parity in dist/index.html + llms.txt <= 35,840 bytes with v17.0 markers
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        self.assertIn("shotTransition === 'whip_flash'", html)
+        self.assertIn("shotTransition === 'flash_white'", html)
+        llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
+        self.assertLessEqual(len(llms.encode("utf-8")), 35840)
+        for tok in ("whip_flash", "どういうこと！？", "split_v", "R16", "衝撃", "目新しさ", "飽きない", "ディール", "買う言い訳"):
+            self.assertIn(tok, llms, f"Missing v17.0/core marker in dist/llms.txt: {tok}")
+
+        # 3. Real FFmpeg test of whip_flash & flash_white: exact 30fps frame count, localized start-frame change, 0 solid white frames
+        ffmpeg_bin = fin.find_ffmpeg_binary()
+        ffprobe_bin = fin.find_ffprobe_binary()
+        if ffmpeg_bin and ffprobe_bin:
+            with tempfile.TemporaryDirectory() as tmp:
+                tp = Path(tmp)
+                src_mp4 = tp / "pattern.mp4"
+                # 1.0s (30 frames) textured test pattern so horizontal whip & flash are clearly measurable
+                subprocess.run(
+                    [
+                        ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error",
+                        "-f", "lavfi", "-i", "testsrc2=size=1080x1920:rate=30:duration=1.0",
+                        "-c:v", "libx264", "-pix_fmt", "yuv420p", str(src_mp4),
+                    ],
+                    check=True,
+                )
+
+                def _render_tr(tag: str, tr_val: str) -> list[Image.Image]:
+                    wdir = tp / f"work_{tag}"
+                    wdir.mkdir(exist_ok=True)
+                    out_mp4 = tp / f"out_{tag}.mp4"
+                    p = {
+                        "product": "テスト",
+                        "format": "T4",
+                        "layout_version": 16,
+                        "speed": 1.0,
+                        "jet_cut": False,
+                        "auto_sfx": False,
+                        "mute_clip_audio": True,
+                        "room_tone": False,
+                        "burn_subtitles": False,
+                        "cta_arrow_from_sec": 99.0,
+                        "clip_trims": [
+                            {"clip": 0, "start": 0.0, "end": 0.6, "zoom": 1.0, "transition": tr_val}
+                        ],
+                        "subtitles": [],
+                    }
+                    cmd, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                        clips=[src_mp4],
+                        plan=p,
+                        work_dir=wdir,
+                        out_video=out_mp4,
+                        ffmpeg_bin=ffmpeg_bin,
+                        enable_room_tone=False,
+                    )
+                    subprocess.run(cmd, capture_output=True, text=True, check=True)
+                    fdir = tp / f"frames_{tag}"
+                    fdir.mkdir(exist_ok=True)
+                    subprocess.run(
+                        [ffmpeg_bin, "-y", "-hide_banner", "-loglevel", "error", "-i", str(out_mp4), str(fdir / "f_%03d.png")],
+                        check=True,
+                    )
+                    return [Image.open(fp).convert("RGB") for fp in sorted(fdir.glob("f_*.png"))]
+
+                base_frames = _render_tr("base", "")
+                fw_frames = _render_tr("fw", "flash_white")
+                wf_frames = _render_tr("wf", "whip_flash")
+
+                self.assertEqual(len(fw_frames), len(base_frames), "flash_white must preserve exact frame count")
+                self.assertEqual(len(wf_frames), len(base_frames), "whip_flash must preserve exact frame count")
+                self.assertEqual(len(base_frames), 18)
+
+                for name, frames, active_end in (("flash_white", fw_frames, 3), ("whip_flash", wf_frames, 5)):
+                    # Frame 0 must visibly differ from baseline and must NOT be solid white
+                    d0 = sum(ImageStat.Stat(ImageChops.difference(frames[0], base_frames[0])).mean) / 3.0
+                    self.assertGreater(d0, 8.0, f"{name} frame 0 had no visible effect: diff={d0}")
+                    for f_i, im in enumerate(frames):
+                        lum = sum(ImageStat.Stat(im).mean) / 3.0
+                        self.assertLess(lum, 240.0, f"{name} frame {f_i} washed out to solid white: lum={lum}")
+                    # Tail frames after transition window must match baseline
+                    d_tail = sum(ImageStat.Stat(ImageChops.difference(frames[active_end + 2], base_frames[active_end + 2])).mean) / 3.0
+                    self.assertLess(d_tail, 2.0, f"{name} leaked beyond frame {active_end}: diff={d_tail}")
+
+                # 4. sfx_offset_sec shifts FFmpeg adelay accurately
+                wdir_sfx = tp / "work_sfx"
+                wdir_sfx.mkdir(exist_ok=True)
+                plan_sfx = {
+                    "product": "テスト",
+                    "format": "T4",
+                    "layout_version": 16,
+                    "speed": 1.0,
+                    "jet_cut": False,
+                    "auto_sfx": False,
+                    "mute_clip_audio": True,
+                    "room_tone": False,
+                    "burn_subtitles": False,
+                    "cta_arrow_from_sec": 99.0,
+                    "clip_trims": [
+                        {"clip": 0, "start": 0.0, "end": 0.5, "zoom": 1.0},
+                        {"clip": 0, "start": 0.0, "end": 0.5, "zoom": 1.0, "transition": "whip_flash", "sfx": "whip-gesture1", "sfx_offset_sec": -0.11},
+                    ],
+                    "subtitles": [],
+                }
+                meta_sfx: dict = {}
+                cmd_sfx, _ = fin.generate_overlays_and_ffmpeg_cmd(
+                    clips=[src_mp4],
+                    plan=plan_sfx,
+                    work_dir=wdir_sfx,
+                    out_video=tp / "out_sfx.mp4",
+                    ffmpeg_bin=ffmpeg_bin,
+                    sfx_dir=REPO_ROOT / "workspace/sfx",
+                    enable_room_tone=False,
+                    meta_out=meta_sfx,
+                )
+                fc_str = cmd_sfx[cmd_sfx.index("-filter_complex") + 1]
+                self.assertIn("adelay=390|390", fc_str, f"Expected sfx_offset_sec=-0.11 to shift 500ms -> 390ms: {fc_str}")
+                self.assertEqual(meta_sfx.get("transitions_used"), ["whip_flash"])
+
+        # 5. Gate 2 rejects empty bridge cards & unverified manual warnings, while passing all existing 08..19 plans
+        plan_20 = json.loads((REPO_ROOT / "workspace/work/fryingpan_v16_center_kitchen_t2_plan.json").read_text(encoding="utf-8"))
+        plan_23 = json.loads((REPO_ROOT / "workspace/work/calm7_v17_climax_t2_plan.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+            for label, bad_text, expected_err in (
+                ("empty_bridge_1", "何枚も比べたけど", "Gate2:空虚な繋ぎカード禁止"),
+                ("empty_bridge_2", "いいから見てて", "Gate2:空虚な繋ぎカード禁止"),
+                ("manual_warn_1", "強火の空焚きは\nやめてる", "Gate2:無根拠な取説注意コピー禁止"),
+                ("manual_warn_2", "コートが傷むから\n弱火で焼く", "Gate2:無根拠な取説注意コピー禁止"),
+            ):
+                mut = json.loads(json.dumps(plan_20, ensure_ascii=False))
+                mut["subtitles"][2]["text"] = bad_text
+                mp = tp / f"g2_{label}.json"
+                mp.write_text(json.dumps(mut, ensure_ascii=False), encoding="utf-8")
+                r = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(mp), "--json"],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertNotEqual(r.returncode, 0, f"Gate 2 MUST reject {label}: {r.stdout}")
+                out = json.loads(r.stdout)
+                self.assertFalse(out["gates"]["gate_2_ugc_and_tts"]["passed"])
+                self.assertIn(expected_err, "\n".join(out["gates"]["gate_2_ugc_and_tts"]["errors"]))
+
+            # 6. Gate 6 strict_beat & layout_version>=17 reject moving an opening spike hook to a later beat
+            for label, src_plan, cid, beat_a, beat_b in (
+                ("strict_beat_20", plan_20, "", 0, 10),
+                ("lv17_23", plan_23, "calm7", 1, 11),
+            ):
+                moved = json.loads(json.dumps(src_plan, ensure_ascii=False))
+                moved["subtitles"][beat_a]["text"], moved["subtitles"][beat_b]["text"] = (
+                    moved["subtitles"][beat_b]["text"],
+                    moved["subtitles"][beat_a]["text"],
+                )
+                mp = tp / f"g6_{label}.json"
+                mp.write_text(json.dumps(moved, ensure_ascii=False), encoding="utf-8")
+                cmd = [sys.executable, str(MUSE_STUDIO_CLI), "cross-review", "--mode", "verify", "--plan", str(mp), "--json"]
+                if cid:
+                    cmd.extend(["--case-id", cid])
+                r = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                self.assertNotEqual(r.returncode, 0, f"Gate 6 MUST reject moved spike ({label}): {r.stdout}")
+                out = json.loads(r.stdout)
+                self.assertFalse(out["gates"]["gate_6_cross_review"]["passed"])
+                self.assertIn("Gate6:SANDED_HARD(尖りフック位置移動)", "\n".join(out["gates"]["gate_6_cross_review"]["errors"]))
+
+        # Verify all existing 08..19 plans still pass Gate 2 with zero regressions
+        existing_08_19 = (
+            ("workspace/work/senseware_v14_traced_plan.json", "senseware_whitemusk"),
+            ("workspace/work/calm7_v14_traced_plan.json", "calm7"),
+            ("workspace/work/senseware_v15_crossreviewed_plan.json", "senseware_whitemusk"),
+            ("workspace/work/calm7_v15_crossreviewed_plan.json", "calm7"),
+            ("workspace/work/calm7_v15_banter_t3_plan.json", "calm7"),
+            ("workspace/work/dermau_v15_spoken_t2_plan.json", ""),
+            ("workspace/work/senseware_v15_silent_t4a_plan.json", "senseware_whitemusk"),
+            ("workspace/work/senseware_v16_center_t1_plan.json", "senseware_whitemusk"),
+            ("workspace/work/calm7_v16_center_t2_plan.json", "calm7"),
+            ("workspace/work/calm7_v16_center_banter_t3_plan.json", "calm7"),
+            ("workspace/work/dermau_v16_center_spoken_t2_plan.json", ""),
+            ("workspace/work/senseware_v16_center_silent_t4a_plan.json", "senseware_whitemusk"),
+        )
+        for plan_rel, cid in existing_08_19:
+            cmd = [sys.executable, str(MUSE_STUDIO_CLI), "preflight", "--plan", str(REPO_ROOT / plan_rel), "--json"]
+            if cid:
+                cmd.extend(["--case-id", cid])
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            out_ex = json.loads(res.stdout)
+            self.assertTrue(
+                out_ex["gates"]["gate_2_ugc_and_tts"]["passed"],
+                f"Existing plan {plan_rel} regressed under v17 Gate 2: {out_ex['gates']['gate_2_ugc_and_tts']}",
+            )
+            if "v14" not in plan_rel:
+                self.assertEqual(res.returncode, 0, f"Existing v15/v16 plan {plan_rel} regressed: {res.stdout}")
+
+        # 7. All 4 v17.0 showcase videos (20, 21, 22, 23) PASS all 6 gates + whip_flash + protected_shots_verified
+        v17_deliverables = (
+            ("workspace/work/fryingpan_v16_center_kitchen_t2_plan.json", "workspace/output/20_fryingpan_v16_center_kitchen_t2.mp4", ""),
+            ("workspace/work/coffee_v16_center_banter_t3_plan.json", "workspace/output/21_coffee_v16_center_banter_t3.mp4", ""),
+            ("workspace/work/fryingpan_v16_center_silent_t4a_plan.json", "workspace/output/22_fryingpan_v16_center_silent_t4a.mp4", ""),
+            ("workspace/work/calm7_v17_climax_t2_plan.json", "workspace/output/23_calm7_v17_climax_t2.mp4", "calm7"),
+        )
+        for plan_rel, vid_rel, cid in v17_deliverables:
+            pp = REPO_ROOT / plan_rel
+            vp = REPO_ROOT / vid_rel
+            rec_path = Path(f"{vp}.render_receipt.json")
+            self.assertTrue(pp.exists(), f"Missing v17 plan: {pp}")
+            self.assertTrue(vp.exists(), f"Missing v17 video: {vp}")
+            self.assertTrue(rec_path.exists(), f"Missing v17 receipt: {rec_path}")
+            cmd = [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "cross-review",
+                "--mode",
+                "verify",
+                "--plan",
+                str(pp),
+                "--video",
+                str(vp),
+                "--json",
+            ]
+            if cid:
+                cmd.extend(["--case-id", cid])
+            res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            self.assertEqual(res.returncode, 0, f"v17 deliverable MUST PASS all 6 gates ({vp.name}): {res.stdout}")
+            out = json.loads(res.stdout)
+            self.assertEqual(out["status"], "PASS")
+            self.assertEqual(out["failures"], [])
+            rec = json.loads(rec_path.read_text(encoding="utf-8"))
+            self.assertIn("whip_flash", rec.get("transitions_used") or [], f"Missing whip_flash in receipt: {vp.name}")
+            self.assertEqual(int(rec.get("blank_transition_frames") or 0), 0)
+            self.assertEqual(int(out["gates"]["gate_5_rendered_mp4"]["video_info"]["freeze_intervals"]), 0)
+            if "fryingpan" in vp.name:
+                pvs = rec.get("protected_shots_verified") or []
+                self.assertEqual(len(pvs), 2, f"Expected 2 protected_shots_verified entries in {vp.name}")
+                for pv in pvs:
+                    self.assertTrue(pv.get("covered"), f"Protected shot not covered in {vp.name}: {pv}")
+                    self.assertGreaterEqual(int(pv.get("actual_frames") or 0), 39)
+            if cid == "calm7":
+                self.assertEqual(out["publish_readiness"], "RENDER_VERIFIED")
+                self.assertEqual(int(rec.get("layout_version") or 0), 17)
+
+    def test_28_v180_three_axis_selector_and_anatomized_muse_prompt_compiler(self) -> None:
+        # 1. dist/data/prompt_selector_catalog.v1.json exists and satisfies complete 3-axis schema & zero UI jargon
+        cat_path = DIST_DIR / "data/prompt_selector_catalog.v1.json"
+        self.assertTrue(cat_path.exists(), f"Missing generated catalog: {cat_path}")
+        catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+
+        case_keys = {c["product_key"] for c in catalog.get("cases", [])}
+        self.assertEqual(case_keys, {"calm7", "senseware_whitemusk", "derma_u", "tymo_curl"})
+
+        fmt_codes = [f["code"] for f in catalog.get("formats", [])]
+        self.assertEqual(fmt_codes, ["AUTO", "T1", "T2", "T3", "T4-A", "T4-B"])
+
+        refs = catalog.get("reference_videos", [])
+        self.assertGreaterEqual(len(refs), 20, f"Expected >=20 anatomized reference videos, got {len(refs)}")
+        covered_formats = {r["format_code"] for r in refs}
+        for req_fmt in ("T1", "T2", "T3", "T4-A", "T4-B"):
+            self.assertIn(req_fmt, covered_formats, f"Missing reference video coverage for format: {req_fmt}")
+
+        beginner_jargon = (
+            "MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE",
+            "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA", "商材",
+        )
+        for r in refs:
+            self.assertNotIn("/photo/", str(r.get("url") or ""), f"Photo carousel leaked into selector catalog: {r['id']}")
+            self.assertGreater(float(r.get("duration_sec") or 0), 0, f"Invalid duration_sec in {r['id']}")
+            dna = r.get("prompt_dna") or {}
+            self.assertTrue(dna.get("second_by_second_phases"), f"Empty second_by_second_phases in {r['id']}")
+            ui_blob = " ".join(
+                [
+                    str(r.get("views_label") or ""),
+                    str(r.get("cut_tempo_label") or ""),
+                    str(r.get("ui_hook_headline") or ""),
+                    str(r.get("ui_flow_summary") or ""),
+                    " ".join(r.get("category_tags") or []),
+                ]
+            )
+            for j in beginner_jargon:
+                self.assertNotIn(j, ui_blob, f"Beginner jargon '{j}' leaked into reference UI fields ({r['id']})")
+            self.assertIsNone(re.search(r"\bBA\b|肌変化BA", ui_blob), f"BA leaked into reference UI fields ({r['id']})")
+
+        for f in catalog.get("formats", []):
+            ui_f_blob = " ".join(
+                str(f.get(k) or "") for k in ("ui_code", "ui_short_desc", "ui_fit_note", "ui_duration_badge", "ui_badge")
+            )
+            for j in beginner_jargon:
+                self.assertNotIn(j, ui_f_blob, f"Beginner jargon '{j}' leaked into format UI fields ({f['code']})")
+            self.assertIsNone(re.search(r"\bBA\b|肌変化BA", ui_f_blob), f"BA leaked into format UI fields ({f['code']})")
+
+        # 2. dist/index.html #step1 contains all 3-axis selector elements & zero leaked jargon before #adminDisclosure
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        beginner_html = html.split('id="adminDisclosure"', 1)[0]
+        for req_id in (
+            "driveProductPills",
+            "inpProductMemo",
+            "formatRadioCards",
+            "chkClimaxFirst",
+            "refFilterTabs",
+            "step1RefVideoList",
+            "inpCustomRefUrl",
+            "selectionSummaryBar",
+            "step1PromptPreview",
+        ):
+            self.assertIn(f'id="{req_id}"', beginner_html, f"Missing Step 1 3-axis UI element: {req_id}")
+
+        for j in beginner_jargon:
+            self.assertNotIn(j, beginner_html, f"Beginner jargon '{j}' leaked before #adminDisclosure")
+        self.assertIsNone(re.search(r"\bBA\b|肌変化BA", beginner_html), "BA leaked before #adminDisclosure")
+
+        # 3. CLI muse_studio.py prompt 3-axis compilation tests
+        # (i) calm7 x T2 x sana_bihada x --climax-first
+        r_calm = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--case-id",
+                "calm7",
+                "--vessel",
+                "T2",
+                "--ref-id",
+                "sana_bihada",
+                "--climax-first",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_calm.returncode, 0, r_calm.stderr)
+        p_calm = r_calm.stdout
+        for needle in (
+            "11.4万個",
+            "PDRN",
+            "CICA",
+            "ティッシュ",
+            "朝1滴",
+            "https://drive.google.com/uc?export=download&id=",
+            "単一型集中ロック",
+            "T2",
+            "whip_flash",
+            "whip-gesture1",
+            "@sana_bihada",
+            "0.93",
+            "スポイト",
+            "滴下",
+            "塗り広げ",
+        ):
+            self.assertIn(needle, p_calm, f"Missing expected calm7+T2+sana_bihada prompt token: {needle}")
+        for forbidden_other_case in ("センスウェア", "MAGINA", "ダーマユー", "Derma:U", "TYMO"):
+            self.assertNotIn(
+                forbidden_other_case,
+                p_calm,
+                f"Cross-case noise leaked into calm7 prompt: {forbidden_other_case}",
+            )
+
+        # (ii) derma_u x T4-B x chi_pu_pu
+        r_derma = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--case-id",
+                "derma_u",
+                "--vessel",
+                "T4-B",
+                "--ref-id",
+                "chi_pu_pu",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_derma.returncode, 0, r_derma.stderr)
+        p_derma = r_derma.stdout
+        for needle in (
+            "肌管理発想",
+            "美容液成分95%以上",
+            "PDRN3種",
+            "ブロー・ブラッシング併用時のイメージを含みます",
+            "個人の感想であり効果効能を保証するものではありません",
+            "T4-B",
+            "rgb_flash",
+            "@chi_pu_pu",
+            "12秒",
+        ):
+            self.assertIn(needle, p_derma, f"Missing expected derma_u+T4-B+chi_pu_pu prompt token: {needle}")
+
+        # (iii) calm7 x T4-B triggers Pharmaceutical Affairs safety fallback
+        r_fb = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--case-id",
+                "calm7",
+                "--vessel",
+                "T4-B",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_fb.returncode, 0, r_fb.stderr)
+        p_fb = r_fb.stdout
+        self.assertIn("安全自動フォールバック", p_fb)
+        self.assertIn("T4-A", p_fb)
+        self.assertIn("話し言葉", p_fb)
+
+        # (iv) --list-options --case-id senseware_whitemusk --vessel T1 --json
+        r_list = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--list-options",
+                "--case-id",
+                "senseware_whitemusk",
+                "--vessel",
+                "T1",
+                "--json",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_list.returncode, 0, r_list.stderr)
+        opts = json.loads(r_list.stdout)
+        self.assertEqual(len(opts.get("cases", [])), 4)
+        self.assertEqual(len(opts.get("formats", [])), 6)
+        matched_refs = opts.get("reference_videos", [])
+        self.assertGreaterEqual(len(matched_refs), 5)
+        self.assertEqual(matched_refs[0]["format_code"], "T1")
+        top3_ids = {x["id"] for x in matched_refs[:3]}
+        self.assertTrue(
+            top3_ids.intersection({"kai_mensbeauty", "asu_kurashi", "gadget_king01"}),
+            f"Expected senseware T1 winners in top 3, got: {top3_ids}",
+        )
+
+        # (v) Legacy --ref-video URL auto-resolves catalog DNA & llms.txt stays <= 35,840 bytes
+        r_url = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--product",
+                "カームセブン",
+                "--vessel",
+                "T2",
+                "--ref-video",
+                "https://www.tiktok.com/@sana_bihada/video/7717223270948277511",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_url.returncode, 0, r_url.stderr)
+        self.assertIn("0.93", r_url.stdout)
+        self.assertIn("スポイト", r_url.stdout)
+
+        llms_bytes = len((DIST_DIR / "llms.txt").read_bytes())
+        self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
 
 
 if __name__ == "__main__":

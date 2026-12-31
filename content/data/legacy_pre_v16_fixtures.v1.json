@@ -1,0 +1,68 @@
+{
+  "schema": "tiktok_shop_ai_os.legacy_pre_v16_fixtures.v1",
+  "version": "16.0.0",
+  "purpose": "Frozen pre-v16 regression fixtures exempted from v16 low-cognitive-load center-lock Gate 2/5 rules so test_20..test_24 stay 100% immutable without modifying legacy plan/video baselines.",
+  "hash_fields": [
+    "product",
+    "format",
+    "subtitles"
+  ],
+  "fixtures": [
+    {
+      "name": "dermau_v11_ba_drop_plan.json",
+      "path": "workspace/work/dermau_v11_ba_drop_plan.json",
+      "product": "Derma:U",
+      "format": "T4",
+      "core_sha256": "e9081f88e81f948eedf4769788b21bdd0977555ae9926422960e52ece49cb57e"
+    },
+    {
+      "name": "calm7_v14_traced_plan.json",
+      "path": "workspace/work/calm7_v14_traced_plan.json",
+      "product": "カームセブン",
+      "format": "T2",
+      "core_sha256": "55938d60021ce6d868edbddc230ccc2d5bfb8b2e047be35393eb964b710a9269"
+    },
+    {
+      "name": "senseware_v14_traced_plan.json",
+      "path": "workspace/work/senseware_v14_traced_plan.json",
+      "product": "センスウェア ホワイトムスク",
+      "format": "T1",
+      "core_sha256": "41f9da074bdde36dac152baf2d53f39715377a6e3b4fd48a17cc279387e2cdbc"
+    },
+    {
+      "name": "senseware_v15_crossreviewed_plan.json",
+      "path": "workspace/work/senseware_v15_crossreviewed_plan.json",
+      "product": "センスウェア ホワイトムスク",
+      "format": "T1",
+      "core_sha256": "9110417804a604d514e39eb63141e60f89ccddc3f59a5f8d84222e748ecb6937"
+    },
+    {
+      "name": "calm7_v15_crossreviewed_plan.json",
+      "path": "workspace/work/calm7_v15_crossreviewed_plan.json",
+      "product": "カームセブン",
+      "format": "T2",
+      "core_sha256": "aa9480ce4bc1c5b38c93c3870d85d2e3d3456727364fc687cb797781862155a3"
+    },
+    {
+      "name": "calm7_v15_banter_t3_plan.json",
+      "path": "workspace/work/calm7_v15_banter_t3_plan.json",
+      "product": "カームセブン",
+      "format": "T3",
+      "core_sha256": "2d13f93ef41e0afcd55f44c733ad1f316c0a7fe9d24b25ad64bda0659f33f73a"
+    },
+    {
+      "name": "dermau_v15_spoken_t2_plan.json",
+      "path": "workspace/work/dermau_v15_spoken_t2_plan.json",
+      "product": "Derma:U",
+      "format": "T2",
+      "core_sha256": "7011937bdcf869356c61f5d4b295a532a508500c65e72934e2493a3b0445b321"
+    },
+    {
+      "name": "senseware_v15_silent_t4a_plan.json",
+      "path": "workspace/work/senseware_v15_silent_t4a_plan.json",
+      "product": "センスウェア ホワイトムスク",
+      "format": "T4",
+      "core_sha256": "c4f13e530eb122de2f84b87b176e49285f435b502183d6d1621b135c6d2a29dd"
+    }
+  ]
+}

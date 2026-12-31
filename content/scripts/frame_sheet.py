@@ -11,10 +11,14 @@ TikTok Shop AI運用OS：0.5秒刻み精密フレームシート生成 & 参考�
      マスター画像（KF1/キャラシート）と商品画像（@Image1）を左端に並べて複数クリップの
      開始〜中盤〜終盤フレームを横並び比較する検品シート（--review）を生成する。
 
+  4. 実写動画から Muse Image 2 (`@Image2`) 用のクリーンなSDR (bt709) 基準静止画を1枚切り出す
+     （--extract-ref）。iPhone等のHDR HLG/PQ素材も自動トーンマップ変換して色ズレを防ぐ。
+
 使い方:
   python3 frame_sheet.py --input ./assets/I_apply.mov --out ./work/I_05s.png --step 0.5
   python3 frame_sheet.py --input ./ref_hit.mp4 --out ./work/ref_sheet.png --step 1.0 --transcribe
   python3 frame_sheet.py --review --master ./kf1.png --product ./prod.png --clips ./c1.mp4 ./c2.mp4 --out ./work/review.png
+  python3 frame_sheet.py --extract-ref ./assets/real.mov --at 0.5 --out ./work/real_ref_sdr.png
 """
 
 from __future__ import annotations
@@ -46,6 +50,111 @@ def ffprobe_duration(path: str) -> float:
         capture_output=True,
     )
     return float(res.stdout.strip())
+
+
+def ffprobe_video_meta(path: str) -> dict:
+    res = subprocess.run(
+        [
+            "ffprobe", "-v", "error",
+            "-select_streams", "v:0",
+            "-show_entries", "stream=color_transfer:format=duration",
+            "-of", "json",
+            path,
+        ],
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    data = json.loads(res.stdout or "{}")
+    dur_raw = (data.get("format") or {}).get("duration")
+    dur = float(dur_raw) if dur_raw is not None else ffprobe_duration(path)
+    streams = data.get("streams") or []
+    color_transfer = str((streams[0] if streams else {}).get("color_transfer") or "").strip().lower()
+    return {"duration": dur, "color_transfer": color_transfer}
+
+
+def _ffmpeg_has_filter(filter_name: str) -> bool:
+    res = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-filters"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if res.returncode != 0:
+        return False
+    needle = f" {filter_name} "
+    return any(needle in ln for ln in res.stdout.splitlines())
+
+
+def extract_reference_frame(
+    video_path: str,
+    at_sec: float = 0.5,
+    out_png: str = "",
+    max_h: int = 1920,
+) -> dict:
+    """Extract a single clean SDR bt709 PNG keyframe from real footage for @Image2 continuity."""
+    meta = ffprobe_video_meta(video_path)
+    dur = max(0.0, float(meta["duration"]))
+    color_transfer = str(meta.get("color_transfer") or "").lower()
+    ts = max(0.0, min(float(at_sec), max(0.0, dur - 0.08)))
+    is_hdr = color_transfer in ("arib-std-b67", "smpte2084")
+
+    if not out_png:
+        base, _ = os.path.splitext(os.path.abspath(video_path))
+        out_png = f"{base}_ref_{ts:.2f}s.png"
+    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
+
+    even_max_h = max(2, (int(max_h) // 2) * 2)
+    scale_expr = (
+        f"scale=w='if(gt(ih,{even_max_h}),trunc(iw*{even_max_h}/ih/2)*2,trunc(iw/2)*2)':"
+        f"h='if(gt(ih,{even_max_h}),{even_max_h},trunc(ih/2)*2)'"
+    )
+
+    if is_hdr and _ffmpeg_has_filter("zscale") and _ffmpeg_has_filter("tonemap"):
+        primary_vf = (
+            "zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,"
+            "tonemap=tonemap=hable:desat=0,zscale=t=bt709:m=bt709:r=tv,format=rgb24,"
+            f"{scale_expr}"
+        )
+        fallback_vf = f"eq=brightness=-0.05:saturation=0.86,format=rgb24,{scale_expr}"
+    elif is_hdr:
+        primary_vf = f"eq=brightness=-0.05:saturation=0.86,format=rgb24,{scale_expr}"
+        fallback_vf = ""
+    else:
+        primary_vf = f"{scale_expr},format=rgb24"
+        fallback_vf = ""
+
+    cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-ss", f"{ts:.3f}", "-i", video_path,
+        "-frames:v", "1",
+        "-vf", primary_vf,
+        out_png,
+    ]
+    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+    if res.returncode != 0 and fallback_vf:
+        cmd_fb = [
+            "ffmpeg", "-y", "-v", "error",
+            "-ss", f"{ts:.3f}", "-i", video_path,
+            "-frames:v", "1",
+            "-vf", fallback_vf,
+            out_png,
+        ]
+        subprocess.run(cmd_fb, check=True)
+    elif res.returncode != 0:
+        raise subprocess.CalledProcessError(res.returncode, cmd, output=res.stdout, stderr=res.stderr)
+
+    with Image.open(out_png) as im:
+        w, h = im.size
+
+    return {
+        "input": os.path.abspath(video_path),
+        "at_sec": round(ts, 3),
+        "duration_sec": round(dur, 3),
+        "is_hdr_converted": bool(is_hdr),
+        "size": [w, h],
+        "output_png": os.path.abspath(out_png),
+    }
 
 
 def load_font(size: int = 20):
@@ -306,7 +415,18 @@ def main() -> None:
     p.add_argument("--master", help="Master character/KF1 reference image path for --review mode")
     p.add_argument("--product", help="Product @Image1 reference image path for --review mode")
     p.add_argument("--samples", type=int, default=5, help="Number of sampled timestamps per clip in --review mode (default: 5)")
+    p.add_argument("--extract-ref", metavar="VIDEO_PATH", help="Extract one clean SDR bt709 reference PNG keyframe from a real video for @Image2")
+    p.add_argument("--at", type=float, default=0.5, help="Timestamp in seconds for --extract-ref (default: 0.5)")
     args = p.parse_args()
+
+    if args.extract_ref:
+        meta = extract_reference_frame(
+            video_path=args.extract_ref,
+            at_sec=args.at,
+            out_png=args.out,
+        )
+        print(json.dumps(meta, ensure_ascii=False, indent=2))
+        return
 
     if args.review:
         clips = args.clips or ([args.input] if args.input else [])

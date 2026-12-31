@@ -26,8 +26,17 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 CONTENT_DATA_DIR = REPO_ROOT / "content" / "data"
 OUTPUT_JSON_PATH = CONTENT_DATA_DIR / "winning_hooks_live.v1.json"
 WINNING_100_PATH = CONTENT_DATA_DIR / "winning_videos_100.json"
+BENCHMARKS_JSON_PATH = CONTENT_DATA_DIR / "win_loss_benchmarks.v1.json"
 
 VAULT_DATA_DIR = Path.home() / "VaultData" / "tiktok-shop-beauty-daily"
+AI_WATCHED_300_PATH = (
+    Path.home()
+    / "Documents"
+    / "Obsidian Vault"
+    / "outputs"
+    / "2026-12-16_tiktok1038"
+    / "AI詳細確認済.jsonl"
+)
 ANALYSIS_DIR = (
     Path.home()
     / "Documents"
@@ -45,13 +54,13 @@ CLEAN_FORMATS: list[dict[str, Any]] = [
         "code": "T1",
         "name": "体験・結論先出し型（PAYOFF起点・Vlog形式）",
         "duration_guide": "16〜20秒（8〜11カット / 1.5〜2.0秒刻み）",
-        "best_for": "課題を自覚済みで『どう変われるか』を欲しがっている層（MOL）。完了後の見た目・時短・できるようになった行動が一発で伝わる商材",
-        "opening_rule": "0〜1.8秒で完了後の状態を見せながら『欲しい結果・できるようになった行動』を一人称で言い切る（挨拶・スペック列挙・抽象印象語は禁止）。",
+        "best_for": "課題を自覚済みで『どう変われるか』を欲しがっている層（MOL）。完了後の見た目・時短・できるようになった行動が一発で伝わる商品",
+        "opening_rule": "0〜1.8秒で使用瞬間・完了状態を見せながら『欲しい結果・できるようになった行動』を一人称で言い切る（挨拶・カテゴリ名詞ラベル・スペック列挙は禁止）。開始3.5秒以内に肌・手元・実物の使用実演へ入る。",
         "flow_beats": [
-            "Beat 1 [PAYOFF・ポジ] 完了状態の画＋手に入った行動変化を1文目で言い切る",
-            "Beat 2 [過去摩擦・ネガ→ニュートラル] 自分目線POVで1動作だけ使いながら、今まで何に時間や手間を奪われていたかを振り返る",
-            "Beat 3 [物理証拠・ニュートラル] 手のひら距離の超接写マクロ（1.2〜1.8秒は声もテロップも止め、接触Foley音と画だけで納得させる）",
-            "Beat 4 [MOA・ポジ] 日常の生活動線に戻し、『ありがとう[商品名]』感謝締めまたは仕様確認の軽い一言で左下へ流す",
+            "Beat 1 [PAYOFF・ポジ] 0秒使用瞬間＋手に入った行動変化を1文目で言い切る",
+            "Beat 2 [過去摩擦・ネガ→ニュートラル] 開始3.5秒以内の使用・物理実演POVを見せながら、今まで何に時間や手間を奪われていたかを振り返る",
+            "Beat 3 [物理証拠・ニュートラル] 手のひら距離の超接写マクロ（T1〜T3はマクロ接写中も声を止めず0.9〜1.4秒の短句ジェットカットで体感ワードを畳みかける）",
+            "Beat 4 [王道MOA・ポジ] 日常の生活動線に戻し、本編不満の1息呼び戻し→左下の公式リンクからカートに追加してみて＋オレンジ枠真上（y<1420）の水平『ここから買えるよ』＋真っ直ぐ赤下矢印",
         ],
     },
     {
@@ -59,13 +68,13 @@ CLEAN_FORMATS: list[dict[str, Any]] = [
         "code": "T2",
         "name": "体験・乗り換え物語型（STOP起点・状態/行動指定）",
         "duration_guide": "18〜22秒（9〜12カット / 1.5〜2.0秒刻み）",
-        "best_for": "違和感はあるがまだ答えが出ていない層（MOL）。買い手が既に別の道具・習慣（ハサミ、液体ボトル、毎朝のアイロン、水溶き片栗粉等）で我慢している新商品・無名商材の王道",
-        "opening_rule": "属性（『30代女性へ』）ではなく、直近の具体的行動と手が止まった失敗1場面（状態・行動指定）を一人称の独り言で0〜2.2秒に置き、『まさに自分のことだ』と止める。",
+        "best_for": "違和感はあるがまだ答えが出ていない層（MOL）。買い手が既に別の道具・習慣（ハサミ、液体ボトル、毎朝のアイロン、水溶き片栗粉等）で我慢している新商品・無名商品の王道",
+        "opening_rule": "属性（『30代女性へ』）やカテゴリ名詞ラベルではなく、直近の具体的行動と手が止まった失敗1場面・後悔を一人称の独り言で0〜2.2秒に置き、開始3.5秒以内に乗り換え実演へ直行する。",
         "flow_beats": [
-            "Beat 1 [STOP・ネガ] 比較相手（従来の道具・やり方）を名指しし、誰もが経験した失敗1場面から入る",
-            "Beat 2 [アイロニー転換・ニュートラル] 本商品へ持ち替えた手元POVへ切り替え、固定観念が覆る構造の違いを1動作で見せる",
-            "Beat 3 [物理証拠・ニュートラル] 断面・液面・密着・剥がれる瞬間の1.5秒無言マクロ証明",
-            "Beat 4 [行動変化MOA・ポジ] 『気分』ではなく『前はできなかったが今はできるようになった行動』で締め、左下へ案内",
+            "Beat 1 [STOP・ネガ] 比較相手（従来の道具・やり方）を名指しし、誰もが経験した失敗1場面・後悔から入る",
+            "Beat 2 [アイロニー転換・ニュートラル] 開始3.5秒以内に本商品へ持ち替えた手元・使用実演POVへ切り替え、固定観念が覆る構造の違いを1動作で見せる",
+            "Beat 3 [物理証拠・ニュートラル] 断面・液面・密着・剥がれる瞬間の超接写マクロ（声を止めず0.9〜1.4秒の短句ジェットカットで体感ワードと★1〜2正直条件を畳みかける）",
+            "Beat 4 [行動変化MOA・ポジ] 前はできなかった行動変化で締め、本編不満の1息呼び戻し→左下の公式リンクからカートに追加してみて＋オレンジ枠真上（y<1420）の水平『ここから買えるよ』＋真っ直ぐ赤下矢印",
         ],
     },
     {
@@ -73,27 +82,27 @@ CLEAN_FORMATS: list[dict[str, Any]] = [
         "code": "T3",
         "name": "本音検証・対話Q&A型（CHOOSE起点・最大の疑い突破）",
         "duration_guide": "19〜22秒 または フルファネル34〜38秒",
-        "best_for": "比較検討中・疑いがある層（MOL）。★1〜2レビューに明確な懸念（ヨレる？焦げる？ケースに当たる？すぐ落ちる？）がある商材や、身近な2人の掛け合いで広告臭を消したい商材",
-        "opening_rule": "売り手の『安心してください』ではなく、買い手が決済直前に抱く最大の疑念または身近な相手からの率直なツッコミを0〜2.5秒でそのまま代弁する。",
+        "best_for": "比較検討中・疑いがある層（MOL）。★1〜2レビューに明確な懸念（ヨレる？焦げる？ケースに当たる？すぐ落ちる？）がある商品や、身近な2人の掛け合いで広告臭を消したい商品",
+        "opening_rule": "売り手の『安心してください』ではなく、0秒質感アップを見せながら買い手が決済直前に抱く最大の疑念（または身近な2人の掛け合い）を0〜2.5秒で代弁し、開始3.5秒以内に同条件実演へ入る。",
         "flow_beats": [
-            "Beat 1 [CHOOSE・ネガ/疑問] 買い手の一番の疑い（『正直これ〜だと思ってた』）を代弁＋一番気になる箇所の接写",
-            "Beat 2 [即検証アイロニー・ニュートラル] 言い訳せず2.5秒以内に同条件テストの映像へ入り、予想を覆す事実を見せる",
-            "Beat 3 [無言証拠＋正直な留保・ニュートラル] 1.5秒無言マクロの後、★1〜2にある非対応条件や弱点も隠さず開示して警戒（リアクタンス）を解除する",
-            "Beat 4 [納得MOA・ポジ] どういう条件の人なら手放せないかを率直に渡し、左下の仕様・色・確認済み条件へ案内",
+            "Beat 1 [CHOOSE・ネガ/疑問] 0秒質感アップ＋買い手の一番の疑い（『正直これ〜だと思ってた』）を代弁または2人掛け合いで開始",
+            "Beat 2 [即検証アイロニー・ニュートラル] 言い訳せず開始3.5秒以内に同条件の使用・物理実演へ入り、予想を覆す事実を見せる",
+            "Beat 3 [物理証拠＋正直な留保・ニュートラル] マクロ実証を0.9〜1.4秒の短句ジェットカットで見せた後、★1〜2にある非対応条件や弱点も隠さず開示して警戒を解除する",
+            "Beat 4 [納得MOA・ポジ] どういう条件の人なら手放せないかを率直に渡し、本編不満の1息呼び戻し→左下の公式リンクからカートに追加してみて＋オレンジ枠真上（y<1420）の水平『ここから買えるよ』＋真っ直ぐ赤下矢印",
         ],
     },
     {
         "id": "T4_SILENT_DEMO",
         "code": "T4",
-        "name": "無発話・物理デモ没入型（視覚STOP×PAYOFF・感謝締め）",
+        "name": "無発話・物理デモ没入型（視覚STOP×PAYOFF・無言矢印ホールド）",
         "duration_guide": "15〜19秒（実測S+A勝率79% / 1.0〜1.6秒刻み）",
-        "best_for": "液のとろみ・シート密着・固形バーム塗布・羽根つき餃子が剥がれる瞬間・端子の直挿しなど、実物の物理現象だけで一目で凄さが伝わる商材（AI音声の違和感をゼロにして量産したい時に最強）",
-        "opening_rule": "ナレーション音声ゼロ。0〜2秒は一人称の失敗場面テロップ＋手元の初動アップから即スタートする（AIによる肌や歯の偽ビフォーアフター経過は厳禁）。",
+        "best_for": "液のとろみ・シート密着・固形バーム塗布・羽根つき餃子が剥がれる瞬間・端子の直挿しなど、実物の物理現象だけで一目で凄さが伝わる商品（AI音声の違和感をゼロにして量産したい時に最強）",
+        "opening_rule": "ナレーション音声ゼロ。0.0秒から一番気持ちいい物理現象の接写＋1息状況テロップから即スタートする（AIによる肌や歯の偽ビフォーアフター経過は厳禁）。",
         "flow_beats": [
-            "Beat 1 [無言事件フック・ネガ] 従来の不便場面の手元アップ＋画面中央の息継ぎ改行テロップ（商品名はまだ出さない）",
+            "Beat 1 [無言事件フック・ネガ] 0.0秒から物理現象・手元初動アップ＋画面中央の1息状況テロップ（商品名はまだ出さない）",
             "Beat 2 [高速物理デモ・ニュートラル] 1.2〜1.6秒刻みで開封・塗布・密着・調理等の物理現象をリアルな接触Foley音だけで連続提示（ピーク区間はテロップも空ける）",
             "Beat 3 [完了クローズアップ・ポジ] 仕上がった物理状態の接写",
-            "Beat 4 [感謝締めMOA・ポジ] 売り込み文句は一切書かず『ありがとう [商品名]』テロップ＋商品実物＋左下矢印で切る",
+            "Beat 4 [無言矢印MOA・ポジ] 売り込み声を入れず商品実物正面（ロゴがy<1420に収まる上寄り配置）＋オレンジ枠真上（y<1420）の水平『ここから買えるよ』＋真っ直ぐ赤下矢印2.5秒ホールドで切る（T4-Bは2カット強ビフォー😢→4.2s曲ドロップrgb_flash After😎→ラスト2sボトル正面＋上部白1行文字＋真っ直ぐ赤下矢印）",
         ],
     },
 ]
@@ -125,8 +134,8 @@ HARD_PURGE_TEXT_RE = re.compile(
     r"(?<![A-Za-z])before(?![A-Za-z])|(?<![A-Za-z])after(?![A-Za-z])|ビフォー|アフター|日付を進め|"
     r"モテ|メロがる|フェロモン|TWICE|芸能人.*愛用|アイドル.*愛用|1番売れて|一番売れて|今までで1番|第1位|No\.?\s*1|ランキング1位|楽天1位|Amazon1位|"
     r"[0-9]+ヶ月チャレンジ|Day\s*!?\s*[0-9]|[0-9]+日目|1ヶ月.*自分磨き|面接落とされ|"
-    r"雪降ってる|悩んでる人|困ってる人|困ってるなら|気になる人|気になってる(?:人|子|方)|大変な人はこれ|うねる人この|[0-9]{2}歳のあなた|[0-9]{2}代でショーパン|そこの君|"
-    r"(?:てる|ない|しい|たい)人(?:は|、)?(?:これ|絶対|まじで)|これ使え|絶対使え|絶対使って|これ使ってみて|全員これ使え|全員見て|これ狙ってた人|これだけは絶対見て|絶対見て|これ塗って|みんな使ってほしい|"
+    r"雪降ってる|悩んでる人|困ってる人|困ってるなら|大変な人はこれ|うねる人この|[0-9]{2}歳のあなた|[0-9]{2}代でショーパン|そこの君|"
+    r"これ使え|絶対使え|絶対使って|全員これ使え|全員見て|これだけは絶対見て|絶対見て|これ塗って|"
     r"キモい|ブス|デブ|ハゲ|肌汚|肌きたない|肌荒れ|毛穴撲滅|黒ずみ毛穴|毛穴の黒ずみ|日数字幕|経過を撮る|角栓崩壊|毛性角化症|ニキビ跡|ニキビには|殺菌|制汗|引き締め効果|ちぎれちゃう|腐ったチーズ|除毛|毛がなくなって|自まつ毛.*盛れる|ホワイトニング|脱色|"
     r"おばさんって呼ばれて|おばあちゃんみたい|手がおばあちゃん|黄色い彼女のプレゼント|女として見れない|ニキビ潰して|美容医療|断定は避ける|商品表示に合わせる|"
     r"使用禁止|見ないで|買わないで|検索しても出てこない|二度と出ない|ぶっかけ|生理|スクイーズ|squeeze|"
@@ -145,7 +154,7 @@ HARD_PURGE_CAUTION_RE = re.compile(
 )
 
 CLEAN_CAPTION_WHITELIST_RE = re.compile(
-    r"(?:寝坊した日|麻辣湯|隣でふわっと|サロンで買ってた|不器用な私も|横にライン引くだけで|油のみ取ってくれて)",
+    r"(?:寝坊した日|麻辣湯|サロンで買ってた|不器用な私も|横にライン引くだけで|油のみ取ってくれて)",
 )
 
 LOW_SIGNAL_HOOK_RE = re.compile(
@@ -197,6 +206,7 @@ ASR_FIXES: list[tuple[str, str]] = [
     ("CTAとして", "購入案内として"),
     ("で即フック", "で最初から目を止める"),
     ("即フック", "最初から目を止める"),
+    ("商材", "商品"),
 ]
 
 
@@ -206,7 +216,17 @@ def normalize_asr_text(text: str) -> str:
     out = text
     for wrong, right in ASR_FIXES:
         out = out.replace(wrong, right)
-    return out
+    return out.replace("商材", "商品")
+
+
+def replace_shouzai_recursive(obj: Any) -> Any:
+    if isinstance(obj, str):
+        return obj.replace("商材", "商品")
+    if isinstance(obj, list):
+        return [replace_shouzai_recursive(item) for item in obj]
+    if isinstance(obj, dict):
+        return {k: replace_shouzai_recursive(v) for k, v in obj.items()}
+    return obj
 
 
 def clean_ocr_noise(text: str) -> str:
@@ -255,7 +275,7 @@ def trim_sentence_boundary(text: str, max_len: int) -> str:
             lc = out.rfind(cl)
             if lo > lc and lo >= int(len(out) * 0.35):
                 out = out[:lo].rstrip(" 、,／/|→")
-        return out.strip()
+        return out.rstrip("「『（([【").strip()
 
     if len(s) <= max_len:
         return strip_unclosed(s)
@@ -282,11 +302,15 @@ def trim_sentence_boundary(text: str, max_len: int) -> str:
                 break
 
     if best_idx > 0:
-        out = sub[:best_idx].strip()
-        out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", out).rstrip(" 、,／/|→").strip()
-        return out if keep_delim else (out + "…" if out else "")
+        out = strip_unclosed(sub[:best_idx].strip())
+        out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", out).rstrip(" 、,／/|→「『（([【").strip()
+        if not out:
+            return ""
+        ends_clean = keep_delim and out.endswith(closers)
+        return out if ends_clean else (out + "…")
 
-    out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", sub).rstrip(" 、,／/|→").strip()
+    out = strip_unclosed(sub)
+    out = re.sub(r"(?:[0-9]+\)|[①-⑨]|[0-9]+)$", "", out).rstrip(" 、,／/|→「『（([【").strip()
     return out + "…" if out else ""
 
 
@@ -419,12 +443,12 @@ def parse_clean_ab_pairs(
             "key_diff": "他社品に入れ替えても成立する抽象絶賛（「保湿力あって発色最高」）を捨て、0秒で手と唇の実物色見せを出しながら「ブラウンは重く見える」という購入前の不安を先回り解消している。",
         },
         {
-            "handle": "kai_mensbeauty",
-            "win_id": "7718053982320528692",
-            "lose_id": "7716846641403235591",
-            "win_hook_override": "香水って、隣でふわっと香るくらいがちょうどいい。",
-            "lose_hook_override": "「いい店」の基準、彼は味と値段、彼女は話しやすさ。香水も、つける側と隣にいる側じゃ、感じ方が違うんよね。",
-            "key_diff": "同一商品・3日違いの投稿。商材から遠い一般論・比喩（「いい店の基準…」）から入ると離脱され、「隣の距離でふわっと香る」という1場面のPAYOFFだけを1文目で言い切ると日次再生が192倍に跳ねる。",
+            "handle": "saki0507live",
+            "win_id": "7715342771606916359",
+            "lose_id": "7709292411838647559",
+            "win_hook_override": "0〜3.2秒 開封しながら「クリームだけで済ませてたの損してた」",
+            "lose_hook_override": "とにかくツヤ感がすごい美容液！海外で大バズりしていてやっとTikTokショップにも上陸",
+            "key_diff": "同じスキンケア動画（28秒 vs 25秒）でも、「海外で大バズり」「とにかくツヤ感がすごい」の売り手紹介は16再生/日で止まる一方、開封しながら「クリームだけで済ませてたの損してた」と今の習慣の盲点から入ると日次再生が413.5倍に伸びる。",
         },
         {
             "handle": "m_kyna",
@@ -468,6 +492,13 @@ def parse_clean_ab_pairs(
         lid = spec["lose_id"]
         if wid not in clean_entry_map or lid not in raw_videos:
             continue
+        win_url = clean_entry_map[wid].get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{wid}"
+        lose_raw = raw_videos.get(lid) or {}
+        lose_url = lose_raw.get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{lid}"
+        win_dur = clean_entry_map[wid].get("duration_sec")
+        lose_dur = float(lose_raw.get("durationSeconds") or 0)
+        if "/photo/" in win_url or "/photo/" in lose_url or not win_dur or lose_dur <= 0:
+            continue
         win_vpd, win_er, win_tc = calc_metrics(wid)
         lose_vpd, lose_er, lose_tc = calc_metrics(lid)
         enriched.append(
@@ -477,21 +508,21 @@ def parse_clean_ab_pairs(
                 "vpd_ratio": round(win_vpd / max(1, lose_vpd), 1),
                 "win": {
                     "id": wid,
-                    "url": clean_entry_map[wid].get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{wid}",
+                    "url": win_url,
                     "views_per_day": win_vpd,
                     "like_rate_pct": win_er,
                     "traffic": win_tc,
-                    "hook": spec["win_hook_override"],
+                    "hook": normalize_asr_text(spec["win_hook_override"]).replace("商材", "商品"),
                 },
                 "lose": {
                     "id": lid,
-                    "url": (raw_videos.get(lid) or {}).get("url") or f"https://www.tiktok.com/@{spec['handle']}/video/{lid}",
+                    "url": lose_url,
                     "views_per_day": lose_vpd,
                     "like_rate_pct": lose_er,
                     "traffic": lose_tc,
-                    "hook": spec["lose_hook_override"],
+                    "hook": normalize_asr_text(spec["lose_hook_override"]).replace("商材", "商品"),
                 },
-                "key_diff": spec["key_diff"],
+                "key_diff": normalize_asr_text(spec["key_diff"]).replace("商材", "商品"),
             }
         )
     return enriched
@@ -680,6 +711,10 @@ def build_live_payload() -> dict[str, Any]:
             float(v.get("durationSeconds") or m.get("duration_sec") or s.get("duration_sec") or 0),
             1,
         )
+        resolved_url = str(v.get("url") or m.get("url") or s.get("url") or f"https://www.tiktok.com/@{handle}/video/{vid}")
+        # Hard-exclude /photo/ static carousels (duration_sec == 0 / None) from video benchmarks (FLOP_03)
+        if "/photo/" in resolved_url or duration_sec <= 0:
+            continue
         category = v.get("category") or m.get("category") or s.get("category") or "美容全般"
         period = (v.get("metrics") or {}).get("period") or (
             "直近1ヶ月" if age_days <= 31 else "直近2〜3ヶ月"
@@ -726,9 +761,9 @@ def build_live_payload() -> dict[str, Any]:
         low_brand_blob = (caption + " " + primary_hook + " " + str(s.get("ai_product_name") or "")).lower()
         raw_bt = str(m.get("brand_tier") or "")
         if raw_bt == "既知・指名商材" or any(k in low_brand_blob for k in KNOWN_BRAND_KEYWORDS):
-            brand_tier = "有名・定番商材"
+            brand_tier = "有名・定番商品"
         else:
-            brand_tier = "新興・D2C商材"
+            brand_tier = "新興・D2C商品"
 
         traffic_class = str(
             m.get("traffic_class")
@@ -736,7 +771,7 @@ def build_live_payload() -> dict[str, Any]:
             or s.get("traffic_signal")
             or ("Shop明記" if str(v.get("shop_confidence", "")).startswith("A") else "Shop実績垢")
         )
-        product_guess = str(s.get("ai_product_name") or "").strip()
+        product_guess = normalize_asr_text(str(s.get("ai_product_name") or "").strip()).replace("商材", "商品")
 
         shot_med_sec = m.get("shot_med_sec") or s.get("avg_cut_sec")
         if shot_med_sec is not None:
@@ -772,13 +807,13 @@ def build_live_payload() -> dict[str, Any]:
                 "duration_sec": duration_sec if duration_sec > 0 else None,
                 "shot_med_sec": shot_med_sec,
                 "prod_timing": prod_timing,
-                "hook_text": primary_hook,
+                "hook_text": normalize_asr_text(primary_hook).replace("商材", "商品"),
                 "hook_source": hook_source,
-                "transcript_excerpt": trim_sentence_boundary(cleaned_tx, 220) if cleaned_tx else "",
-                "caption_excerpt": trim_sentence_boundary(re.sub(r"#\S+", "", caption).replace("\n", " "), 130),
-                "why_it_worked": trim_sentence_boundary(why_worked, 230) if why_worked else "",
-                "objection_handling": trim_sentence_boundary(objection_note, 190) if objection_note else "",
-                "reusable_blueprint": trim_sentence_boundary(blueprint, 230) if blueprint else "",
+                "transcript_excerpt": normalize_asr_text(trim_sentence_boundary(cleaned_tx, 220)).replace("商材", "商品") if cleaned_tx else "",
+                "caption_excerpt": normalize_asr_text(trim_sentence_boundary(re.sub(r"#\S+", "", caption).replace("\n", " "), 130)).replace("商材", "商品"),
+                "why_it_worked": normalize_asr_text(trim_sentence_boundary(why_worked, 230)).replace("商材", "商品") if why_worked else "",
+                "objection_handling": normalize_asr_text(trim_sentence_boundary(objection_note, 190)).replace("商材", "商品") if objection_note else "",
+                "reusable_blueprint": normalize_asr_text(trim_sentence_boundary(blueprint, 230)).replace("商材", "商品") if blueprint else "",
                 "_rank_key": vpd * richness_bonus,
             }
         )
@@ -836,7 +871,11 @@ def build_live_payload() -> dict[str, Any]:
                 ]
             )
             if is_clean_compliant_record(joined_blob, str(sv.get("ai_compliance_caution") or "")):
-                clean_w100.append(item)
+                sanitized_item = dict(item)
+                for text_field in ("hook_text", "caption", "observation", "hypothesis", "auto_sub"):
+                    if isinstance(sanitized_item.get(text_field), str):
+                        sanitized_item[text_field] = normalize_asr_text(sanitized_item[text_field]).replace("商材", "商品")
+                clean_w100.append(sanitized_item)
         w100["videos"] = clean_w100
         w100["valid_count"] = len(clean_w100)
         w100["purged_non_compliant"] = True
@@ -871,12 +910,959 @@ def build_live_payload() -> dict[str, Any]:
             "vessel_distribution": vessel_counts,
         },
         "vessels": CLEAN_FORMATS,
-        "controlled_script_pairs": script_pairs.get("pairs", []),
-        "spoken_exemplars": script_pairs.get("exemplars", []),
-        "same_account_ab_pairs": clean_ab_pairs,
+        "controlled_script_pairs": replace_shouzai_recursive(
+            [
+                p
+                for p in script_pairs.get("pairs", [])
+                if "/photo/" not in str((p.get("higher") or {}).get("url") or "")
+                and all("/photo/" not in str(l.get("url") or "") for l in (p.get("lower") or []))
+            ]
+        ),
+        "spoken_exemplars": replace_shouzai_recursive(
+            [
+                ex
+                for ex in script_pairs.get("exemplars", [])
+                if "/photo/" not in str(ex.get("url") or "")
+            ]
+        ),
+        "same_account_ab_pairs": replace_shouzai_recursive(clean_ab_pairs),
         "entries": selected,
     }
     return payload
+
+
+def _extract_handle_from_row(row: dict[str, Any]) -> str:
+    url = str(row.get("url") or "")
+    m = re.search(r"/@([^/]+)/", url)
+    if m:
+        return m.group(1)
+    author = row.get("author")
+    if isinstance(author, dict):
+        return str(author.get("uniqueId") or author.get("name") or "").lstrip("@")
+    return str(author or "").lstrip("@")
+
+
+def _extract_media_type(row: dict[str, Any]) -> str:
+    url = str(row.get("url") or "")
+    dur = int(row.get("durationSeconds") or 0)
+    if "/photo/" in url or dur == 0:
+        return "photo"
+    return "video"
+
+
+def build_win_loss_benchmarks_payload() -> dict[str, Any]:
+    """Mine empirical >=100k winners vs <=300 dead flops separating /video/ from /photo/."""
+    synced_at = dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M JST")
+    raw_path = VAULT_DATA_DIR / "videos.json"
+    raw_videos: dict[str, dict[str, Any]] = {}
+    if raw_path.exists():
+        loaded = json.loads(raw_path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            raw_videos = loaded
+
+    ai_watched_map: dict[str, dict[str, Any]] = {}
+    if AI_WATCHED_300_PATH.exists():
+        for line in AI_WATCHED_300_PATH.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                obj = json.loads(line)
+                vid = str(obj.get("動画ID") or "")
+                if vid:
+                    ai_watched_map[vid] = obj
+            except Exception:
+                continue
+
+    rows = list(raw_videos.values())
+    video_rows = [r for r in rows if _extract_media_type(r) == "video"]
+    photo_rows = [r for r in rows if _extract_media_type(r) == "photo"]
+
+    def enrich(vid: str, fallback: dict[str, Any]) -> dict[str, Any]:
+        item = dict(fallback)
+        rv = raw_videos.get(vid)
+        if rv:
+            item["id"] = vid
+            item["handle"] = _extract_handle_from_row(rv) or item.get("handle", "")
+            item["url"] = str(rv.get("url") or item.get("url") or "")
+            item["views"] = int(rv.get("views") or item.get("views") or 0)
+            item["duration_sec"] = int(rv.get("durationSeconds") or 0)
+            item["media_type"] = _extract_media_type(rv)
+            if not item.get("hook_or_caption"):
+                item["hook_or_caption"] = str(rv.get("text") or "").replace("\n", " ").strip()[:140]
+        ai_rec = ai_watched_map.get(vid)
+        if ai_rec:
+            item["ai_watched_observation"] = trim_sentence_boundary(str(ai_rec.get("観察") or ""), 180)
+        return item
+
+    four_winning_engines = [
+        {
+            "id": "E1_OFFER_SHOCK",
+            "name": "確認済み特典・1個買うともう1個・セール衝撃直撃型",
+            "duration_range_sec": [12, 16],
+            "target_views": ">= 100,000〜250,000+ views",
+            "when_to_use": "クライアント確認済みの公式特典（例：期間限定で1個の値段でもう1個ついてくる）や明確な価格ギャップがある場合。0.0秒から実物2個を映し12〜16秒で一気に切る。",
+            "required_beats": [
+                "0〜2s: 特典・お得感の驚愕1フレーズ＋実物2個/セットの視覚提示",
+                "2〜5s: 確認済み公式特典の正確な提示（捏造・期限創作・禁止語ゼロ）",
+                "5〜11s: 使用感の1動作実演＋本能的メリット＆2個使い分けの生活情景",
+                "11〜15s: 期間限定の今動く理由＋左下公式リンクCTA",
+            ],
+            "empirical_examples": [
+                enrich(
+                    "7706070910213623046",
+                    {
+                        "id": "7706070910213623046",
+                        "handle": "kai_mensbeauty",
+                        "views": 212139,
+                        "duration_sec": 13,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@kai_mensbeauty/video/7706070910213623046",
+                        "hook_or_caption": "え、1個買うともう1個もらえるの？ さりげなく香るセンスウェアの練り香水。",
+                        "structural_takeaway": "13秒超高速で1個購入→もう1個特典の衝撃を0秒直撃。余計な講釈を排して完視聴とCTRを両立。",
+                    },
+                ),
+                enrich(
+                    "7711989270088584500",
+                    {
+                        "id": "7711989270088584500",
+                        "handle": "luuuna_beauty",
+                        "views": 236709,
+                        "duration_sec": 16,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@luuuna_beauty/video/7711989270088584500",
+                        "hook_or_caption": "期間限定で1個買うと1個貰えるキャンペーン（16秒・構造参照のみ／禁止語は案件規約で除外）",
+                        "structural_takeaway": "16秒尺で期間限定1+1オファーに1点集中。表現は必ず案件の公式表記・禁止語ルールへクリーン翻訳する。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "E2_RIVAL_RANKING_1ST",
+            "name": "複数比較・大量試用の末の1本指名型",
+            "duration_range_sec": [18, 35],
+            "target_views": ">= 100,000〜845,000+ views",
+            "when_to_use": "単品スペックを語るより、複数本並べた比較棚・ランキング・従来品引退から『結局これ1本だけ残った』と指名できる場合。",
+            "required_beats": [
+                "0〜2.5s: 複数本並べた洗面所・棚の視覚フック⑰またはランキング比較導入",
+                "2.5〜9s: 既存品を重ね塗り・使い分けしていた不満→この1本で済む新認知",
+                "9〜16s: 実演＋正直な小不満1つで信頼ロック",
+                "16〜24s: 本能が欲しがる仕上がり＋買う言い訳→左下公式リンク",
+            ],
+            "empirical_examples": [
+                enrich(
+                    "7717623917279497479",
+                    {
+                        "id": "7717623917279497479",
+                        "handle": "kananananana777",
+                        "views": 845752,
+                        "duration_sec": 45,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@kananananana777/video/7717623917279497479",
+                        "hook_or_caption": "みんなが使ってる香水はある？ 複数香水比較の中で練り香水センスウェアを指名",
+                        "structural_takeaway": "複数品比較の文脈に置くことで『なぜこの1本か』の説得力とコメント議論を生む。",
+                    },
+                ),
+                enrich(
+                    "7713848256664587526",
+                    {
+                        "id": "7713848256664587526",
+                        "handle": "yukintre",
+                        "views": 835976,
+                        "duration_sec": 35,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@yukintre/video/7713848256664587526",
+                        "hook_or_caption": "1位は練り香水のセンスウェア 指でちょっと取って手首にのばすだけ",
+                        "structural_takeaway": "ランキング比較の1位着地で単品紹介の広告臭を消し、83.5万再生を獲得。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "E3_HUMAN_STORY_GAP",
+            "name": "人間キャラの自虐・日常失敗ドラマ逆転Vlog型",
+            "duration_range_sec": [20, 45],
+            "target_views": ">= 500,000〜1,060,000+ views",
+            "when_to_use": "手元・容器だけの商品カタログでは勝てない時。リアルな人物の自虐・育児や朝の詰み場面・生活空間のドラマから商品へ接続する。",
+            "required_beats": [
+                "0〜3s: 人物・生活空間のリアルな詰み場面や自虐の一言で物語へ引き込む",
+                "3〜12s: 日常のリアルな摩擦を生活映像のまま見せて共感形成",
+                "12〜22s: 商品導入で生活動作が変わった瞬間を実演",
+                "22s〜: 本人の等身大の感想と左下公式リンク",
+            ],
+            "empirical_examples": [
+                enrich(
+                    "7698380647643024661",
+                    {
+                        "id": "7698380647643024661",
+                        "handle": "kavkinman",
+                        "views": 1060032,
+                        "duration_sec": 44,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@kavkinman/video/7698380647643024661",
+                        "hook_or_caption": "はじめて香水つけてみました。8年ぶりにお母さん以外の女性と話しました。",
+                        "structural_takeaway": "圧倒的な人間味・自虐ストーリーで106万再生。商品スペック先行の業者感を完全払拭。",
+                    },
+                ),
+                enrich(
+                    "7717593028575202581",
+                    {
+                        "id": "7717593028575202581",
+                        "handle": "atrise_no_kurashi",
+                        "views": 557180,
+                        "duration_sec": 24,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
+                        "hook_or_caption": "立ってるだけで髪乾かせる時代きた。お風呂終わっても終わらない髪の毛問題",
+                        "structural_takeaway": "お風呂後の育児リアル場面＋一発で生活が変わる画で55.7万再生。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "E4_VISCERAL_PHYSICAL_DROP",
+            "name": "言葉不要の極端な視覚ギャップ・本能シズル型（T4-B / T4-A）",
+            "duration_range_sec": [11, 19],
+            "target_views": ">= 100,000〜1,620,000+ views（または10万/日超）",
+            "when_to_use": "ヘアケア・美容家電・メイク発色・掃除・食品など、説明ゼロで0.5秒の画と音（曲ドロップや物理シズル）だけで本能に刺さる商材。",
+            "required_beats": [
+                "0〜4.2s: 2カット強ビフォー（ホウキ毛先接写＋クシ引っかかり後ろ姿）＋😢、または0秒物理シズル",
+                "4.2〜9.4s: 曲ドロップ＋rgb_flashで同一空間の圧倒的After＋😎、または無発話マクロ連続",
+                "9.4〜11.4s: 商品ボトル正面＋上部白1行＋左下赤矢印2秒ホールド（条件注記常時表示）",
+            ],
+            "empirical_examples": [
+                enrich(
+                    "7716511382186888456",
+                    {
+                        "id": "7716511382186888456",
+                        "handle": "chi_pu_pu",
+                        "views": 39199,
+                        "duration_sec": 12,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
+                        "hook_or_caption": "T4-Bモデル：12秒・強Before→曲ドロップAfterの極端な視覚ギャップ",
+                        "structural_takeaway": "12秒の短尺で説明を削ぎ落とし、強いBeforeとAfterの落差だけで完視聴とCTRを取る。",
+                    },
+                ),
+                enrich(
+                    "7713137227752164629",
+                    {
+                        "id": "7713137227752164629",
+                        "handle": "tamukun_36",
+                        "views": 1628618,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+                        "hook_or_caption": "0〜2.1秒 視覚フック直撃の無発話・物理ビジュアル実演（10.3万/日）",
+                        "structural_takeaway": "17秒・10.3万/日。説明より先に視覚変化のインパクトを置くT4-A/ビジュアル先行型。",
+                    },
+                ),
+            ],
+        },
+    ]
+
+    dead_flop_traps = [
+        {
+            "id": "FLOP_01_MINUS_ZERO_PASSIVE",
+            "name": "マイナスゼロの守り訴求単独（買わなければ0円で解決する罠）",
+            "empirical_views_range": "76〜155 views",
+            "trigger_signals": [
+                "どれくらいつけるのが正解",
+                "つけすぎにならない",
+                "つけすぎる失敗ない",
+                "職場で思ったより匂って",
+                "気まずくなって",
+                "迷惑にならない",
+                "邪魔にならない",
+                "相手にはキツいかも",
+            ],
+            "why_it_dies": "『匂いすぎない・邪魔にならない・迷惑にならない』はそもそも買わなければ0円で解決するマイナスゼロの防御訴求。本能のプラス欲求・複数比較1位・確認済み特典衝撃のいずれも乗っていないと、初見FYPで財布も指も動かず100再生前後で即死する。",
+            "remedy": "E1（確認済み1+1特典衝撃12〜15秒）・E2（複数比較1位指名）・E3（人間キャラ日常ドラマ）・E4（視覚ギャップ）のいずれかを主エンジンに据え、防御メリットは中盤の補足1行だけに落とす。",
+            "empirical_examples": [
+                enrich(
+                    "7723170508547689749",
+                    {
+                        "id": "7723170508547689749",
+                        "handle": "shiba_sele",
+                        "views": 87,
+                        "duration_sec": 19,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7723170508547689749",
+                        "hook_or_caption": "出かける前の香水、何プッシュしてる？ その量、隣の人にはちょっとキツいかも",
+                        "why_it_died": "『隣にキツいかも→調整しやすい』の守り訴求単独＋19秒パーツ動画で87再生即死。",
+                    },
+                ),
+                enrich(
+                    "7721680943387266356",
+                    {
+                        "id": "7721680943387266356",
+                        "handle": "shiba_sele",
+                        "views": 155,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7721680943387266356",
+                        "hook_or_caption": "香水って、どれくらいつけるのが正解かわからなくない？ つけすぎにならない。",
+                        "why_it_died": "『つけすぎにならない』だけでは新規購入の強い理由にならず155再生で停止。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "FLOP_02_PARTS_ONLY_MONOTONY_OVER_16S",
+            "name": "手元・容器の単調接写のみで16秒超（業者カタログ離脱の罠）",
+            "empirical_views_range": "76〜295 views",
+            "trigger_signals": [
+                "total_duration > 16.5s",
+                "high_zoom_closeup_count >= 4 (zoom >= 1.8)",
+                "zero lifestyle / human / multi-item comparison scene",
+            ],
+            "why_it_dies": "手元と単一容器のアップ（特に2倍超の無理な拡大クロップ）だけを人間・生活空間・複数品比較・前後変化なしで16.5秒超ダラダラ続けると、初見2秒で『アフィ業者のカタログ動画』と判定されてスワイプされる。",
+            "remedy": "自社手元素材だけで勝負する場合は12〜16秒のE1高速オファー型（2缶フルフレーム提示・拡大クロップ最小限）へ圧縮するか、冒頭に生活空間・比較棚・人間ドラマカットをハイブリッド補完する。",
+            "empirical_examples": [
+                enrich(
+                    "7723168661971750165",
+                    {
+                        "id": "7723168661971750165",
+                        "handle": "shiba_sele",
+                        "views": 109,
+                        "duration_sec": 25,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7723168661971750165",
+                        "hook_or_caption": "1個買ったのに、なぜか2個ある（25秒・手元説明長尺で失速）",
+                        "why_it_died": "特典ネタがあっても手元説明だけで25秒に引き伸ばすと109再生で失速（対照：@kai_mensbeauty は同じ特典を13秒に圧縮して21.2万再生）。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "FLOP_03_PHOTO_POEM_ON_VIDEO",
+            "name": "写真スワイプ投稿（/photo/）の静かな1行コピーを動画へ誤流用",
+            "empirical_views_range": "photo=131万再生 vs video誤流用=87〜155 views",
+            "trigger_signals": [
+                "url contains /photo/ or durationSeconds == 0",
+                "static poetic 1-line copy reused as >18s video voiceover",
+            ],
+            "why_it_dies": "TikTokの `/photo/` カルーセル（例：`@kai_mensbeauty` 131.1万再生「香水って、隣でふわっと香るくらいがちょうどいい。」）は静止画スワイプ専用アルゴリズムで伸びている。その静かな1行ポエムをそのまま20秒超の手元動画ナレーションへ流用すると、動画フィードの2秒離脱テストで即死する。",
+            "remedy": "ベンチマーク抽出時に `/video/`（`dur > 0`）と `/photo/`（`dur == 0`）を必ず分離し、動画制作では `/video/` の勝ち尺と勝ちエンジン（E1〜E4）だけを参照する。",
+            "empirical_examples": [
+                enrich(
+                    "7718053982320528692",
+                    {
+                        "id": "7718053982320528692",
+                        "handle": "kai_mensbeauty",
+                        "views": 1311034,
+                        "duration_sec": 0,
+                        "media_type": "photo",
+                        "url": "https://www.tiktok.com/@kai_mensbeauty/photo/7718053982320528692",
+                        "hook_or_caption": "香水って、隣でふわっと香るくらいがちょうどいい。（※/photo/写真カルーセル・動画尺参考外）",
+                        "why_it_died": "写真投稿としては131万再生だが、動画制作のベンチマークへ誤混入させると『静かなふわっと訴求動画』の量産事故を起こす。",
+                    },
+                ),
+            ],
+        },
+        {
+            "id": "FLOP_04_GENERIC_LECTURE_OPENING",
+            "name": "手も人も動かない静止物撮り放置＋売り手の抽象挨拶導入（冒頭3.5秒実演ゼロの罠）",
+            "empirical_views_range": "2〜106 views",
+            "trigger_signals": [
+                "opening_0_to_3_5s_all_handless_static_product_shots",
+                "opening_5s_cuts < 3",
+                "公式でのお買い物はコチラから",
+                "絶対Tiktokshopで買うのがおすすめ",
+                "〜でお困りの方も多いのではないでしょうか",
+            ],
+            "why_it_dies": "冒頭3.5秒間、手元実演も開封も人物アクションもなく静止した箱や瓶をダラダラ映し続けながら、売り手目線の抽象挨拶や解説調コピーを流すと初見0.5秒で広告判定され2〜106再生で即死する（※一方『もっと早く買っとけばよかった』『単品で買うのちょっと待って』『知らないと普通に損する』『バズり散らかしてるこれ気になってた人』等の口語フック自体は300万〜1,200万再生の勝ち動画で実稼働しており禁止しない）。",
+            "remedy": "0.0秒から手元実演・両手提示・開封・肌塗布・比較棚・人物アクションのいずれかで動き出し、冒頭5.0秒以内に3カット以上（1.0〜1.4秒刻み）を切り替えて実視聴上位のタイムライン構造（TRACE_BP_01〜04）へ1:1準拠させる。",
+            "empirical_examples": [
+                enrich(
+                    "7723444770135166229",
+                    {
+                        "id": "7723444770135166229",
+                        "handle": "biyou.yano",
+                        "views": 4,
+                        "duration_sec": 23,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@biyou.yano/video/7723444770135166229",
+                        "hook_or_caption": "過去一レベルの安さ！抽象売り手煽り＋23秒低テンポ（4再生）",
+                        "why_it_died": "中身の実演驚きもカット密度もない23秒の抽象売り手テンプレで4再生即死。",
+                    },
+                ),
+                enrich(
+                    "7718940578033061140",
+                    {
+                        "id": "7718940578033061140",
+                        "handle": "junko_uruoi_life",
+                        "views": 2,
+                        "duration_sec": 23,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@junko_uruoi_life/video/7718940578033061140",
+                        "hook_or_caption": "カームセブン、TikTok Shopでセール中。お得なうちにチェックしてみてね。",
+                        "why_it_died": "冒頭3.5秒の視覚実演も本音フックもない23秒お知らせ動画で2再生即死。",
+                    },
+                ),
+                enrich(
+                    "7723819041789529352",
+                    {
+                        "id": "7723819041789529352",
+                        "handle": "sho.p.88",
+                        "views": 3,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "url": "https://www.tiktok.com/@sho.p.88/video/7723819041789529352",
+                        "hook_or_caption": "公式でのお買い物はコチラから。この商品はTiktokの推し商品にもなっています。",
+                        "why_it_died": "手も人も動かない静止物撮り＋売り手定型案内のみで3再生即死。",
+                    },
+                ),
+            ],
+        },
+    ]
+
+    timeline_trace_blueprints = [
+        {
+            "id": "TRACE_BP_01_FAST_OFFER_15S",
+            "name": "15秒高速オファー衝撃 1:1構造トレース（E1直撃・12〜14カット）",
+            "winning_engine": "E1_OFFER_SHOCK",
+            "duration_range_sec": [14.0, 16.5],
+            "cuts_range": [12, 14],
+            "median_shot_sec": [1.0, 1.2],
+            "opening_5s_min_cuts": 4,
+            "opening_0_to_3_5s_rule": "0.0秒から両手2個提示・開封・手元初動で動き出し、静止箱放置をゼロにする（0〜5秒に4カット以上）。",
+            "second_by_second_skeleton": [
+                "0.0–2.4s (2 cuts): 0.0秒から両手で実物2個を提示しながら強い口語フック（例：『単品で買うのちょっと待って』『これ知らないと普通に損する』）",
+                "2.4–5.0s (2 cuts): 確認済み公式特典（1個の値段でもう1個等）を実物2個→フタ開封の連打で見せる",
+                "5.0–10.2s (5 cuts): 生活身支度カット＋指すくい・塗布の1動作実演＋本音の弱点1行（★1〜2正直条件）",
+                "10.2–13.0s (2 cuts): 外出前の生活動線＋2分割画面（layout:split_h）で2個使い分けの本能的ベネフィットを爆発させる",
+                "13.0–15.5s (2 cuts): 2種セット正面→左下公式リンクからカート追加＋水平『ここから買えるよ』真っ直ぐ赤下矢印",
+            ],
+            "watched_references": [
+                {
+                    "id": "7713135509593148690",
+                    "handle": "asu_kurashi",
+                    "views_label": "513.8万再生 / 16s / 14カット / med 1.13s",
+                    "url": "https://www.tiktok.com/@asu_kurashi/video/7713135509593148690",
+                    "role": "16秒・14カット・中央値1.13秒の高速オファー＆疑問先回り回収のタイムライン母型",
+                },
+                {
+                    "id": "7706070910213623046",
+                    "handle": "kai_mensbeauty",
+                    "views_label": "21.2万再生 / 13s",
+                    "url": "https://www.tiktok.com/@kai_mensbeauty/video/7706070910213623046",
+                    "role": "センスウェア1+1特典を13秒超高速で切った実測勝者",
+                },
+                {
+                    "id": "7717288391649332488",
+                    "handle": "gadget_king01",
+                    "views_label": "med 0.765s / 冒頭5秒に6カット",
+                    "url": "https://www.tiktok.com/@gadget_king01/video/7717288391649332488",
+                    "role": "0秒ふた正面→1s手首塗布→1.6sつまみ→2.3s箱→3s取出→3.8s開封の練り香水系超高速カット母型",
+                },
+            ],
+        },
+        {
+            "id": "TRACE_BP_02_SWITCH_REGRET_20S",
+            "name": "20秒後悔乗り換え・1本指名 1:1構造トレース（E2直撃・13〜16カット）",
+            "winning_engine": "E2_RIVAL_RANKING_1ST",
+            "duration_range_sec": [18.0, 21.5],
+            "cuts_range": [13, 16],
+            "median_shot_sec": [1.1, 1.4],
+            "opening_5s_min_cuts": 4,
+            "opening_0_to_3_5s_rule": "0.0秒から肌への滴下・塗布など生きた質感アクション＋『もっと早く買っとけばよかった』の本音後悔で即停止し、3.5秒以内に比較棚・乗り換え実演へ直結する。",
+            "second_by_second_skeleton": [
+                "0.0–5.0s (4 cuts): 0.0秒生質感アップ＋『正直もっと早く買っとけばよかった』→バズ商品への本音警戒→大量並べ比較棚→『これ1本で大正解だった』",
+                "5.0–11.8s (5 cuts): 濃厚ドロップ接写→肌なじみ触感反転→朝すぐメイクいける行動変化→ボトルラベル接写で成分同居の新認知→無臭で手が伸びる納得",
+                "11.8–16.6s (3 cuts): ★1〜2の正直な小不満（スポイト・出しすぎ）→夜2滴・朝1滴のリアル運用→翌朝もっちりの本能ベネフィット",
+                "16.6–20.5s (3 cuts): 公式実績への本音納得→active肌カットで間延び防止→ボトル正面＋左下公式リンクからカート追加",
+            ],
+            "watched_references": [
+                {
+                    "id": "7697468444173733141",
+                    "handle": "urayari492",
+                    "views_label": "852.3万再生 / med 1.4s",
+                    "url": "https://www.tiktok.com/@urayari492/video/7697468444173733141",
+                    "role": "従来品後悔→『大正解』着地→実演→洗面台→左下カート案内の852万再生母型",
+                },
+                {
+                    "id": "7717262861323570433",
+                    "handle": "hapiko_beauty",
+                    "views_label": "363.8万再生 / med 1.0s / 冒頭5秒に6カット",
+                    "url": "https://www.tiktok.com/@hapiko_beauty/video/7717262861323570433",
+                    "role": "0.0秒塗布開始→0.6s2本持ち→1.6s実演の0秒実演×1.0秒刻み母型",
+                },
+                {
+                    "id": "7717223270948277511",
+                    "handle": "sana_bihada",
+                    "views_label": "8.8万再生（Calm-7）/ med 0.93s",
+                    "url": "https://www.tiktok.com/@sana_bihada/video/7717223270948277511",
+                    "role": "カームセブン実測勝ち動画：0〜0.9s瓶傾け→0.9〜1.6s箱瓶→1.6〜3.6sスポイト→3.6〜4.5s滴下→4.5〜5.8s塗り広げ",
+                },
+            ],
+        },
+        {
+            "id": "TRACE_BP_03_TWO_PERSON_BANTER_22S",
+            "name": "22秒2人掛け合い・距離感リアリズム 1:1構造トレース（E3直撃・13〜17カット）",
+            "winning_engine": "E3_HUMAN_STORY_GAP",
+            "duration_range_sec": [18.0, 25.0],
+            "cuts_range": [13, 17],
+            "median_shot_sec": [1.2, 1.7],
+            "opening_5s_min_cuts": 3,
+            "opening_0_to_3_5s_rule": "0.0〜2.7秒でオフスクリーンの身近な相手のツッコミ声が被り、マイク距離差（撮影側近く・被写体やや遠く）で広告臭を完全に消す。",
+            "second_by_second_skeleton": [
+                "0.0–4.5s (3 cuts): オフスクリーン相手の素のツッコミ被せ＋被写体の無防備な反応から即開始",
+                "4.5–13.5s (6 cuts): 生活空間（洗面台・食卓）で2人の掛け合いを続けながら実演検証と体感ギャップを見せる",
+                "13.5–19.0s (4 cuts): 効果音で会話を切り替え、本音の弱点と使いやすさを率直に共有",
+                "19.0–23.0s (3 cuts): 容器を手渡す日常の余韻→曲と左下赤下矢印で自然に切る",
+            ],
+            "watched_references": [
+                {
+                    "id": "7716438728054410503",
+                    "handle": "hachimichi59",
+                    "views_label": "565.8万再生 / 2人掛け合い母型",
+                    "url": "https://www.tiktok.com/@hachimichi59/video/7716438728054410503",
+                    "role": "2.7秒で身内の声が被る距離感リアリズム＋洗面台会話＋手渡し余韻の565万再生母型",
+                },
+            ],
+        },
+        {
+            "id": "TRACE_BP_04_BEAT_DROP_BA_12S",
+            "name": "12秒2カット強ビフォー×曲ドロップBA 1:1構造トレース（E4直撃・5カット）",
+            "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+            "duration_range_sec": [11.0, 14.0],
+            "cuts_range": [5, 6],
+            "median_shot_sec": [2.0, 2.5],
+            "opening_5s_min_cuts": 2,
+            "opening_0_to_3_5s_rule": "ナレーション声ゼロ。0〜2.1s超接写強Before＋2.1〜4.2s全体Beforeの2カット＋中央😢で落差を最大化し、4.2s曲ドロップ＋rgb_flashでAfter＋😎へ反転させる。",
+            "second_by_second_skeleton": [
+                "0.0–2.1s (Cut 1): 対象部位を画面65%以上に寄せた赤裸々Before超接写＋中央😢＋左上3行legal_note",
+                "2.1–4.2s (Cut 2): 全体・動作（クシ引っかかり等）の2カット目強Before＋中央😢継続",
+                "4.2–9.4s (Cuts 3–4): 曲ドロップ同期 rgb_flash で同一空間の水光まとまりAfter2カット＋中央😎",
+                "9.4–11.4s (Cut 5): 商品ボトル正面＋上部水平1行白文字＋真っ直ぐ赤下矢印2秒無言ホールド",
+            ],
+            "watched_references": [
+                {
+                    "id": "7716511382186888456",
+                    "handle": "chi_pu_pu",
+                    "views_label": "3.9万再生 / 12s / 曲ドロップBA母型",
+                    "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
+                    "role": "12秒・強Before→曲ドロップAfterのT4-B基本タイムライン",
+                },
+                {
+                    "id": "7713137227752164629",
+                    "handle": "tamukun_36",
+                    "views_label": "162.8万再生 / 17s / med 1.07s",
+                    "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+                    "role": "4.4秒の歌声転換に映像変化を同期する曲ドロップビジュアル母型",
+                },
+            ],
+        },
+    ]
+
+    category_benchmarks = {
+        "fragrance_body": {
+            "label": "香水・練り香水・ボディケア",
+            "keywords": ["センスウェア", "MAGINA", "練り香水", "香水", "ホワイトムスク", "ベルガモット", "ボディ"],
+            "viable_engines": ["E1_OFFER_SHOCK", "E2_RIVAL_RANKING_1ST", "E3_HUMAN_STORY_GAP"],
+            "top_winners": [
+                enrich(
+                    "7698380647643024661",
+                    {
+                        "id": "7698380647643024661",
+                        "handle": "kavkinman",
+                        "views": 1060032,
+                        "duration_sec": 44,
+                        "media_type": "video",
+                        "winning_engine": "E3_HUMAN_STORY_GAP",
+                        "url": "https://www.tiktok.com/@kavkinman/video/7698380647643024661",
+                        "hook_or_caption": "はじめて香水つけてみました。8年ぶりにお母さん以外の女性と話しました。",
+                        "structural_takeaway": "自虐人間ドラマVlog。香りという不可視商材を人間キャラの変化物語で106万再生。",
+                    },
+                ),
+                enrich(
+                    "7717623917279497479",
+                    {
+                        "id": "7717623917279497479",
+                        "handle": "kananananana777",
+                        "views": 845752,
+                        "duration_sec": 45,
+                        "media_type": "video",
+                        "winning_engine": "E2_RIVAL_RANKING_1ST",
+                        "url": "https://www.tiktok.com/@kananananana777/video/7717623917279497479",
+                        "hook_or_caption": "みんなが使ってる香水はある？ 複数香水比較でセンスウェア指名",
+                        "structural_takeaway": "複数香水の比較文脈で84.5万再生。",
+                    },
+                ),
+                enrich(
+                    "7713848256664587526",
+                    {
+                        "id": "7713848256664587526",
+                        "handle": "yukintre",
+                        "views": 835976,
+                        "duration_sec": 35,
+                        "media_type": "video",
+                        "winning_engine": "E2_RIVAL_RANKING_1ST",
+                        "url": "https://www.tiktok.com/@yukintre/video/7713848256664587526",
+                        "hook_or_caption": "1位は練り香水のセンスウェア 指でちょっと取って手首にのばすだけ",
+                        "structural_takeaway": "ランキング1位指名で83.5万再生。",
+                    },
+                ),
+                enrich(
+                    "7711989270088584500",
+                    {
+                        "id": "7711989270088584500",
+                        "handle": "luuuna_beauty",
+                        "views": 236709,
+                        "duration_sec": 16,
+                        "media_type": "video",
+                        "winning_engine": "E1_OFFER_SHOCK",
+                        "url": "https://www.tiktok.com/@luuuna_beauty/video/7711989270088584500",
+                        "hook_or_caption": "期間限定で1個買うともう1個もらえる特典衝撃（16秒・禁止語除外して構造のみ参照）",
+                        "structural_takeaway": "16秒高速オファー衝撃で23.6万再生。",
+                    },
+                ),
+                enrich(
+                    "7706070910213623046",
+                    {
+                        "id": "7706070910213623046",
+                        "handle": "kai_mensbeauty",
+                        "views": 212139,
+                        "duration_sec": 13,
+                        "media_type": "video",
+                        "winning_engine": "E1_OFFER_SHOCK",
+                        "url": "https://www.tiktok.com/@kai_mensbeauty/video/7706070910213623046",
+                        "hook_or_caption": "え、1個買うともう1個もらえるの？ さりげなく香るセンスウェアの練り香水。",
+                        "structural_takeaway": "自社手元素材で最再現性が高い13秒オファー直撃モデル（21.2万再生）。",
+                    },
+                ),
+            ],
+            "photo_carousels_excluded_from_video_pacing": [
+                enrich(
+                    "7718053982320528692",
+                    {
+                        "id": "7718053982320528692",
+                        "handle": "kai_mensbeauty",
+                        "views": 1311034,
+                        "duration_sec": 0,
+                        "media_type": "photo",
+                        "url": "https://www.tiktok.com/@kai_mensbeauty/photo/7718053982320528692",
+                        "hook_or_caption": "香水って、隣でふわっと香るくらいがちょうどいい。",
+                        "structural_takeaway": "写真カルーセル（/photo/）専用ヒット。動画尺・動画ナレーションには流用禁止。",
+                    },
+                ),
+            ],
+            "dead_flops": [
+                enrich(
+                    "7723444770135166229",
+                    {
+                        "id": "7723444770135166229",
+                        "handle": "biyou.yano",
+                        "views": 4,
+                        "duration_sec": 23,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@biyou.yano/video/7723444770135166229",
+                        "hook_or_caption": "過去一レベルの安さ！今バズりまくってる練り香水のセンスウェア",
+                        "why_it_died": "抽象煽りテンプレ＋23秒長尺で4再生。",
+                    },
+                ),
+                enrich(
+                    "7723170508547689749",
+                    {
+                        "id": "7723170508547689749",
+                        "handle": "shiba_sele",
+                        "views": 87,
+                        "duration_sec": 19,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_01_MINUS_ZERO_PASSIVE",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7723170508547689749",
+                        "hook_or_caption": "出かける前の香水、何プッシュしてる？ その量、隣の人にはちょっとキツいかも",
+                        "why_it_died": "マイナスゼロの守り訴求単独＋19秒パーツ接写で87再生。",
+                    },
+                ),
+                enrich(
+                    "7723157575881067784",
+                    {
+                        "id": "7723157575881067784",
+                        "handle": "oneone_life0",
+                        "views": 88,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@oneone_life0/video/7723157575881067784",
+                        "hook_or_caption": "人に会う前に香水つけてる人、ちょっと待って そのシュッ、相手にはキツいかも",
+                        "why_it_died": "『ちょっと待って』説教＋守り訴求で88再生。",
+                    },
+                ),
+                enrich(
+                    "7723166619861536020",
+                    {
+                        "id": "7723166619861536020",
+                        "handle": "shiba_sele",
+                        "views": 106,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7723166619861536020",
+                        "hook_or_caption": "香水、まだシュッてしてるの？ これからの匂わせ方は「塗る」！",
+                        "why_it_died": "売り手説教フックで106再生。",
+                    },
+                ),
+                enrich(
+                    "7721680943387266356",
+                    {
+                        "id": "7721680943387266356",
+                        "handle": "shiba_sele",
+                        "views": 155,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_01_MINUS_ZERO_PASSIVE",
+                        "url": "https://www.tiktok.com/@shiba_sele/video/7721680943387266356",
+                        "hook_or_caption": "香水って、どれくらいつけるのが正解かわからなくない？ つけすぎにならない。",
+                        "why_it_died": "買わなければ0円で解決する『つけすぎにならない』守り訴求単独で155再生。",
+                    },
+                ),
+            ],
+        },
+        "skincare_serum": {
+            "label": "スキンケア・美容液",
+            "keywords": ["カームセブン", "KINUI", "美容液", "スキンケア", "化粧水", "クリーム", "PDRN"],
+            "viable_engines": ["E2_RIVAL_RANKING_1ST", "E3_HUMAN_STORY_GAP", "E1_OFFER_SHOCK"],
+            "top_winners": [
+                enrich(
+                    "7715387462675139846",
+                    {
+                        "id": "7715387462675139846",
+                        "handle": "aisa.1029",
+                        "views": 5528953,
+                        "duration_sec": 51,
+                        "media_type": "video",
+                        "winning_engine": "E3_HUMAN_STORY_GAP",
+                        "url": "https://www.tiktok.com/@aisa.1029/video/7715387462675139846",
+                        "hook_or_caption": "寝坊した日もスキンケアのあとこれ塗るだけでベース終わるの助かりすぎる",
+                        "structural_takeaway": "朝の寝坊というリアル生活場面×1本完了の行動変化で552万再生。",
+                    },
+                ),
+                enrich(
+                    "7710073762946747656",
+                    {
+                        "id": "7710073762946747656",
+                        "handle": "kota_cosme",
+                        "views": 704026,
+                        "duration_sec": 24,
+                        "media_type": "video",
+                        "winning_engine": "E2_RIVAL_RANKING_1ST",
+                        "url": "https://www.tiktok.com/@kota_cosme/video/7710073762946747656",
+                        "hook_or_caption": "従来2色パレットの不満を解決する1本指名・新認知型",
+                        "structural_takeaway": "比較相手へのリアル不満から新構造へ転換して70.4万再生。",
+                    },
+                ),
+            ],
+            "photo_carousels_excluded_from_video_pacing": [],
+            "dead_flops": [
+                enrich(
+                    "7718940578033061140",
+                    {
+                        "id": "7718940578033061140",
+                        "handle": "junko_uruoi_life",
+                        "views": 2,
+                        "duration_sec": 23,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_02_PARTS_ONLY_MONOTONY_OVER_16S",
+                        "url": "https://www.tiktok.com/@junko_uruoi_life/video/7718940578033061140",
+                        "hook_or_caption": "カームセブン、TikTok Shopでセール中。お得なうちにチェックしてみてね。",
+                        "why_it_died": "感情フックも比較も実演驚きもない23秒お知らせ動画で2再生即死。",
+                    },
+                ),
+                enrich(
+                    "7715467344344026374",
+                    {
+                        "id": "7715467344344026374",
+                        "handle": "soi_beautysalon",
+                        "views": 4,
+                        "duration_sec": 21,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@soi_beautysalon/video/7715467344344026374",
+                        "hook_or_caption": "絶対Tiktokshopで買うのがおすすめ！",
+                        "why_it_died": "理由ゼロの売り手おすすめ連呼＋21秒で4再生即死。",
+                    },
+                ),
+            ],
+        },
+        "haircare_appliance": {
+            "label": "ヘアケア・美容家電",
+            "keywords": ["ダーマユー", "Derma:U", "TYMO", "シャンプー", "ヘアケア", "ドライヤー", "アイロン"],
+            "viable_engines": ["E4_VISCERAL_PHYSICAL_DROP", "E3_HUMAN_STORY_GAP", "E2_RIVAL_RANKING_1ST"],
+            "top_winners": [
+                enrich(
+                    "7717593028575202581",
+                    {
+                        "id": "7717593028575202581",
+                        "handle": "atrise_no_kurashi",
+                        "views": 557180,
+                        "duration_sec": 24,
+                        "media_type": "video",
+                        "winning_engine": "E3_HUMAN_STORY_GAP",
+                        "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
+                        "hook_or_caption": "立ってるだけで髪乾かせる時代きた。お風呂後の子どもの髪問題",
+                        "structural_takeaway": "人間・育児生活のリアル困りごと＋両手解放の画で55.7万再生。",
+                    },
+                ),
+                enrich(
+                    "7716511382186888456",
+                    {
+                        "id": "7716511382186888456",
+                        "handle": "chi_pu_pu",
+                        "views": 39199,
+                        "duration_sec": 12,
+                        "media_type": "video",
+                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+                        "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
+                        "hook_or_caption": "2カット強Before→曲ドロップ水光ストレートAfter（T4-B 12秒）",
+                        "structural_takeaway": "12秒の極端な視覚ギャップ（T4-B）モデル。必ずブロー併用注記を添える。",
+                    },
+                ),
+            ],
+            "photo_carousels_excluded_from_video_pacing": [],
+            "dead_flops": [
+                enrich(
+                    "7718640174116179206",
+                    {
+                        "id": "7718640174116179206",
+                        "handle": "kansaiburarisanpo",
+                        "views": 3,
+                        "duration_sec": 30,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@kansaiburarisanpo/video/7718640174116179206",
+                        "hook_or_caption": "コテを使うとき、首や耳を火傷しそうになってヒヤッとしたことありませんか？",
+                        "why_it_died": "『〜ありませんか？』の外野パンフレット導入＋30秒長尺で3再生即死。",
+                    },
+                ),
+                enrich(
+                    "7723786455394290965",
+                    {
+                        "id": "7723786455394290965",
+                        "handle": "mikity_beauty",
+                        "views": 16,
+                        "duration_sec": 26,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@mikity_beauty/video/7723786455394290965",
+                        "hook_or_caption": "ストレートヘアにしたいけどアイロン苦手な人に超おすすめ！",
+                        "why_it_died": "『〜な人に超おすすめ』の業者テンプレ＋26秒で16再生即死。",
+                    },
+                ),
+            ],
+        },
+        "makeup_color": {
+            "label": "メイク・リップ・チーク",
+            "keywords": ["リップ", "チーク", "ファンデ", "メイク", "ティント", "涙袋", "コンシーラー"],
+            "viable_engines": ["E4_VISCERAL_PHYSICAL_DROP", "E1_OFFER_SHOCK", "E2_RIVAL_RANKING_1ST"],
+            "top_winners": [
+                enrich(
+                    "7713137227752164629",
+                    {
+                        "id": "7713137227752164629",
+                        "handle": "tamukun_36",
+                        "views": 1628618,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+                        "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+                        "hook_or_caption": "0秒視覚インパクト実演（162.8万再生 / 10.3万/日 / 17秒）",
+                        "structural_takeaway": "視覚の引きの強さ一点突破で162.8万再生。",
+                    },
+                ),
+                enrich(
+                    "7699498244698688789",
+                    {
+                        "id": "7699498244698688789",
+                        "handle": "_2ji_shinmamanichijo_",
+                        "views": 1491144,
+                        "duration_sec": 20,
+                        "media_type": "video",
+                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+                        "url": "https://www.tiktok.com/@_2ji_shinmamanichijo_/video/7699498244698688789",
+                        "hook_or_caption": "油のみ取ってくれて水分は残してくれるの優秀すぎるしどーゆー構造？？",
+                        "structural_takeaway": "一目で分かる物理現象×素人本音の驚きで149万再生。",
+                    },
+                ),
+            ],
+            "photo_carousels_excluded_from_video_pacing": [],
+            "dead_flops": [
+                enrich(
+                    "7718941231316847890",
+                    {
+                        "id": "7718941231316847890",
+                        "handle": "biyou_patrol",
+                        "views": 2,
+                        "duration_sec": 24,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@biyou_patrol/video/7718941231316847890",
+                        "hook_or_caption": "まつ毛美容液買うなら今 ブラシの形状が塗りやすい 激推し！",
+                        "why_it_died": "『買うなら今・激推し』の売り手連呼＋24秒で2再生。",
+                    },
+                ),
+            ],
+        },
+        "gadget_daily_food": {
+            "label": "ガジェット・日用品・食品・キッチン",
+            "keywords": ["ガジェット", "日用品", "鼻毛", "充電器", "モバイルバッテリー", "餃子", "食品", "キッチン"],
+            "viable_engines": ["E2_RIVAL_RANKING_1ST", "E4_VISCERAL_PHYSICAL_DROP", "E3_HUMAN_STORY_GAP"],
+            "top_winners": [
+                enrich(
+                    "7697468444173733141",
+                    {
+                        "id": "7697468444173733141",
+                        "handle": "urayari492",
+                        "views": 8523404,
+                        "duration_sec": 26,
+                        "media_type": "video",
+                        "winning_engine": "E2_RIVAL_RANKING_1ST",
+                        "url": "https://www.tiktok.com/@urayari492/video/7697468444173733141",
+                        "hook_or_caption": "前はハサミで鼻毛を切ってたんですけど危険だし綺麗に切れない→手動カッターで解決",
+                        "structural_takeaway": "従来手段（ハサミ）のリアルな危険・不便からの乗り換え1動作実演で852万再生。",
+                    },
+                ),
+            ],
+            "photo_carousels_excluded_from_video_pacing": [],
+            "dead_flops": [
+                enrich(
+                    "7723819041789529352",
+                    {
+                        "id": "7723819041789529352",
+                        "handle": "sho.p.88",
+                        "views": 3,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
+                        "url": "https://www.tiktok.com/@sho.p.88/video/7723819041789529352",
+                        "hook_or_caption": "公式でのお買い物はコチラから。この商品はTiktokの推し商品にもなっています。",
+                        "why_it_died": "業者案内定型文のみで3再生即死。",
+                    },
+                ),
+            ],
+        },
+    }
+
+    return {
+        "schema": "tiktok_shop_ai_os.win_loss_benchmarks.v1",
+        "version": "14.0.0",
+        "synced_at": synced_at,
+        "dataset_stats": {
+            "total_records_mined": len(rows),
+            "video_records": len(video_rows),
+            "photo_carousel_records": len(photo_rows),
+            "ai_watched_300_records": len(ai_watched_map),
+            "source_videos_json": "~/VaultData/tiktok-shop-beauty-daily/videos.json",
+            "source_ai_watched_jsonl": "~/Documents/Obsidian Vault/outputs/2026-12-16_tiktok1038/AI詳細確認済.jsonl",
+        },
+        "media_type_separation_rule": "TikTokの /photo/ 写真スワイプ投稿（durationSeconds==0）は静止画アルゴリズムで伸びており動画尺・動画台本の参考外。必ず /video/（durationSeconds>0）と分離して分析する。",
+        "four_winning_engines": four_winning_engines,
+        "dead_flop_traps": dead_flop_traps,
+        "timeline_trace_blueprints": timeline_trace_blueprints,
+        "category_benchmarks": category_benchmarks,
+    }
 
 
 def main() -> int:
@@ -889,7 +1875,32 @@ def main() -> int:
         action="store_true",
         help="Exit 0 quietly without overwriting if ~/VaultData source does not exist (e.g. GitHub Actions CI)",
     )
+    parser.add_argument(
+        "--sync-benchmarks",
+        action="store_true",
+        help="Mine ~/VaultData/videos.json + AI詳細確認済.jsonl into content/data/win_loss_benchmarks.v1.json",
+    )
+    parser.add_argument(
+        "--benchmarks-only",
+        action="store_true",
+        help="Write only win_loss_benchmarks.v1.json and exit without rewriting winning_hooks_live.v1.json",
+    )
     args = parser.parse_args()
+
+    if args.sync_benchmarks or args.benchmarks_only:
+        bm_payload = build_win_loss_benchmarks_payload()
+        BENCHMARKS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+        BENCHMARKS_JSON_PATH.write_text(
+            json.dumps(bm_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        ds = bm_payload["dataset_stats"]
+        print(
+            f"[sync_winning_db] Wrote {BENCHMARKS_JSON_PATH} "
+            f"(total={ds['total_records_mined']}, video={ds['video_records']}, "
+            f"photo={ds['photo_carousel_records']}, ai_watched={ds['ai_watched_300_records']})"
+        )
+        if args.benchmarks_only or not (VAULT_DATA_DIR / "videos.json").exists():
+            return 0
 
     if not (VAULT_DATA_DIR / "videos.json").exists():
         if args.if_source_exists and args.out.exists():

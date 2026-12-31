@@ -35,6 +35,17 @@ MASTER_MD_DOWNLOAD_URL = f"https://drive.google.com/uc?export=download&id={MASTE
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".webm"}
+FONT_EXTS = {".ttf", ".otf"}
+
+FONT_USAGE_NOTES: dict[str, tuple[str, str]] = {
+    "MPLUSRounded1c-Black.ttf": ("rounded_black", "標準テロップ本命（丸太字・高視認・同梱）"),
+    "MPLUSRounded1c-ExtraBold.ttf": ("rounded_extrabold", "漢字過密時の代替太字（丸太字・同梱）"),
+    "MPLUSRounded1c-Bold.ttf": ("rounded_bold", "法務注記・補足用（22px・同梱）"),
+    "ZenMaruGothic-Black.ttf": ("maru_black", "柔らか丸ゴシック比較用（同梱）"),
+    "KleeOne-SemiBold.ttf": ("klee_semibold", "手書き風補足用（細線のため標準字幕非推奨・同梱）"),
+    "NotoSansJP.ttf": ("noto_sans_thin", "Thinウェイトのため動画字幕非推奨（索引収録のみ・非同梱）"),
+}
+BUNDLED_FONTS_DIR = REPO_ROOT / "content" / "fonts"
 
 # Known product metadata & case_id linkage (new folders discovered on Drive are also added automatically)
 KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
@@ -44,10 +55,11 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "display_name": "カームセブン（KINUI スージングセラム）",
         "short_label": "カームセブン",
         "category": "スキンケア・美容液",
+        "before_after_eligible": False,
         "usable_mode": "direct_files",
         "preferred_anchor_id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
         "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
-        "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
+        "ng_summary": "未確認の累計100万本・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止（公式11.4万個販売・7大整肌成分・濃密1滴のなじみは使用可）。",
         "exclude_filename_re": r"ScreenRecording|参考",
         "exclude_file_ids": {
             "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F": "外箱の未確認「第1位」シール映り込み除外",
@@ -71,6 +83,7 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
         "short_label": "センスウェア 練り香水",
         "category": "ボディ・香り・オーラル",
+        "before_after_eligible": False,
         "usable_mode": "subfolders",
         "usable_subfolders": {"自社素材": "自社撮影（HDR HLG→SDR変換して使用）"},
         "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須。ベルガモット単独缶08とRED転載フォルダは除外済み）",
@@ -83,10 +96,11 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
         "short_label": "ダーマユー ヘアケア",
         "category": "ヘアケア",
+        "before_after_eligible": True,
         "usable_mode": "subfolders",
         "usable_subfolders": {"素材": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ"},
         "color_note": "IMG_8009.jpg を @Image1 基準画像に直結利用可。参考動画サブフォルダは映像流用禁止。",
-        "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさで訴求。",
+        "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさを見せる。",
         "exclude_filename_re": r"参考",
     },
     "TYMO": {
@@ -95,10 +109,11 @@ KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
         "display_name": "TYMO 自動巻きカールアイロン",
         "short_label": "TYMO カールアイロン",
         "category": "美容家電・ツール",
+        "before_after_eligible": True,
         "usable_mode": "subfolders",
         "usable_subfolders": {"素材": "商品基準写真（IMG_8010.jpg）"},
         "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
-        "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で訴求。",
+        "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で見せる。",
         "exclude_filename_re": r"参考|ScreenRecording|とうあや|YouTube",
     },
 }
@@ -147,6 +162,8 @@ def classify_media_file(title: str) -> str:
         return "image"
     if ext in VIDEO_EXTS:
         return "video"
+    if ext in FONT_EXTS:
+        return "font"
     if ext == ".gif":
         return "gif"
     if ext == ".md":
@@ -167,6 +184,10 @@ def build_drive_payload() -> dict[str, Any]:
         "free_broll_folder_url": "",
         "free_broll_count": 0,
         "sample_files": [],
+        "fonts_folder_id": "",
+        "fonts_folder_url": "",
+        "fonts": [],
+        "arrows": [],
     }
 
     for item in top_items:
@@ -180,6 +201,10 @@ def build_drive_payload() -> dict[str, Any]:
             free_count = 0
             free_url = ""
             samples: list[dict[str, str]] = []
+            fonts_folder_id = ""
+            fonts_folder_url = ""
+            fonts_list: list[dict[str, Any]] = []
+            arrows_list: list[dict[str, str]] = []
             for sf in sub_items:
                 if sf["kind"] == "folder" and "フリー素材" in sf["title"]:
                     free_url = folder_view_url(sf["id"])
@@ -196,12 +221,47 @@ def build_drive_payload() -> dict[str, Any]:
                                 "download_url": uc_download_url(ff["id"]),
                             }
                         )
+                elif sf["kind"] == "folder" and "フォント" in sf["title"]:
+                    fonts_folder_id = sf["id"]
+                    fonts_folder_url = folder_view_url(sf["id"])
+                    for ff in list_public_drive_folder(sf["id"]):
+                        if ff["kind"] != "file" or classify_media_file(ff["title"]) != "font":
+                            continue
+                        preset_key, usage_note = FONT_USAGE_NOTES.get(
+                            ff["title"], ("", "共有ドライブ収録フォント")
+                        )
+                        bundled = (BUNDLED_FONTS_DIR / ff["title"]).exists()
+                        fonts_list.append(
+                            {
+                                "name": ff["title"],
+                                "preset_key": preset_key,
+                                "id": ff["id"],
+                                "download_url": uc_download_url(ff["id"]),
+                                "usage": usage_note,
+                                "bundled": bundled,
+                            }
+                        )
+                elif sf["kind"] == "file" and (
+                    classify_media_file(sf["title"]) == "gif" or "矢印" in sf["title"]
+                ):
+                    arrows_list.append(
+                        {
+                            "name": sf["title"],
+                            "id": sf["id"],
+                            "download_url": uc_download_url(sf["id"]),
+                        }
+                    )
+            fonts_list.sort(key=lambda x: (0 if x["bundled"] else 1, x["name"]))
             common_assets = {
                 "folder_id": fid,
                 "folder_url": folder_view_url(fid),
                 "free_broll_folder_url": free_url,
                 "free_broll_count": free_count,
                 "sample_files": samples,
+                "fonts_folder_id": fonts_folder_id,
+                "fonts_folder_url": fonts_folder_url,
+                "fonts": fonts_list,
+                "arrows": arrows_list,
             }
             continue
 
@@ -234,10 +294,11 @@ def build_drive_payload() -> dict[str, Any]:
                 "display_name": title,
                 "short_label": title,
                 "category": "共有ドライブ登録商材",
+                "before_after_eligible": False,
                 "usable_mode": "subfolders" if usable_sub_map else "direct_files",
                 "usable_subfolders": usable_sub_map,
                 "color_note": "共有ドライブ直結素材（参考動画フォルダがある場合は流用禁止）",
-                "ng_summary": "未確認の価格・割引率・効能断定を避け、実物素材と口コミの事実のみで訴求。",
+                "ng_summary": "未確認の価格・割引率・効能断定を避け、実物素材と口コミの事実のみで見せる。",
                 "exclude_filename_re": r"参考|ScreenRecording",
             }
 
@@ -327,6 +388,7 @@ def build_drive_payload() -> dict[str, Any]:
                 "display_name": meta["display_name"],
                 "short_label": meta["short_label"],
                 "category": meta["category"],
+                "before_after_eligible": bool(meta.get("before_after_eligible", False)),
                 "folder_id": fid,
                 "folder_url": folder_view_url(fid),
                 "usable_subfolder_urls": usable_folder_urls,
@@ -399,10 +461,33 @@ def render_assets_index_markdown(payload: dict[str, Any]) -> str:
         lines.extend(
             [
                 "",
-                "## 2. 共通補助素材",
+                "## 2. 共通補助素材（フリーBロール・共有フォント・矢印）",
                 f"- **動画素材共通**：`{ca['folder_url']}`（フリー素材 {ca['free_broll_count']}本：`{ca['free_broll_folder_url']}`）",
             ]
         )
+        if ca.get("fonts_folder_url"):
+            lines.append(
+                f"- **共有フォントフォルダ（SIL OFL 1.1）**：`{ca['fonts_folder_url']}`（標準：`MPLUSRounded1c-Black.ttf` ／ 注記：`MPLUSRounded1c-Bold.ttf`、`content/fonts/` に同梱済み）"
+            )
+            if ca.get("fonts"):
+                lines.extend(
+                    [
+                        "",
+                        "| フォントファイル | プリセット | 用途 | 同梱 | 直DL |",
+                        "|---|---|---|---|---|",
+                    ]
+                )
+                for fn in ca["fonts"]:
+                    b_label = "同梱済" if fn.get("bundled") else "索引のみ"
+                    pkey = f"`{fn['preset_key']}`" if fn.get("preset_key") else "—"
+                    lines.append(
+                        f"| `{fn['name']}` | {pkey} | {fn.get('usage', '')} | {b_label} | [直DL]({fn['download_url']}) |"
+                    )
+        if ca.get("arrows"):
+            arrow_txt = " ／ ".join(
+                f"`{ar['name']}` ([直DL]({ar['download_url']}))" for ar in ca["arrows"]
+            )
+            lines.append(f"- **矢印素材**：{arrow_txt}")
 
     lines.extend(
         [

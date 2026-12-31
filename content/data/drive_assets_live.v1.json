@@ -1,7 +1,7 @@
 {
   "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
   "version": "9.1.0",
-  "synced_at": "2026-12-23 21:06:23 JST",
+  "synced_at": "2026-12-31 15:16:19 JST",
   "parent_folder_id": "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "parent_folder_url": "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
   "master_index_file_id": "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
@@ -16,6 +16,7 @@
       "display_name": "カームセブン（KINUI スージングセラム）",
       "short_label": "カームセブン",
       "category": "スキンケア・美容液",
+      "before_after_eligible": false,
       "folder_id": "1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P",
       "folder_url": "https://drive.google.com/drive/folders/1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P",
       "usable_subfolder_urls": [
@@ -33,7 +34,7 @@
         "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
       },
       "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
-      "ng_summary": "累計本数・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止。朝のメイク前なじみと1滴の質感で訴求。",
+      "ng_summary": "未確認の累計100万本・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止（公式11.4万個販売・7大整肌成分・濃密1滴のなじみは使用可）。",
       "images": [],
       "videos": [
         {
@@ -80,6 +81,7 @@
       "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
       "short_label": "センスウェア 練り香水",
       "category": "ボディ・香り・オーラル",
+      "before_after_eligible": false,
       "folder_id": "1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
       "folder_url": "https://drive.google.com/drive/folders/1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
       "usable_subfolder_urls": [
@@ -214,6 +216,7 @@
       "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
       "short_label": "ダーマユー ヘアケア",
       "category": "ヘアケア",
+      "before_after_eligible": true,
       "folder_id": "1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
       "folder_url": "https://drive.google.com/drive/folders/1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
       "usable_subfolder_urls": [
@@ -232,7 +235,7 @@
         "download_url": "https://drive.google.com/uc?export=download&id=1OmRiLuLgxcBcq_vmpyjJgki_UJjepwxh"
       },
       "color_note": "IMG_8009.jpg を @Image1 基準画像に直結利用可。参考動画サブフォルダは映像流用禁止。",
-      "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさで訴求。",
+      "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさを見せる。",
       "images": [
         {
           "name": "IMG_8009.jpg",
@@ -397,6 +400,7 @@
       "display_name": "TYMO 自動巻きカールアイロン",
       "short_label": "TYMO カールアイロン",
       "category": "美容家電・ツール",
+      "before_after_eligible": true,
       "folder_id": "1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
       "folder_url": "https://drive.google.com/drive/folders/1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
       "usable_subfolder_urls": [
@@ -415,7 +419,7 @@
         "download_url": "https://drive.google.com/uc?export=download&id=1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij"
       },
       "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
-      "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で訴求。",
+      "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で見せる。",
       "images": [
         {
           "name": "IMG_8010.jpg",
@@ -459,6 +463,70 @@
         "name": "mixkit_4872.mp4",
         "id": "1TCMAs2BTyqAlKg2N5A88yok6S3XjRhie",
         "download_url": "https://drive.google.com/uc?export=download&id=1TCMAs2BTyqAlKg2N5A88yok6S3XjRhie"
+      }
+    ],
+    "fonts_folder_id": "1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido",
+    "fonts_folder_url": "https://drive.google.com/drive/folders/1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido",
+    "fonts": [
+      {
+        "name": "KleeOne-SemiBold.ttf",
+        "preset_key": "klee_semibold",
+        "id": "1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
+        "download_url": "https://drive.google.com/uc?export=download&id=1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
+        "usage": "手書き風補足用（細線のため標準字幕非推奨・同梱）",
+        "bundled": true
+      },
+      {
+        "name": "MPLUSRounded1c-Black.ttf",
+        "preset_key": "rounded_black",
+        "id": "1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
+        "download_url": "https://drive.google.com/uc?export=download&id=1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
+        "usage": "標準テロップ本命（丸太字・高視認・同梱）",
+        "bundled": true
+      },
+      {
+        "name": "MPLUSRounded1c-Bold.ttf",
+        "preset_key": "rounded_bold",
+        "id": "1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
+        "download_url": "https://drive.google.com/uc?export=download&id=1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
+        "usage": "法務注記・補足用（22px・同梱）",
+        "bundled": true
+      },
+      {
+        "name": "MPLUSRounded1c-ExtraBold.ttf",
+        "preset_key": "rounded_extrabold",
+        "id": "14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
+        "download_url": "https://drive.google.com/uc?export=download&id=14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
+        "usage": "漢字過密時の代替太字（丸太字・同梱）",
+        "bundled": true
+      },
+      {
+        "name": "ZenMaruGothic-Black.ttf",
+        "preset_key": "maru_black",
+        "id": "1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
+        "download_url": "https://drive.google.com/uc?export=download&id=1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
+        "usage": "柔らか丸ゴシック比較用（同梱）",
+        "bundled": true
+      },
+      {
+        "name": "NotoSansJP.ttf",
+        "preset_key": "noto_sans_thin",
+        "id": "1GGiwPXTeO_vrDZsQVAqs2xJXYeLggaOA",
+        "download_url": "https://drive.google.com/uc?export=download&id=1GGiwPXTeO_vrDZsQVAqs2xJXYeLggaOA",
+        "usage": "Thinウェイトのため動画字幕非推奨（索引収録のみ・非同梱）",
+        "bundled": false
+      }
+    ],
+    "arrows": [
+      {
+        "name": "ノーマル矢印.gif",
+        "id": "1_ilZ0768yDvFIyyxva54oQAApfc6Sm1J",
+        "download_url": "https://drive.google.com/uc?export=download&id=1_ilZ0768yDvFIyyxva54oQAApfc6Sm1J"
+      },
+      {
+        "name": "猫矢印.gif",
+        "id": "1oNmy-7ADeS0jJEkGJhsIFM09ocTc-I5o",
+        "download_url": "https://drive.google.com/uc?export=download&id=1oNmy-7ADeS0jJEkGJhsIFM09ocTc-I5o"
       }
     ]
   },

@@ -16,9 +16,10 @@ curl -fsSL "$BASE_URL/scripts/muse_oss_runner.py" -o "$SKILL_DIR/muse_oss_runner
 curl -fsSL "$BASE_URL/scripts/frame_sheet.py" -o "$SKILL_DIR/frame_sheet.py"
 chmod +x "$SKILL_DIR/muse_vm_finisher.py" "$SKILL_DIR/muse_oss_runner.py" "$SKILL_DIR/frame_sheet.py"
 
-echo "[OK] Installed tiktok-shop-muse2-os v9.4 into $SKILL_DIR"
+echo "[OK] Installed tiktok-shop-muse2-os v10.0 into $SKILL_DIR"
 echo "  - Brain & Clean DB: $SKILL_DIR/llms.txt"
-echo "  - Prompt Brain (R01-R14 + 16 Repairs): $SKILL_DIR/muse2_prompt_brain.v1.json"
+echo "  - Prompt Brain (R01-R15 + 17 Repairs): $SKILL_DIR/muse2_prompt_brain.v1.json"
 echo "  - Shared Google Drive Catalog: $SKILL_DIR/drive_assets_live.v1.json"
+echo "  - Real-Footage SDR Keyframe Extractor: python3 $SKILL_DIR/frame_sheet.py --extract-ref real.mov --at 0.5 --out ref_sdr.png"
 echo "  - Master/Product Review Sheet: python3 $SKILL_DIR/frame_sheet.py --review --master kf1.png --product prod.png --clips clip1.mp4 --out review.png"
-echo "  - Secure VM FFmpeg Finisher: python3 $SKILL_DIR/muse_vm_finisher.py --clips clip1.mp4 --plan finisher.json --out finished.mp4"
+echo "  - Hybrid Real+AI FFmpeg Finisher (clip_sources): python3 $SKILL_DIR/muse_vm_finisher.py --clips ai_gap.mp4 --plan hybrid_finisher.json --out finished.mp4"
