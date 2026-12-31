@@ -876,15 +876,17 @@ def cmd_prompt(args: argparse.Namespace) -> int:
 
     if list_options:
         refs = list(catalog.get("reference_videos") or [])
-        if case_obj or raw_fmt_code != "AUTO":
+        if effective_code != "AUTO":
+            refs = [r for r in refs if r.get("format_code") == effective_code]
             refs.sort(
                 key=lambda r: _score_selector_ref(r, case_obj, effective_code, climax_on),
                 reverse=True,
             )
-            if raw_fmt_code != "AUTO":
-                exact_refs = [r for r in refs if r.get("format_code") == effective_code]
-                other_refs = [r for r in refs if r.get("format_code") != effective_code]
-                refs = exact_refs + other_refs[:5]
+        elif case_obj:
+            refs.sort(
+                key=lambda r: _score_selector_ref(r, case_obj, effective_code, climax_on),
+                reverse=True,
+            )
         out_payload = {
             "filter": {
                 "case_id": case_obj["product_key"] if case_obj else (case_id_arg or ""),
@@ -970,14 +972,52 @@ def cmd_prompt(args: argparse.Namespace) -> int:
             ref_mode = "custom"
     elif ref_note_arg:
         ref_mode = "custom"
+    elif effective_code == "AUTO":
+        ref_mode = "auto_multi"
+        resolved_ref = None
     else:
+        candidates = [
+            r
+            for r in (catalog.get("reference_videos") or [])
+            if r.get("format_code") == effective_code
+        ]
         ranked = sorted(
-            catalog.get("reference_videos") or [],
+            candidates,
             key=lambda r: _score_selector_ref(r, case_obj, effective_code, climax_on),
             reverse=True,
         )
         resolved_ref = ranked[0] if ranked else None
         ref_mode = "auto"
+
+    if fallback_triggered and resolved_ref and resolved_ref.get("format_code") == "T4-B":
+        orig_handle = resolved_ref.get("handle") or resolved_ref.get("id")
+        safe_candidates = [
+            r
+            for r in (catalog.get("reference_videos") or [])
+            if r.get("format_code") == "T4-A"
+        ]
+        safe_ranked = sorted(
+            safe_candidates,
+            key=lambda r: _score_selector_ref(r, case_obj, "T4-A", climax_on),
+            reverse=True,
+        )
+        resolved_ref = safe_ranked[0] if safe_ranked else None
+        ref_mode = "auto"
+        print(
+            f"[fallback] 安全フォールバック（T4-B→T4-A）により参考動画 @{orig_handle} (T4-B) を安全な T4-A 母型へ自動置換しました",
+            file=sys.stderr,
+        )
+    elif (
+        effective_code != "AUTO"
+        and not fallback_triggered
+        and ref_mode == "video"
+        and resolved_ref
+        and resolved_ref.get("format_code") != effective_code
+    ):
+        print(
+            f"[warn] 指定された参考動画 @{resolved_ref.get('handle')} ({resolved_ref.get('format_code')}) は選択フォーマット {effective_code} と型が異なります",
+            file=sys.stderr,
+        )
 
     lines: list[str] = []
 
@@ -1129,6 +1169,10 @@ def cmd_prompt(args: argparse.Namespace) -> int:
             lines.append(f"・真似したい構造・演出メモ：{ref_note_arg}")
         lines.append(
             "・転写境界ルール：元動画のカット速度・0〜2秒の引き・感情の反転タイミングだけを構造参考にし、映像流用および固有表現の丸写しは厳禁。必ず【1. 対象案件】の確定事実と生口コミへ完全置換せよ。"
+        )
+    elif ref_mode == "auto_multi":
+        lines.append(
+            "・おまかせ3案モード：選んだ案件の適性に合わせ、各型の王道母型（T1: @asu_kurashi 16秒14カット ／ T2: @urayari492・@sana_bihada 20秒乗り換え ／ T3: @hachimichi59 2人掛け合い ／ T4: 声なし実演または曲切り替え前後比較）から3案それぞれに最適な秒割りを自動適用せよ。"
         )
     elif ref_mode == "none":
         lines.append(

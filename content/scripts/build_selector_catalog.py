@@ -1248,6 +1248,102 @@ def build_reference_videos(
                 "strict_transfer_boundary": "1:1で真似るのは4.4秒音転換同期のカットリズムとサビ中の角度反復だけ。元動画には商品提示と購入案内が不足しているため、必ずラスト2秒に商品正面＋赤下矢印＋legal_noteを補完して売れる設計にする。",
             },
         },
+        {
+            "id": "remi_chan_dermau",
+            "video_id": "7707562353516088583",
+            "handle": "remi...chan",
+            "url": "https://www.tiktok.com/@remi...chan/video/7707562353516088583",
+            "views": 3089712,
+            "duration_sec": 12,
+            "target_duration_sec": 12,
+            "target_cuts": 5,
+            "median_shot_sec": 2.33,
+            "format_code": "T4-B",
+            "recommended_case_keys": ["derma_u", "tymo_curl"],
+            "category_tags": ["ヘアケア", "ダーマユー実測勝者", "12秒曲切り替え前後比較"],
+            "ui_hook_headline": "12秒・曲の切り替わりで髪の広がり→毛先までブラシ通過→ボトル2本（309万再生）",
+            "ui_flow_summary": "声なし12秒。約3.5秒の歌切り替えに髪の動きを合わせ、7.4秒の毛先ブラッシングから10.2秒のボトル2本＋下矢印で締める309万再生母型。",
+            "prompt_dna": {
+                "trace_blueprint_id": "TRACE_BP_04_BEAT_DROP_BA_12S",
+                "target_duration_sec": 11.8,
+                "target_cuts": 5,
+                "median_shot_sec": 2.33,
+                "opening_0_to_2s_anatomy": "声ゼロ。0.0〜2.1sでパサつき・広がり毛先のBefore超接写＋中央😢、2.1〜4.2sでクシ引っかかり・全体Before2カット目を見せ、曲の切り替わりへ溜めを作る。",
+                "second_by_second_phases": [
+                    "0.0〜2.1s (Cut 1): 毛先広がりBefore超接写（画面65%以上）＋中央😢＋左上3行legal_note",
+                    "2.1〜4.2s (Cut 2): 全体・ブラッシング前のBefore2カット目＋中央😢継続",
+                    "4.2〜7.2s (Cut 3): 4.2s曲ドロップ同期 transition:\"rgb_flash\" でツヤのある髪を広げて落とすAfter1カット目＋中央😎",
+                    "7.2〜9.8s (Cut 4): ブラシを根元から毛先までスッと一度で通すAfter2カット目＋中央😎継続",
+                    "9.8〜11.8s (Cut 5): ボトル2本正面＋上部白1行文字＋左下公式リンクへの真っ直ぐ赤下矢印2秒無言ホールド",
+                ],
+                "why_it_converts": "12秒の短尺で説明の声を一切入れず、歌の切り替わり→毛先まで引っかからないブラシ通過→ラスト2秒のボトル2本＋下向き誘導だけで308.9万再生を達成している。",
+                "strict_transfer_boundary": "1:1で真似るのは12秒・5カットの曲切り替え→毛先ブラシ通過→ラスト2秒ボトル正面＋下矢印のリズム。光沢を薬機的な髪質改善効果と断定せず、必ずBefore2カット（😢）と3行の常時注記（legal_note）を添えること。",
+            },
+        },
+        {
+            "id": "m_kyna_silent",
+            "video_id": "7716558682258951444",
+            "handle": "m_kyna",
+            "url": "https://www.tiktok.com/@m_kyna/video/7716558682258951444",
+            "views": 110534,
+            "duration_sec": 22,
+            "target_duration_sec": 17,
+            "target_cuts": 12,
+            "median_shot_sec": 1.34,
+            "format_code": "T4-A",
+            "recommended_case_keys": ["senseware_whitemusk", "calm7"],
+            "category_tags": ["声なし・手元実演", "香水・開封手元", "1.3秒刻み"],
+            "ui_hook_headline": "0秒セット並び→1.0秒手首→1.8秒袋→3.2秒箱引き抜き（香水系の声なし手元実演）",
+            "ui_flow_summary": "ナレーション声ゼロ。0秒の商品並びから手首・箱の開封音・手元への塗布を1.3秒刻みでテンポ良く繋ぎ、最後にセット正面と左下矢印で締める11.1万再生母型。",
+            "prompt_dna": {
+                "trace_blueprint_id": "TRACE_BP_04_BEAT_DROP_BA_12S",
+                "target_duration_sec": 17.0,
+                "target_cuts": 12,
+                "median_shot_sec": 1.34,
+                "opening_0_to_2s_anatomy": "声ゼロ。0.0〜1.0sで商品セット全体を布・卓上に並べて見せ、1.0〜1.8sですぐ手首の使用部位アップへ切り替える冒頭5秒4回切替の高速導入。",
+                "second_by_second_phases": [
+                    "0.0〜1.8s (Cuts 1〜2): 0.0〜1.0s 商品ラインナップ全体 → 1.0〜1.8s 手首アップで使う場面を即提示",
+                    "1.8〜4.5s (Cuts 3〜4): 外箱・パッケージから本体を引き出す開封手元＋短い効果音で曲の節目に合わせる",
+                    "4.5〜11.5s (Cuts 5〜9): 容器ラベル見せ→指ですくう／手の甲や手首へ伸ばす連続マクロ実演（中央短文カード）",
+                    "11.5〜14.8s (Cuts 10〜11): 身につけた後の自然な手元・持ち運びの余韻カット",
+                    "14.8〜17.0s (Cut 12): 商品セット正面（上寄り配置）＋左下真っ直ぐ赤下矢印2.2秒無言ホールド",
+                ],
+                "why_it_converts": "開始5秒以内に4回カットを切り替え、各アイテムを『ラベル接写→使う部位（手首・手元）』のペアで声なしのまま見せるため、香水やスキンケアの質感が直感で伝わる。",
+                "strict_transfer_boundary": "1:1で真似るのは『0秒全品→1秒手首→3.2秒箱開封→ラベルと塗布部位のペア連続→ラストセット正面＋矢印』の1.34秒刻みリズムだけ。練り香水案件ではスプレー噴射描写を絶対に入れず固形バーム塗布に置換すること。",
+            },
+        },
+        {
+            "id": "ai_kira0_kinui",
+            "video_id": "7718290396148665607",
+            "handle": "ai_kira0",
+            "url": "https://www.tiktok.com/@ai_kira0/video/7718290396148665607",
+            "views": 83745,
+            "duration_sec": 25,
+            "target_duration_sec": 16,
+            "target_cuts": 12,
+            "median_shot_sec": 1.0,
+            "format_code": "T4-A",
+            "recommended_case_keys": ["calm7"],
+            "category_tags": ["声なし・手元実演", "糸引きテクスチャ", "1.0秒刻み"],
+            "ui_hook_headline": "声なし1.0秒刻み・手を離すと糸を引く濃厚テクスチャ実演→容器接写＋赤下矢印",
+            "ui_flow_summary": "話し声ゼロ・1.0秒中央値の高速カットで、塗布→曲のサビに合わせた塗り広げ→手を離した瞬間の糸引き質感を視覚だけで証明するスキンケア声なし母型。",
+            "prompt_dna": {
+                "trace_blueprint_id": "TRACE_BP_04_BEAT_DROP_BA_12S",
+                "target_duration_sec": 16.0,
+                "target_cuts": 12,
+                "median_shot_sec": 1.0,
+                "opening_0_to_2s_anatomy": "声ゼロ。0.0〜1.8sで気になる頬・目元を指し示し、2秒台からすぐ濃厚な液・クリームを肌に置く実演へ1.0秒刻みで入る。",
+                "second_by_second_phases": [
+                    "0.0〜2.4s (Cuts 1〜2): 0秒で糸引きピーク先出し（または素肌部位の提示）→whip_flashで使用開始へ",
+                    "2.4〜6.5s (Cuts 3〜6): 肌に液を置く→曲の盛り上がりに合わせて頬全体へスッと塗り広げる1.0秒刻みカット",
+                    "6.5〜11.5s (Cuts 7〜9): 手のひら・指で触れて離した瞬間の糸引き／吸いつきと、なじんだ後の表面サラサラ感を対比",
+                    "11.5〜13.8s (Cuts 10〜11): 朝の光の中の自然なツヤ頬余韻（異なる照明・別衣装の前後比較は禁止）",
+                    "13.8〜16.0s (Cut 12): 容器接写正面（上寄り配置）＋左下真っ直ぐ赤下矢印2.2秒無言ホールド",
+                ],
+                "why_it_converts": "説明の声ゼロでも『肌に置く→伸ばす→触れて手を離す（糸引き・密着）』の1.0秒刻み視覚証拠だけで濃厚さと肌なじみが一目で伝わる。",
+                "strict_transfer_boundary": "1:1で真似るのは声なし1.0秒刻みの『塗布→塗り広げ→触れて離す糸引き・密着→ラスト容器＋赤下矢印』の手元・頬質感デモ構造だけ。スキンケア案件では撮影条件や表情が違う前後比較を効能根拠にせず、必ずテクスチャと肌なじみ実演で組むこと。",
+            },
+        },
     ]
 
     refs: list[dict[str, Any]] = []
@@ -1325,43 +1421,83 @@ def build_reference_videos(
         slug = base_slug if base_slug not in seen_ids else f"{base_slug}_{vid[-4:]}"
         seen_ids.add(slug)
 
-        fcode = vessel_to_format.get(str(entry.get("vessel_id") or ""), "T2")
+        vessel_id = str(entry.get("vessel_id") or "")
+        raw_cat = str(entry.get("category") or "")
+        t4b_hair_ids = {
+            "7717210444338826504",
+            "7717530978226408710",
+            "7717933146532220168",
+            "7716805452113169682",
+        }
+        if vessel_id == "T4_SILENT_DEMO" and (vid in t4b_hair_ids or raw_cat == "ヘアケア"):
+            fcode = "T4-B"
+        else:
+            fcode = vessel_to_format.get(vessel_id, "T2")
+
         extra = watched_extra(vid)
-        med = float(entry.get("shot_med_sec") or extra.get("watched_median_shot_sec") or 1.4)
+        med = float(entry.get("shot_med_sec") or extra.get("watched_median_shot_sec") or (2.2 if fcode == "T4-B" else 1.4))
         if med <= 0 or med > 8.0:
-            med = 1.4
-        target_dur = min(22, max(14, int(round(dur_raw)))) if dur_raw <= 26 else 20
-        target_cuts = max(10, min(16, int(round(target_dur / max(0.85, min(med, 2.0))))))
+            med = 2.2 if fcode == "T4-B" else 1.4
+        if fcode == "T4-B":
+            target_dur = 12
+            target_cuts = 5
+        else:
+            target_dur = min(22, max(14, int(round(dur_raw)))) if dur_raw <= 26 else 20
+            target_cuts = max(10, min(16, int(round(target_dur / max(0.85, min(med, 2.0))))))
 
         hook_clean = sanitize_ui_text(entry.get("hook_text") or entry.get("caption_excerpt") or "")[:92]
         bp_clean = sanitize_ui_text(entry.get("reusable_blueprint") or entry.get("why_it_worked") or "")
         flow_summary = (
             bp_clean[:115] + ("…" if len(bp_clean) > 115 else "")
             if bp_clean
-            else f"{int(round(dur_raw))}秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。"
+            else (
+                "声なし曲切り替えの前後比較構成。Before2カットから曲の転換点でAfterへ切り替え、最後に商品正面と下矢印で締める構成。"
+                if fcode == "T4-B"
+                else f"{int(round(dur_raw))}秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。"
+            )
         )
         obs = extra.get("watched_observation") or str(entry.get("why_it_worked") or "")
         hyp = extra.get("watched_transfer_hypothesis") or str(entry.get("reusable_blueprint") or "")
 
-        phases = [
-            f"0.0〜2.5s (冒頭フック): {hook_clean or '0秒実演・本音フックで停止'}",
-            f"2.5〜{round(target_dur * 0.45, 1)}s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
-            f"{round(target_dur * 0.45, 1)}〜{round(target_dur * 0.82, 1)}s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
-            f"{round(target_dur * 0.82, 1)}〜{target_dur:.1f}s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印",
-        ]
+        if fcode == "T4-B":
+            phases = [
+                f"0.0〜4.2s (Before 2カット): 声なし・対象部位のBefore超接写＋全体Before＋中央😢＋左上3行legal_note（{hook_clean or '0秒Before提示'}）",
+                "4.2〜9.4s (曲切り替えAfter 2カット): 4.2s曲ドロップ同期 transition:\"rgb_flash\" で同一人物・同一照明のAfter2カット＋中央😎へ反転",
+                f"9.4〜{target_dur:.1f}s (締め・誘導): 商品ボトル／本体正面＋上部白1行文字＋真っ直ぐ赤下矢印2秒無言ホールド（左上3行legal_note常時維持）",
+            ]
+            opening_anatomy = (
+                f"声なし。0.0〜4.2sでBefore2カット＋中央😢を見せ、4.2sの曲切り替わり（rgb_flash）でAfterへ反転する"
+                f"（実測元尺 {int(round(dur_raw))}秒 → 12秒前後比較母型へ凝縮トレース）"
+            )
+            tempo_label = f"{target_dur}秒・{target_cuts}カット（4.2秒曲切り替え）"
+            rec_cases = ["derma_u", "tymo_curl"]
+        else:
+            phases = [
+                f"0.0〜2.5s (冒頭フック): {hook_clean or '0秒実演・本音フックで停止'}",
+                f"2.5〜{round(target_dur * 0.45, 1)}s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+                f"{round(target_dur * 0.45, 1)}〜{round(target_dur * 0.82, 1)}s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+                f"{round(target_dur * 0.82, 1)}〜{target_dur:.1f}s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印",
+            ]
+            opening_anatomy = f"0.0〜2.5s：{hook_clean or '実物アクション＋本音フック'}（実測元尺 {int(round(dur_raw))}秒 → 短尺 {target_dur}秒へ凝縮トレース）"
+            tempo_label = f"{target_dur}秒目安・{target_cuts}カット（1カット約{med:.1f}秒）"
+            rec_cases = list(cat_to_cases.get(raw_cat, ["calm7"]))
         if hyp:
             phases.insert(1, f"実視聴転用骨格: {hyp[:150]}")
 
-        cat = sanitize_ui_text(entry.get("category") or "美容・日用品")
+        cat = sanitize_ui_text(raw_cat or "美容・日用品")
         dna = {
             "trace_blueprint_id": format_to_bp.get(fcode, "TRACE_BP_02_SWITCH_REGRET_20S"),
             "target_duration_sec": float(target_dur),
             "target_cuts": target_cuts,
             "median_shot_sec": round(med, 2),
-            "opening_0_to_2s_anatomy": f"0.0〜2.5s：{hook_clean or '実物アクション＋本音フック'}（実測元尺 {int(round(dur_raw))}秒 → 短尺 {target_dur}秒へ凝縮トレース）",
+            "opening_0_to_2s_anatomy": opening_anatomy,
             "second_by_second_phases": phases,
             "why_it_converts": (obs[:220] if obs else f"{format_views_ja(int(entry.get('views') or 0))}を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。"),
-            "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。",
+            "strict_transfer_boundary": (
+                "1:1で真似るのは声なし12秒・曲切り替えの前後比較リズムだけ。必ず前後比較適性あり商品（ヘアケア・美容家電等）に限定し、Before2カット（😢）と左上3行legal_noteを常時表示すること。"
+                if fcode == "T4-B"
+                else "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+            ),
         }
         refs.append(
             {
@@ -1372,9 +1508,9 @@ def build_reference_videos(
                 "views": int(entry.get("views") or 0),
                 "views_label": format_views_ja(int(entry.get("views") or 0)),
                 "duration_sec": int(round(dur_raw)),
-                "cut_tempo_label": sanitize_ui_text(f"{target_dur}秒目安・{target_cuts}カット（1カット約{med:.1f}秒）"),
+                "cut_tempo_label": sanitize_ui_text(tempo_label),
                 "format_code": fcode,
-                "recommended_case_keys": list(cat_to_cases.get(str(entry.get("category") or ""), ["calm7"])),
+                "recommended_case_keys": rec_cases,
                 "category_tags": [cat, f"{fcode}型"],
                 "ui_hook_headline": hook_clean or f"@{handle} の好調構成",
                 "ui_flow_summary": sanitize_ui_text(flow_summary),
@@ -1439,7 +1575,7 @@ def build_catalog(ai_watched_path: Path = DEFAULT_AI_WATCHED_PATH) -> dict[str, 
     now_jst = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M:%S JST")
     return {
         "schema": "tiktok_shop_ai_os.prompt_selector_catalog.v1",
-        "version": "18.0.0",
+        "version": "18.1.0",
         "synced_at": now_jst,
         "watched_source_enriched": bool(watched_idx),
         "cases": cases,

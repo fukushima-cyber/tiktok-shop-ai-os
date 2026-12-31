@@ -3937,6 +3937,431 @@ assert.strictEqual(rawOut.subtitles[0].position, 'upper');
         llms_bytes = len((DIST_DIR / "llms.txt").read_bytes())
         self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
 
+    def test_29_v181_strict_format_first_reference_video_selection(self) -> None:
+        # 1. Per-format catalog richness & 100%-verified canonical additions
+        cat_path = DIST_DIR / "data/prompt_selector_catalog.v1.json"
+        self.assertTrue(cat_path.exists(), f"Missing generated catalog: {cat_path}")
+        catalog = json.loads(cat_path.read_text(encoding="utf-8"))
+        refs = catalog.get("reference_videos", [])
+        self.assertGreaterEqual(len(refs), 42, f"Expected >=42 reference videos, got {len(refs)}")
+
+        by_fmt: dict[str, list[dict]] = {}
+        by_id: dict[str, dict] = {}
+        for r in refs:
+            by_fmt.setdefault(r["format_code"], []).append(r)
+            by_id[r["id"]] = r
+            self.assertNotIn("/photo/", str(r.get("url") or ""))
+
+        for fmt in ("T1", "T2", "T3", "T4-A", "T4-B"):
+            self.assertGreaterEqual(
+                len(by_fmt.get(fmt, [])),
+                5,
+                f"Expected >=5 reference videos in format {fmt}, got {len(by_fmt.get(fmt, []))}",
+            )
+
+        self.assertIn("remi_chan_dermau", by_id)
+        self.assertEqual(by_id["remi_chan_dermau"]["format_code"], "T4-B")
+        self.assertEqual(by_id["remi_chan_dermau"]["video_id"], "7707562353516088583")
+        self.assertEqual(int(by_id["remi_chan_dermau"]["views"]), 3089712)
+
+        self.assertIn("m_kyna_silent", by_id)
+        self.assertEqual(by_id["m_kyna_silent"]["format_code"], "T4-A")
+        self.assertEqual(by_id["m_kyna_silent"]["video_id"], "7716558682258951444")
+
+        self.assertIn("ai_kira0_kinui", by_id)
+        self.assertEqual(by_id["ai_kira0_kinui"]["format_code"], "T4-A")
+        self.assertEqual(by_id["ai_kira0_kinui"]["video_id"], "7718290396148665607")
+
+        # 2. CLI --list-options --vessel <FMT> --json strictly returns ONLY videos of that format
+        for fmt in ("T1", "T2", "T3", "T4-A", "T4-B"):
+            res = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "prompt",
+                    "--list-options",
+                    "--vessel",
+                    fmt,
+                    "--json",
+                ],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(res.returncode, 0, res.stderr)
+            out = json.loads(res.stdout)
+            rv = out.get("reference_videos", [])
+            self.assertGreaterEqual(len(rv), 5, f"CLI --list-options --vessel {fmt} returned <5 videos")
+            wrong = [x for x in rv if x.get("format_code") != fmt]
+            self.assertEqual(wrong, [], f"Cross-format leakage in CLI --vessel {fmt}: {wrong}")
+
+        # 3. CLI calm7 x T4-B x --ref-id chi_pu_pu triggers safety fallback & replaces T4-B ref with safe T4-A ref
+        r_fb = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--case-id",
+                "calm7",
+                "--vessel",
+                "T4-B",
+                "--ref-id",
+                "chi_pu_pu",
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(r_fb.returncode, 0, r_fb.stderr)
+        self.assertIn("安全自動フォールバック", r_fb.stdout)
+        self.assertIn("T4-A", r_fb.stdout)
+        self.assertNotIn("@chi_pu_pu", r_fb.stdout, "T4-B ref @chi_pu_pu leaked into calm7 safety fallback prompt")
+        t4a_handles = {f"@{r['handle']}" for r in by_fmt["T4-A"]}
+        self.assertTrue(
+            any(h in r_fb.stdout for h in t4a_handles),
+            f"Expected a safe T4-A reference handle in fallback prompt, got:\n{r_fb.stdout}",
+        )
+        self.assertIn("[fallback]", r_fb.stderr)
+
+        # 4. End-to-end Node vm DOM behavioral verification of real dist/index.html inline script
+        node_e2e = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+assert.ok(payloadMatch, 'Missing #osPayload script tag');
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(scriptMatch, 'Missing main inline <script>');
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+  let m;
+  while ((m = re.exec(raw))) {
+    attrs[m[1]] = m[2] !== undefined ? m[2] : '';
+  }
+  return attrs;
+}
+
+class MiniElement {
+  constructor(tag, attrs = {}) {
+    this.tagName = String(tag || 'div').toUpperCase();
+    this.attrs = { ...attrs };
+    this.id = attrs.id || '';
+    this.value = attrs.value || '';
+    this.checked = Object.prototype.hasOwnProperty.call(attrs, 'checked');
+    this.hidden = Object.prototype.hasOwnProperty.call(attrs, 'hidden');
+    this.open = false;
+    this.textContent = '';
+    this._innerHTML = '';
+    this.style = {};
+    this.options = [];
+    this.files = [];
+    this.children = [];
+    this.listeners = {};
+    this.width = 1080;
+    this.height = 1920;
+    this.classList = {
+      _set: new Set(String(attrs.class || '').split(/\s+/).filter(Boolean)),
+      add: (c) => this.classList._set.add(c),
+      remove: (c) => this.classList._set.delete(c),
+      contains: (c) => this.classList._set.has(c),
+    };
+  }
+  getAttribute(k) {
+    if (k === 'id') return this.id || null;
+    if (k === 'value') return this.value;
+    return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+  }
+  setAttribute(k, v) {
+    this.attrs[k] = String(v);
+    if (k === 'id') this.id = String(v);
+    if (k === 'value') this.value = String(v);
+  }
+  removeAttribute(k) {
+    delete this.attrs[k];
+  }
+  addEventListener(type, fn) {
+    (this.listeners[type] = this.listeners[type] || []).push(fn);
+  }
+  dispatch(type, ev = {}) {
+    const evt = { target: this, preventDefault() {}, stopPropagation() {}, ...ev };
+    for (const fn of (this.listeners[type] || []).slice()) fn(evt);
+  }
+  click() { this.dispatch('click'); }
+  focus() {}
+  scrollIntoView() {}
+  appendChild(ch) { this.children.push(ch); return ch; }
+  getContext() {
+    return new Proxy({}, {
+      get: (_t, prop) => {
+        if (prop === 'measureText') return (s) => ({ width: String(s || '').length * 36 });
+        if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
+        return () => {};
+      }
+    });
+  }
+  set innerHTML(val) {
+    this._innerHTML = String(val || '');
+    this.children = [];
+    const tagRe = /<(input|button|a|option)\b([^>]*)>/gi;
+    let m;
+    while ((m = tagRe.exec(this._innerHTML))) {
+      const el = new MiniElement(m[1], parseAttrs(m[2]));
+      this.children.push(el);
+      if (el.id) elementsById.set(el.id, el);
+    }
+  }
+  get innerHTML() { return this._innerHTML; }
+  querySelectorAll(sel) {
+    const out = [];
+    for (const ch of this.children) {
+      if (matchesSelector(ch, sel)) out.push(ch);
+    }
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+
+function matchesSelector(el, sel) {
+  let m;
+  if ((m = sel.match(/^input\[name="([^"]+)"\]$/))) {
+    return el.tagName === 'INPUT' && el.getAttribute('name') === m[1];
+  }
+  if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)\]$/))) {
+    return el.getAttribute(m[1]) !== null;
+  }
+  if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)="([^"]+)"\]$/))) {
+    return el.getAttribute(m[1]) === m[2];
+  }
+  if ((m = sel.match(/^\.([a-zA-Z0-9_-]+)\[([a-zA-Z0-9_-]+)\]$/))) {
+    return el.classList.contains(m[1]) && el.getAttribute(m[2]) !== null;
+  }
+  return false;
+}
+
+const elementsById = new Map();
+const docElements = [];
+// Pre-populate static elements with IDs and key tab buttons from HTML
+const staticTagRe = /<([a-zA-Z0-9]+)\b([^>]*?)\bid="([^"]+)"([^>]*)>/g;
+let sm;
+while ((sm = staticTagRe.exec(html))) {
+  const attrs = parseAttrs(sm[2] + ' id="' + sm[3] + '" ' + sm[4]);
+  const el = new MiniElement(sm[1], attrs);
+  elementsById.set(el.id, el);
+  docElements.push(el);
+}
+// Populate #osPayload textContent
+const payloadEl = elementsById.get('osPayload') || new MiniElement('script', { id: 'osPayload' });
+payloadEl.textContent = payloadMatch[1];
+elementsById.set('osPayload', payloadEl);
+
+// Populate static data-ref-tab & data-mode buttons
+for (const re of [/<button\b([^>]*data-ref-tab=[^>]*)>/g, /<button\b([^>]*data-mode=[^>]*)>/g]) {
+  let bm;
+  while ((bm = re.exec(html))) {
+    const attrs = parseAttrs(bm[1]);
+    const el = (attrs.id && elementsById.get(attrs.id)) || new MiniElement('button', attrs);
+    if (!docElements.includes(el)) docElements.push(el);
+  }
+}
+
+function getOrCreateById(id) {
+  if (!elementsById.has(id)) {
+    const el = new MiniElement('div', { id });
+    elementsById.set(id, el);
+    docElements.push(el);
+  }
+  return elementsById.get(id);
+}
+
+// Seed default values matching HTML defaults
+getOrCreateById('selPdcaChannel').value = 'screenshot_auto';
+getOrCreateById('selPersona').value = 'auto_persona';
+getOrCreateById('selAudio').value = 'auto_best';
+getOrCreateById('selVideoStyle').value = 'auto_mix';
+getOrCreateById('chkClimaxFirst').checked = true;
+getOrCreateById('finisherSpeed').value = '1.0';
+getOrCreateById('finisherFontPreset').value = 'rounded_black';
+
+const documentMock = {
+  documentElement: new MiniElement('html'),
+  body: new MiniElement('body'),
+  getElementById: (id) => getOrCreateById(id),
+  querySelectorAll: (sel) => {
+    const out = [];
+    for (const el of docElements) {
+      if (matchesSelector(el, sel)) out.push(el);
+    }
+    for (const el of elementsById.values()) {
+      for (const ch of el.children) {
+        if (matchesSelector(ch, sel) && !out.includes(ch)) out.push(ch);
+      }
+    }
+    return out;
+  },
+  querySelector: (sel) => documentMock.querySelectorAll(sel)[0] || null,
+  createElement: (tag) => new MiniElement(tag),
+  createRange: () => ({ selectNodeContents() {} }),
+  fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
+};
+
+const windowMock = {
+  location: { search: '', hash: '', href: 'https://example.test/' },
+  addEventListener() {},
+  getSelection: () => ({ removeAllRanges() {}, addRange() {} }),
+  getComputedStyle: () => ({ getPropertyValue: () => '' }),
+};
+
+const sandbox = {
+  document: documentMock,
+  window: windowMock,
+  getComputedStyle: windowMock.getComputedStyle,
+  navigator: { clipboard: { writeText: () => Promise.resolve() } },
+  history: { replaceState() {} },
+  URL,
+  URLSearchParams,
+  console,
+  Math,
+  Date,
+  JSON,
+  Set,
+  Map,
+  RegExp,
+  Number,
+  String,
+  Boolean,
+  Array,
+  Object,
+  Promise,
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  requestAnimationFrame: () => 0,
+  cancelAnimationFrame: () => {},
+  Image: class { set src(_v) {} },
+};
+
+vm.runInNewContext(scriptMatch[1], sandbox);
+
+const catalog = JSON.parse(payloadMatch[1]).selectorCatalog;
+const refById = new Map(catalog.reference_videos.map((r) => [r.id, r]));
+const fmtByCode = new Map(catalog.formats.map((f) => [f.code, f]));
+
+function getCheckedFormatRadio() {
+  const radios = getOrCreateById('formatRadioCards').querySelectorAll('input[name="videoFormatChoice"]');
+  return radios.find((r) => r.checked) || null;
+}
+
+function getRenderedVideoIds() {
+  const radios = getOrCreateById('step1RefVideoList').querySelectorAll('input[name="step1RefChoice"]');
+  return radios.map((r) => r.value).filter((v) => v !== '__AUTO__' && v !== '__NONE__');
+}
+
+function selectFormat(code) {
+  const radios = getOrCreateById('formatRadioCards').querySelectorAll('input[name="videoFormatChoice"]');
+  const target = radios.find((r) => r.value === code);
+  assert.ok(target, `Format radio ${code} not found`);
+  radios.forEach((r) => { r.checked = (r === target); });
+  target.dispatch('change');
+}
+
+function selectRefVideo(refId) {
+  const radios = getOrCreateById('step1RefVideoList').querySelectorAll('input[name="step1RefChoice"]');
+  const target = radios.find((r) => r.value === refId);
+  assert.ok(target, `Ref radio ${refId} not found`);
+  radios.forEach((r) => { r.checked = (r === target); });
+  target.dispatch('change');
+}
+
+// Check 1: Initial #formatRadioCards has T2 checked and #step1RefVideoList contains ONLY T2 videos
+const initFmt = getCheckedFormatRadio();
+assert.ok(initFmt, 'No initial format radio checked');
+assert.strictEqual(initFmt.value, 'T2', `Expected initial format T2, got ${initFmt.value}`);
+const initRefIds = getRenderedVideoIds();
+assert.ok(initRefIds.length >= 5, `Expected >=5 initial T2 videos, got ${initRefIds.length}`);
+for (const rid of initRefIds) {
+  assert.strictEqual(refById.get(rid).format_code, 'T2', `Non-T2 video leaked on initial render: ${rid}`);
+}
+
+// Check 4 first (before pinning format!): clicking Drive product derma_u auto-selects T4-B & shows @remi...chan (309万再生)
+const dermaBtn = getOrCreateById('driveProductPills').querySelectorAll('[data-drive-key]').find((b) => b.getAttribute('data-drive-key') === 'derma_u');
+assert.ok(dermaBtn, 'Missing derma_u Drive button');
+dermaBtn.click();
+assert.strictEqual(getCheckedFormatRadio().value, 'T4-B', 'Clicking derma_u before pinning format must auto-select T4-B');
+const dermaRefIds = getRenderedVideoIds();
+assert.ok(dermaRefIds.includes('remi_chan_dermau'), 'T4-B list must include remi_chan_dermau (@remi...chan)');
+assert.ok(getOrCreateById('step1RefVideoList').innerHTML.includes('309.0万再生'), 'T4-B list must display 309万再生 badge for @remi...chan');
+for (const rid of dermaRefIds) {
+  assert.strictEqual(refById.get(rid).format_code, 'T4-B', `Non-T4-B video leaked after derma_u click: ${rid}`);
+}
+
+// Reset back to clean state for Checks 2 & 3
+getOrCreateById('clearRefBtn').click();
+assert.strictEqual(getCheckedFormatRadio().value, 'T2', 'clearRefBtn must reset format to T2');
+
+// Check 2: Clicking each concrete format radio updates #axis3Heading & renders 100% same-format cards
+for (const code of ['T1', 'T2', 'T3', 'T4-A', 'T4-B']) {
+  selectFormat(code);
+  const expectedCount = catalog.reference_videos.filter((r) => r.format_code === code).length;
+  const heading = getOrCreateById('axis3Heading').textContent;
+  assert.ok(heading.includes(fmtByCode.get(code).ui_code), `Heading missing format ui_code for ${code}: ${heading}`);
+  assert.ok(heading.includes(`${expectedCount}本`), `Heading missing count ${expectedCount}本 for ${code}: ${heading}`);
+  const ids = getRenderedVideoIds();
+  assert.ok(ids.length >= 5, `Expected >=5 rendered cards for ${code}, got ${ids.length}`);
+  for (const rid of ids) {
+    assert.strictEqual(refById.get(rid).format_code, code, `Cross-format leak in ${code}: ${rid}`);
+  }
+}
+
+// Check 3: Selecting T1 video asu_kurashi then switching to T3 resets selection to T3 __AUTO__ & purges @asu_kurashi from prompt
+selectFormat('T1');
+selectRefVideo('asu_kurashi');
+assert.ok(getOrCreateById('step1PromptPreview').textContent.includes('@asu_kurashi'), 'Prompt should contain @asu_kurashi when selected in T1');
+selectFormat('T3');
+const t3CheckedRef = getOrCreateById('step1RefVideoList').querySelectorAll('input[name="step1RefChoice"]').find((r) => r.checked);
+assert.ok(t3CheckedRef && t3CheckedRef.value === '__AUTO__', `Expected T3 ref to reset to __AUTO__, got ${t3CheckedRef && t3CheckedRef.value}`);
+const t3Prompt = getOrCreateById('step1PromptPreview').textContent;
+assert.ok(!t3Prompt.includes('@asu_kurashi'), 'Stale T1 ref @asu_kurashi leaked into T3 prompt');
+assert.ok(t3Prompt.includes('@hachimichi59') || t3Prompt.includes('@kotorin___'), 'T3 prompt should reference a T3 winner (@hachimichi59 or @kotorin___)');
+
+// Check 5: AUTO mode shows quick-pick buttons and zero mixed video radio cards; clicking T4-A opens T4-A list
+selectFormat('AUTO');
+assert.strictEqual(getRenderedVideoIds().length, 0, 'AUTO mode must not render mixed cross-format reference radio cards');
+const pickT4aBtn = getOrCreateById('step1RefVideoList').querySelectorAll('[data-pick-format]').find((b) => b.getAttribute('data-pick-format') === 'T4-A');
+assert.ok(pickT4aBtn, 'AUTO mode must provide quick format pick button for T4-A');
+pickT4aBtn.click();
+assert.strictEqual(getCheckedFormatRadio().value, 'T4-A', 'Quick-pick button must switch 1-2 to T4-A');
+for (const rid of getRenderedVideoIds()) {
+  assert.strictEqual(refById.get(rid).format_code, 'T4-A', `Non-T4-A video after quick-pick: ${rid}`);
+}
+
+console.log('E2E_STRICT_FORMAT_FIRST_OK');
+"""
+        proc = subprocess.run(
+            ["node", "-e", node_e2e, str(DIST_DIR / "index.html")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, f"Node E2E failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}")
+        self.assertIn("E2E_STRICT_FORMAT_FIRST_OK", proc.stdout)
+
+        # 5. Zero banned beginner jargon before #adminDisclosure & dist/llms.txt <= 35,840 bytes
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        beginner_html = html.split('id="adminDisclosure"', 1)[0]
+        beginner_jargon = (
+            "MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE",
+            "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA", "商材",
+        )
+        for j in beginner_jargon:
+            self.assertNotIn(j, beginner_html, f"Beginner jargon '{j}' leaked before #adminDisclosure")
+        self.assertIsNone(re.search(r"\bBA\b|肌変化BA", beginner_html), "BA leaked before #adminDisclosure")
+
+        llms_bytes = len((DIST_DIR / "llms.txt").read_bytes())
+        self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1231,6 +1231,32 @@ ${tokensCss}
     .radio-card--full {
       grid-column: 1 / -1;
     }
+    .ref-state-card {
+      grid-column: 1 / -1;
+      padding: var(--space-md);
+      background-color: var(--color-paper);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-card);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .ref-state-title {
+      margin: 0;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .ref-state-desc {
+      margin: 0;
+      font-size: var(--text-xs);
+      color: var(--color-ink-2);
+      line-height: 1.55;
+    }
+    .ref-quick-formats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
     .selection-summary-bar {
       display: flex;
       flex-wrap: wrap;
@@ -2109,7 +2135,7 @@ ${tokensCss}
                     <h3 class="choice-block-title" id="axis2Heading">どの型で作るか選ぶ</h3>
                   </div>
                 </div>
-                <p class="field-hint" style="min-height: 0;">単一の型を選ぶと別案に分散せず、その型1本に集中して高精度な台本と仕上げ用データを作ります。迷う時は「おまかせ3案」のままで大丈夫です。</p>
+                <p class="field-hint" style="min-height: 0;">先にここで「型（T1〜T4-B）」を1つ選ぶと、下の 1-3 にその型の参考動画だけが表示されます（3パターン比べたい時だけ「おまかせ3案」を選んでください）。</p>
                 <div class="format-radio-grid" id="formatRadioCards" role="radiogroup" aria-labelledby="axis2Heading"></div>
 
                 <div class="quick-checks" role="group" aria-label="冒頭の見せ方・出演・声の希望" style="margin-bottom: 0;">
@@ -2134,19 +2160,18 @@ ${tokensCss}
                 <div class="axis-head">
                   <div class="axis-title-row">
                     <span class="axis-num-pill">1-3</span>
-                    <h3 class="choice-block-title" id="axis3Heading">参考にする動画を選ぶ（秒割りとカット速度をそのまま反映）</h3>
+                    <h3 class="choice-block-title" id="axis3Heading">選んだ型の参考動画から選ぶ</h3>
                   </div>
                 </div>
                 <p class="field-hint" style="min-height: 0;">リンクだけでなく、実際の尺・カット数・0〜2秒の画と第一声・秒割りの流れまで指示文へ直接組み込みます。</p>
 
                 <div class="ref-tabs-bar" id="refFilterTabs" role="tablist" aria-label="参考動画の選び方">
-                  <button type="button" class="ref-tab-btn" role="tab" aria-selected="true" data-ref-tab="recommended">おすすめ順</button>
-                  <button type="button" class="ref-tab-btn" role="tab" aria-selected="false" data-ref-tab="all">すべてから探す</button>
-                  <button type="button" class="ref-tab-btn" role="tab" aria-selected="false" data-ref-tab="custom">URL・メモを直接入力</button>
+                  <button type="button" class="ref-tab-btn" role="tab" id="refTabListBtn" aria-selected="true" data-ref-tab="list">この型の動画から選ぶ</button>
+                  <button type="button" class="ref-tab-btn" role="tab" id="refTabCustomBtn" aria-selected="false" data-ref-tab="custom">URL・メモを直接入力</button>
                 </div>
 
                 <div id="refSearchWrap" hidden style="margin-bottom: var(--space-sm);">
-                  <label class="field-label" for="inpStep1RefSearch">お手本動画をキーワードで探す</label>
+                  <label class="field-label" for="inpStep1RefSearch">この型の参考動画を絞り込む（任意）</label>
                   <input class="input-ctrl" id="inpStep1RefSearch" type="search" placeholder="例: カームセブン / 2人掛け合い / 曲切り替え / 声なし / 寝坊">
                 </div>
 
@@ -2623,14 +2648,16 @@ ${tokensCss}
       let selectedVesselPrompt = '';
       let selectedRefVideo = null;
 
-      // v18.0 3-axis selector state
+      // v18.1 strict format-first 3-axis selector state
       const SELECTOR_CAT = DATA.selectorCatalog || { cases: [], formats: [], reference_videos: [] };
-      let selectedFormatCode = 'AUTO';
+      const FORMAT_DISPLAY_ORDER = ['T1', 'T2', 'T3', 'T4-A', 'T4-B', 'AUTO'];
+      let selectedFormatCode = 'T2';
+      let userPinnedFormat = false;
       let climaxFirstOverride = null; // null = follow format default; boolean = manual user choice
-      let refTabMode = 'recommended'; // 'recommended' | 'all' | 'custom'
+      let refTabMode = 'list'; // 'list' | 'custom'
       let selectedRefMode = 'auto'; // 'auto' | 'none' | 'video' | 'custom'
       let selectedCatalogRef = null;
-      let step1RefVisibleLimit = 6;
+      let step1RefVisibleLimit = 8;
 
       const stepProgress = {
         step1Copied: false,
@@ -2912,11 +2939,46 @@ ${tokensCss}
         return score;
       }
 
+      function mapLegacyVesselToFormat(vesselId) {
+        const vMap = { T1_PAYOFF_VLOG: 'T1', T2_STOP_SWITCH: 'T2', T3_CHOOSE_VERIFY: 'T3', T4_SILENT_DEMO: 'T4-A' };
+        return vMap[vesselId] || 'AUTO';
+      }
+
+      function ensureRefMatchesFormat(caseObj) {
+        const fmtRes = resolveEffectiveFormat(caseObj, selectedFormatCode);
+        if (fmtRes.effectiveCode === 'AUTO') {
+          if (selectedRefMode === 'video' || selectedRefVideo) {
+            selectedCatalogRef = null;
+            selectedRefVideo = null;
+            selectedRefMode = 'auto';
+          }
+          return;
+        }
+        if (selectedCatalogRef && selectedCatalogRef.format_code !== fmtRes.effectiveCode) {
+          selectedCatalogRef = null;
+          if (selectedRefMode === 'video') {
+            selectedRefMode = 'auto';
+          }
+        }
+        if (selectedRefVideo) {
+          const matched = (SELECTOR_CAT.reference_videos || []).find(
+            (r) => String(r.video_id) === String(selectedRefVideo.id) || r.url === selectedRefVideo.url
+          );
+          const mappedFmt = matched ? matched.format_code : mapLegacyVesselToFormat(selectedRefVideo.vessel_id);
+          if (mappedFmt !== fmtRes.effectiveCode) {
+            selectedRefVideo = null;
+          }
+        }
+      }
+
       function getRankedReferences(caseObj, effectiveFormatCode, climaxOn, queryText) {
+        if (effectiveFormatCode === 'AUTO') {
+          return [];
+        }
         const q = String(queryText || '').trim().toLowerCase();
-        const refs = (SELECTOR_CAT.reference_videos || []).slice();
+        const formatScoped = (SELECTOR_CAT.reference_videos || []).filter((r) => r.format_code === effectiveFormatCode);
         const filtered = q
-          ? refs.filter((r) => {
+          ? formatScoped.filter((r) => {
               const hay = [
                 r.handle,
                 r.id,
@@ -2928,12 +2990,13 @@ ${tokensCss}
               ].join(' ').toLowerCase();
               return hay.includes(q);
             })
-          : refs;
+          : formatScoped.slice();
         filtered.sort((a, b) => scoreReferenceForSelection(b, caseObj, effectiveFormatCode, climaxOn) - scoreReferenceForSelection(a, caseObj, effectiveFormatCode, climaxOn));
         return filtered;
       }
 
       function pickAutoReference(caseObj, effectiveFormatCode, climaxOn) {
+        if (effectiveFormatCode === 'AUTO') return null;
         const ranked = getRankedReferences(caseObj, effectiveFormatCode, climaxOn, '');
         return ranked[0] || null;
       }
@@ -3129,6 +3192,8 @@ ${tokensCss}
           if (customRefUrl) lines.push('・参考動画URL（ユーザー指定）：' + customRefUrl);
           if (customRefMemo) lines.push('・真似したい構造・演出メモ：' + customRefMemo);
           lines.push('・転写境界ルール：元動画のカット速度・0〜2秒の引き・感情の反転タイミングだけを構造参考にし、映像流用および固有表現の丸写しは厳禁。必ず【1. 対象案件】の確定事実と生口コミへ完全置換せよ。');
+        } else if (effectiveCode === 'AUTO') {
+          lines.push('・おまかせ3案モード：選んだ案件の適性に合わせ、各型の王道母型（T1: @asu_kurashi 16秒14カット ／ T2: @urayari492・@sana_bihada 20秒乗り換え ／ T3: @hachimichi59 2人掛け合い ／ T4: 声なし実演または曲切り替え前後比較）から3案それぞれに最適な秒割りを自動適用せよ。');
         } else if (selectedRefMode === 'none') {
           lines.push('・参考動画指定なし：【2. 指定された動画の型】の秒数レンジ・カット密度・v17設計規則を基準にオリジナルで最適秒割りを組め。');
         } else if (resolvedRef && resolvedRef.prompt_dna) {
@@ -3162,7 +3227,9 @@ ${tokensCss}
 
         document.getElementById('clearRefBtn').hidden = !(
           selectedDriveProduct ||
-          selectedFormatCode !== 'AUTO' ||
+          typedProd ||
+          userPinnedFormat ||
+          selectedFormatCode !== 'T2' ||
           selectedRefMode !== 'auto' ||
           selectedRefVideo ||
           productMemo ||
@@ -3180,12 +3247,22 @@ ${tokensCss}
         const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
         const caseObj = getCatalogCase(activeDrive);
         const recList = (caseObj && caseObj.recommended_formats) || [];
+        const fmtByCode = {};
+        (SELECTOR_CAT.formats || []).forEach((f) => { fmtByCode[f.code] = f; });
+        const orderedFormats = FORMAT_DISPLAY_ORDER.map((c) => fmtByCode[c]).filter(Boolean);
+        (SELECTOR_CAT.formats || []).forEach((f) => {
+          if (!FORMAT_DISPLAY_ORDER.includes(f.code)) orderedFormats.push(f);
+        });
 
-        wrap.innerHTML = (SELECTOR_CAT.formats || []).map((fmt) => {
+        wrap.innerHTML = orderedFormats.map((fmt) => {
           const isChecked = selectedFormatCode === fmt.code;
           const isTopRec = recList.length > 0 && recList[0] === fmt.code;
           const isBaWarning = fmt.code === 'T4-B' && caseObj && caseObj.before_after_eligible === false;
           let badgeHtml = '';
+          if (fmt.code !== 'AUTO') {
+            const fmtVideoCount = (SELECTOR_CAT.reference_videos || []).filter((r) => r.format_code === fmt.code).length;
+            badgeHtml += '<span class="radio-card-badge">参考動画 ' + fmtVideoCount + '本</span>';
+          }
           if (fmt.ui_badge) {
             badgeHtml += '<span class="radio-card-badge' + (isBaWarning ? ' radio-card-badge--warn' : '') + '">' + esc(fmt.ui_badge) + '</span>';
           }
@@ -3213,8 +3290,11 @@ ${tokensCss}
           inp.addEventListener('change', () => {
             if (!inp.checked) return;
             selectedFormatCode = inp.value;
+            userPinnedFormat = true;
+            step1RefVisibleLimit = 8;
             stepProgress.step1Copied = false;
             syncSelectFromFormatCode(selectedFormatCode);
+            ensureRefMatchesFormat(caseObj);
             refreshPrompt();
           });
         });
@@ -3252,19 +3332,37 @@ ${tokensCss}
         const customPanel = document.getElementById('refCustomPanel');
         const moreWrap = document.getElementById('step1RefMoreWrap');
         const refFolderBanner = document.getElementById('driveRefFolderBanner');
+        const axis3HeadingEl = document.getElementById('axis3Heading');
+        const tabListBtn = document.getElementById('refTabListBtn');
         if (!listWrap) return;
 
         document.querySelectorAll('[data-ref-tab]').forEach((btn) => {
           btn.setAttribute('aria-selected', String(btn.getAttribute('data-ref-tab') === refTabMode));
         });
-        if (searchWrap) searchWrap.hidden = refTabMode !== 'all';
-        if (customPanel) customPanel.hidden = refTabMode !== 'custom';
 
         const typedProd = document.getElementById('inpProduct').value.trim();
         const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
         const caseObj = getCatalogCase(activeDrive);
         const fmtRes = resolveEffectiveFormat(caseObj, selectedFormatCode);
         const climaxOn = isClimaxFirstActive(fmtRes.effectiveCode);
+        const allInFormat = fmtRes.effectiveCode === 'AUTO'
+          ? []
+          : getRankedReferences(caseObj, fmtRes.effectiveCode, climaxOn, '');
+
+        if (axis3HeadingEl) {
+          if (fmtRes.effectiveCode === 'AUTO') {
+            axis3HeadingEl.textContent = '参考にする動画を選ぶ（型を選ぶとその型の動画が出ます）';
+          } else if (fmtRes.fallbackTriggered) {
+            axis3HeadingEl.textContent = '自動切替後の型（' + fmtRes.formatObj.ui_code + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
+          } else {
+            axis3HeadingEl.textContent = '選んだ型（' + fmtRes.formatObj.ui_code + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
+          }
+        }
+        if (tabListBtn) {
+          tabListBtn.textContent = fmtRes.effectiveCode === 'AUTO'
+            ? '型を選んで動画を表示'
+            : 'この型の動画から選ぶ（' + allInFormat.length + '本）';
+        }
 
         if (refFolderBanner) {
           const rf = caseObj && caseObj.drive_assets_summary && caseObj.drive_assets_summary.reference_folder;
@@ -3281,29 +3379,77 @@ ${tokensCss}
         }
 
         if (refTabMode === 'custom') {
+          if (searchWrap) searchWrap.hidden = true;
+          if (customPanel) customPanel.hidden = false;
           listWrap.innerHTML = '';
           if (moreWrap) moreWrap.hidden = true;
           return;
         }
 
-        const qText = refTabMode === 'all'
-          ? ((document.getElementById('inpStep1RefSearch') && document.getElementById('inpStep1RefSearch').value) || '')
-          : '';
+        if (customPanel) customPanel.hidden = true;
+
+        if (fmtRes.effectiveCode === 'AUTO') {
+          if (searchWrap) searchWrap.hidden = true;
+          if (moreWrap) moreWrap.hidden = true;
+          const quickCodes = ['T1', 'T2', 'T3', 'T4-A', 'T4-B'];
+          const quickButtonsHtml = quickCodes.map((code) => {
+            const fObj = getCatalogFormat(code);
+            const cnt = (SELECTOR_CAT.reference_videos || []).filter((r) => r.format_code === code).length;
+            return (
+              '<button type="button" class="btn-outline" data-pick-format="' + esc(code) + '">' +
+                esc(fObj.ui_code) + '（' + cnt + '本）' +
+              '</button>'
+            );
+          }).join('');
+          listWrap.innerHTML =
+            '<div class="ref-state-card">' +
+              '<p class="ref-state-title">「おまかせ3案」では各型の王道母型を自動で組み合わせます</p>' +
+              '<p class="ref-state-desc">特定の参考動画を選んで秒割りを1本に絞り込みたい時は、下のボタン（または上の 1-2）から型を1つ選んでください。その型の参考動画だけがここに表示されます。</p>' +
+              '<div class="ref-quick-formats">' + quickButtonsHtml + '</div>' +
+            '</div>';
+          listWrap.querySelectorAll('[data-pick-format]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const nextCode = btn.getAttribute('data-pick-format');
+              if (!nextCode) return;
+              selectedFormatCode = nextCode;
+              userPinnedFormat = true;
+              step1RefVisibleLimit = 8;
+              stepProgress.step1Copied = false;
+              syncSelectFromFormatCode(selectedFormatCode);
+              ensureRefMatchesFormat(caseObj);
+              refreshPrompt();
+            });
+          });
+          return;
+        }
+
+        if (searchWrap) searchWrap.hidden = allInFormat.length < 4;
+
+        const searchEl = document.getElementById('inpStep1RefSearch');
+        const qText = (searchEl && searchEl.value) ? searchEl.value : '';
         const ranked = getRankedReferences(caseObj, fmtRes.effectiveCode, climaxOn, qText);
-        const autoBest = ranked[0] || null;
+        const autoBest = allInFormat[0] || null;
+
+        if (selectedRefMode === 'video' && selectedCatalogRef) {
+          const selIdx = ranked.findIndex((x) => x.id === selectedCatalogRef.id);
+          if (selIdx >= step1RefVisibleLimit) {
+            step1RefVisibleLimit = selIdx + 1;
+          }
+        }
+
         const slice = ranked.slice(0, step1RefVisibleLimit);
 
         const cardsHtml = [];
         // Explicit top options per Digital Agency Radio guidelines
         const autoSub = autoBest
           ? '自動選択中：@' + autoBest.handle + '（' + autoBest.views_label + '・' + autoBest.cut_tempo_label + '）'
-          : '選んだ案件と型に合う実績母型の秒割りを自動でセットします。';
+          : '選んだ型に合う実績母型の秒割りを自動でセットします。';
         cardsHtml.push(
           '<label class="radio-card radio-card--full">' +
             '<input class="radio-input" type="radio" name="step1RefChoice" value="__AUTO__"' + (selectedRefMode === 'auto' ? ' checked' : '') + '>' +
             '<span class="radio-card-body">' +
               '<span class="radio-card-top">' +
-                '<span class="radio-card-title">この案件と型に一番合う構成を自動セット（推奨）</span>' +
+                '<span class="radio-card-title">この型の中で一番相性の良い動画を自動セット（推奨）</span>' +
                 '<span class="radio-card-badge radio-card-badge--accent">自動</span>' +
               '</span>' +
               '<span class="radio-card-desc">' + esc(autoSub) + '</span>' +
@@ -3315,41 +3461,62 @@ ${tokensCss}
             '<input class="radio-input" type="radio" name="step1RefChoice" value="__NONE__"' + (selectedRefMode === 'none' ? ' checked' : '') + '>' +
             '<span class="radio-card-body">' +
               '<span class="radio-card-top">' +
-                '<span class="radio-card-title">参考動画を指定しない（選んだ型の標準ルールだけで組む）</span>' +
+                '<span class="radio-card-title">参考動画を指定しない（この型の標準ルールだけで組む）</span>' +
               '</span>' +
             '</span>' +
           '</label>'
         );
 
-        slice.forEach((r) => {
-          const isChecked = selectedRefMode === 'video' && selectedCatalogRef && selectedCatalogRef.id === r.id;
+        if (qText.trim() && ranked.length === 0) {
           cardsHtml.push(
-            '<label class="radio-card">' +
-              '<input class="radio-input" type="radio" name="step1RefChoice" value="' + esc(r.id) + '"' + (isChecked ? ' checked' : '') + '>' +
-              '<span class="radio-card-body">' +
-                '<span class="radio-card-top">' +
-                  '<span class="radio-card-title">@' + esc(r.handle) + '</span>' +
-                  '<span class="radio-card-badge">' + esc(r.format_code) + '</span>' +
-                  '<span class="radio-card-badge">' + esc(r.views_label) + '</span>' +
-                '</span>' +
-                '<span class="radio-card-desc"><strong>' + esc(r.ui_hook_headline) + '</strong></span>' +
-                '<span class="radio-card-desc">' + esc(r.ui_flow_summary) + '</span>' +
-                '<span class="radio-card-meta">' +
-                  '<span class="mono">' + esc(r.cut_tempo_label) + '</span>' +
-                  '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" data-stop-radio="1">実物を見る ↗</a>' +
-                '</span>' +
-              '</span>' +
-            '</label>'
+            '<div class="ref-state-card">' +
+              '<p class="ref-state-title">この型（' + esc(fmtRes.formatObj.ui_code) + '）の中に一致する動画が見つかりませんでした</p>' +
+              '<p class="ref-state-desc">検索ワード「' + esc(qText.trim()) + '」をクリアすると、この型の参考動画 ' + allInFormat.length + '本をすべて表示します。</p>' +
+              '<div><button type="button" class="btn-outline" id="clearStep1RefSearchBtn">検索ワードをクリア</button></div>' +
+            '</div>'
           );
-        });
+        } else {
+          slice.forEach((r) => {
+            const isChecked = selectedRefMode === 'video' && selectedCatalogRef && selectedCatalogRef.id === r.id;
+            const isCaseFit = Boolean(caseObj && Array.isArray(r.recommended_case_keys) && r.recommended_case_keys.includes(caseObj.product_key));
+            cardsHtml.push(
+              '<label class="radio-card">' +
+                '<input class="radio-input" type="radio" name="step1RefChoice" value="' + esc(r.id) + '"' + (isChecked ? ' checked' : '') + '>' +
+                '<span class="radio-card-body">' +
+                  '<span class="radio-card-top">' +
+                    '<span class="radio-card-title">@' + esc(r.handle) + '</span>' +
+                    '<span class="radio-card-badge">' + esc(r.format_code) + '</span>' +
+                    '<span class="radio-card-badge">' + esc(r.views_label) + '</span>' +
+                    (isCaseFit ? '<span class="radio-card-badge radio-card-badge--accent">この案件に相性◎</span>' : '') +
+                  '</span>' +
+                  '<span class="radio-card-desc"><strong>' + esc(r.ui_hook_headline) + '</strong></span>' +
+                  '<span class="radio-card-desc">' + esc(r.ui_flow_summary) + '</span>' +
+                  '<span class="radio-card-meta">' +
+                    '<span class="mono">' + esc(r.cut_tempo_label) + '</span>' +
+                    '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" data-stop-radio="1">実物を見る ↗</a>' +
+                  '</span>' +
+                '</span>' +
+              '</label>'
+            );
+          });
+        }
 
         listWrap.innerHTML = cardsHtml.join('');
         if (moreWrap) {
           moreWrap.hidden = ranked.length <= step1RefVisibleLimit;
           const moreBtn = document.getElementById('step1RefMoreBtn');
           if (moreBtn) {
-            moreBtn.textContent = '他の参考動画をもっと見る（残り ' + (ranked.length - slice.length) + '本）';
+            moreBtn.textContent = 'この型の参考動画をもっと見る（残り ' + (ranked.length - slice.length) + '本）';
           }
+        }
+
+        const clearSearchBtn = document.getElementById('clearStep1RefSearchBtn');
+        if (clearSearchBtn && searchEl) {
+          clearSearchBtn.addEventListener('click', () => {
+            searchEl.value = '';
+            step1RefVisibleLimit = 8;
+            renderStep1RefVideos();
+          });
         }
 
         listWrap.querySelectorAll('[data-stop-radio]').forEach((a) => {
@@ -3417,12 +3584,14 @@ ${tokensCss}
             ? fmtRes.formatObj.ui_code + '（安全自動切替）'
             : fmtRes.formatObj.ui_code;
           let refLabel = '自動セット';
-          if (selectedRefMode === 'none') {
-            refLabel = '指定なし';
-          } else if (selectedRefMode === 'custom') {
+          if (selectedRefMode === 'custom') {
             const cUrl = (document.getElementById('inpCustomRefUrl') && document.getElementById('inpCustomRefUrl').value.trim()) || '';
             const cMemo = (document.getElementById('inpCustomRefMemo') && document.getElementById('inpCustomRefMemo').value.trim()) || '';
             refLabel = cUrl || cMemo ? 'カスタム指定' : 'カスタム未入力';
+          } else if (fmtRes.effectiveCode === 'AUTO') {
+            refLabel = '各型の王道母型を自動適用';
+          } else if (selectedRefMode === 'none') {
+            refLabel = '指定なし';
           } else if (selectedRefMode === 'video' && selectedCatalogRef) {
             refLabel = '@' + selectedCatalogRef.handle + '（' + selectedCatalogRef.format_code + '）';
           } else {
@@ -3571,8 +3740,17 @@ ${tokensCss}
               selectedDriveProduct = list.find((x) => x.product_key === key) || null;
               if (selectedDriveProduct) {
                 document.getElementById('inpProduct').value = selectedDriveProduct.short_label;
+                if (!userPinnedFormat) {
+                  const cObj = getCatalogCase(selectedDriveProduct);
+                  if (cObj && cObj.recommended_formats && cObj.recommended_formats[0]) {
+                    selectedFormatCode = cObj.recommended_formats[0];
+                    syncSelectFromFormatCode(selectedFormatCode);
+                  }
+                }
               }
             }
+            const nextCase = getCatalogCase(selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim()));
+            ensureRefMatchesFormat(nextCase);
             refreshPrompt();
           });
         });
@@ -3590,6 +3768,8 @@ ${tokensCss}
           pdca: '現在裏側でセットされている改善用の指示文（スクショ2枚と一緒に貼り付け）'
         };
         document.getElementById('promptFrameLabel').textContent = labelMap[activeMode] || labelMap.quick;
+        const activeDriveForSync = selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim());
+        ensureRefMatchesFormat(getCatalogCase(activeDriveForSync));
         renderFormatRadioCards();
         renderStep1RefVideos();
         updateDriveAndNextStepUi();
@@ -3629,7 +3809,11 @@ ${tokensCss}
           before_after_drop: 'T4-B'
         };
         selectedFormatCode = styleToFmt[selVideoStyle.value] || 'AUTO';
+        userPinnedFormat = true;
+        step1RefVisibleLimit = 8;
         stepProgress.step1Copied = false;
+        const activeDrive = selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim());
+        ensureRefMatchesFormat(getCatalogCase(activeDrive));
         refreshPrompt();
       });
 
@@ -3643,13 +3827,13 @@ ${tokensCss}
 
       document.querySelectorAll('[data-ref-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          refTabMode = btn.getAttribute('data-ref-tab') || 'recommended';
+          refTabMode = btn.getAttribute('data-ref-tab') || 'list';
           if (refTabMode === 'custom') {
             selectedRefMode = 'custom';
           } else if (selectedRefMode === 'custom') {
             selectedRefMode = selectedCatalogRef ? 'video' : 'auto';
           }
-          step1RefVisibleLimit = refTabMode === 'all' ? 10 : 6;
+          step1RefVisibleLimit = 8;
           stepProgress.step1Copied = false;
           refreshPrompt();
         });
@@ -3663,7 +3847,15 @@ ${tokensCss}
         });
       }
 
-      ['inpProductMemo', 'inpStep1RefSearch', 'inpCustomRefUrl', 'inpCustomRefMemo'].forEach((id) => {
+      const inpStep1RefSearch = document.getElementById('inpStep1RefSearch');
+      if (inpStep1RefSearch) {
+        inpStep1RefSearch.addEventListener('input', () => {
+          step1RefVisibleLimit = 8;
+          renderStep1RefVideos();
+        });
+      }
+
+      ['inpProductMemo', 'inpCustomRefUrl', 'inpCustomRefMemo'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
         el.addEventListener('input', () => {
@@ -3783,18 +3975,20 @@ ${tokensCss}
         selectedDriveProduct = null;
         selectedVesselPrompt = '';
         selectedRefVideo = null;
-        selectedFormatCode = 'AUTO';
+        selectedFormatCode = 'T2';
+        userPinnedFormat = false;
         climaxFirstOverride = null;
-        refTabMode = 'recommended';
+        refTabMode = 'list';
         selectedRefMode = 'auto';
         selectedCatalogRef = null;
+        step1RefVisibleLimit = 8;
         stepProgress.step1Copied = false;
         document.getElementById('inpProduct').value = '';
         if (document.getElementById('inpProductMemo')) document.getElementById('inpProductMemo').value = '';
         if (document.getElementById('inpCustomRefUrl')) document.getElementById('inpCustomRefUrl').value = '';
         if (document.getElementById('inpCustomRefMemo')) document.getElementById('inpCustomRefMemo').value = '';
         if (document.getElementById('inpStep1RefSearch')) document.getElementById('inpStep1RefSearch').value = '';
-        document.getElementById('selVideoStyle').value = 'auto_mix';
+        syncSelectFromFormatCode('T2');
         if (chkSilent) chkSilent.checked = false;
         if (selAudio) selAudio.value = 'auto_best';
         refreshPrompt();
@@ -5809,14 +6003,16 @@ ${tokensCss}
             ) || null;
             if (matchedCatalogRef) {
               selectedFormatCode = matchedCatalogRef.format_code;
+              userPinnedFormat = true;
               syncSelectFromFormatCode(selectedFormatCode);
               selectedRefMode = 'video';
               selectedCatalogRef = matchedCatalogRef;
-              refTabMode = 'recommended';
+              refTabMode = 'list';
             } else {
-              const vMap = { T1_PAYOFF_VLOG: 'T1', T2_STOP_SWITCH: 'T2', T3_CHOOSE_VERIFY: 'T3', T4_SILENT_DEMO: 'T4-A' };
-              selectedFormatCode = vMap[found.vessel_id] || 'AUTO';
+              selectedFormatCode = mapLegacyVesselToFormat(found.vessel_id);
+              userPinnedFormat = true;
               syncSelectFromFormatCode(selectedFormatCode);
+              refTabMode = 'list';
             }
 
             const typedProd = document.getElementById('inpProduct').value.trim();
@@ -5893,6 +6089,7 @@ ${tokensCss}
         selectFeedDoc('llms');
       }
 
+      syncSelectFromFormatCode(selectedFormatCode);
       renderDrivePills();
       initCatalogControls();
       renderCatalog();
