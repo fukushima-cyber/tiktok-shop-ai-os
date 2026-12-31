@@ -4362,6 +4362,629 @@ console.log('E2E_STRICT_FORMAT_FIRST_OK');
         llms_bytes = len((DIST_DIR / "llms.txt").read_bytes())
         self.assertLessEqual(llms_bytes, 35840, f"dist/llms.txt exceeded 35,840 bytes: {llms_bytes}")
 
+    def test_30_v182_interrogate_bugfix_regressions(self) -> None:
+        import importlib.util
+        import io
+        import os
+        import shutil
+        from unittest import mock
+        from PIL import Image
+
+        def _load_mod(name: str, path: Path):
+            spec = importlib.util.spec_from_file_location(name, path)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+
+        studio = _load_mod("muse_studio_v182", MUSE_STUDIO_CLI)
+        fin = _load_mod("muse_vm_finisher_v182", MUSE_VM_FINISHER)
+        sync_drive = _load_mod("sync_drive_assets_v182", REPO_ROOT / "content/scripts/sync_drive_assets.py")
+        build_cat = _load_mod("build_selector_catalog_v182", REPO_ROOT / "content/scripts/build_selector_catalog.py")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+
+            def _preflight(plan_dict: dict, video_path: Path | None = None, require_cr: bool = False) -> dict:
+                p = td / "plan_v182.json"
+                p.write_text(json.dumps(plan_dict, ensure_ascii=False), encoding="utf-8")
+                return studio.run_preflight(p, video_path=video_path, require_cross_review=require_cr)
+
+            # 1. Unified case rules for derma_u & tymo_curl (audit, preflight, cross-review packet, required legal_note)
+            for cid, bad_term in (("derma_u", "髪質改善"), ("tymo_curl", "絶対に火傷しない")):
+                r_aud = subprocess.run(
+                    [sys.executable, str(MUSE_STUDIO_CLI), "audit", "--case-id", cid, "--text", bad_term],
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(r_aud.returncode, 2, f"audit must reject {cid}/{bad_term}: {r_aud.stdout}")
+                self.assertEqual(json.loads(r_aud.stdout)["status"], "BLOCKED_OUTER_LOCK")
+
+                pf_bad = _preflight(
+                    {
+                        "case_id": cid,
+                        "format": "T2",
+                        "cta_arrow_from_beat": 1,
+                        "subtitles": [{"text": bad_term, "start": 0.0, "end": 1.0}],
+                        "clip_trims": [{"clip": 0, "start": 0.0, "end": 1.0}],
+                    }
+                )
+                self.assertEqual(pf_bad["status"], "REJECTED")
+                g1_blob = "\n".join(pf_bad["gates"]["gate_1_compliance"]["errors"])
+                self.assertIn(bad_term, g1_blob)
+                self.assertIn("必須注記欠落", g1_blob)
+
+                pkt = studio.build_cross_review_packet(case_id=cid)
+                self.assertIn(bad_term, pkt["ng_boundaries"]["banned_terms"])
+
+            # 2. Strict boolean offer_verified, newline-split, legal_note, and resolved TTS compliance bypasses
+            base_plan = {
+                "format": "T2",
+                "cta_arrow_from_beat": 1,
+                "subtitles": [{"text": "きょう", "start": 0.0, "end": 1.0}],
+                "clip_trims": [{"clip": 0, "start": 0.0, "end": 1.0}],
+            }
+            for override in (
+                {"caption": "半額", "offer_verified": "false"},
+                {"subtitles": [{"text": "治\nる", "start": 0.0, "end": 1.0}]},
+                {"legal_note": "治る"},
+                {"tts_pronunciations": {"きょう": "治る"}},
+            ):
+                pf_res = _preflight({**base_plan, **override})
+                self.assertEqual(pf_res["status"], "REJECTED", f"Gate 1 must reject {override}")
+                self.assertFalse(pf_res["gates"]["gate_1_compliance"]["passed"])
+
+            # 3. Half-width katakana mora normalization -> 32 moras in 1.0s -> REJECTED by Gate 4
+            self.assertEqual(studio.estimate_japanese_mora_count("ｶﾀｶﾅ" * 8), 32)
+            pf_hw = _preflight(
+                {
+                    **base_plan,
+                    "subtitles": [{"text": "テスト", "tts_text": "ｶﾀｶﾅ" * 8, "start": 0.0, "end": 1.0}],
+                }
+            )
+            self.assertEqual(pf_hw["status"], "REJECTED")
+            self.assertEqual(pf_hw["gates"]["gate_4_shot_pacing"]["estimated_total_moras"], 32)
+            self.assertFalse(pf_hw["gates"]["gate_4_shot_pacing"]["passed"])
+
+            # 4. _find_catalog_ref 44/44 with ?lang=ja-JP, exact id m_kyna, and calm7 BA ref blocking on AUTO/T2/T4-B
+            cat = studio._load_selector_catalog()
+            all_refs = cat["reference_videos"]
+            self.assertGreaterEqual(len(all_refs), 44)
+            mismatches = [
+                r["id"]
+                for r in all_refs
+                if (studio._find_catalog_ref(cat, r["url"] + "?lang=ja-JP") or {}).get("video_id") != r["video_id"]
+            ]
+            self.assertEqual(mismatches, [], f"?lang=ja-JP mismatches: {mismatches}")
+            mk = studio._find_catalog_ref(cat, "m_kyna")
+            self.assertIsNotNone(mk)
+            self.assertEqual(mk["video_id"], "7711908340363758868")
+
+            for vessel in ("AUTO", "T2", "T4-B"):
+                r_ba = subprocess.run(
+                    [
+                        sys.executable,
+                        str(MUSE_STUDIO_CLI),
+                        "prompt",
+                        "--case-id",
+                        "calm7",
+                        "--vessel",
+                        vessel,
+                        "--ref-id",
+                        "chi_pu_pu",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                self.assertNotIn("@chi_pu_pu", r_ba.stdout, f"T4-B ref leaked for calm7+{vessel}")
+                self.assertNotIn("Before超接写＋中央😢", r_ba.stdout)
+                self.assertIn("[fallback]", r_ba.stderr)
+
+            # Prompt contract consistency (--no-climax-first & T4-B) & PDCA early-cliff
+            r_nocx = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "prompt", "--case-id", "tymo_curl", "--vessel", "T2", "--no-climax-first"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("whip_flash は不要", r_nocx.stdout)
+            self.assertIn("各ビートに start / end", r_nocx.stdout)
+            r_t4b = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "prompt", "--case-id", "tymo_curl", "--vessel", "T4-B"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("2.0〜2.5秒刻み", r_t4b.stdout)
+            self.assertNotIn("0.9〜1.5秒刻み", r_t4b.stdout)
+            pdca_code, _, _ = studio.diagnose_48h(10000, 0, None, 1.0, None, "organic", "unknown")
+            self.assertEqual(pdca_code, "HOOK_SWAP_3")
+
+            # 5. Gate 6 beat validation, empty skeleton rejection, non-BA calm7 T4-B rejection, Gate 5 protected_shots_verified & stripped receipt
+            self.assertEqual(_preflight({"format": "T4-B"})["status"], "REJECTED")
+            self.assertEqual(_preflight({"cta_arrow_from_beat": 1})["status"], "REJECTED")
+            self.assertEqual(
+                _preflight(
+                    {
+                        "format": "T4-B",
+                        "case_id": "calm7",
+                        "clip_trims": [{"clip": 0, "start": i * 2, "end": i * 2 + 2, "transition": "rgb_flash" if i == 2 else ""} for i in range(6)],
+                    }
+                )["status"],
+                "REJECTED",
+            )
+            ok_no_vid = _preflight(base_plan)
+            self.assertEqual(ok_no_vid["status"], "PASS")
+            self.assertEqual(ok_no_vid["publish_readiness"], "PLAN_PREFLIGHT_ONLY_NO_VIDEO")
+
+            # Untimed subtitles in preflight synthesize timings from clip_trims (no 0.0s bypass)
+            pf_untimed = _preflight(
+                {
+                    "format": "T2",
+                    "cta_arrow_from_beat": 1,
+                    "jet_cut": True,
+                    "subtitles": [{"text": "ここ"}, {"text": "そこ"}],
+                    "clip_sources": [{"clip": 0, "label": "手なし 静止物撮り"}],
+                    "clip_trims": [{"clip": 0, "start": 0, "end": 4}, {"clip": 0, "start": 0, "end": 4}],
+                }
+            )
+            self.assertEqual(pf_untimed["status"], "REJECTED")
+            self.assertFalse(pf_untimed["gates"]["gate_3_virality_and_antiflop"]["passed"])
+            self.assertEqual(pf_untimed["gates"]["gate_4_shot_pacing"]["max_shot_sec"], 4.0)
+
+            c7_plan = json.loads((REPO_ROOT / "workspace/work/calm7_v16_center_t2_plan.json").read_text(encoding="utf-8"))
+            c7_plan["layout_version"] = 17
+            for bad_beat in ("999", 0, -1, True):
+                p_copy = json.loads(json.dumps(c7_plan, ensure_ascii=False))
+                p_copy["cross_review"]["preserved_spikes"][0]["beat"] = bad_beat
+                pf_cr = _preflight(p_copy, require_cr=True)
+                self.assertEqual(pf_cr["status"], "REJECTED", f"Gate 6 must reject beat={bad_beat!r}")
+                self.assertFalse(pf_cr["gates"]["gate_6_cross_review"]["passed"])
+
+            # 6. Finisher untimed subtitles, pre-split cta_arrow_from_beat, Gate 5 protected_shots_verified + incomplete receipt, hybrid reserved guard, frame_sheet stale PNG
+            ffmpeg_bin = fin.find_ffmpeg_binary()
+            self.assertTrue(bool(ffmpeg_bin), "ffmpeg required for v18.2 regression test")
+            tiny_mp4 = td / "tiny.mp4"
+            subprocess.run(
+                [ffmpeg_bin, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=30:duration=5", "-c:v", "libx264", str(tiny_mp4)],
+                check=True,
+            )
+            tiny_info = [fin.probe_clip_info(tiny_mp4)]
+
+            # 6a. Untimed subtitles synthesize timings and emit sub_00..02 PNGs
+            untimed_plan = fin.apply_v16_layout(
+                {
+                    "format": "T4-A",
+                    "layout_version": 17,
+                    "clip_trims": [{"clip": 0, "start": i, "end": i + 1} for i in range(3)],
+                    "subtitles": [{"text": t, "position": "center"} for t in ("ここ", "そこ", "あそこ")],
+                    "cta_arrow_from_beat": 3,
+                }
+            )
+            cmd_u, ovs_u = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[tiny_mp4],
+                plan=untimed_plan,
+                work_dir=td / "untimed_w",
+                out_video=td / "untimed.mp4",
+                clip_infos=tiny_info,
+                ffmpeg_bin=ffmpeg_bin,
+            )
+            ov_names = [p.name for p in ovs_u]
+            self.assertEqual(ov_names, ["sub_00.png", "sub_01.png", "sub_02.png", "cta_arrow.png"])
+            self.assertIn("between(t,2.000,3.500)", cmd_u[cmd_u.index("-filter_complex") + 1])
+
+            # 6b. Pre-split cta_arrow_from_beat stays at Beat 2 (2.2s) even when Beat 1 splits
+            split_plan = fin.apply_v16_layout(
+                {
+                    "format": "T2",
+                    "speed": 1.0,
+                    "jet_cut": True,
+                    "cta_arrow_from_beat": 2,
+                    "clip_trims": [{"clip": 0, "start": 0, "end": 4}],
+                    "subtitles": [
+                        {"text": "試したら\nよかった", "start": 0.0, "end": 2.2},
+                        {"text": "左下から", "start": 2.2, "end": 4.0},
+                    ],
+                }
+            )
+            cmd_sp, ovs_sp = fin.generate_overlays_and_ffmpeg_cmd(
+                clips=[tiny_mp4],
+                plan=split_plan,
+                work_dir=td / "split_w",
+                out_video=td / "split.mp4",
+                clip_infos=tiny_info,
+                ffmpeg_bin=ffmpeg_bin,
+            )
+            self.assertEqual(len(ovs_sp), 4)
+            self.assertIn("between(t,2.200,4.500)", cmd_sp[cmd_sp.index("-filter_complex") + 1])
+
+            # 6c. Gate 5 rejects covered=False protected_shots_verified & stripped receipt
+            prot_plan = {
+                "format": "T2",
+                "speed": 1.0,
+                "layout_version": 17,
+                "cta_arrow_from_beat": 1,
+                "clip_trims": [{"clip": 0, "start": 0, "end": 1, "protected_source": {"start": 2, "end": 3, "min_frames": 45}}],
+                "subtitles": [{"text": "これ", "start": 0.0, "end": 1.0}],
+            }
+            prot_plan_path = td / "prot_plan.json"
+            prot_plan_path.write_text(json.dumps(prot_plan, ensure_ascii=False), encoding="utf-8")
+            prot_mp4 = td / "prot.mp4"
+            r_prot = subprocess.run(
+                [sys.executable, str(MUSE_VM_FINISHER), "--plan", str(prot_plan_path), "--clips", str(tiny_mp4), "--out", str(prot_mp4)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_prot.returncode, 0, r_prot.stderr)
+            pf_prot = studio.run_preflight(prot_plan_path, video_path=prot_mp4)
+            self.assertEqual(pf_prot["status"], "REJECTED")
+            self.assertIn("ピーク着地保護欠落", "\n".join(pf_prot["failures"]))
+
+            rec_path = Path(f"{prot_mp4}.render_receipt.json")
+            rec_data = json.loads(rec_path.read_text(encoding="utf-8"))
+            rec_data["protected_shots_verified"][0]["covered"] = True
+            for k in ("shot_durations_sec", "effective_voice_speed", "position_jump_count", "blank_transition_frames"):
+                rec_data.pop(k, None)
+            rec_path.write_text(json.dumps(rec_data, ensure_ascii=False), encoding="utf-8")
+            pf_inc = studio.run_preflight(prot_plan_path, video_path=prot_mp4)
+            self.assertEqual(pf_inc["status"], "REJECTED")
+            self.assertIn("レンダー証跡欠損", "\n".join(pf_inc["failures"]))
+
+            # 6d. Hybrid clip resolver reserves Drive files and refuses to put real.mp4 into muse_video slot
+            real_mp4 = td / "real.mp4"
+            shutil.copyfile(tiny_mp4, real_mp4)
+            hyb_plan = {
+                "clip_sources": [
+                    {"clip": 0, "kind": "muse_video"},
+                    {"clip": 1, "kind": "drive", "drive_id": "example_id_123456", "file": "real.mp4"},
+                ]
+            }
+            with self.assertRaises(FileNotFoundError):
+                fin.resolve_hybrid_clip_inputs(hyb_plan, [str(real_mp4)], [], td, True)
+
+            # 6e. frame_sheet --extract-ref retries cleanly on 1fps video & never returns stale pre-existing PNG
+            slow_mp4 = td / "slow.mp4"
+            subprocess.run(
+                [ffmpeg_bin, "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc2=s=320x180:r=1:d=2", str(slow_mp4)],
+                check=True,
+            )
+            stale_png = td / "reuse.png"
+            Image.new("RGB", (20, 10), "red").save(stale_png)
+            r_ref = subprocess.run(
+                [sys.executable, str(REPO_ROOT / "content/scripts/frame_sheet.py"), "--extract-ref", str(slow_mp4), "--at", "1.5", "--out", str(stale_png)],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(r_ref.returncode, 0, r_ref.stderr)
+            self.assertEqual(json.loads(r_ref.stdout)["size"], [320, 180])
+
+            # 7. Sync resilience & catalog determinism
+            sync_root = td / "sync_test"
+            sync_script = sync_root / "content/scripts/sync_winning_db.py"
+            sync_script.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO_ROOT / "content/scripts/sync_winning_db.py", sync_script)
+            bm_dst = sync_root / "content/data/win_loss_benchmarks.v1.json"
+            bm_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(REPO_ROOT / "content/data/win_loss_benchmarks.v1.json", bm_dst)
+            before_mined = json.loads(bm_dst.read_text(encoding="utf-8"))["dataset_stats"]["total_records_mined"]
+            empty_home = td / "empty_home"
+            empty_home.mkdir(exist_ok=True)
+            subprocess.run(
+                [sys.executable, str(sync_script), "--if-source-exists", "--benchmarks-only"],
+                env={**os.environ, "HOME": str(empty_home)},
+                check=True,
+            )
+            self.assertEqual(json.loads(bm_dst.read_text(encoding="utf-8"))["dataset_stats"]["total_records_mined"], before_mined)
+
+            bm_hair = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "benchmark", "--category", "haircare_appliance", "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            hair_winners = json.loads(bm_hair.stdout)["top_winners"]
+            self.assertGreaterEqual(len(hair_winners), 2)
+            self.assertTrue(all(int(w["views"]) >= 100000 for w in hair_winners), f"<100k winner leaked: {hair_winners}")
+
+            drive_dst = td / "drive.json"
+            shutil.copyfile(REPO_ROOT / "content/data/drive_assets_live.v1.json", drive_dst)
+            root_html = '<div class="flip-entry" id="entry-item"><a href="/folders/item"><div class="flip-entry-title">商品</div>'
+            with (
+                mock.patch.object(sync_drive, "ASSETS_INDEX_MD_PATH", td / "assets.md"),
+                mock.patch.object(
+                    sync_drive.urllib.request,
+                    "urlopen",
+                    side_effect=[io.BytesIO(root_html.encode()), io.BytesIO(b"<html>Sign in</html>")],
+                ),
+                mock.patch.object(sys, "argv", ["sync_drive_assets.py", "--out", str(drive_dst), "--if-offline-keep"]),
+            ):
+                self.assertEqual(sync_drive.main(), 0)
+            self.assertEqual(len(json.loads(drive_dst.read_text(encoding="utf-8"))["usable_products"]), 4)
+
+            # build_selector_catalog determinism without workspace/
+            with mock.patch.object(build_cat, "DERMAU_PLAN_PATH", td / "absent.json"):
+                ci_cat = build_cat.build_catalog(ai_watched_path=td / "absent.jsonl")
+            ci_derma = next(c for c in ci_cat["cases"] if c["product_key"] == "derma_u")
+            self.assertIn("95％", ci_derma["tts_pronunciations"])
+            self.assertIn("3種類", ci_derma["tts_pronunciations"])
+
+        # 8. Browser JS (dist/index.html) Node vm security & finisher state hygiene verification
+        node_v182 = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(payloadMatch && scriptMatch);
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+  let m;
+  while ((m = re.exec(raw))) attrs[m[1]] = m[2] !== undefined ? m[2] : '';
+  return attrs;
+}
+
+function runWithSearch(searchStr) {
+  const elementsById = new Map();
+  const docElements = [];
+  class El {
+    constructor(tag, attrs = {}) {
+      this.tagName = String(tag || 'div').toUpperCase();
+      this.attrs = { ...attrs };
+      this.id = attrs.id || '';
+      this.value = attrs.value || '';
+      this.href = attrs.href || '';
+      this.checked = Object.prototype.hasOwnProperty.call(attrs, 'checked');
+      this.hidden = Object.prototype.hasOwnProperty.call(attrs, 'hidden');
+      this.open = false;
+      this.textContent = '';
+      this._innerHTML = '';
+      this.style = {};
+      this.options = [];
+      this.files = [];
+      this.children = [];
+      this.listeners = {};
+      this.width = 1080;
+      this.height = 1920;
+      this.classList = {
+        _set: new Set(String(attrs.class || '').split(/\s+/).filter(Boolean)),
+        add: (c) => this.classList._set.add(c),
+        remove: (c) => this.classList._set.delete(c),
+        contains: (c) => this.classList._set.has(c),
+      };
+    }
+    getAttribute(k) {
+      if (k === 'id') return this.id || null;
+      if (k === 'value') return this.value;
+      return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+    }
+    setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'id') this.id = String(v); if (k === 'value') this.value = String(v); }
+    removeAttribute(k) { delete this.attrs[k]; }
+    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+    dispatch(type, ev = {}) {
+      const evt = { target: this, preventDefault() {}, stopPropagation() {}, ...ev };
+      for (const fn of (this.listeners[type] || []).slice()) fn(evt);
+    }
+    click() { this.dispatch('click'); }
+    focus() {}
+    scrollIntoView() {}
+    appendChild(ch) { this.children.push(ch); return ch; }
+    getContext() {
+      return new Proxy({}, {
+        get: (_t, prop) => {
+          if (prop === 'measureText') return (s) => ({ width: String(s || '').length * 36 });
+          if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
+          return () => {};
+        }
+      });
+    }
+    set innerHTML(val) {
+      this._innerHTML = String(val || '');
+      this.children = [];
+      const tagRe = /<(input|button|a|option)\b([^>]*)>/gi;
+      let m;
+      while ((m = tagRe.exec(this._innerHTML))) {
+        const el = new El(m[1], parseAttrs(m[2]));
+        this.children.push(el);
+        if (el.id) elementsById.set(el.id, el);
+      }
+    }
+    get innerHTML() { return this._innerHTML; }
+    querySelectorAll(sel) {
+      const out = [];
+      for (const ch of this.children) if (matchSel(ch, sel)) out.push(ch);
+      return out;
+    }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  }
+  function matchSel(el, sel) {
+    let m;
+    if ((m = sel.match(/^input\[name="([^"]+)"\]$/))) return el.tagName === 'INPUT' && el.getAttribute('name') === m[1];
+    if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)\]$/))) return el.getAttribute(m[1]) !== null;
+    if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)="([^"]+)"\]$/))) return el.getAttribute(m[1]) === m[2];
+    if ((m = sel.match(/^\.([a-zA-Z0-9_-]+)\[([a-zA-Z0-9_-]+)\]$/))) return el.classList.contains(m[1]) && el.getAttribute(m[2]) !== null;
+    return false;
+  }
+  const staticTagRe = /<([a-zA-Z0-9]+)\b([^>]*?)\bid="([^"]+)"([^>]*)>/g;
+  let sm;
+  while ((sm = staticTagRe.exec(html))) {
+    const attrs = parseAttrs(sm[2] + ' id="' + sm[3] + '" ' + sm[4]);
+    const el = new El(sm[1], attrs);
+    elementsById.set(el.id, el);
+    docElements.push(el);
+  }
+  const getEl = (id) => {
+    if (!elementsById.has(id)) { const el = new El('div', { id }); elementsById.set(id, el); docElements.push(el); }
+    return elementsById.get(id);
+  };
+  getEl('osPayload').textContent = payloadMatch[1];
+  for (const re of [/<button\b([^>]*data-ref-tab=[^>]*)>/g, /<button\b([^>]*data-mode=[^>]*)>/g]) {
+    let bm;
+    while ((bm = re.exec(html))) {
+      const attrs = parseAttrs(bm[1]);
+      const el = (attrs.id && elementsById.get(attrs.id)) || new El('button', attrs);
+      if (!docElements.includes(el)) docElements.push(el);
+    }
+  }
+  getEl('selPdcaChannel').value = 'screenshot_auto';
+  getEl('selPersona').value = 'auto_persona';
+  getEl('selAudio').value = 'auto_best';
+  getEl('selVideoStyle').value = 'auto_mix';
+  getEl('chkClimaxFirst').checked = true;
+  const spEl = getEl('inpSpeed');
+  spEl.options = [{ value: '1.0' }, { value: '1.15' }, { value: '1.2' }];
+  spEl.value = '1.15';
+  getEl('inpTrimTail').value = '0.45';
+  getEl('selBurnSubs').value = 'yes';
+  getEl('inpArrowSec').value = '14.5';
+
+  const documentMock = {
+    documentElement: new El('html'),
+    body: new El('body'),
+    getElementById: getEl,
+    querySelectorAll: (sel) => {
+      const out = [];
+      for (const el of docElements) if (matchSel(el, sel)) out.push(el);
+      for (const el of elementsById.values()) for (const ch of el.children) if (matchSel(ch, sel) && !out.includes(ch)) out.push(ch);
+      return out;
+    },
+    querySelector: (sel) => documentMock.querySelectorAll(sel)[0] || null,
+    createElement: (tag) => new El(tag),
+    createRange: () => ({ selectNodeContents() {} }),
+    fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
+  };
+  const windowMock = {
+    location: { search: searchStr, hash: '', href: 'https://example.test/' + searchStr },
+    addEventListener() {},
+    getSelection: () => ({ removeAllRanges() {}, addRange() {} }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  };
+  const sandbox = {
+    document: documentMock,
+    window: windowMock,
+    getComputedStyle: windowMock.getComputedStyle,
+    navigator: { clipboard: { writeText: () => Promise.resolve() } },
+    history: { replaceState() {} },
+    URL, URLSearchParams, console, Math, Date, JSON, Set, Map, RegExp, Number, String, Boolean, Array, Object, Promise,
+    setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    Image: class { set src(_v) {} },
+  };
+  vm.runInNewContext(scriptMatch[1], sandbox);
+  return { getEl, sandbox };
+}
+
+// 1. ?space= hostname spoofing blocked; genuine meta.ai accepted
+for (const badSpace of ['https://evilmeta.ai/login', 'https://notmeta.com/x']) {
+  const { getEl } = runWithSearch('?space=' + encodeURIComponent(badSpace));
+  assert.strictEqual(getEl('openSharedSpaceLink').hidden, true, `Must reject spoofed space: ${badSpace}`);
+}
+{
+  const { getEl } = runWithSearch('?space=' + encodeURIComponent('https://www.meta.ai/space/123'));
+  assert.strictEqual(getEl('openSharedSpaceLink').hidden, false, 'Must accept genuine www.meta.ai space');
+  assert.strictEqual(getEl('openSharedSpaceLink').href, 'https://www.meta.ai/space/123');
+}
+
+const { getEl } = runWithSearch('');
+
+// 2. matchDriveProductByInput must NOT hijack generic nouns, 1-char inputs, or Amazon ASIN URLs
+for (const customInput of ['香水', 'シャンプー', '7', 'c', 'https://www.amazon.co.jp/dp/B0TYMO1234']) {
+  getEl('inpProduct').value = customInput;
+  getEl('inpProduct').dispatch('input');
+  assert.strictEqual(getEl('driveSelectedCard').hidden, true, `False Drive hijack for input: ${customInput}`);
+}
+for (const realInput of ['カームセブン', 'ダーマユー', 'センスウェア']) {
+  getEl('inpProduct').value = realInput;
+  getEl('inpProduct').dispatch('input');
+  assert.strictEqual(getEl('driveSelectedCard').hidden, false, `Failed to match real Drive product: ${realInput}`);
+}
+
+// Reset via clearRefBtn also clears inpOffer & chkFaceless
+getEl('inpOffer').value = '1000円OFF';
+getEl('chkFaceless').checked = true;
+getEl('chkFaceless').dispatch('change');
+getEl('clearRefBtn').click();
+assert.strictEqual(getEl('inpOffer').value, '');
+assert.strictEqual(getEl('chkFaceless').checked, false);
+assert.strictEqual(getEl('selPersona').value, 'auto_persona');
+
+// Switching format clears inpStep1RefSearch
+getEl('inpStep1RefSearch').value = 'sana';
+const t1Radio = getEl('formatRadioCards').querySelectorAll('input[name="videoFormatChoice"]').find((r) => r.value === 'T1');
+t1Radio.checked = true;
+t1Radio.dispatch('change');
+assert.strictEqual(getEl('inpStep1RefSearch').value, '', 'Format switch must clear ref search');
+
+// 3. javascript: download_url renders zero <a href="javascript:..."> links
+const xssPlan = {
+  product: 'テスト商品',
+  clip_sources: [{ clip: 0, kind: 'drive', download_url: 'javascript:alert(1)', label: 'テスト' }],
+  subtitles: [{ text: 'テスト', start: 0, end: 1 }],
+};
+getEl('inpFinisherJson').value = JSON.stringify(xssPlan);
+getEl('inpFinisherJson').dispatch('input');
+assert.ok(!getEl('hybridClipChecklist').innerHTML.toLowerCase().includes('javascript:'), 'javascript: link leaked into checklist');
+
+// 4. Block-4 plan with cta_arrow_from_beat sets #inpArrowSec; Plan B resets stale Plan A controls; broken JSON resets controls; multi-fence picks LAST
+const planA = {
+  product: 'PlanA',
+  layout_version: 17,
+  speed: 1.2,
+  burn_subtitles: false,
+  caption: '#PR PlanA caption',
+  subtitles: [{ text: 'B1', start: 0, end: 2 }, { text: 'B2', start: 2, end: 4 }, { text: 'B3', start: 4, end: 6 }],
+  cta_arrow_from_beat: 3,
+};
+getEl('inpFinisherJson').value = JSON.stringify(planA);
+getEl('inpFinisherJson').dispatch('input');
+assert.strictEqual(getEl('inpArrowSec').value, '4', 'cta_arrow_from_beat=3 must set inpArrowSec to Beat 3 start (4)');
+assert.strictEqual(getEl('inpSpeed').value, '1.2');
+assert.strictEqual(getEl('selBurnSubs').value, 'no');
+assert.strictEqual(getEl('outCaptionPreview').value, '#PR PlanA caption');
+
+const planB = {
+  product: 'PlanB',
+  layout_version: 17,
+  subtitles: [{ text: 'X1' }, { text: 'X2' }],
+  clip_trims: [{ clip: 0, start: 0, end: 1.5 }, { clip: 0, start: 1.5, end: 3.0 }],
+  cta_arrow_from_beat: 2,
+};
+getEl('inpFinisherJson').value = JSON.stringify(planB);
+getEl('inpFinisherJson').dispatch('input');
+assert.strictEqual(getEl('inpSpeed').value, '1.0', 'Plan B must reset stale speed to 1.0');
+assert.strictEqual(getEl('selBurnSubs').value, 'yes', 'Plan B must reset stale burn_subtitles to yes');
+assert.ok(!getEl('outCaptionPreview').value.includes('PlanA'), 'Plan B must clear stale PlanA caption');
+assert.strictEqual(getEl('inpArrowSec').value, '1.5', 'Untimed Plan B must synthesize timings and resolve cta_arrow_from_beat=2 to 1.5');
+
+// Multi-fence Muse output picks LAST finisher JSON
+const multiFence = '案1:\n```json\n' + JSON.stringify({ product: 'Draft1', subtitles: [{ text: 'A', start: 0, end: 1 }] }) + '\n```\n最終推奨:\n```json\n' + JSON.stringify({ product: 'FinalRecommended', subtitles: [{ text: 'B', start: 0, end: 1 }] }) + '\n```';
+getEl('inpFinisherJson').value = multiFence;
+getEl('inpFinisherJson').dispatch('input');
+assert.ok(getEl('jsonParseHint').textContent.includes('FinalRecommended'), 'Multi-fence must pick LAST JSON block');
+
+// Broken JSON resets finisherPlan & controls cleanly
+getEl('inpFinisherJson').value = '{broken json';
+getEl('inpFinisherJson').dispatch('input');
+assert.strictEqual(getEl('inpSpeed').value, '1.15', 'Broken JSON must reset speed to default');
+assert.ok(!getEl('outCaptionPreview').value.includes('PlanA'));
+
+console.log('V182_BROWSER_SECURITY_AND_HYGIENE_OK');
+"""
+        proc_js = subprocess.run(
+            ["node", "-e", node_v182, str(DIST_DIR / "index.html")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_js.returncode, 0, f"v18.2 Browser E2E failed:\nSTDOUT:\n{proc_js.stdout}\nSTDERR:\n{proc_js.stderr}")
+        self.assertIn("V182_BROWSER_SECURITY_AND_HYGIENE_OK", proc_js.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

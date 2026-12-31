@@ -185,6 +185,23 @@ SENSEWARE_CLIP_LABELS: dict[str, str] = {
     "senseware_add20261031_14_single_can_gray_raw.mp4": "14：グレー背景に黒丸缶1個（4.8s・ふたに香り名なし／香り名発話行NG）",
 }
 
+DERMAU_DEFAULT_LEGAL_NOTE = (
+    "※美容液成分95%以上（基材を除く、水を含む）／ケラチン・ビオチン：毛髪補修。\n"
+    "※ブロー・ブラッシング併用時のイメージを含みます。\n"
+    "※個人の感想であり効果効能を保証するものではありません。"
+)
+
+DERMAU_DEFAULT_TTS_PRONUNCIATIONS: dict[str, str] = {
+    "Derma:U": "ダーマユー",
+    "PDRN": "ピーディーアールエヌ",
+    "95%": "きゅうじゅうごパーセント",
+    "95％": "きゅうじゅうごパーセント",
+    "3種": "さんしゅ",
+    "3種類": "さんしゅるい",
+    "肌管理発想": "はだかんりはっそう",
+    "洗う方": "あらうほう",
+}
+
 DERMAU_CLIP_LABELS: dict[str, str] = {
     "v18.mp4": "v18：同一人物・同一室内のブラッシング＆毛先・水光ツヤ髪実写（主軸確認済み）",
 }
@@ -369,21 +386,12 @@ def build_cases(
             }
         elif pkey == "derma_u":
             dm = dermau_plan or {}
-            legal_note = str(
-                dm.get("legal_note")
-                or "※美容液成分95%以上（基材を除く、水を含む）／ケラチン・ビオチン：毛髪補修。\n※ブロー・ブラッシング併用時のイメージを含みます。\n※個人の感想であり効果効能を保証するものではありません。"
-            )
-            tts_dict = dict(
-                dm.get("tts_pronunciations")
-                or {
-                    "Derma:U": "ダーマユー",
-                    "PDRN": "ピーディーアールエヌ",
-                    "95%": "きゅうじゅうごパーセント",
-                    "3種": "さんしゅ",
-                    "肌管理発想": "はだかんりはっそう",
-                    "洗う方": "あらうほう",
-                }
-            )
+            legal_note = str(dm.get("legal_note") or DERMAU_DEFAULT_LEGAL_NOTE)
+            tts_dict = dict(DERMAU_DEFAULT_TTS_PRONUNCIATIONS)
+            if isinstance(dm.get("tts_pronunciations"), dict):
+                for k, v in dm["tts_pronunciations"].items():
+                    if k:
+                        tts_dict[str(k)] = str(v)
             entry = {
                 "product_key": pkey,
                 "case_id": "derma_u",
@@ -1605,6 +1613,23 @@ def main() -> int:
 
     payload = build_catalog(ai_watched_path=args.ai_watched)
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    if args.out.exists():
+        try:
+            existing = json.loads(args.out.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                existing_cmp = {k: v for k, v in existing.items() if k != "synced_at"}
+                payload_cmp = {k: v for k, v in payload.items() if k != "synced_at"}
+                if existing_cmp == payload_cmp and existing.get("synced_at"):
+                    payload["synced_at"] = existing["synced_at"]
+                    print(
+                        f"[build_selector_catalog] Unchanged {args.out} "
+                        f"(cases={len(payload['cases'])}, formats={len(payload['formats'])}, "
+                        f"reference_videos={len(payload['reference_videos'])}, "
+                        f"watched_enriched={payload['watched_source_enriched']})"
+                    )
+                    return 0
+        except Exception:
+            pass
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"[build_selector_catalog] Wrote {args.out} "

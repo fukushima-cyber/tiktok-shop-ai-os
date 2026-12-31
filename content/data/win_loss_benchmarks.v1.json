@@ -1,11 +1,11 @@
 {
   "schema": "tiktok_shop_ai_os.win_loss_benchmarks.v1",
   "version": "14.0.0",
-  "synced_at": "2026-12-28 00:43 JST",
+  "synced_at": "2026-12-31 19:15 JST",
   "dataset_stats": {
-    "total_records_mined": 9291,
-    "video_records": 9248,
-    "photo_carousel_records": 43,
+    "total_records_mined": 11176,
+    "video_records": 11094,
+    "photo_carousel_records": 82,
     "ai_watched_300_records": 300,
     "source_videos_json": "~/VaultData/tiktok-shop-beauty-daily/videos.json",
     "source_ai_watched_jsonl": "~/Documents/Obsidian Vault/outputs/2026-12-16_tiktok1038/AI詳細確認済.jsonl"
@@ -79,7 +79,7 @@
         {
           "id": "7713848256664587526",
           "handle": "yukintre",
-          "views": 835976,
+          "views": 842179,
           "duration_sec": 35,
           "media_type": "video",
           "url": "https://www.tiktok.com/@yukintre/video/7713848256664587526",
@@ -107,7 +107,7 @@
         {
           "id": "7698380647643024661",
           "handle": "kavkinman",
-          "views": 1060032,
+          "views": 1070657,
           "duration_sec": 44,
           "media_type": "video",
           "url": "https://www.tiktok.com/@kavkinman/video/7698380647643024661",
@@ -117,7 +117,7 @@
         {
           "id": "7717593028575202581",
           "handle": "atrise_no_kurashi",
-          "views": 557180,
+          "views": 558532,
           "duration_sec": 24,
           "media_type": "video",
           "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
@@ -155,7 +155,7 @@
         {
           "id": "7713137227752164629",
           "handle": "tamukun_36",
-          "views": 1628618,
+          "views": 1789352,
           "duration_sec": 17,
           "media_type": "video",
           "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
@@ -270,7 +270,7 @@
         {
           "id": "7723444770135166229",
           "handle": "biyou.yano",
-          "views": 4,
+          "views": 13,
           "duration_sec": 23,
           "media_type": "video",
           "url": "https://www.tiktok.com/@biyou.yano/video/7723444770135166229",
@@ -495,7 +495,7 @@
         {
           "id": "7698380647643024661",
           "handle": "kavkinman",
-          "views": 1060032,
+          "views": 1070657,
           "duration_sec": 44,
           "media_type": "video",
           "winning_engine": "E3_HUMAN_STORY_GAP",
@@ -517,7 +517,7 @@
         {
           "id": "7713848256664587526",
           "handle": "yukintre",
-          "views": 835976,
+          "views": 842179,
           "duration_sec": 35,
           "media_type": "video",
           "winning_engine": "E2_RIVAL_RANKING_1ST",
@@ -564,7 +564,7 @@
         {
           "id": "7723444770135166229",
           "handle": "biyou.yano",
-          "views": 4,
+          "views": 13,
           "duration_sec": 23,
           "media_type": "video",
           "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
@@ -586,7 +586,7 @@
         {
           "id": "7723157575881067784",
           "handle": "oneone_life0",
-          "views": 88,
+          "views": 134,
           "duration_sec": 17,
           "media_type": "video",
           "flop_trap_id": "FLOP_04_GENERIC_LECTURE_OPENING",
@@ -638,7 +638,7 @@
         {
           "id": "7715387462675139846",
           "handle": "aisa.1029",
-          "views": 5528953,
+          "views": 5534531,
           "duration_sec": 51,
           "media_type": "video",
           "winning_engine": "E3_HUMAN_STORY_GAP",
@@ -649,7 +649,7 @@
         {
           "id": "7710073762946747656",
           "handle": "kota_cosme",
-          "views": 704026,
+          "views": 716500,
           "duration_sec": 24,
           "media_type": "video",
           "winning_engine": "E2_RIVAL_RANKING_1ST",
@@ -702,9 +702,33 @@
       ],
       "top_winners": [
         {
+          "id": "7707562353516088583",
+          "handle": "remi...chan",
+          "views": 3089712,
+          "duration_sec": 12,
+          "media_type": "video",
+          "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+          "url": "https://www.tiktok.com/@remi...chan/video/7707562353516088583",
+          "hook_or_caption": "Derma:U 美容液シャンプー＆トリートメント Before→曲ドロップ水光ツヤ髪After（T4-B 13秒）",
+          "structural_takeaway": "13秒・曲ドロップ同期の前後視覚落差（T4-B）で308.9万再生。必ずブロー併用注記を添える。",
+          "ai_watched_observation": "約2秒で伴奏が薄くなり高い声が入る。3.5秒から反復する歌に合わせ髪を広げて落とし、7.4秒からブラシを毛先まで通す。10.2秒でボトル二本と下向きの指。購入案内の声なし。"
+        },
+        {
+          "id": "7713137227752164629",
+          "handle": "tamukun_36",
+          "views": 1789352,
+          "duration_sec": 17,
+          "media_type": "video",
+          "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+          "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+          "hook_or_caption": "4.4秒の歌声転換に視覚変化を同期する曲ドロップビジュアル（162.8万再生 / 17秒）",
+          "structural_takeaway": "曲ドロップ転換と強い視覚変化の同期で162.8万再生。",
+          "ai_watched_observation": "男性の掛け声から4.4秒頃に高い歌声へ替わり、同時に帽子姿へ。8.4秒に目元を手で隠し、8.5秒に髪と衣装が替わる。サビに合わせて口元、髪、目元に手を移し終了。商品単体の提示や購入を促す声は確認できない。"
+        },
+        {
           "id": "7717593028575202581",
           "handle": "atrise_no_kurashi",
-          "views": 557180,
+          "views": 558532,
           "duration_sec": 24,
           "media_type": "video",
           "winning_engine": "E3_HUMAN_STORY_GAP",
@@ -712,17 +736,6 @@
           "hook_or_caption": "立ってるだけで髪乾かせる時代きた。お風呂後の子どもの髪問題",
           "structural_takeaway": "人間・育児生活のリアル困りごと＋両手解放の画で55.7万再生。",
           "ai_watched_observation": "2.3秒に本体、3秒に吸盤の寄り、4.7秒から横と後ろから使用風景。6.7秒に「やっとお風呂終わったのに」と母親のタオル姿へ。8.2秒の子ども、9秒の母親で乾かす順を見せる。10.7秒から台座、13.6秒に吸盤を押し、15.2秒に角度調整。18.1秒から親子を同時に映し「私はスキンケア」。高めの声と軽い伴奏が続き、風音は目立たない。"
-        },
-        {
-          "id": "7716511382186888456",
-          "handle": "chi_pu_pu",
-          "views": 39199,
-          "duration_sec": 12,
-          "media_type": "video",
-          "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
-          "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
-          "hook_or_caption": "2カット強Before→曲ドロップ水光ストレートAfter（T4-B 12秒）",
-          "structural_takeaway": "12秒の極端な視覚ギャップ（T4-B）モデル。必ずブロー併用注記を添える。"
         }
       ],
       "photo_carousels_excluded_from_video_pacing": [],
@@ -771,7 +784,7 @@
         {
           "id": "7713137227752164629",
           "handle": "tamukun_36",
-          "views": 1628618,
+          "views": 1789352,
           "duration_sec": 17,
           "media_type": "video",
           "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
@@ -828,7 +841,7 @@
         {
           "id": "7697468444173733141",
           "handle": "urayari492",
-          "views": 8523404,
+          "views": 8647652,
           "duration_sec": 26,
           "media_type": "video",
           "winning_engine": "E2_RIVAL_RANKING_1ST",

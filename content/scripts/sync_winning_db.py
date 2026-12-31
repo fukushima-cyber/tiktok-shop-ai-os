@@ -1693,6 +1693,34 @@ def build_win_loss_benchmarks_payload() -> dict[str, Any]:
             "viable_engines": ["E4_VISCERAL_PHYSICAL_DROP", "E3_HUMAN_STORY_GAP", "E2_RIVAL_RANKING_1ST"],
             "top_winners": [
                 enrich(
+                    "7707562353516088583",
+                    {
+                        "id": "7707562353516088583",
+                        "handle": "remi...chan",
+                        "views": 3089712,
+                        "duration_sec": 13,
+                        "media_type": "video",
+                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+                        "url": "https://www.tiktok.com/@remi...chan/video/7707562353516088583",
+                        "hook_or_caption": "Derma:U 美容液シャンプー＆トリートメント Before→曲ドロップ水光ツヤ髪After（T4-B 13秒）",
+                        "structural_takeaway": "13秒・曲ドロップ同期の前後視覚落差（T4-B）で308.9万再生。必ずブロー併用注記を添える。",
+                    },
+                ),
+                enrich(
+                    "7713137227752164629",
+                    {
+                        "id": "7713137227752164629",
+                        "handle": "tamukun_36",
+                        "views": 1628618,
+                        "duration_sec": 17,
+                        "media_type": "video",
+                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
+                        "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+                        "hook_or_caption": "4.4秒の歌声転換に視覚変化を同期する曲ドロップビジュアル（162.8万再生 / 17秒）",
+                        "structural_takeaway": "曲ドロップ転換と強い視覚変化の同期で162.8万再生。",
+                    },
+                ),
+                enrich(
                     "7717593028575202581",
                     {
                         "id": "7717593028575202581",
@@ -1704,20 +1732,6 @@ def build_win_loss_benchmarks_payload() -> dict[str, Any]:
                         "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
                         "hook_or_caption": "立ってるだけで髪乾かせる時代きた。お風呂後の子どもの髪問題",
                         "structural_takeaway": "人間・育児生活のリアル困りごと＋両手解放の画で55.7万再生。",
-                    },
-                ),
-                enrich(
-                    "7716511382186888456",
-                    {
-                        "id": "7716511382186888456",
-                        "handle": "chi_pu_pu",
-                        "views": 39199,
-                        "duration_sec": 12,
-                        "media_type": "video",
-                        "winning_engine": "E4_VISCERAL_PHYSICAL_DROP",
-                        "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
-                        "hook_or_caption": "2カット強Before→曲ドロップ水光ストレートAfter（T4-B 12秒）",
-                        "structural_takeaway": "12秒の極端な視覚ギャップ（T4-B）モデル。必ずブロー併用注記を添える。",
                     },
                 ),
             ],
@@ -1845,6 +1859,11 @@ def build_win_loss_benchmarks_payload() -> dict[str, Any]:
         },
     }
 
+    for _cat_val in category_benchmarks.values():
+        _cat_val["top_winners"] = [
+            w for w in (_cat_val.get("top_winners") or []) if int(w.get("views") or 0) >= 100000
+        ]
+
     return {
         "schema": "tiktok_shop_ai_os.win_loss_benchmarks.v1",
         "version": "14.0.0",
@@ -1863,6 +1882,16 @@ def build_win_loss_benchmarks_payload() -> dict[str, Any]:
         "timeline_trace_blueprints": timeline_trace_blueprints,
         "category_benchmarks": category_benchmarks,
     }
+
+
+def _has_non_empty_videos_source(videos_path: Path) -> bool:
+    if not videos_path.exists():
+        return False
+    try:
+        loaded = json.loads(videos_path.read_text(encoding="utf-8"))
+    except Exception:
+        return False
+    return isinstance(loaded, (dict, list)) and len(loaded) > 0
 
 
 def main() -> int:
@@ -1887,26 +1916,39 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    if args.sync_benchmarks or args.benchmarks_only:
-        bm_payload = build_win_loss_benchmarks_payload()
-        BENCHMARKS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
-        BENCHMARKS_JSON_PATH.write_text(
-            json.dumps(bm_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-        )
-        ds = bm_payload["dataset_stats"]
-        print(
-            f"[sync_winning_db] Wrote {BENCHMARKS_JSON_PATH} "
-            f"(total={ds['total_records_mined']}, video={ds['video_records']}, "
-            f"photo={ds['photo_carousel_records']}, ai_watched={ds['ai_watched_300_records']})"
-        )
-        if args.benchmarks_only or not (VAULT_DATA_DIR / "videos.json").exists():
-            return 0
+    videos_path = VAULT_DATA_DIR / "videos.json"
+    source_available = _has_non_empty_videos_source(videos_path)
 
-    if not (VAULT_DATA_DIR / "videos.json").exists():
+    if args.sync_benchmarks or args.benchmarks_only:
+        if args.if_source_exists and not source_available:
+            if BENCHMARKS_JSON_PATH.exists():
+                print(
+                    f"[sync_winning_db] Local VaultData absent/empty; keeping existing {BENCHMARKS_JSON_PATH}"
+                )
+            else:
+                print("[sync_winning_db] Local VaultData absent/empty; skipping benchmark write")
+            if args.benchmarks_only:
+                return 0
+        else:
+            bm_payload = build_win_loss_benchmarks_payload()
+            BENCHMARKS_JSON_PATH.parent.mkdir(parents=True, exist_ok=True)
+            BENCHMARKS_JSON_PATH.write_text(
+                json.dumps(bm_payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
+            ds = bm_payload["dataset_stats"]
+            print(
+                f"[sync_winning_db] Wrote {BENCHMARKS_JSON_PATH} "
+                f"(total={ds['total_records_mined']}, video={ds['video_records']}, "
+                f"photo={ds['photo_carousel_records']}, ai_watched={ds['ai_watched_300_records']})"
+            )
+            if args.benchmarks_only or not source_available:
+                return 0
+
+    if not source_available:
         if args.if_source_exists and args.out.exists():
-            print(f"[sync_winning_db] Local VaultData absent; keeping existing {args.out}")
+            print(f"[sync_winning_db] Local VaultData absent/empty; keeping existing {args.out}")
             return 0
-        raise SystemExit(f"[sync_winning_db] Missing {VAULT_DATA_DIR / 'videos.json'}")
+        raise SystemExit(f"[sync_winning_db] Missing or empty {videos_path}")
 
     payload = build_live_payload()
     args.out.parent.mkdir(parents=True, exist_ok=True)

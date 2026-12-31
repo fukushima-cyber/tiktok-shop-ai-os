@@ -135,12 +135,41 @@ def folder_view_url(folder_id: str) -> str:
     return f"https://drive.google.com/drive/folders/{folder_id}"
 
 
+DRIVE_LOGIN_OR_ERROR_RE = re.compile(
+    r"<title[^>]*>[^<]*(?:Sign\s*in|Google\s*Accounts|Error\s*\d{3}|Access\s*Denied)"
+    r"|accounts\.google\.com/ServiceLogin"
+    r"|ServiceLogin"
+    r"|That[’']s an error",
+    re.I,
+)
+DRIVE_FOLDER_HTML_MARKERS = (
+    "flip-contents",
+    "flip-entries",
+    "flip-entry",
+    "flip-folder-empty",
+    "flip-empty",
+    "embeddedfolderview",
+)
+
+
 def list_public_drive_folder(folder_id: str, timeout: int = 15) -> list[dict[str, str]]:
     """Parse Google Drive's public embeddedfolderview HTML without requiring API keys or OAuth."""
     url = f"https://drive.google.com/embeddedfolderview?id={folder_id}#list"
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
+        status = getattr(resp, "status", None)
+        if status is not None and int(status) >= 400:
+            raise RuntimeError(f"HTTP {status} reading Google Drive folder {folder_id}")
+        final_url = ""
+        geturl_fn = getattr(resp, "geturl", None)
+        if callable(geturl_fn):
+            final_url = str(geturl_fn() or "")
+        if "accounts.google.com" in final_url.lower() or "servicelogin" in final_url.lower():
+            raise RuntimeError(f"Google Drive redirected to sign-in page for folder {folder_id}: {final_url}")
         raw_html = resp.read().decode("utf-8", errors="replace")
+
+    if DRIVE_LOGIN_OR_ERROR_RE.search(raw_html):
+        raise RuntimeError(f"Google Drive returned sign-in or error HTML for folder {folder_id}")
 
     entries: list[dict[str, str]] = []
     pattern = re.compile(
@@ -153,6 +182,14 @@ def list_public_drive_folder(folder_id: str, timeout: int = 15) -> list[dict[str
         title = html.unescape(m.group(3).strip())
         kind = "folder" if "/folders/" in href else "file"
         entries.append({"id": fid, "title": title, "kind": kind, "href": href})
+
+    if not entries:
+        if re.search(r"\bSign\s*in\b", raw_html, re.I) or not any(
+            mk in raw_html for mk in DRIVE_FOLDER_HTML_MARKERS
+        ):
+            raise RuntimeError(
+                f"Google Drive response for folder {folder_id} did not contain expected Drive folder markers"
+            )
     return entries
 
 
@@ -518,6 +555,18 @@ def main() -> int:
             print(f"[sync_drive_assets] Offline/unreachable ({exc}); keeping existing {args.out}")
             return 0
         raise
+
+    if args.if_offline_keep and args.out.exists() and len(payload.get("usable_products") or []) == 0:
+        try:
+            existing = json.loads(args.out.read_text(encoding="utf-8"))
+            if isinstance(existing, dict) and len(existing.get("usable_products") or []) > 0:
+                print(
+                    f"[sync_drive_assets] Fetch returned 0 usable_products while existing {args.out} "
+                    f"has {len(existing['usable_products'])}; preserving existing files"
+                )
+                return 0
+        except Exception:
+            pass
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

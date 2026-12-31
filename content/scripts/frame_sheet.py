@@ -52,12 +52,27 @@ def ffprobe_duration(path: str) -> float:
     return float(res.stdout.strip())
 
 
+def _parse_rate(rate_str: str) -> float:
+    s = str(rate_str or "").strip()
+    if "/" in s:
+        num, den = s.split("/", 1)
+        try:
+            d = float(den)
+            return float(num) / d if d > 0 else 0.0
+        except ValueError:
+            return 0.0
+    try:
+        return float(s)
+    except ValueError:
+        return 0.0
+
+
 def ffprobe_video_meta(path: str) -> dict:
     res = subprocess.run(
         [
             "ffprobe", "-v", "error",
             "-select_streams", "v:0",
-            "-show_entries", "stream=color_transfer:format=duration",
+            "-show_entries", "stream=color_transfer,r_frame_rate,avg_frame_rate:format=duration",
             "-of", "json",
             path,
         ],
@@ -69,8 +84,10 @@ def ffprobe_video_meta(path: str) -> dict:
     dur_raw = (data.get("format") or {}).get("duration")
     dur = float(dur_raw) if dur_raw is not None else ffprobe_duration(path)
     streams = data.get("streams") or []
-    color_transfer = str((streams[0] if streams else {}).get("color_transfer") or "").strip().lower()
-    return {"duration": dur, "color_transfer": color_transfer}
+    s0 = streams[0] if streams else {}
+    color_transfer = str(s0.get("color_transfer") or "").strip().lower()
+    fps = _parse_rate(s0.get("avg_frame_rate") or "") or _parse_rate(s0.get("r_frame_rate") or "")
+    return {"duration": dur, "color_transfer": color_transfer, "fps": fps}
 
 
 def _ffmpeg_has_filter(filter_name: str) -> bool:
@@ -95,6 +112,7 @@ def extract_reference_frame(
     """Extract a single clean SDR bt709 PNG keyframe from real footage for @Image2 continuity."""
     meta = ffprobe_video_meta(video_path)
     dur = max(0.0, float(meta["duration"]))
+    fps = float(meta.get("fps") or 0.0)
     color_transfer = str(meta.get("color_transfer") or "").lower()
     ts = max(0.0, min(float(at_sec), max(0.0, dur - 0.08)))
     is_hdr = color_transfer in ("arib-std-b67", "smpte2084")
@@ -102,7 +120,9 @@ def extract_reference_frame(
     if not out_png:
         base, _ = os.path.splitext(os.path.abspath(video_path))
         out_png = f"{base}_ref_{ts:.2f}s.png"
-    os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
+    out_abs = os.path.abspath(out_png)
+    os.makedirs(os.path.dirname(out_abs), exist_ok=True)
+    tmp_png = f"{os.path.splitext(out_abs)[0]}.{os.getpid()}.tmp.png"
 
     even_max_h = max(2, (int(max_h) // 2) * 2)
     scale_expr = (
@@ -124,36 +144,71 @@ def extract_reference_frame(
         primary_vf = f"{scale_expr},format=rgb24"
         fallback_vf = ""
 
-    cmd = [
-        "ffmpeg", "-y", "-v", "error",
-        "-ss", f"{ts:.3f}", "-i", video_path,
-        "-frames:v", "1",
-        "-vf", primary_vf,
-        out_png,
-    ]
-    res = subprocess.run(cmd, capture_output=True, text=True, check=False)
-    if res.returncode != 0 and fallback_vf:
-        cmd_fb = [
+    def _try_extract(seek_args: list[str], vf: str) -> tuple[bool, subprocess.CompletedProcess[str]]:
+        if os.path.exists(tmp_png):
+            os.unlink(tmp_png)
+        cmd = [
             "ffmpeg", "-y", "-v", "error",
-            "-ss", f"{ts:.3f}", "-i", video_path,
+            *seek_args, "-i", video_path,
             "-frames:v", "1",
-            "-vf", fallback_vf,
-            out_png,
+            "-vf", vf,
+            tmp_png,
         ]
-        subprocess.run(cmd_fb, check=True)
-    elif res.returncode != 0:
-        raise subprocess.CalledProcessError(res.returncode, cmd, output=res.stdout, stderr=res.stderr)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        ok = res.returncode == 0 and os.path.isfile(tmp_png) and os.path.getsize(tmp_png) > 0
+        return ok, res
 
-    with Image.open(out_png) as im:
-        w, h = im.size
+    effective_ts = ts
+    last_res: subprocess.CompletedProcess[str] | None = None
+    try:
+        vf_candidates = [primary_vf] + ([fallback_vf] if fallback_vf else [])
+        retry_ts = max(0.0, min(ts, dur - (1.0 / max(fps, 0.5))))
+        seek_candidates: list[tuple[list[str], float]] = [
+            (["-ss", f"{ts:.3f}"], ts),
+        ]
+        if abs(retry_ts - ts) > 1e-4:
+            seek_candidates.append((["-ss", f"{retry_ts:.3f}"], retry_ts))
+        seek_candidates.append((["-sseof", "-0.1"], retry_ts))
+        if ts > 0.0:
+            seek_candidates.append((["-ss", "0.000"], 0.0))
+
+        extracted = False
+        for seek_args, cand_ts in seek_candidates:
+            for vf in vf_candidates:
+                ok, res = _try_extract(seek_args, vf)
+                last_res = res
+                if ok:
+                    extracted = True
+                    effective_ts = cand_ts
+                    break
+            if extracted:
+                break
+
+        if not extracted:
+            err_detail = (last_res.stderr.strip() if last_res and last_res.stderr else "0 frames extracted")
+            raise RuntimeError(
+                f"Failed to extract reference frame from {video_path} at {ts:.3f}s: {err_detail}"
+            )
+
+        with Image.open(tmp_png) as im:
+            im.load()
+            w, h = im.size
+
+        os.replace(tmp_png, out_abs)
+    finally:
+        if os.path.exists(tmp_png):
+            try:
+                os.unlink(tmp_png)
+            except OSError:
+                pass
 
     return {
         "input": os.path.abspath(video_path),
-        "at_sec": round(ts, 3),
+        "at_sec": round(effective_ts, 3),
         "duration_sec": round(dur, 3),
         "is_hdr_converted": bool(is_hdr),
         "size": [w, h],
-        "output_png": os.path.abspath(out_png),
+        "output_png": out_abs,
     }
 
 

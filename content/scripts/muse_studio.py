@@ -24,6 +24,7 @@ import re
 import statistics
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -254,9 +255,14 @@ _UGC_EMOJI_ATOM = r"(?:[\u203C\u2049]|[\u2600-\u27BF]|[\U0001F000-\U0001FAFF])(?
 UGC_EMOJI_CLUSTER_RE = re.compile(rf"{_UGC_EMOJI_ATOM}(?:\u200D{_UGC_EMOJI_ATOM})*")
 
 
+def _is_strict_true(val: Any) -> bool:
+    """Strictly check for boolean True; never treat non-empty strings like 'false' or '0' as True."""
+    return val is True
+
+
 def estimate_japanese_mora_count(text: str, pronunciations: dict[str, str] | None = None) -> int:
     """Estimate spoken Japanese mora count for a subtitle/TTS string to guard against double-speed TTS."""
-    s = str(text or "")
+    s = unicodedata.normalize("NFKC", str(text or ""))
     if not s.strip():
         return 0
     s = INLINE_COLOR_TAG_RE.sub(r"\1", s)
@@ -265,10 +271,11 @@ def estimate_japanese_mora_count(text: str, pronunciations: dict[str, str] | Non
     if pronunciations:
         for k, v in pronunciations.items():
             if k:
-                prons[str(k)] = str(v)
+                prons[unicodedata.normalize("NFKC", str(k))] = unicodedata.normalize("NFKC", str(v))
     for key in sorted(prons.keys(), key=len, reverse=True):
         if key in s:
             s = s.replace(key, prons[key])
+    s = unicodedata.normalize("NFKC", s)
     s = MORA_PUNCT_RE.sub("", s)
     if not s:
         return 0
@@ -635,31 +642,32 @@ def validate_cross_review_receipt(plan: dict[str, Any]) -> list[str]:
                 continue
             sp_author = str(sp.get("author") or "").strip()
             sp_beat = sp.get("beat")
-            sp_beat_ok = (isinstance(sp_beat, int) and sp_beat >= 0) or bool(str(sp_beat or "").strip())
             sp_text = str(sp.get("text") or "").replace("\n", "").strip()
             if sp_author not in {"fable", "astra"}:
                 errors.append(f"[Gate6:SANDED_HARD] preserved_spikes[{idx}].author='{sp_author}' 不正")
-            if not sp_beat_ok:
-                errors.append(f"[Gate6:SANDED_HARD] preserved_spikes[{idx}].beat が空です")
+            beat_valid_int = (not isinstance(sp_beat, bool)) and isinstance(sp_beat, int) and sp_beat >= 1
+            if not beat_valid_int:
+                errors.append(
+                    f"[Gate6:SANDED_HARD(ビート番号不正)] preserved_spikes[{idx}].beat={sp_beat!r} は 1 以上の整数必須"
+                )
+            elif subtitles_list and sp_beat > len(subtitles_list):
+                errors.append(
+                    f"[Gate6:SANDED_HARD(尖りフック位置移動)] 保護宣言された spike '{sp_text}' の指定ビート beat={sp_beat} が字幕数 {len(subtitles_list)} を超えています"
+                )
             if not sp_text:
                 errors.append(f"[Gate6:SANDED_HARD] preserved_spikes[{idx}].text が空です")
             elif sp_text not in final_subs_joined:
                 errors.append(
                     f"[Gate6:SANDED_HARD(尖りフック消失)] 保護宣言された spike '{sp_text}' (beat={sp_beat}, author={sp_author}) が最終字幕から消失しています"
                 )
-            else:
+            elif beat_valid_int:
                 strict_beat = bool(sp.get("strict_beat")) or (plan_lv >= 17)
-                if strict_beat and isinstance(sp_beat, int) and sp_beat >= 1:
-                    if sp_beat > len(subtitles_list):
+                if strict_beat and subtitles_list and sp_beat <= len(subtitles_list):
+                    beat_txt = str(subtitles_list[sp_beat - 1].get("text") or "").replace("\n", "").strip()
+                    if sp_text not in beat_txt:
                         errors.append(
-                            f"[Gate6:SANDED_HARD(尖りフック位置移動)] 保護宣言された spike '{sp_text}' の指定ビート beat={sp_beat} が字幕数 {len(subtitles_list)} を超えています"
+                            f"[Gate6:SANDED_HARD(尖りフック位置移動)] 保護宣言された spike '{sp_text}' が指定ビート beat={sp_beat}（実字幕='{beat_txt}'）に存在しません"
                         )
-                    else:
-                        beat_txt = str(subtitles_list[sp_beat - 1].get("text") or "").replace("\n", "").strip()
-                        if sp_text not in beat_txt:
-                            errors.append(
-                                f"[Gate6:SANDED_HARD(尖りフック位置移動)] 保護宣言された spike '{sp_text}' が指定ビート beat={sp_beat}（実字幕='{beat_txt}'）に存在しません"
-                            )
 
     return errors
 
@@ -812,26 +820,171 @@ def _score_selector_ref(
     return score
 
 
+def _resolve_unified_case(case_id: str = "", product: str = "") -> dict[str, Any] | None:
+    """Merge cases_db.v1.json and prompt_selector_catalog.v1.json so all 4+ cases share unified NG/legal/BA rules."""
+    db_cases: list[dict[str, Any]] = load_json(CASES_PATH).get("cases", []) if CASES_PATH.exists() else []
+    cat_cases: list[dict[str, Any]] = _load_selector_catalog().get("cases") or []
+
+    cid = str(case_id or "").strip().lower()
+    pq = str(product or "").strip().lower()
+
+    db_hit: dict[str, Any] | None = None
+    cat_hit: dict[str, Any] | None = None
+
+    if cid:
+        db_hit = next((c for c in db_cases if str(c.get("case_id") or "").lower() == cid), None)
+        cat_hit = next(
+            (
+                c
+                for c in cat_cases
+                if cid in (str(c.get("product_key") or "").lower(), str(c.get("case_id") or "").lower())
+            ),
+            None,
+        )
+    if db_hit is None and cat_hit is None and pq and len(pq) >= 2:
+        for c in cat_cases:
+            c_keys = (
+                str(c.get("product_key") or "").lower(),
+                str(c.get("case_id") or "").lower(),
+                str(c.get("short_label") or "").lower(),
+                str(c.get("display_name") or "").lower(),
+            )
+            if pq in c_keys or any(k and len(k) >= 3 and (pq in k or k in pq) for k in c_keys):
+                cat_hit = c
+                break
+        for c in db_cases:
+            c_keys = (
+                str(c.get("case_id") or "").lower(),
+                str(c.get("product") or "").lower(),
+                str(c.get("formal_name") or "").lower(),
+            )
+            if pq in c_keys or any(k and len(k) >= 3 and (pq in k or k in pq) for k in c_keys):
+                db_hit = c
+                break
+
+    # Cross-link db_hit <-> cat_hit if only one matched
+    if db_hit is not None and cat_hit is None:
+        key = str(db_hit.get("case_id") or "").lower()
+        cat_hit = next(
+            (
+                c
+                for c in cat_cases
+                if key in (str(c.get("product_key") or "").lower(), str(c.get("case_id") or "").lower())
+            ),
+            None,
+        )
+    elif cat_hit is not None and db_hit is None:
+        keys = {str(cat_hit.get("case_id") or "").lower(), str(cat_hit.get("product_key") or "").lower()}
+        db_hit = next((c for c in db_cases if str(c.get("case_id") or "").lower() in keys), None)
+
+    if db_hit is None and cat_hit is None:
+        return None
+
+    banned_terms: list[str] = []
+    for src_terms in (
+        ((db_hit or {}).get("ng_boundaries") or {}).get("banned_terms") or [],
+        ((cat_hit or {}).get("ng_rules") or {}).get("banned_terms") or [],
+    ):
+        for t in src_terms:
+            ts = str(t or "").strip()
+            if ts and ts not in banned_terms:
+                banned_terms.append(ts)
+
+    caution_note = str(
+        ((db_hit or {}).get("ng_boundaries") or {}).get("caution_note")
+        or ((cat_hit or {}).get("ng_rules") or {}).get("caution_note")
+        or ""
+    ).strip()
+    required_legal_note = str((cat_hit or {}).get("required_legal_note") or "").strip()
+    ba_eligible = (
+        cat_hit.get("before_after_eligible")
+        if cat_hit is not None and "before_after_eligible" in cat_hit
+        else None
+    )
+
+    confirmed_facts = dict((db_hit or {}).get("confirmed_facts") or {})
+    if not confirmed_facts and cat_hit:
+        confirmed_facts = {
+            "container_and_texture": cat_hit.get("container_and_texture", ""),
+            "facts": list(cat_hit.get("confirmed_facts_lines") or []),
+            "required_legal_note": required_legal_note,
+        }
+
+    raw_review_dossier = dict((db_hit or {}).get("raw_review_dossier") or {})
+    if not raw_review_dossier and cat_hit:
+        raw_review_dossier = dict(cat_hit.get("n1_pain_and_doubt") or {})
+        if cat_hit.get("raw_voice_quotes"):
+            raw_review_dossier["raw_voice_excerpts"] = list(cat_hit.get("raw_voice_quotes") or [])
+
+    resolved_cid = str(
+        (db_hit or {}).get("case_id")
+        or (cat_hit or {}).get("case_id")
+        or (cat_hit or {}).get("product_key")
+        or case_id
+    ).strip()
+    return {
+        "case_id": resolved_cid,
+        "product_key": str((cat_hit or {}).get("product_key") or resolved_cid),
+        "product": str((db_hit or {}).get("product") or (cat_hit or {}).get("display_name") or ""),
+        "display_name": str((cat_hit or {}).get("display_name") or (db_hit or {}).get("formal_name") or ""),
+        "short_label": str((cat_hit or {}).get("short_label") or (db_hit or {}).get("product") or ""),
+        "category_label": str((db_hit or {}).get("category_label") or (cat_hit or {}).get("category") or ""),
+        "brand": str((db_hit or {}).get("brand") or ""),
+        "before_after_eligible": ba_eligible,
+        "required_legal_note": required_legal_note,
+        "confirmed_facts": confirmed_facts,
+        "raw_review_dossier": raw_review_dossier,
+        "ng_boundaries": {
+            "banned_terms": banned_terms,
+            "caution_note": caution_note,
+            "required_legal_note": required_legal_note,
+        },
+        "banned_terms": banned_terms,
+    }
+
+
 def _find_catalog_ref(catalog: dict[str, Any], query: str) -> dict[str, Any] | None:
     q = str(query or "").strip()
     if not q:
         return None
-    q_low = q.lower().lstrip("@")
     refs = catalog.get("reference_videos") or []
-    # 1. Exact id / video_id / handle / url match
+
+    # 0. If query contains a TikTok /video/<numeric_id>, match strictly by that video_id first
+    m_vid = re.search(r"/video/(\d+)", q)
+    if m_vid:
+        extracted_vid = m_vid.group(1)
+        for r in refs:
+            if str(r.get("video_id") or "") == extracted_vid:
+                return r
+        return None
+
+    q_low = q.lower().lstrip("@")
+    # 1. Exact id match first (disambiguates multi-video handles like m_kyna vs m_kyna_silent)
     for r in refs:
-        if q_low in (
-            str(r.get("id") or "").lower(),
-            str(r.get("video_id") or "").lower(),
-            str(r.get("handle") or "").lower().lstrip("@"),
-            str(r.get("url") or "").lower(),
-        ):
+        if q_low == str(r.get("id") or "").lower():
             return r
-    # 2. URL or text containing video_id or @handle
+    # 2. Exact video_id match
+    for r in refs:
+        if q_low == str(r.get("video_id") or "").lower():
+            return r
+    # 3. Exact URL match (ignoring query params)
+    q_no_qs = q.split("?", 1)[0].rstrip("/").lower()
+    for r in refs:
+        r_url = str(r.get("url") or "").split("?", 1)[0].rstrip("/").lower()
+        if r_url and q_no_qs == r_url:
+            return r
+    # 4. Exact handle match
+    for r in refs:
+        if q_low == str(r.get("handle") or "").lower().lstrip("@"):
+            return r
+    # 5. Substring match on video_id before @handle
     for r in refs:
         vid = str(r.get("video_id") or "")
+        if vid and vid in q:
+            return r
+    for r in refs:
         hdl = str(r.get("handle") or "").lower()
-        if (vid and vid in q) or (hdl and f"@{hdl}" in q.lower()):
+        if hdl and f"@{hdl}" in q.lower():
             return r
     return None
 
@@ -989,24 +1142,39 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         resolved_ref = ranked[0] if ranked else None
         ref_mode = "auto"
 
-    if fallback_triggered and resolved_ref and resolved_ref.get("format_code") == "T4-B":
+    if case_obj and case_obj.get("before_after_eligible") is False and resolved_ref and resolved_ref.get("format_code") == "T4-B":
         orig_handle = resolved_ref.get("handle") or resolved_ref.get("id")
-        safe_candidates = [
-            r
-            for r in (catalog.get("reference_videos") or [])
-            if r.get("format_code") == "T4-A"
-        ]
-        safe_ranked = sorted(
-            safe_candidates,
-            key=lambda r: _score_selector_ref(r, case_obj, "T4-A", climax_on),
-            reverse=True,
-        )
-        resolved_ref = safe_ranked[0] if safe_ranked else None
-        ref_mode = "auto"
-        print(
-            f"[fallback] 安全フォールバック（T4-B→T4-A）により参考動画 @{orig_handle} (T4-B) を安全な T4-A 母型へ自動置換しました",
-            file=sys.stderr,
-        )
+        if effective_code == "AUTO":
+            resolved_ref = None
+            ref_mode = "auto_multi"
+            print(
+                f"[fallback] 前後比較不可案件（{case_obj.get('product_key')}）のため参考動画 @{orig_handle} (T4-B) を遮断し安全なおまかせ構成へ切替しました",
+                file=sys.stderr,
+            )
+        else:
+            safe_fmt = effective_code if effective_code != "T4-B" else "T4-A"
+            safe_candidates = [
+                r
+                for r in (catalog.get("reference_videos") or [])
+                if r.get("format_code") == safe_fmt
+            ]
+            if not safe_candidates:
+                safe_candidates = [
+                    r
+                    for r in (catalog.get("reference_videos") or [])
+                    if r.get("format_code") in ("T4-A", "T2")
+                ]
+            safe_ranked = sorted(
+                safe_candidates,
+                key=lambda r: _score_selector_ref(r, case_obj, safe_fmt, climax_on),
+                reverse=True,
+            )
+            resolved_ref = safe_ranked[0] if safe_ranked else None
+            ref_mode = "auto"
+            print(
+                f"[fallback] 前後比較不可案件（{case_obj.get('product_key')}）により参考動画 @{orig_handle} (T4-B) を安全な {safe_fmt} 母型へ自動置換しました",
+                file=sys.stderr,
+            )
     elif (
         effective_code != "AUTO"
         and not fallback_triggered
@@ -1151,12 +1319,16 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         lines.append(
             "・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：素材の中で一番衝撃的なピーク映像（3秒以降にある宙返り・膨張・濃厚糸引き→非粘着ギャップ等）を0.0秒に0.8〜1.6秒先出しし、0秒の画を見ている人にしか言えない驚き・疑問（「え、どういうこと！？」「なんで破れないの！？」等）を1〜2枚目に置いてから transition:\"whip_flash\"（sfx:\"whip-gesture1\", sfx_offset_sec:-0.11）で日常の無自覚な損へ巻き戻し、後半の再実演（protected_source 着地保護）で回収すること。0秒のピーク画の上に「前は〜」と過去説明を載せる時制ズレ、および「何枚も比べたけど」「いいから見てて」等の空虚な繋ぎカードは厳禁。"
         )
+    elif effective_code == "T4-B":
+        lines.append(
+            "・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bの強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。"
+        )
     else:
         lines.append(
-            "・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bなら強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。"
+            "・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フックで直進せよ（冒頭巻き戻し whip_flash は不要）。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。"
         )
     lines.append(
-        "・v16/v17 低認知負荷テロップ仕様：全字幕 position:\"center\"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。"
+        "・v16/v17 低認知負荷テロップ仕様：全字幕 position:\"center\"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行（※ただし【1】で確認済み公式特典等の「1文字も変えない正式表記」に読点「、」が含まれる箇所のみ正式表記の読点を保持）、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。"
     )
     lines.append("")
 
@@ -1206,11 +1378,20 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         '  - `layout_version`: 17、`font_preset`: "rounded_black"、`subtitle_anchor_y`: 960、`subtitle_font_size`: 66'
     )
     lines.append("  - `clip_sources`: 実写クリップ（drive_id＋download_url）および不足AI補完クリップ一覧")
+    if effective_code == "T4-B":
+        lines.append(
+            '  - `clip_trims`: 2.0〜2.5秒刻み（5〜6カット）。4.2秒曲ドロップ転換カットに `transition: "rgb_flash"` を明記'
+        )
+    elif climax_on:
+        lines.append(
+            '  - `clip_trims`: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに `transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11`、後半ピーク再実演に `protected_source` を明記'
+        )
+    else:
+        lines.append(
+            "  - `clip_trims`: 0.9〜1.5秒刻み（0秒ピーク先出しOFFのため冒頭巻き戻し whip_flash は不要。本編の時系列順でテンポ良く切替）"
+        )
     lines.append(
-        '  - `clip_trims`: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに `transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11`、後半ピーク再実演に `protected_source` を明記（T4-Bは4.2s転換に `transition: "rgb_flash"`）'
-    )
-    lines.append(
-        '  - `subtitles`: 全ビート `position: "center"`、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 `tts_text`（T3 2人掛け合い時は `mic_profile: "camera"|"subject"`、`speaker_tint: "ice_cyan"|"white"`、`voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural"` ＆全ビート `accent: ""`）'
+        '  - `subtitles`: 各ビートに start / end（累積秒数）を必ず付与し、全ビート `position: "center"`、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 `tts_text`（T3 2人掛け合い時は `mic_profile: "camera"|"subject"`、`speaker_tint: "ice_cyan"|"white"`、`voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural"` ＆全ビート `accent: ""`）'
     )
     lines.append(
         "  - `cta_arrow_from_beat`: ラスト2〜3ビート前から左下公式リンク赤下矢印、および `#PR` 付きの自然な `caption`（案件NG語ゼロ）。"
@@ -1250,6 +1431,12 @@ def diagnose_48h(
                 "視聴維持（MOL〜中盤）は成功したがMOA（商品リンクCTR）が弱い",
                 "冒頭〜中盤は固定し、ラスト3秒だけを『本編不満の1息呼び戻し→左下の公式リンクからカートに追加してみて＋オレンジ枠真上（y<1400）の「公式はここ」付き赤白バウンス矢印』（無発話T4は上寄り商品正面＋矢印2.5秒ホールド）へ差し替える。",
             )
+        if cliff_sec is not None and 0 < cliff_sec < 3.0:
+            return (
+                "HOOK_SWAP_3",
+                f"冒頭 {cliff_sec:.1f}秒付近（0〜2秒台）での離脱崖（MOL接続ミス）",
+                "中盤〜誘導は固定し、1シーン目の役割を STOP／PAYOFF／T4無発話に変えた『冒頭0〜2.5秒フック3案（Clip 1のみ）』を差し替え生成する。",
+            )
         if cliff_sec is not None and cliff_sec >= 3.0:
             return (
                 "MID_CLIFF_SWAP",
@@ -1269,7 +1456,8 @@ def diagnose_48h(
             "早合点で切り口を捨てず48h経過まで観察継続。ショップリンク紐付けと投稿時間帯のみ確認する。",
         )
 
-    weak_hook = views < 1000 or (retention_2s is not None and retention_2s < 35.0)
+    early_cliff = cliff_sec is not None and 0 < cliff_sec < 3.0
+    weak_hook = views < 1000 or (retention_2s is not None and retention_2s < 35.0) or (early_cliff and orders == 0)
     if not weak_hook and orders >= 1:
         return (
             "WINNER_SCALE_3",
@@ -1277,9 +1465,14 @@ def diagnose_48h(
             "中盤プロット〜終盤MOAを勝ち骨格として完全ロックし、同じ中盤へ接続する『別型の冒頭2秒フック3案』を横展開生成する。",
         )
     if weak_hook:
+        diag_msg = (
+            f"冒頭 {cliff_sec:.1f}秒付近（0〜2秒台）での離脱崖（冒頭フックの引き不足）"
+            if early_cliff
+            else "冒頭0〜2秒のMOL接続負け（中盤の物理デモまで届いていない）"
+        )
         return (
             "HOOK_SWAP_3",
-            "冒頭0〜2秒のMOL接続負け（中盤の物理デモまで届いていない）",
+            diag_msg,
             "中盤〜終盤とKF1は一切触らず、1シーン目の仕事を STOP（失敗1場面）／PAYOFF（結果言い切り）／T4（無発話物理デモ）に変えた『冒頭0〜2.5秒（Clip 1）3案』だけ差し替える。",
         )
     if product_ctr is not None and product_ctr >= 1.5 and orders == 0:
@@ -1362,39 +1555,41 @@ def _collect_compliance_violations(
     offer_verified: bool = False,
     deadline_verified: bool = False,
     ranking_verified: bool = False,
+    product: str = "",
 ) -> list[str]:
     violations: list[str] = []
-    if not offer_verified:
+    scan_text = INLINE_COLOR_TAG_RE.sub(r"\1", str(text or ""))
+    if not _is_strict_true(offer_verified):
         for pat, msg in UNVERIFIED_PRICE_DISCOUNT_PATTERNS:
-            m = pat.search(text)
+            m = pat.search(scan_text)
             if m:
                 violations.append(f"[Lock1:未確認価格/割引] '{m.group(0)}' — {msg}")
 
-    if not deadline_verified:
+    if not _is_strict_true(deadline_verified):
         for pat, msg in UNVERIFIED_DEADLINE_PATTERNS:
-            m = pat.search(text)
+            m = pat.search(scan_text)
             if m:
                 violations.append(f"[Lock1:未確認終了期限] '{m.group(0)}' — {msg}")
 
-    if not ranking_verified:
+    if not _is_strict_true(ranking_verified):
         for pat, msg in UNVERIFIED_RANKING_SALES_PATTERNS:
-            m = pat.search(text)
+            m = pat.search(scan_text)
             if m:
                 violations.append(f"[Lock1:未確認実績/順位] '{m.group(0)}' — {msg}")
 
     for pat, msg in HARD_LEGAL_PATTERNS:
-        m = pat.search(text)
+        m = pat.search(scan_text)
         if m:
             violations.append(f"[Lock2:法務/媒体規約NG] '{m.group(0)}' — {msg}")
 
     # Case banned_terms ALWAYS override offer_verified / deadline_verified / ranking_verified
-    if case_id and CASES_PATH.exists():
-        cases = load_json(CASES_PATH).get("cases", [])
-        case = next((c for c in cases if c.get("case_id") == case_id), None)
-        if case:
-            for term in (case.get("ng_boundaries") or {}).get("banned_terms", []):
-                if term and term in text:
-                    violations.append(f"[Lock2:案件禁止語({case_id})] '{term}' が含まれています")
+    # Unified across both cases_db.v1.json and prompt_selector_catalog.v1.json (all 4+ registered cases)
+    unified_case = _resolve_unified_case(case_id=case_id, product=product) if (case_id or product) else None
+    if unified_case:
+        eff_cid = unified_case.get("case_id") or case_id
+        for term in unified_case.get("banned_terms") or []:
+            if term and term in scan_text:
+                violations.append(f"[Lock2:案件禁止語({eff_cid})] '{term}' が含まれています")
     return violations
 
 
@@ -1428,6 +1623,8 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
             if eid not in viable_engine_ids:
                 viable_engine_ids.append(eid)
         for item in cobj.get("top_winners") or []:
+            if int(item.get("views") or 0) < 100000:
+                continue
             it = dict(item)
             it.setdefault("source", "benchmark_db")
             it.setdefault("category_key", ck)
@@ -1488,7 +1685,7 @@ def cmd_benchmark(args: argparse.Namespace) -> int:
                     if views >= 50000:
                         live_photos.append(rec)
                 else:
-                    if views >= 50000:
+                    if views >= 100000:
                         live_winners.append(rec)
                     elif 1 <= views <= 300 and rec["hook_or_caption"]:
                         live_flops.append(rec)
@@ -1690,35 +1887,99 @@ def run_preflight(
     gates: dict[str, dict[str, Any]] = {}
 
     # ── Gate 1: Compliance & Case NG ──
-    all_text_parts = [str(s.get("text") or "") for s in subtitles]
+    def _resolve_tts_for_compliance(sub_obj: dict[str, Any]) -> str:
+        if fin_mod is not None and hasattr(fin_mod, "resolve_edge_tts_text"):
+            try:
+                return str(fin_mod.resolve_edge_tts_text(sub_obj, plan) or "")
+            except Exception:
+                pass
+        raw = str(sub_obj.get("tts_text") or sub_obj.get("text") or "")
+        raw = INLINE_COLOR_TAG_RE.sub(r"\1", raw)
+        for pk in sorted(merged_prons.keys(), key=len, reverse=True):
+            if pk and pk in raw:
+                raw = raw.replace(pk, merged_prons[pk])
+        return raw
+
+    all_text_parts: list[str] = []
     for s in subtitles:
-        if s.get("tts_text"):
-            all_text_parts.append(str(s.get("tts_text") or ""))
-    if plan.get("caption"):
-        all_text_parts.append(str(plan.get("caption") or ""))
-    if isinstance(plan.get("hook_tag"), dict) and plan["hook_tag"].get("text"):
-        all_text_parts.append(str(plan["hook_tag"]["text"]))
-    if plan.get("cta_badge_text"):
-        all_text_parts.append(str(plan.get("cta_badge_text") or ""))
+        if not isinstance(s, dict):
+            continue
+        raw_t = str(s.get("text") or "")
+        if raw_t:
+            all_text_parts.append(raw_t)
+            collapsed_t = re.sub(r"\s+", "", INLINE_COLOR_TAG_RE.sub(r"\1", raw_t))
+            if collapsed_t and collapsed_t != raw_t:
+                all_text_parts.append(collapsed_t)
+        raw_tts = str(s.get("tts_text") or "")
+        if raw_tts:
+            all_text_parts.append(raw_tts)
+            collapsed_tts = re.sub(r"\s+", "", INLINE_COLOR_TAG_RE.sub(r"\1", raw_tts))
+            if collapsed_tts and collapsed_tts != raw_tts:
+                all_text_parts.append(collapsed_tts)
+        resolved_tts = _resolve_tts_for_compliance(s)
+        if resolved_tts:
+            all_text_parts.append(resolved_tts)
+            collapsed_res = re.sub(r"\s+", "", resolved_tts)
+            if collapsed_res and collapsed_res != resolved_tts:
+                all_text_parts.append(collapsed_res)
+    for extra_field in (
+        plan.get("caption"),
+        plan.get("legal_note"),
+        (plan.get("hook_tag") or {}).get("text") if isinstance(plan.get("hook_tag"), dict) else "",
+        plan.get("cta_badge_text"),
+    ):
+        val = str(extra_field or "")
+        if val:
+            all_text_parts.append(val)
+            collapsed_v = re.sub(r"\s+", "", INLINE_COLOR_TAG_RE.sub(r"\1", val))
+            if collapsed_v and collapsed_v != val:
+                all_text_parts.append(collapsed_v)
+
     full_text = "\n".join(all_text_parts)
-    effective_offer_verified = bool(offer_verified or plan.get("offer_verified"))
-    effective_deadline_verified = bool(deadline_verified or plan.get("deadline_verified"))
-    effective_ranking_verified = bool(ranking_verified or plan.get("ranking_verified"))
+    effective_offer_verified = _is_strict_true(offer_verified) or _is_strict_true(plan.get("offer_verified"))
+    effective_deadline_verified = _is_strict_true(deadline_verified) or _is_strict_true(plan.get("deadline_verified"))
+    effective_ranking_verified = _is_strict_true(ranking_verified) or _is_strict_true(plan.get("ranking_verified"))
     eff_case_id = str(case_id or plan.get("case_id") or "").strip()
+    unified_case = _resolve_unified_case(case_id=eff_case_id, product=str(plan.get("product") or ""))
     g1_errors = _collect_compliance_violations(
         full_text,
         case_id=eff_case_id,
         offer_verified=effective_offer_verified,
         deadline_verified=effective_deadline_verified,
         ranking_verified=effective_ranking_verified,
+        product=str(plan.get("product") or ""),
     )
+    if unified_case and unified_case.get("before_after_eligible") is False and fmt == "T4-B":
+        g1_errors.append(
+            f"[Gate1:前後比較禁止案件({unified_case['case_id']})] この案件は薬機法・商品特性上 format='T4-B'（使用前後比較）が禁止されています"
+        )
+    if eff_case_id and unified_case and unified_case.get("required_legal_note"):
+        if not str(plan.get("legal_note") or "").strip():
+            g1_errors.append(
+                f"[Gate1:必須注記欠落({unified_case['case_id']})] この案件は常時表示 legal_note の設定が必須です"
+            )
     if eff_case_id == "senseware_whitemusk" or ("センスウェア" in str(plan.get("product") or "")):
         g1_errors.extend(_collect_senseware_tier1_violations(plan, subtitles, clip_trims, clip_sources))
+    # Deduplicate while preserving order
+    g1_errors = list(dict.fromkeys(g1_errors))
     gates["gate_1_compliance"] = {"passed": len(g1_errors) == 0, "errors": g1_errors}
     failures.extend(g1_errors)
 
     # ── Gate 2: Amateur UGC Text & TTS Danger Kanji ──
     g2_errors: list[str] = []
+    has_valid_subtitles = any(isinstance(s, dict) and str(s.get("text") or "").strip() for s in subtitles)
+    has_valid_trims = any(
+        isinstance(t, dict)
+        and (
+            float(t.get("end") or 0.0) > float(t.get("start") or 0.0)
+            or float(t.get("duration") or 0.0) > 0.0
+        )
+        for t in clip_trims
+    )
+    if not has_valid_subtitles and not has_valid_trims:
+        g2_errors.append(
+            "[Gate2:空プラン禁止] 有効な subtitles も clip_trims も含まれていない空の計画JSONは通過できません"
+        )
     spoken_text = "\n".join(str(s.get("text") or "") for s in subtitles)
     if not is_t4:
         g2_errors.extend(check_ugc_script_quality(spoken_text))
@@ -1866,7 +2127,7 @@ def run_preflight(
                 g2_errors.append(
                     f"[Gate2:空虚な繋ぎカード禁止] subtitle[{idx}] '{card_flat}' は中身のない時間稼ぎ繋ぎカードです（具体的な失敗・違和感・反論に差し替えてください）"
                 )
-        if eff_case_id == "" and not bool(plan.get("manual_spec_verified")):
+        if eff_case_id == "" and not _is_strict_true(plan.get("manual_spec_verified")):
             for idx, s in enumerate(subtitles):
                 raw_card = str(s.get("text") or "").replace("\n", "")
                 m_mw = UNVERIFIED_MANUAL_WARNING_RE.search(raw_card)
@@ -1937,6 +2198,16 @@ def run_preflight(
                             "blank_transition_frames": rec_blank_f,
                         }
                     )
+                    for req_key in (
+                        "shot_durations_sec",
+                        "effective_voice_speed",
+                        "position_jump_count",
+                        "blank_transition_frames",
+                    ):
+                        if req_key not in render_receipt or render_receipt.get(req_key) is None:
+                            g5_errors.append(
+                                f"[Gate5:レンダー証跡欠損] v16/v17 必須フィールド '{req_key}' が render_receipt.json に存在しません"
+                            )
                     if rec_lv < 16:
                         g5_errors.append(
                             f"[Gate5:v16レイアウト版不足] render_receipt.layout_version={rec_lv} < 16"
@@ -1972,6 +2243,29 @@ def run_preflight(
                     if rec_blank_f != 0:
                         g5_errors.append(
                             f"[Gate5:字幕切替空白フレーム検出] blank_transition_frames={rec_blank_f} != 0"
+                        )
+            if render_receipt is not None:
+                expected_prot_count = sum(
+                    1 for ct in clip_trims if isinstance(ct, dict) and isinstance(ct.get("protected_source"), dict)
+                )
+                ps_verified = render_receipt.get("protected_shots_verified")
+                if expected_prot_count > 0:
+                    if not isinstance(ps_verified, list) or len(ps_verified) < expected_prot_count:
+                        g5_errors.append(
+                            f"[Gate5:ピーク着地保護欠落] protected_source 指定 {expected_prot_count}件に対して render_receipt.protected_shots_verified が不足しています"
+                        )
+                    else:
+                        for p_i, pv in enumerate(ps_verified):
+                            if not isinstance(pv, dict) or pv.get("covered") is not True:
+                                g5_errors.append(
+                                    f"[Gate5:ピーク着地保護欠落] protected_shots_verified[{p_i}] が covered=True ではありません（actual={pv}）"
+                                )
+                speech_end_rec = render_receipt.get("speech_end_sec")
+                if speech_end_rec is not None and float(speech_end_rec) > 0.0:
+                    rec_tot_dur = float(render_receipt.get("total_duration_sec") or 0.0)
+                    if rec_tot_dur > 0.0 and rec_tot_dur + 0.05 < float(speech_end_rec):
+                        g5_errors.append(
+                            f"[Gate5:発話途中切れ] total_duration_sec={rec_tot_dur:.3f}s < speech_end_sec={float(speech_end_rec):.3f}s"
                         )
             ffprobe_bin = fin_mod.find_ffprobe_binary() if fin_mod else ""
             ffmpeg_bin = fin_mod.find_ffmpeg_binary() if fin_mod else ""
@@ -2042,14 +2336,46 @@ def run_preflight(
                             f"[Gate5:静止フリーズ検出] freezedetect(>=0.45s) が {len(freeze_hits)}箇所検出されました"
                         )
 
+    # Synthesize effective subtitle timings when subtitles omit start/end so Gate 3 & Gate 4 never see 0.0s phantom shots
+    effective_subtitles: list[dict[str, Any]] = [dict(s) for s in subtitles if isinstance(s, dict)]
+    trim_durs = [
+        max(
+            0.0,
+            (float(t["end"]) - float(t.get("start") or 0.0))
+            if t.get("end") is not None
+            else float(t.get("duration") or 0.0),
+        )
+        for t in clip_trims
+        if isinstance(t, dict)
+    ]
+    subtitles_missing_timing = bool(effective_subtitles) and any(
+        float(s.get("end") or 0.0) <= float(s.get("start") or 0.0) for s in effective_subtitles
+    )
+    if subtitles_missing_timing and sum(trim_durs) > 0:
+        if len(effective_subtitles) == len(trim_durs) and all(d > 0 for d in trim_durs):
+            cur_t = 0.0
+            for s_obj, d_val in zip(effective_subtitles, trim_durs):
+                s_obj["start"] = round(cur_t, 4)
+                s_obj["end"] = round(cur_t + d_val, 4)
+                cur_t += d_val
+        else:
+            tot_trim = sum(trim_durs)
+            per_sub = tot_trim / max(1, len(effective_subtitles))
+            cur_t = 0.0
+            for idx_s, s_obj in enumerate(effective_subtitles):
+                nxt_t = tot_trim if idx_s == len(effective_subtitles) - 1 else (cur_t + per_sub)
+                s_obj["start"] = round(cur_t, 4)
+                s_obj["end"] = round(nxt_t, 4)
+                cur_t = nxt_t
+
     # ── Gate 3: Empirical Virality & Anti-Flop Gate ──
     g3_errors: list[str] = []
     if video_info.get("video_duration"):
         total_dur = float(video_info["video_duration"])
-    elif subtitles and max(float(s.get("end") or 0.0) for s in subtitles) > 0:
-        total_dur = max(float(s.get("end") or 0.0) for s in subtitles)
-    elif clip_trims:
-        total_dur = sum(max(0.0, float(t.get("end") or 0.0) - float(t.get("start") or 0.0)) for t in clip_trims)
+    elif effective_subtitles and max(float(s.get("end") or 0.0) for s in effective_subtitles) > 0:
+        total_dur = max(float(s.get("end") or 0.0) for s in effective_subtitles)
+    elif trim_durs:
+        total_dur = sum(trim_durs)
     else:
         total_dur = 0.0
 
@@ -2106,16 +2432,26 @@ def run_preflight(
         # Gate 3 FLOP_04_HANDLESS_STATIC_OPENING: opening [0.0, 3.5) must NOT be 100% handless static product shots
         if clip_sources and clip_trims:
             src_by_clip = {int(c.get("clip")): c for c in clip_sources if c.get("clip") is not None}
-            use_sub_bounds = bool(plan.get("jet_cut") and len(subtitles) == len(clip_trims) and len(subtitles) >= 2)
+            use_sub_bounds = bool(
+                plan.get("jet_cut")
+                and len(effective_subtitles) == len(clip_trims)
+                and len(effective_subtitles) >= 2
+                and all(float(s.get("end") or 0.0) > float(s.get("start") or 0.0) for s in effective_subtitles)
+            )
             opening_shots: list[dict[str, Any]] = []
             cum_open = 0.0
             for idx, trim in enumerate(clip_trims):
                 if use_sub_bounds:
-                    s_t = float(subtitles[idx].get("start") or 0.0)
-                    e_t = float(subtitles[idx].get("end") or s_t)
+                    s_t = float(effective_subtitles[idx].get("start") or 0.0)
+                    e_t = float(effective_subtitles[idx].get("end") or s_t)
                 else:
                     s_t = cum_open
-                    d_t = max(0.0, float(trim.get("end") or 0.0) - float(trim.get("start") or 0.0))
+                    d_t = max(
+                        0.0,
+                        (float(trim["end"]) - float(trim.get("start") or 0.0))
+                        if trim.get("end") is not None
+                        else float(trim.get("duration") or 0.0),
+                    )
                     e_t = s_t + d_t
                     cum_open = e_t
                 if s_t < 3.5 and e_t > 0.0:
@@ -2168,12 +2504,21 @@ def run_preflight(
     )
     if receipt_shot_durs:
         shot_durs = receipt_shot_durs
-    elif plan.get("jet_cut") and len(subtitles) >= 2 and not is_t4:
-        shot_durs = [max(0.0, float(s.get("end") or 0.0) - float(s.get("start") or 0.0)) for s in subtitles]
-    elif clip_trims:
-        shot_durs = [max(0.0, float(t.get("end") or 0.0) - float(t.get("start") or 0.0)) for t in clip_trims]
+    elif (
+        plan.get("jet_cut")
+        and len(effective_subtitles) >= 2
+        and not is_t4
+        and all(float(s.get("end") or 0.0) > float(s.get("start") or 0.0) for s in effective_subtitles)
+    ):
+        shot_durs = [max(0.0, float(s.get("end") or 0.0) - float(s.get("start") or 0.0)) for s in effective_subtitles]
+    elif trim_durs and any(d > 0 for d in trim_durs):
+        shot_durs = trim_durs
     else:
-        shot_durs = [max(0.0, float(s.get("end") or 0.0) - float(s.get("start") or 0.0)) for s in subtitles]
+        shot_durs = [max(0.0, float(s.get("end") or 0.0) - float(s.get("start") or 0.0)) for s in effective_subtitles]
+    if (has_valid_subtitles or has_valid_trims) and (not shot_durs or max(shot_durs) <= 0.0):
+        g4_errors.append(
+            "[Gate4:タイムライン尺不在] subtitles と clip_trims のいずれにも正の秒数（start/end）が設定されていません"
+        )
 
     opening_5s_cuts = 0
     cum_t = 0.0
@@ -2315,8 +2660,11 @@ def run_preflight(
     if failures:
         publish_readiness = "REJECTED"
     elif video_path is None:
-        publish_readiness = "CROSS_REVIEW_VERIFIED_NO_VIDEO"
-    elif (plan.get("offer_verified") is False) and not offer_verified:
+        if not gates["gate_6_cross_review"].get("skipped"):
+            publish_readiness = "CROSS_REVIEW_VERIFIED_NO_VIDEO"
+        else:
+            publish_readiness = "PLAN_PREFLIGHT_ONLY_NO_VIDEO"
+    elif (plan.get("offer_verified") is False) and not _is_strict_true(offer_verified):
         publish_readiness = "RENDER_VERIFIED_PENDING_OFFER_CONFIRMATION"
     else:
         publish_readiness = "RENDER_VERIFIED"
@@ -2362,22 +2710,7 @@ def build_cross_review_packet(
     plan_path: Path | None = None,
 ) -> dict[str, Any]:
     """Compile a context-isolated Carbon x (Fable <-> Astra) Cross-Review Packet."""
-    case_obj: dict[str, Any] | None = None
-    if CASES_PATH.exists():
-        cases = load_json(CASES_PATH).get("cases", [])
-        if case_id:
-            case_obj = next((c for c in cases if c.get("case_id") == case_id), None)
-        if case_obj is None and product:
-            p_low = product.lower()
-            case_obj = next(
-                (
-                    c
-                    for c in cases
-                    if p_low in str(c.get("product") or "").lower()
-                    or p_low in str(c.get("formal_name") or "").lower()
-                ),
-                None,
-            )
+    case_obj = _resolve_unified_case(case_id=case_id, product=product)
 
     eff_case_id = (case_obj or {}).get("case_id") or case_id
     eff_product = product or (case_obj or {}).get("product") or eff_case_id or "対象商材"

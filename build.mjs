@@ -124,18 +124,20 @@ function cleanDigestText(str, maxLen) {
   return fallback.endsWith('…') ? fallback : fallback + '…';
 }
 
-// 0. Refresh anatomized 3-axis selector catalog before copying content/ -> dist/
+// 0. Refresh anatomized 3-axis selector catalog only when explicitly requested or missing
 const selectorCatalogPath = path.join(CONTENT_DIR, 'data', 'prompt_selector_catalog.v1.json');
-try {
-  execFileSync('python3', [path.join(CONTENT_DIR, 'scripts', 'build_selector_catalog.py')], {
-    cwd: __dirname,
-    stdio: 'pipe',
-  });
-} catch (err) {
-  if (!fs.existsSync(selectorCatalogPath)) {
-    throw err;
+if (args.includes('--refresh-catalog') || !fs.existsSync(selectorCatalogPath)) {
+  try {
+    execFileSync('python3', [path.join(CONTENT_DIR, 'scripts', 'build_selector_catalog.py')], {
+      cwd: __dirname,
+      stdio: 'pipe',
+    });
+  } catch (err) {
+    if (!fs.existsSync(selectorCatalogPath)) {
+      throw err;
+    }
+    console.warn('[build.mjs] build_selector_catalog.py skipped; using existing prompt_selector_catalog.v1.json');
   }
-  console.warn('[build.mjs] build_selector_catalog.py skipped; using existing prompt_selector_catalog.v1.json');
 }
 
 // 1. Copy all content/ files to dist/ so every existing and new URL path stays 100% live
@@ -2823,7 +2825,8 @@ ${tokensCss}
           };
         }
 
-        const weakHook = views < 1000 || (ret2s !== null && ret2s < 35);
+        const earlyCliff = cliffSec !== null && cliffSec > 0 && cliffSec < 3.0;
+        const weakHook = views < 1000 || (ret2s !== null && ret2s < 35) || (earlyCliff && orders === 0);
         if (!weakHook && orders >= 1 && channelVal !== 'ad_ng') {
           return {
             code: 'WINNER_SCALE_3',
@@ -2834,7 +2837,9 @@ ${tokensCss}
         if (weakHook) {
           return {
             code: 'HOOK_SWAP_3',
-            title: '最初の2秒でスクロールされている（本編の実演まで届いていない）',
+            title: earlyCliff
+              ? ('冒頭（' + cliffSec.toFixed(1) + '秒付近・0〜2秒台）で離脱崖が発生している')
+              : '最初の2秒でスクロールされている（本編の実演まで届いていない）',
             action: '中盤以降は一切変えず、最初の2秒だけを「失敗場面」「結果の先出し」「声なし実演」に変えた3パターンを再作成します。'
           };
         }
@@ -2871,14 +2876,50 @@ ${tokensCss}
         );
       }
 
+      const PRODUCT_BRAND_TOKENS = {
+        calm7: ['カームセブン', 'calm-7', 'calm7', 'スージングセラム', 'kinui'],
+        senseware_whitemusk: ['センスウェア', 'senseware', 'sense wear', 'magina'],
+        derma_u: ['ダーマユー', 'derma:u', 'dermau', 'derma u'],
+        tymo_curl: ['tymoカールアイロン', 'tymo カールアイロン', 'tymo 自動巻き', 'tymo']
+      };
+
       function matchDriveProductByInput(rawVal) {
-        const q = String(rawVal || '').trim().toLowerCase();
-        if (!q) return null;
+        const raw = String(rawVal || '').trim();
+        if (!raw) return null;
         const list = (DATA.driveAssets && DATA.driveAssets.usable_products) || [];
-        return list.find((p) => {
-          const hay = (p.short_label + ' ' + p.display_name + ' ' + p.folder_name + ' ' + p.product_key).toLowerCase();
-          return hay.includes(q) || q.includes(p.short_label.toLowerCase()) || q.includes(p.folder_name.toLowerCase());
-        }) || null;
+        if (/^https?:\\/\\//i.test(raw)) {
+          const cleanUrl = raw.split('?')[0].replace(/\\/+$/, '').toLowerCase();
+          return list.find((p) => {
+            const fUrl = String(p.folder_url || '').split('?')[0].replace(/\\/+$/, '').toLowerCase();
+            return Boolean(fUrl && cleanUrl === fUrl);
+          }) || null;
+        }
+        const norm = (s) => String(s || '').toLowerCase().replace(/[\\s　・\\-_:：\\/／（）()]+/g, '');
+        const qLow = raw.toLowerCase();
+        const qNorm = norm(raw);
+        if (!qNorm) return null;
+        for (const p of list) {
+          const exactKeys = [p.short_label, p.display_name, p.folder_name, p.product_key, p.case_id].filter(Boolean);
+          if (exactKeys.some((k) => qLow === String(k).toLowerCase() || qNorm === norm(k))) {
+            return p;
+          }
+        }
+        if (raw.length < 3) return null;
+        for (const p of list) {
+          const tokens = PRODUCT_BRAND_TOKENS[p.product_key] || [p.short_label, p.folder_name].filter(Boolean);
+          for (const tok of tokens) {
+            const tLow = String(tok || '').toLowerCase();
+            if (!tLow) continue;
+            if (/^[a-z0-9]+$/.test(tLow)) {
+              const escaped = tLow.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
+              const re = new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i');
+              if (re.test(qLow)) return p;
+            } else if (qLow.includes(tLow) || qNorm.includes(norm(tLow))) {
+              return p;
+            }
+          }
+        }
+        return null;
       }
 
       function getCatalogCase(driveProd) {
@@ -3052,11 +3093,19 @@ ${tokensCss}
         const customRefUrl = (document.getElementById('inpCustomRefUrl') && document.getElementById('inpCustomRefUrl').value.trim()) || '';
         const customRefMemo = (document.getElementById('inpCustomRefMemo') && document.getElementById('inpCustomRefMemo').value.trim()) || '';
 
+        let effectiveRefMode = selectedRefMode;
+        if (effectiveRefMode === 'custom' && !customRefUrl && !customRefMemo) {
+          effectiveRefMode = 'auto';
+        }
         let resolvedRef = null;
-        if (selectedRefMode === 'video' && selectedCatalogRef) {
+        if (effectiveRefMode === 'video' && selectedCatalogRef) {
           resolvedRef = selectedCatalogRef;
-        } else if (selectedRefMode === 'auto') {
+        } else if (effectiveRefMode === 'auto') {
           resolvedRef = pickAutoReference(caseObj, effectiveCode, climaxOn);
+        }
+        if (caseObj && caseObj.before_after_eligible === false && resolvedRef && resolvedRef.format_code === 'T4-B') {
+          resolvedRef = effectiveCode === 'AUTO' ? null : pickAutoReference(caseObj, effectiveCode, climaxOn);
+          effectiveRefMode = 'auto';
         }
 
         const lines = [];
@@ -3180,25 +3229,27 @@ ${tokensCss}
 
         if (climaxOn) {
           lines.push('・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：素材の中で一番衝撃的なピーク映像（3秒以降にある宙返り・膨張・濃厚糸引き→非粘着ギャップ等）を0.0秒に0.8〜1.6秒先出しし、0秒の画を見ている人にしか言えない驚き・疑問（「え、どういうこと！？」「なんで破れないの！？」等）を1〜2枚目に置いてから transition:"whip_flash"（sfx:"whip-gesture1", sfx_offset_sec:-0.11）で日常の無自覚な損へ巻き戻し、後半の再実演（protected_source 着地保護）で回収すること。0秒のピーク画の上に「前は〜」と過去説明を載せる時制ズレ、および「何枚も比べたけど」「いいから見てて」等の空虚な繋ぎカードは厳禁。');
+        } else if (effectiveCode === 'T4-B') {
+          lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bの強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
         } else {
-          lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bなら強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
+          lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フックで直進せよ（冒頭巻き戻し whip_flash は不要）。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
         }
-        lines.push('・v16/v17 低認知負荷テロップ仕様：全字幕 position:"center"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。');
+        lines.push('・v16/v17 低認知負荷テロップ仕様：全字幕 position:"center"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行（※ただし【1】で確認済み公式特典等の「1文字も変えない正式表記」に読点「、」が含まれる箇所のみ正式表記の読点を保持）、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。');
         lines.push('');
 
         // === BLOCK 3: Anatomized Reference Video DNA ===
         lines.push('【3. 選択された参考動画の1:1秒割り解剖DNA（URLだけでなく実測構造を直接トレース）】');
-        if (selectedRefMode === 'custom' && (customRefUrl || customRefMemo)) {
+        if (effectiveRefMode === 'custom' && (customRefUrl || customRefMemo)) {
           if (customRefUrl) lines.push('・参考動画URL（ユーザー指定）：' + customRefUrl);
           if (customRefMemo) lines.push('・真似したい構造・演出メモ：' + customRefMemo);
           lines.push('・転写境界ルール：元動画のカット速度・0〜2秒の引き・感情の反転タイミングだけを構造参考にし、映像流用および固有表現の丸写しは厳禁。必ず【1. 対象案件】の確定事実と生口コミへ完全置換せよ。');
         } else if (effectiveCode === 'AUTO') {
           lines.push('・おまかせ3案モード：選んだ案件の適性に合わせ、各型の王道母型（T1: @asu_kurashi 16秒14カット ／ T2: @urayari492・@sana_bihada 20秒乗り換え ／ T3: @hachimichi59 2人掛け合い ／ T4: 声なし実演または曲切り替え前後比較）から3案それぞれに最適な秒割りを自動適用せよ。');
-        } else if (selectedRefMode === 'none') {
+        } else if (effectiveRefMode === 'none') {
           lines.push('・参考動画指定なし：【2. 指定された動画の型】の秒数レンジ・カット密度・v17設計規則を基準にオリジナルで最適秒割りを組め。');
         } else if (resolvedRef && resolvedRef.prompt_dna) {
           const dna = resolvedRef.prompt_dna;
-          lines.push('・参考元（' + (selectedRefMode === 'auto' ? '案件×型に最適自動マッチ' : 'ユーザー指定') + '）：@' + resolvedRef.handle + '（' + resolvedRef.views_label + ' ／ 元尺' + resolvedRef.duration_sec + '秒 ／ ' + resolvedRef.url + '）');
+          lines.push('・参考元（' + (effectiveRefMode === 'auto' ? '案件×型に最適自動マッチ' : 'ユーザー指定') + '）：@' + resolvedRef.handle + '（' + resolvedRef.views_label + ' ／ 元尺' + resolvedRef.duration_sec + '秒 ／ ' + resolvedRef.url + '）');
           lines.push('・実測テンポ仕様：目標総尺 ' + dna.target_duration_sec + '秒 ／ 目標カット数 ' + dna.target_cuts + 'カット ／ 1カット中央値 ' + dna.median_shot_sec + '秒');
           lines.push('・0.0〜2.0秒の実映像＆第一声の仕組み：' + dna.opening_0_to_2s_anatomy);
           lines.push('・秒割りフェーズ解剖（この秒割りリズムを1:1でトレース）：');
@@ -3218,16 +3269,29 @@ ${tokensCss}
         lines.push('・最後に必ず { ... } 形式の完成仕上げJSONを出力すること：');
         lines.push('  - layout_version: 17、font_preset: "rounded_black"、subtitle_anchor_y: 960、subtitle_font_size: 66');
         lines.push('  - clip_sources: 実写クリップ（drive_id＋download_url）および不足AI補完クリップ一覧');
-        lines.push('  - clip_trims: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11、後半ピーク再実演に protected_source を明記（T4-Bは4.2s転換に transition: "rgb_flash"）');
-        lines.push('  - subtitles: 全ビート position: "center"、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 tts_text（T3 2人掛け合い時は mic_profile: "camera"|"subject"、speaker_tint: "ice_cyan"|"white"、voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural" ＆全ビート accent: ""）');
+        if (effectiveCode === 'T4-B') {
+          lines.push('  - clip_trims: 2.0〜2.5秒刻み（5〜6カット）。4.2秒曲ドロップ転換カットに transition: "rgb_flash" を明記');
+        } else if (climaxOn) {
+          lines.push('  - clip_trims: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11、後半ピーク再実演に protected_source を明記');
+        } else {
+          lines.push('  - clip_trims: 0.9〜1.5秒刻み（0秒ピーク先出しOFFのため冒頭巻き戻し whip_flash は不要。本編の時系列順でテンポ良く切替）');
+        }
+        lines.push('  - subtitles: 各ビートに start / end（累積秒数）を必ず付与し、全ビート position: "center"、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 tts_text（T3 2人掛け合い時は mic_profile: "camera"|"subject"、speaker_tint: "ice_cyan"|"white"、voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural" ＆全ビート accent: ""）');
         lines.push('  - cta_arrow_from_beat: ラスト2〜3ビート前から左下公式リンク赤下矢印、および #PR 付きの自然な caption（案件NG語ゼロ）。');
         if (caseObj && caseObj.required_legal_note) {
           lines.push('  - legal_note: 上記【1】の必須常時注記を改行込みでそのまま出力すること。');
         }
 
+        const chkFacelessCur = document.getElementById('chkFaceless');
+        const chkSilentCur = document.getElementById('chkSilent');
         document.getElementById('clearRefBtn').hidden = !(
           selectedDriveProduct ||
           typedProd ||
+          offerRaw ||
+          (chkFacelessCur && chkFacelessCur.checked) ||
+          personaMode !== 'auto_persona' ||
+          (chkSilentCur && chkSilentCur.checked) ||
+          audioMode !== 'auto_best' ||
           userPinnedFormat ||
           selectedFormatCode !== 'T2' ||
           selectedRefMode !== 'auto' ||
@@ -3293,11 +3357,17 @@ ${tokensCss}
             userPinnedFormat = true;
             step1RefVisibleLimit = 8;
             stepProgress.step1Copied = false;
+            clearStep1RefSearch();
             syncSelectFromFormatCode(selectedFormatCode);
             ensureRefMatchesFormat(caseObj);
             refreshPrompt();
           });
         });
+      }
+
+      function clearStep1RefSearch() {
+        const sEl = document.getElementById('inpStep1RefSearch');
+        if (sEl && sEl.value) sEl.value = '';
       }
 
       function syncSelectFromFormatCode(code) {
@@ -3318,7 +3388,7 @@ ${tokensCss}
         if (code === 'T4-A' || code === 'T4-B') {
           if (chkSilentEl) chkSilentEl.checked = true;
           if (selAudioEl) selAudioEl.value = 'silent_t4';
-        } else if (code === 'T1' || code === 'T2' || code === 'T3') {
+        } else if (code === 'T1' || code === 'T2' || code === 'T3' || code === 'AUTO') {
           if (chkSilentEl && chkSilentEl.checked) {
             chkSilentEl.checked = false;
             if (selAudioEl) selAudioEl.value = 'auto_best';
@@ -3415,6 +3485,7 @@ ${tokensCss}
               userPinnedFormat = true;
               step1RefVisibleLimit = 8;
               stepProgress.step1Copied = false;
+              clearStep1RefSearch();
               syncSelectFromFormatCode(selectedFormatCode);
               ensureRefMatchesFormat(caseObj);
               refreshPrompt();
@@ -3736,6 +3807,11 @@ ${tokensCss}
             if (selectedDriveProduct && selectedDriveProduct.product_key === key) {
               selectedDriveProduct = null;
               document.getElementById('inpProduct').value = '';
+              if (!userPinnedFormat) {
+                selectedFormatCode = 'T2';
+                syncSelectFromFormatCode('T2');
+              }
+              clearStep1RefSearch();
             } else {
               selectedDriveProduct = list.find((x) => x.product_key === key) || null;
               if (selectedDriveProduct) {
@@ -3745,6 +3821,7 @@ ${tokensCss}
                   if (cObj && cObj.recommended_formats && cObj.recommended_formats[0]) {
                     selectedFormatCode = cObj.recommended_formats[0];
                     syncSelectFromFormatCode(selectedFormatCode);
+                    clearStep1RefSearch();
                   }
                 }
               }
@@ -3812,6 +3889,8 @@ ${tokensCss}
         userPinnedFormat = true;
         step1RefVisibleLimit = 8;
         stepProgress.step1Copied = false;
+        clearStep1RefSearch();
+        syncSelectFromFormatCode(selectedFormatCode);
         const activeDrive = selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim());
         ensureRefMatchesFormat(getCatalogCase(activeDrive));
         refreshPrompt();
@@ -3962,7 +4041,9 @@ ${tokensCss}
       if (sharedSpaceParam) {
         try {
           const parsedSp = new URL(sharedSpaceParam);
-          if (parsedSp.protocol === 'https:' && (parsedSp.hostname.endsWith('meta.ai') || parsedSp.hostname.endsWith('meta.com'))) {
+          const h = parsedSp.hostname.toLowerCase();
+          const isAllowedMetaHost = h === 'meta.ai' || h.endsWith('.meta.ai') || h === 'meta.com' || h.endsWith('.meta.com');
+          if (parsedSp.protocol === 'https:' && isAllowedMetaHost) {
             const spLink = document.getElementById('openSharedSpaceLink');
             spLink.href = parsedSp.href;
             spLink.hidden = false;
@@ -3984,13 +4065,17 @@ ${tokensCss}
         step1RefVisibleLimit = 8;
         stepProgress.step1Copied = false;
         document.getElementById('inpProduct').value = '';
+        if (document.getElementById('inpOffer')) document.getElementById('inpOffer').value = '';
         if (document.getElementById('inpProductMemo')) document.getElementById('inpProductMemo').value = '';
         if (document.getElementById('inpCustomRefUrl')) document.getElementById('inpCustomRefUrl').value = '';
         if (document.getElementById('inpCustomRefMemo')) document.getElementById('inpCustomRefMemo').value = '';
-        if (document.getElementById('inpStep1RefSearch')) document.getElementById('inpStep1RefSearch').value = '';
-        syncSelectFromFormatCode('T2');
+        clearStep1RefSearch();
+        if (chkFaceless) chkFaceless.checked = false;
+        if (selPersona) selPersona.value = 'auto_persona';
         if (chkSilent) chkSilent.checked = false;
         if (selAudio) selAudio.value = 'auto_best';
+        if (chkClimaxFirst) chkClimaxFirst.checked = isClimaxFirstActive('T2');
+        syncSelectFromFormatCode('T2');
         refreshPrompt();
       });
 
@@ -4124,6 +4209,28 @@ ${tokensCss}
           .filter(Boolean)
       );
 
+      const DRIVE_ALLOWED_DOWNLOAD_HOSTS = ['drive.google.com', 'drive.usercontent.google.com', 'docs.google.com'];
+
+      function sanitizeExternalHttpsUrl(rawUrl, allowedHosts) {
+        const s = String(rawUrl || '').trim();
+        if (!s) return '';
+        try {
+          const u = new URL(s);
+          if (u.protocol !== 'https:') return '';
+          if (Array.isArray(allowedHosts) && allowedHosts.length > 0) {
+            const host = u.hostname.toLowerCase();
+            const ok = allowedHosts.some((ah) => {
+              const a = String(ah || '').toLowerCase();
+              return host === a || host.endsWith('.' + a);
+            });
+            if (!ok) return '';
+          }
+          return u.href;
+        } catch (_e) {
+          return '';
+        }
+      }
+
       function normalizeClipSources(plan) {
         if (!plan || !Array.isArray(plan.clip_sources) || plan.clip_sources.length === 0) {
           return [];
@@ -4141,7 +4248,8 @@ ${tokensCss}
               const m = rawUrl.match(/[?&]id=([A-Za-z0-9_-]{4,})/) || rawUrl.match(/\\/d\\/([A-Za-z0-9_-]{4,})/);
               if (m) driveId = m[1];
             }
-            const downloadUrl = rawUrl || (driveId ? ('https://drive.google.com/uc?export=download&id=' + driveId) : '');
+            const safeRawUrl = sanitizeExternalHttpsUrl(rawUrl, DRIVE_ALLOWED_DOWNLOAD_HOSTS);
+            const downloadUrl = safeRawUrl || (driveId ? ('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(driveId)) : '');
             const fileHint = String(item.file || '').trim();
             const driveMeta = driveId ? (DRIVE_FILE_INDEX[driveId] || null) : null;
             const driveFileName = (driveMeta && driveMeta.name) ? String(driveMeta.name) : '';
@@ -4353,8 +4461,9 @@ ${tokensCss}
               ? 'hybrid-slot-badge hybrid-slot-badge--drive'
               : (isAi ? 'hybrid-slot-badge hybrid-slot-badge--ai' : 'hybrid-slot-badge');
             const sceneLabel = src.label || ((idx + 1) + '本目のカット');
-            const dlAnchor = src.downloadUrl
-              ? '<a class="link-action" href="' + esc(src.downloadUrl) + '" target="_blank" rel="noopener">この実写素材を保存 ↗</a>'
+            const safeDlUrl = sanitizeExternalHttpsUrl(src.downloadUrl, DRIVE_ALLOWED_DOWNLOAD_HOSTS);
+            const dlAnchor = safeDlUrl
+              ? '<a class="link-action" href="' + esc(safeDlUrl) + '" target="_blank" rel="noopener">この実写素材を保存 ↗</a>'
               : '';
             const chosenFile = slotMatch.slotFiles[idx] || null;
             const statusHtml = chosenFile
@@ -4434,21 +4543,20 @@ ${tokensCss}
         const trimmed = String(raw || '').trim();
         if (!trimmed) return null;
 
-        const singleFence = trimmed.match(/\`\`\`(?:json)?\\s*([\\s\\S]*?)\`\`\`/i);
-        if (singleFence) {
-          try {
-            const p = JSON.parse(singleFence[1].trim());
-            if (isFinisherObject(p)) return p;
-          } catch (_e) {}
-        }
-
-        const fenceRegex = /\`\`\`(?:json)?\\s*([\\s\\S]*?)\`\`\`/gi;
-        let fm;
-        while ((fm = fenceRegex.exec(trimmed)) !== null) {
-          try {
-            const p = JSON.parse(fm[1].trim());
-            if (isFinisherObject(p)) return p;
-          } catch (_e) {}
+        const hasFence = /\`\`\`(?:json)?\\s*([\\s\\S]*?)\`\`\`/i.test(trimmed);
+        if (hasFence) {
+          const fenceRegex = /\`\`\`(?:json)?\\s*([\\s\\S]*?)\`\`\`/gi;
+          const fences = [];
+          let fm;
+          while ((fm = fenceRegex.exec(trimmed)) !== null) {
+            fences.push(fm[1].trim());
+          }
+          for (let i = fences.length - 1; i >= 0; i--) {
+            try {
+              const p = JSON.parse(fences[i]);
+              if (isFinisherObject(p)) return p;
+            } catch (_e) {}
+          }
         }
 
         try {
@@ -4645,7 +4753,7 @@ ${tokensCss}
           return out;
         }
 
-        out.layout_version = 16;
+        out.layout_version = Math.max(16, Number(out.layout_version || 16));
         out.subtitle_anchor_y = Number(out.subtitle_anchor_y || 960);
         out.font_preset = String(out.font_preset || 'rounded_black').trim() || 'rounded_black';
         out.legal_note_font_preset = String(out.legal_note_font_preset || 'rounded_bold').trim() || 'rounded_bold';
@@ -4697,6 +4805,71 @@ ${tokensCss}
         return out;
       }
 
+      function resetFinisherControlsToDefault(forV16OrTrimmedPlan) {
+        const spSel = document.getElementById('inpSpeed');
+        if (spSel) spSel.value = forV16OrTrimmedPlan ? '1.0' : '1.15';
+        const ttEl = document.getElementById('inpTrimTail');
+        if (ttEl) ttEl.value = '0.45';
+        const bsEl = document.getElementById('selBurnSubs');
+        if (bsEl) bsEl.value = 'yes';
+        const arEl = document.getElementById('inpArrowSec');
+        if (arEl) arEl.value = '14.5';
+        if (outCaptionInput) {
+          outCaptionInput.value = '#PR 左下のリンクから詳細をチェックしてみてください #TikTokショップ';
+        }
+      }
+
+      function ensureBrowserSubtitleTimings(plan) {
+        if (!plan || !Array.isArray(plan.subtitles) || plan.subtitles.length === 0) {
+          return false;
+        }
+        const needsTiming = plan.subtitles.some(
+          (s) => s && typeof s === 'object' && !(Number(s.end || 0) > Number(s.start || 0))
+        );
+        if (!needsTiming) return false;
+        const trims = Array.isArray(plan.clip_trims) ? plan.clip_trims : [];
+        const shotDurs = trims
+          .map((ct) => {
+            if (!ct || typeof ct !== 'object') return 0;
+            if (ct.end !== undefined && ct.end !== null && ct.end !== '') {
+              return Math.max(0, Number(ct.end) - Number(ct.start || 0));
+            }
+            if (ct.duration !== undefined && ct.duration !== null && ct.duration !== '') {
+              return Math.max(0, Number(ct.duration));
+            }
+            return 0;
+          })
+          .filter((d) => d > 0);
+        if (shotDurs.length === plan.subtitles.length && shotDurs.length > 0) {
+          let cur = 0;
+          for (let i = 0; i < plan.subtitles.length; i++) {
+            const sub = plan.subtitles[i];
+            if (!sub || typeof sub !== 'object') continue;
+            sub.start = Number(cur.toFixed(3));
+            sub.end = Number((cur + shotDurs[i]).toFixed(3));
+            cur += shotDurs[i];
+          }
+          return true;
+        }
+        const totalSpan = shotDurs.length > 0
+          ? shotDurs.reduce((a, b) => a + b, 0)
+          : plan.subtitles.length * 1.4;
+        const weights = plan.subtitles.map((s) =>
+          Math.max(1, stripTelopTags(String((s && s.text) || '')).replace(/\\s+/g, '').length)
+        );
+        const totalW = weights.reduce((a, b) => a + b, 0) || plan.subtitles.length;
+        let cur = 0;
+        for (let i = 0; i < plan.subtitles.length; i++) {
+          const sub = plan.subtitles[i];
+          if (!sub || typeof sub !== 'object') continue;
+          const nxt = i === plan.subtitles.length - 1 ? totalSpan : cur + totalSpan * (weights[i] / totalW);
+          sub.start = Number(cur.toFixed(3));
+          sub.end = Number(nxt.toFixed(3));
+          cur = nxt;
+        }
+        return true;
+      }
+
       function parseFinisherInput(raw) {
         const parsed = extractJsonObject(raw);
         return parsed ? applyV16Layout(normalizeAmateurUgcPlan(parsed)) : null;
@@ -4704,12 +4877,20 @@ ${tokensCss}
 
       function applyParsedFinisherPlan(parsed, sourceLabel) {
         const normalized = applyV16Layout(normalizeAmateurUgcPlan(parsed));
+        const autoTimed = ensureBrowserSubtitleTimings(normalized);
         finisherPlan = normalized;
         parsed = normalized;
+        const isV16OrTrimmed = Boolean(
+          Number(parsed.layout_version || 0) >= 16 ||
+          (Array.isArray(parsed.clip_trims) && parsed.clip_trims.length > 0)
+        );
+        resetFinisherControlsToDefault(isV16OrTrimmed);
+
         jsonArea.removeAttribute('aria-invalid');
         const subCount = Array.isArray(parsed.subtitles) ? parsed.subtitles.length : 0;
         document.getElementById('jsonParseHint').textContent =
-          (sourceLabel || '読み取り完了') + '：テロップ ' + subCount + '枚を自動セットしました（' + (parsed.product || '商品データ') + '）';
+          (sourceLabel || '読み取り完了') + '：テロップ ' + subCount + '枚を自動セットしました（' + (parsed.product || '商品データ') + '）' +
+          (autoTimed ? '（時刻未指定のため自動配分）' : '');
 
         if (typeof parsed.speed === 'number' && Number.isFinite(parsed.speed)) {
           const spSel = document.getElementById('inpSpeed');
@@ -4722,8 +4903,16 @@ ${tokensCss}
         if (typeof parsed.burn_subtitles === 'boolean') {
           document.getElementById('selBurnSubs').value = parsed.burn_subtitles ? 'yes' : 'no';
         }
-        if (typeof parsed.cta_arrow_from_sec === 'number') {
+        if (typeof parsed.cta_arrow_from_sec === 'number' && Number.isFinite(parsed.cta_arrow_from_sec)) {
           document.getElementById('inpArrowSec').value = String(parsed.cta_arrow_from_sec);
+        } else if (
+          parsed.cta_arrow_from_beat !== undefined &&
+          parsed.cta_arrow_from_beat !== null &&
+          Array.isArray(parsed.subtitles) &&
+          parsed.subtitles.length > 0
+        ) {
+          const bIdx = Math.max(0, Math.min(parsed.subtitles.length - 1, Math.round(Number(parsed.cta_arrow_from_beat)) - 1));
+          document.getElementById('inpArrowSec').value = String(Number((parsed.subtitles[bIdx] && parsed.subtitles[bIdx].start) || 0));
         }
         if (typeof parsed.caption === 'string' && parsed.caption.trim()) {
           outCaptionInput.value = parsed.caption.trim();
@@ -4744,9 +4933,12 @@ ${tokensCss}
         const raw = jsonArea.value.trim();
         if (!raw) {
           finisherPlan = null;
+          resetFinisherControlsToDefault(false);
           jsonArea.removeAttribute('aria-invalid');
           document.getElementById('jsonParseHint').textContent =
             'まだ貼り付けられていません。先に動きを試したい時は「見本で動きを試す」を押してください。';
+          stepProgress.step3Ready = clipFiles.length > 0;
+          updateStepperUi();
           renderHybridChecklistAndOrder();
           drawStaticPreviewFrame(1.0);
           return;
@@ -4755,9 +4947,15 @@ ${tokensCss}
           const parsed = parseFinisherInput(raw);
           if (parsed) applyParsedFinisherPlan(parsed, '読み取り完了');
         } catch (_err) {
+          finisherPlan = null;
+          resetFinisherControlsToDefault(false);
           jsonArea.setAttribute('aria-invalid', 'true');
           document.getElementById('jsonParseHint').textContent =
             '仕上げデータが見つかりませんでした。Museの最後の返事（{ "product": … } を含むメッセージ）をコピーして貼り付けてください。';
+          stepProgress.step3Ready = clipFiles.length > 0;
+          updateStepperUi();
+          renderHybridChecklistAndOrder();
+          drawStaticPreviewFrame(1.0);
         }
       }
 
@@ -4812,7 +5010,13 @@ ${tokensCss}
           updateStepperUi();
           drawStaticPreviewFrame(1.0);
         } else {
+          document.getElementById('fileDropText').textContent = 'ここを押して動画ファイルを選ぶ（複数まとめて選択OK）';
+          document.getElementById('clipListHint').textContent = 'スマホやパソコンに保存した動画（mp4 / mov / webm）を選べます。';
+          statusEl.textContent = '縦型プレビュー待機中（1に返事を貼り、2で動画を選ぶと反映されます）';
+          stepProgress.step3Ready = Boolean(finisherPlan);
+          updateStepperUi();
           renderHybridChecklistAndOrder();
+          drawStaticPreviewFrame(1.0);
         }
       });
 
@@ -4891,8 +5095,9 @@ ${tokensCss}
         return out.filter((s) => s.text);
       }
 
-      function normalizeJetSubtitles(subtitles, maxChunkSec) {
+      function normalizeJetSubtitles(subtitles, maxChunkSec, minCharsToSplit = 20) {
         const limit = Number(maxChunkSec || 1.85);
+        const minChars = Number(minCharsToSplit === undefined ? 20 : minCharsToSplit);
         const result = [];
         for (const sub of (Array.isArray(subtitles) ? subtitles : [])) {
           if (!sub || !sub.text) continue;
@@ -4902,7 +5107,8 @@ ${tokensCss}
           const dur = e - s;
           const lines = txt.split('\\n').map((x) => x.trim()).filter(Boolean);
           const hasMulti = lines.length >= 2 || /[、。！？!?　 ]/.test(txt);
-          if (dur <= limit || sub.lock_chunk || !hasMulti) {
+          const plainLen = stripTelopTags(txt).replace(/\\s+/g, '').length;
+          if (dur <= limit || sub.lock_chunk || !hasMulti || (minChars > 0 && plainLen < minChars)) {
             result.push(sub);
             continue;
           }
@@ -5006,7 +5212,7 @@ ${tokensCss}
         const effectiveSubs = (finisherPlan && Array.isArray(finisherPlan.subtitles))
           ? ((finisherPlan.jet_cut === false)
               ? finisherPlan.subtitles
-              : normalizeJetSubtitles(finisherPlan.subtitles, 1.85))
+              : normalizeJetSubtitles(finisherPlan.subtitles, 1.85, (finisherPlan && finisherPlan.jet_cut === true) ? 0 : 20))
           : [];
 
         // Optional visual-only opening top hook tag (Y=265, 36px W8 white + 7px black stroke + inline color emoji, 0deg horizontal)
@@ -5597,26 +5803,57 @@ ${tokensCss}
         mediaSource.connect(destNode);
         if (!recordMode) mediaSource.connect(audioCtx.destination);
 
-        if (recorder) recorder.start(100);
-        const clipTrims = (finisherPlan && Array.isArray(finisherPlan.clip_trims))
+        const clipTrims = (finisherPlan && Array.isArray(finisherPlan.clip_trims) && finisherPlan.clip_trims.length > 0)
           ? finisherPlan.clip_trims
           : null;
         const useAssembledTimeline = clipTrims !== null;
         const effectiveSubsForZoom = (finisherPlan && Array.isArray(finisherPlan.subtitles))
-          ? ((finisherPlan.jet_cut === false) ? finisherPlan.subtitles : normalizeJetSubtitles(finisherPlan.subtitles, 1.85))
+          ? ((finisherPlan.jet_cut === false) ? finisherPlan.subtitles : normalizeJetSubtitles(finisherPlan.subtitles, 1.85, (finisherPlan && finisherPlan.jet_cut === true) ? 0 : 20))
           : [];
         const autoJumpZoom = !clipTrims && (!finisherPlan || finisherPlan.jet_cut !== false);
-        const shotPlan = clipTrims
-          ? clipTrims.map((ct, idx) => ({
-              clipIdx: Math.max(0, Math.min(clipFiles.length - 1, Number(ct && ct.clip !== undefined ? ct.clip : idx))),
-              ct: ct || {},
-            }))
-          : clipFiles.map((_f, idx) => ({ clipIdx: idx, ct: null }));
+        let shotPlan;
+        try {
+          shotPlan = clipTrims
+            ? clipTrims.map((ct, idx) => {
+                const rawVal = ct && ct.clip !== undefined ? ct.clip : idx;
+                const rawClip = rawVal !== null ? rawVal : idx;
+                let resolvedIdx = -1;
+                if (typeof rawClip === 'number' && Number.isFinite(rawClip)) {
+                  resolvedIdx = Math.max(0, Math.min(clipFiles.length - 1, Math.trunc(rawClip)));
+                } else if (typeof rawClip === 'string' && /^\\s*\\d+\\s*$/.test(rawClip)) {
+                  resolvedIdx = Math.max(0, Math.min(clipFiles.length - 1, parseInt(rawClip, 10)));
+                } else {
+                  const targetCanon = canonicalVideoBase(String(rawClip));
+                  resolvedIdx = clipFiles.findIndex((f) => {
+                    const fName = String((f && f.name) || '');
+                    return fName === String(rawClip) || (targetCanon && canonicalVideoBase(fName) === targetCanon);
+                  });
+                  if (resolvedIdx < 0) {
+                    throw new Error('仕上げデータのカット指定（clip: ' + String(rawClip) + '）に対応する動画が見つかりません');
+                  }
+                }
+                return { clipIdx: resolvedIdx, ct: ct || {} };
+              })
+            : clipFiles.map((_f, idx) => ({ clipIdx: idx, ct: null }));
+        } catch (planErr) {
+          statusEl.textContent = '書き出しエラー：' + (planErr && planErr.message ? planErr.message : String(planErr));
+          [canvasStream, destNode && destNode.stream, mixedStream].forEach((st) => {
+            if (st && typeof st.getTracks === 'function') {
+              st.getTracks().forEach((t) => { try { t.stop(); } catch (_e) {} });
+            }
+          });
+          audioCtx.close().catch(() => {});
+          isRendering = false;
+          exportBtn.disabled = false;
+          previewBtn.disabled = false;
+          return;
+        }
 
         const clipUrls = clipFiles.map((f) => URL.createObjectURL(f));
         const secVideoEl = document.createElement('video');
         secVideoEl.muted = true;
         secVideoEl.playsInline = true;
+        let recorderStarted = false;
         let loadedClipIdx = -1;
         let loadedSecClipIdx = -1;
         let outTimelineElapsed = 0;
@@ -5626,6 +5863,9 @@ ${tokensCss}
         try {
           for (let i = 0; i < shotPlan.length; i++) {
             const { clipIdx, ct } = shotPlan[i];
+            if (recorder && recorder.state === 'recording') {
+              try { recorder.pause(); } catch (_e) {}
+            }
             if (loadedClipIdx !== clipIdx) {
               videoEl.src = clipUrls[clipIdx];
               await new Promise((resolve, reject) => {
@@ -5802,6 +6042,14 @@ ${tokensCss}
                   }
                 }
                 drawOverlays(currentSourceSec);
+                if (recorder) {
+                  if (!recorderStarted) {
+                    recorder.start(100);
+                    recorderStarted = true;
+                  } else if (recorder.state === 'paused') {
+                    recorder.resume();
+                  }
+                }
                 statusEl.textContent = recordMode
                   ? '書き出し中 (' + (i + 1) + '/' + shotPlan.length + 'カット目) · 完成尺 ' + currentOutSec.toFixed(1) + '秒'
                   : '実動画プレビュー再生中 (' + (i + 1) + '/' + shotPlan.length + 'カット目) · ' + currentOutSec.toFixed(1) + '秒';
@@ -5815,7 +6063,7 @@ ${tokensCss}
             outTimelineElapsed += effDur / speed;
           }
 
-          if (recorder) {
+          if (recorder && recorderStarted && recorder.state !== 'inactive') {
             await new Promise((resolve) => {
               recorder.onstop = () => resolve();
               recorder.stop();
@@ -5831,12 +6079,24 @@ ${tokensCss}
             stepProgress.step3Exported = true;
             updateStepperUi();
             statusEl.textContent = '完成しました（' + outTimelineElapsed.toFixed(1) + '秒）· 「完成動画を保存」を押して端末に保存してください';
+          } else if (recorder) {
+            statusEl.textContent = '書き出しエラー：フレームを録画できませんでした';
           } else {
             statusEl.textContent = '実動画プレビュー完了（' + outTimelineElapsed.toFixed(1) + '秒）· 「完成動画を書き出す」で保存用ファイルを作成できます';
           }
         } catch (err) {
           statusEl.textContent = '書き出しエラー：' + (err && err.message ? err.message : String(err));
         } finally {
+          try { videoEl.pause(); } catch (_e) {}
+          try { secVideoEl.pause(); } catch (_e) {}
+          if (recorder && recorder.state !== 'inactive') {
+            try { recorder.stop(); } catch (_e) {}
+          }
+          [canvasStream, destNode && destNode.stream, mixedStream].forEach((st) => {
+            if (st && typeof st.getTracks === 'function') {
+              st.getTracks().forEach((t) => { try { t.stop(); } catch (_e) {} });
+            }
+          });
           clipUrls.forEach((u) => URL.revokeObjectURL(u));
           audioCtx.close().catch(() => {});
           isRendering = false;
@@ -6004,6 +6264,7 @@ ${tokensCss}
             if (matchedCatalogRef) {
               selectedFormatCode = matchedCatalogRef.format_code;
               userPinnedFormat = true;
+              clearStep1RefSearch();
               syncSelectFromFormatCode(selectedFormatCode);
               selectedRefMode = 'video';
               selectedCatalogRef = matchedCatalogRef;
@@ -6011,6 +6272,7 @@ ${tokensCss}
             } else {
               selectedFormatCode = mapLegacyVesselToFormat(found.vessel_id);
               userPinnedFormat = true;
+              clearStep1RefSearch();
               syncSelectFromFormatCode(selectedFormatCode);
               refTabMode = 'list';
             }

@@ -1,6 +1,6 @@
 # 標準の共有素材置き場（Google Drive：TTSオートフロー / 自動同期）
 
-> **全利用者共通のデフォルト素材ドライブ（ログイン不要・最終同期 2026-12-31 15:42:41 JST）**：
+> **全利用者共通のデフォルト素材ドライブ（ログイン不要・最終同期 2026-12-31 19:18:14 JST）**：
 > `https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`
 >
 > - 全商品の詳細一覧（直DL）：`https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI`

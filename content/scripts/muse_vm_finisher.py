@@ -2554,6 +2554,8 @@ def build_jetcut_voice_track(
 
     tts_dir = work_dir / "auto_tts"
     tts_dir.mkdir(parents=True, exist_ok=True)
+    if updated_plan.get("speed") is None:
+        updated_plan["speed"] = 1.0
     speed = float(updated_plan.get("speed") or 1.0)
     clamped_vspeed = max(0.5, min(2.0, float(voice_speed)))
     resolved_tail_pad = (
@@ -2579,6 +2581,7 @@ def build_jetcut_voice_track(
     beat_wavs: list[Path] = []
     beat_durs: list[float] = []
     voices_used: list[str] = []
+    max_beat_eff_speed = 0.0
     raw_trims_for_prot = updated_plan.get("clip_trims")
     use_1to1_prot = (
         bool(updated_plan.get("jet_cut", True))
@@ -2592,6 +2595,10 @@ def build_jetcut_voice_track(
         clean_wav = tts_dir / f"beat_{idx:02d}_clean.wav"
         beat_voice = str(sub.get("voice") or voice).strip() or voice
         beat_rate = str(sub.get("voice_rate") or voice_rate).strip() or voice_rate
+        beat_rate_pct = _parse_voice_rate_pct(beat_rate)
+        beat_eff_speed = (1.0 + beat_rate_pct / 100.0) * clamped_vspeed
+        if beat_eff_speed > max_beat_eff_speed:
+            max_beat_eff_speed = beat_eff_speed
         mic_profile = str(sub.get("mic_profile") or "").strip().lower()
         if beat_voice not in voices_used:
             voices_used.append(beat_voice)
@@ -2770,13 +2777,20 @@ def build_jetcut_voice_track(
         sub["end"] = round(e_out * speed, 4)
         sub["lock_chunk"] = True
 
-    # Lock `cta_arrow_from_sec` cleanly to the CTA beat start (respects optional 1-indexed `cta_arrow_from_beat`)
+    # Lock `cta_arrow_from_sec` cleanly to the CTA beat start (respects explicit `cta_arrow_from_beat` or valid in-range `cta_arrow_from_sec`)
     bounds_src = locked_beat_bounds if locked_beat_bounds else beat_timings
     if bounds_src:
         explicit_cta_beat = updated_plan.get("cta_arrow_from_beat")
+        explicit_cta_sec = plan.get("cta_arrow_from_sec")
+        has_valid_explicit_sec = (
+            explicit_cta_sec is not None
+            and 0.0 <= float(explicit_cta_sec) < (total_voice_dur * speed)
+        )
         if explicit_cta_beat is not None:
             cta_b_idx = max(0, min(len(bounds_src) - 1, int(explicit_cta_beat) - 1))
             updated_plan["cta_arrow_from_sec"] = round(bounds_src[cta_b_idx][0] * speed, 4)
+        elif has_valid_explicit_sec:
+            updated_plan["cta_arrow_from_sec"] = round(float(explicit_cta_sec), 4)
         else:
             updated_plan["cta_arrow_from_sec"] = resolve_cta_arrow_start_sec(spoken_entries, bounds_src, speed)
 
@@ -2793,6 +2807,7 @@ def build_jetcut_voice_track(
         meta_out["total_voice_dur_sec"] = round(total_voice_dur, 4)
         meta_out["voices_used"] = voices_used
         meta_out["tail_pad_sec"] = round(effective_tail_pad, 4)
+        meta_out["max_beat_effective_voice_speed"] = round(max_beat_eff_speed, 4)
 
     return stitched_wav, updated_plan
 
@@ -2957,6 +2972,54 @@ def _build_scale_crop_filter(
     )
 
 
+def ensure_subtitle_timings(
+    subtitles: list[dict[str, Any]],
+    shots_or_clip_trims: list[dict[str, Any]] | None = None,
+    fallback_total_sec: float = 0.0,
+) -> list[dict[str, Any]]:
+    """Synthesize start/end timestamps for untimed subtitles from shot durations so they are never silently dropped."""
+    out = [dict(s) for s in (subtitles or []) if isinstance(s, dict)]
+    if not out:
+        return out
+    needs_timing = any(float(s.get("end") or 0.0) <= float(s.get("start") or 0.0) for s in out)
+    if not needs_timing:
+        return out
+
+    shot_durs: list[float] = []
+    for sh in (shots_or_clip_trims or []):
+        if not isinstance(sh, dict):
+            continue
+        if sh.get("eff") is not None:
+            d = float(sh["eff"])
+        elif sh.get("end") is not None:
+            d = float(sh["end"]) - float(sh.get("start") or 0.0)
+        elif sh.get("duration") is not None:
+            d = float(sh["duration"])
+        else:
+            d = 0.0
+        if d > 0.0:
+            shot_durs.append(d)
+
+    if len(out) == len(shot_durs) and len(shot_durs) > 0:
+        cur = 0.0
+        for sub, d in zip(out, shot_durs):
+            sub["start"] = round(cur, 4)
+            sub["end"] = round(cur + d, 4)
+            cur += d
+        return out
+
+    total_span = sum(shot_durs) if sum(shot_durs) > 0.0 else (fallback_total_sec if fallback_total_sec > 0.0 else len(out) * 1.4)
+    weights = [max(1, len(strip_telop_tags(str(s.get("text") or "")).replace("\n", "").strip())) for s in out]
+    total_w = float(sum(weights) or len(out))
+    cur = 0.0
+    for idx, (sub, w) in enumerate(zip(out, weights)):
+        nxt = total_span if idx == len(out) - 1 else (cur + total_span * (w / total_w))
+        sub["start"] = round(cur, 4)
+        sub["end"] = round(nxt, 4)
+        cur = nxt
+    return out
+
+
 def generate_overlays_and_ffmpeg_cmd(
     clips: list[Path],
     plan: dict[str, Any],
@@ -2987,10 +3050,15 @@ def generate_overlays_and_ffmpeg_cmd(
         per-cut SFX mixing (`volume=0.18`), room tone bed, and `-14 LUFS` `loudnorm`.
     """
     resolved_ffmpeg = ffmpeg_bin or find_ffmpeg_binary() or "ffmpeg"
-    speed = float(plan.get("speed") or 1.15)
+    is_v16 = int(plan.get("layout_version") or 0) >= 16
+    if plan.get("speed") is not None:
+        speed = float(plan["speed"])
+    elif voice_track is not None or is_v16:
+        speed = 1.0
+    else:
+        speed = 1.15
     trim_tail = max(0.0, float(plan.get("trim_tail_sec") if plan.get("trim_tail_sec") is not None else 0.45))
     burn_subs = bool(plan.get("burn_subtitles", True))
-    is_v16 = int(plan.get("layout_version") or 0) >= 16
     raw_clip_trims = plan.get("clip_trims") if isinstance(plan.get("clip_trims"), list) else None
     explicit_jet_cut = plan.get("jet_cut") is True
     jet_cut_enabled = bool(plan.get("jet_cut", True))
@@ -3013,24 +3081,15 @@ def generate_overlays_and_ffmpeg_cmd(
                 if idx < len(infos):
                     infos[idx]["duration"] = float(d)
 
-    # Auto-normalize overly long subtitles into single-breath jet chunks
-    raw_subtitles = list(plan.get("subtitles") or [])
-    if jet_cut_enabled and raw_subtitles:
-        effective_subtitles = normalize_jet_subtitles(
-            raw_subtitles,
+    raw_subtitles_initial = list(plan.get("subtitles") or [])
+    if jet_cut_enabled and raw_subtitles_initial:
+        pre_shot_subtitles = normalize_jet_subtitles(
+            raw_subtitles_initial,
             max_chunk_sec=1.85,
             min_chars_to_split=0 if explicit_jet_cut else 20,
         )
     else:
-        effective_subtitles = raw_subtitles
-
-    if plan.get("cta_arrow_from_sec") is not None:
-        arrow_raw_sec = float(plan["cta_arrow_from_sec"])
-    elif plan.get("cta_arrow_from_beat") is not None and effective_subtitles:
-        cta_b_idx = max(0, min(len(effective_subtitles) - 1, int(plan["cta_arrow_from_beat"]) - 1))
-        arrow_raw_sec = float(effective_subtitles[cta_b_idx].get("start") or 0.0)
-    else:
-        arrow_raw_sec = 15.0
+        pre_shot_subtitles = raw_subtitles_initial
 
     # Build shot list: each entry references a source clip index + trim + zoom/pan + optional sfx
     # Preserve 100% backward compatibility when `clip_trims` is omitted or has implicit index `i`.
@@ -3138,7 +3197,7 @@ def generate_overlays_and_ffmpeg_cmd(
                 sub_cuts = sorted(
                     {
                         float(sub.get("start") or 0.0) - raw_cursor
-                        for sub in effective_subtitles
+                        for sub in pre_shot_subtitles
                         if raw_cursor + 0.5 < float(sub.get("start") or 0.0) < raw_cursor + eff - 0.5
                     }
                 )
@@ -3186,6 +3245,29 @@ def generate_overlays_and_ffmpeg_cmd(
             trimmed_cursor += eff
 
     use_assembled_timeline = raw_clip_trims is not None
+
+    # Ensure untimed subtitles receive synthesized timings from shots, resolve pre-split CTA beat, then normalize jet chunks
+    raw_subtitles = ensure_subtitle_timings(
+        raw_subtitles_initial,
+        shots_or_clip_trims=shots,
+        fallback_total_sec=trimmed_cursor,
+    )
+    if plan.get("cta_arrow_from_sec") is not None:
+        arrow_raw_sec = float(plan["cta_arrow_from_sec"])
+    elif plan.get("cta_arrow_from_beat") is not None and raw_subtitles:
+        cta_b_idx = max(0, min(len(raw_subtitles) - 1, int(plan["cta_arrow_from_beat"]) - 1))
+        arrow_raw_sec = float(raw_subtitles[cta_b_idx].get("start") or 0.0)
+    else:
+        arrow_raw_sec = 15.0
+
+    if jet_cut_enabled and raw_subtitles:
+        effective_subtitles = normalize_jet_subtitles(
+            raw_subtitles,
+            max_chunk_sec=1.85,
+            min_chars_to_split=0 if explicit_jet_cut else 20,
+        )
+    else:
+        effective_subtitles = raw_subtitles
 
     def raw_to_out_sec(raw_t: float) -> float:
         if use_assembled_timeline:
@@ -4100,6 +4182,22 @@ def resolve_hybrid_clip_inputs(
                 local_pool.pop(i)
                 return
 
+    # Reserve any CLI local files that match a drive slot's file basename or drive_id
+    drive_slot_fids: set[str] = set()
+    drive_slot_hints: set[str] = set()
+    for item in sorted_sources:
+        k = str(item.get("kind") or "").strip().lower()
+        item_fid = extract_drive_file_id(item)
+        item_hint = str(item.get("file") or "").strip()
+        if k == "drive" or bool(item_fid):
+            if item_fid:
+                drive_slot_fids.add(item_fid)
+            if item_hint:
+                drive_slot_hints.add(Path(item_hint).name)
+
+    def _is_reserved_for_drive(p: Path) -> bool:
+        return any(df in p.name for df in drive_slot_fids) or (p.name in drive_slot_hints)
+
     for slot_idx, item in enumerate(sorted_sources):
         kind = str(item.get("kind") or "").strip().lower()
         fid = extract_drive_file_id(item)
@@ -4138,7 +4236,7 @@ def resolve_hybrid_clip_inputs(
             elif local_pool:
                 resolved.append(local_pool.pop(0))
             else:
-                raise SystemExit(
+                raise FileNotFoundError(
                     f"[muse_vm_finisher] clip_sources[{slot_idx}] (drive) の drive_id または対応ファイルが見つかりません。"
                 )
         else:
@@ -4162,15 +4260,18 @@ def resolve_hybrid_clip_inputs(
                 ]
                 picked_local = _pop_local_matching(
                     lambda p, _fids=future_fids, _hints=future_hints: (
-                        not any(f in p.name for f in _fids) and p.name not in _hints
+                        (not _is_reserved_for_drive(p))
+                        and (not any(f in p.name for f in _fids))
+                        and (p.name not in _hints)
                     )
                 )
                 if picked_local is None:
-                    picked_local = local_pool.pop(0)
+                    # Only fall back to non-reserved local files; NEVER steal a drive slot's real footage
+                    picked_local = _pop_local_matching(lambda p: not _is_reserved_for_drive(p))
 
             if picked_local is None:
-                raise SystemExit(
-                    f"[muse_vm_finisher] clip_sources[{slot_idx}] ({kind or 'muse_video'}) に対応する --clips 動画ファイルを指定してください。"
+                raise FileNotFoundError(
+                    f"[muse_vm_finisher] clip_sources[{slot_idx}] ({kind or 'muse_video'}) に対応する動画ファイルが見つかりません（Drive実写ファイルはAIスロットへ割当不可）。"
                 )
             resolved.append(picked_local)
 
@@ -4221,7 +4322,9 @@ def write_render_receipt(
 ) -> Path:
     rate_pct = _parse_voice_rate_pct(voice_rate) if auto_tts else 0.0
     v_speed = float(voice_speed) if auto_tts else 1.0
-    eff_speed = round((1.0 + rate_pct / 100.0) * v_speed, 4) if auto_tts else 1.0
+    global_eff = (1.0 + rate_pct / 100.0) * v_speed if auto_tts else 1.0
+    beat_max_eff = float(render_meta.get("max_beat_effective_voice_speed") or 0.0) if auto_tts else 0.0
+    eff_speed = round(max(global_eff, beat_max_eff), 4) if auto_tts else 1.0
     actual_dur = probe_duration_sec(out_video, fallback_sec=float(render_meta.get("total_out_dur_sec") or 0.0))
     if auto_tts:
         voices_used = list(render_meta.get("voices_used") or ([voice_name] if voice_name else []))
