@@ -506,12 +506,21 @@ def build_cases(
                 },
                 "raw_voice_quotes": [],
                 "ng_rules": {
-                    "banned_terms": [
-                        "絶対に火傷しない",
-                        "絶対に傷まない",
-                        "ランキング1位",
-                        "最安値",
-                    ],
+                    "banned_terms": (
+                        [
+                            "絶対に火傷しない",
+                            "絶対に傷まない",
+                            "ランキング1位",
+                            "最安値",
+                        ]
+                        if pkey == "tymo_curl"
+                        else list(
+                            dict.fromkeys(
+                                ["ランキング1位", "最安値", "絶対に治る"]
+                                + [str(w).strip() for w in (prod.get("ng_words") or []) if str(w).strip()]
+                            )
+                        )
+                    ),
                     "caution_note": prod["ng_summary"],
                     "ng_summary": sanitize_ui_text(prod["ng_summary"]),
                 },
@@ -729,9 +738,9 @@ def build_reference_videos(
             "median_shot_sec": 0.93,
             "format_code": "T2",
             "recommended_case_keys": ["calm7"],
-            "category_tags": ["スキンケア・美容液", "カームセブン実測勝者", "顔出しなし手元"],
-            "ui_hook_headline": "0秒瓶傾け→箱瓶→スポイト→滴下→塗り広げ（カームセブン実測勝ち動画）",
-            "ui_flow_summary": "顔出しなし・0.93秒刻みの手元連続カットで、スポイトから滴下・塗り広げの質感を高速で見せ切るカームセブン実測勝者。",
+            "category_tags": ["スキンケア・美容液", "美容液実測勝者", "顔出しなし手元"],
+            "ui_hook_headline": "0秒瓶傾け→箱瓶→スポイト→滴下→塗り広げ（美容液実測勝ち動画）",
+            "ui_flow_summary": "顔出しなし・0.93秒刻みの手元連続カットで、スポイトから滴下・塗り広げの質感を高速で見せ切る美容液実測勝者。",
             "prompt_dna": {
                 "trace_blueprint_id": "TRACE_BP_02_SWITCH_REGRET_20S",
                 "target_duration_sec": 20.0,
@@ -825,8 +834,8 @@ def build_reference_videos(
             "median_shot_sec": 1.1,
             "format_code": "T1",
             "recommended_case_keys": ["senseware_whitemusk"],
-            "category_tags": ["ボディ・香り・オーラル", "センスウェア実測勝者", "13秒高速"],
-            "ui_hook_headline": "13秒超高速で『1個買うともう1個』特典の衝撃を0秒直撃（センスウェア勝者）",
+            "category_tags": ["ボディ・香り・オーラル", "香り・ボディ実測勝者", "13秒高速"],
+            "ui_hook_headline": "13秒超高速で『1個買うともう1個』特典の衝撃を0秒直撃（実測勝者）",
             "ui_flow_summary": "同じ特典でも25秒に伸ばすと失速するところを、13秒に凝縮して実物2個提示→手首塗布→左下案内まで一気に駆け抜けた実測勝者。",
             "prompt_dna": {
                 "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
@@ -842,7 +851,7 @@ def build_reference_videos(
                     "12.2〜14.0s (Cut 12): 2種セット正面＋左下公式リンクからカート追加＆赤下矢印",
                 ],
                 "why_it_converts": "手元主体の素材でも13〜15秒に凝縮して2個提示の視覚衝撃を0秒に置くことで、業者カタログ離脱（16.5秒超の単調接写即死）を完全に回避している。",
-                "strict_transfer_boundary": "1:1で真似るのは13〜15秒の超高速圧縮リズムと0秒2個提示。センスウェア案件では『円・半額・お得・無料単独・モテ・フェロモン・終了日』を厳禁とし、公式特典表記を一字一句守る。",
+                "strict_transfer_boundary": "1:1で真似るのは13〜15秒の超高速圧縮リズムと0秒2個提示。未確認の金額・半額・お得・無料単独・終了日や効能誇張を厳禁とし、確認済み公式特典表記を一字一句守る。",
             },
         },
         {
@@ -1097,7 +1106,7 @@ def build_reference_videos(
                     "17.5〜21.0s (Cuts 14〜15): 『もう手放せない』＋商品正面＋左下公式リンクからカート追加",
                 ],
                 "why_it_converts": "『便利』ではなく『お風呂後のしんどい作業がこう変わる』という生活動線丸ごとの変化を0.74秒中央値の快テンポで見せている。",
-                "strict_transfer_boundary": "1:1で真似るのは『行動変化先出し→構造寄り→以前の詰み場面対比→カンタン手順→生活動線回収』の高速カット構造だけ。ドライヤースタンド固有の吸盤描写は入れず対象商品（ダーマユー／TYMO等）へ置換する。",
+                "strict_transfer_boundary": "1:1で真似るのは『行動変化先出し→構造寄り→以前の詰み場面対比→カンタン手順→生活動線回収』の高速カット構造だけ。ドライヤースタンド固有の吸盤描写は入れず対象商品（ヘアケア・美容家電等）へ置換する。",
             },
         },
         {
@@ -1112,7 +1121,7 @@ def build_reference_videos(
             "median_shot_sec": 0.85,
             "format_code": "T2",
             "recommended_case_keys": ["tymo_curl", "derma_u"],
-            "category_tags": ["美容家電・ツール", "TYMO向け", "不器用突破"],
+            "category_tags": ["美容家電・ツール", "ヘアアイロン向け", "不器用突破"],
             "ui_hook_headline": "「ガチ不器用な私も初回からするする巻けた」苦手意識の突破×17秒実演",
             "ui_flow_summary": "『不器用だから自分には無理』という購入直前の壁を0秒の当事者告白で壊し、17秒で実演と選び方まで渡す美容家電向け母型。",
             "prompt_dna": {
@@ -1272,7 +1281,7 @@ def build_reference_videos(
             "median_shot_sec": 2.33,
             "format_code": "T4-B",
             "recommended_case_keys": ["derma_u", "tymo_curl"],
-            "category_tags": ["ヘアケア", "ダーマユー実測勝者", "12秒曲切り替え前後比較"],
+            "category_tags": ["ヘアケア", "ヘアケア実測勝者", "12秒曲切り替え前後比較"],
             "ui_hook_headline": "12秒・曲の切り替わりで髪の広がり→毛先までブラシ通過→ボトル2本（309万再生）",
             "ui_flow_summary": "声なし12秒。約3.5秒の歌切り替えに髪の動きを合わせ、7.4秒の毛先ブラッシングから10.2秒のボトル2本＋下矢印で締める309万再生母型。",
             "prompt_dna": {

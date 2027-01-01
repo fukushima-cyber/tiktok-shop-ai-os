@@ -1,13 +1,15 @@
 {
   "name": "tiktok-shop-ai-os",
-  "version": "9.2.0",
-  "private": true,
+  "version": "20.0.0",
+  "license": "MIT",
   "type": "module",
-  "description": "TikTok Shop × Meta Muse 2 外部脳＆共有素材ドライブ直結・説明不要3手順動画メーカー（OS v9.2）",
+  "description": "OSS Self-Service TikTok Shop × Meta Muse 2 Workbench with Strict Per-User Case Isolation & Automatic Google Drive Provisioner",
   "scripts": {
+    "build:starter": "python3 content/scripts/build_starter_kit.py",
+    "setup:drive": "python3 content/scripts/setup_my_drive.py",
     "sync:db": "python3 content/scripts/sync_winning_db.py --if-source-exists",
     "sync:drive": "python3 content/scripts/sync_drive_assets.py --if-offline-keep",
-    "build": "python3 content/scripts/sync_winning_db.py --if-source-exists && python3 content/scripts/sync_drive_assets.py --if-offline-keep && node build.mjs",
+    "build": "python3 content/scripts/build_starter_kit.py && python3 content/scripts/sync_winning_db.py --if-source-exists && python3 content/scripts/sync_drive_assets.py --if-offline-keep && node build.mjs",
     "test": "python3 -m unittest discover -s tests -p 'test_*.py'",
     "serve": "npm run build && python3 -m http.server 8790 --directory dist"
   }

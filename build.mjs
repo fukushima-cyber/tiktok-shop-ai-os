@@ -12,8 +12,9 @@ const args = process.argv.slice(2);
 const baseUrlIdx = args.indexOf('--base-url');
 const BASE_URL = (baseUrlIdx !== -1 && args[baseUrlIdx + 1]
   ? args[baseUrlIdx + 1]
-  : 'https://fukushima-cyber.github.io/tiktok-shop-ai-os'
+  : (process.env.BASE_URL || 'https://fukushima-cyber.github.io/tiktok-shop-ai-os')
 ).replace(/\/+$/, '');
+const GOOGLE_CLIENT_ID = String(process.env.GOOGLE_CLIENT_ID || '').trim();
 
 function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -124,7 +125,14 @@ function cleanDigestText(str, maxLen) {
   return fallback.endsWith('…') ? fallback : fallback + '…';
 }
 
-// 0. Refresh anatomized 3-axis selector catalog only when explicitly requested or missing
+// 0. Ensure starter kit manifest exists & refresh anatomized 3-axis selector catalog when requested or missing
+const starterManifestPath = path.join(CONTENT_DIR, 'starter-kit', 'manifest.json');
+if (!fs.existsSync(starterManifestPath)) {
+  execFileSync('python3', [path.join(CONTENT_DIR, 'scripts', 'build_starter_kit.py')], {
+    cwd: __dirname,
+    stdio: 'pipe',
+  });
+}
 const selectorCatalogPath = path.join(CONTENT_DIR, 'data', 'prompt_selector_catalog.v1.json');
 if (args.includes('--refresh-catalog') || !fs.existsSync(selectorCatalogPath)) {
   try {
@@ -145,9 +153,15 @@ fs.rmSync(DIST_DIR, { recursive: true, force: true });
 copyDir(CONTENT_DIR, DIST_DIR);
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '');
 
-// 2. Load structured JSON brains, live Monid DB feed, live Google Drive asset catalog & 3-axis selector catalog
+// 1b. Inject BASE_URL into dist/starter-kit/google_drive_auto_setup.gs
+const rawGasScript = readContent('starter-kit/google_drive_auto_setup.gs');
+const distGasScript = rawGasScript.replaceAll('__STARTER_BASE_URL__', BASE_URL);
+fs.writeFileSync(path.join(DIST_DIR, 'starter-kit', 'google_drive_auto_setup.gs'), distGasScript, 'utf8');
+
+// 2. Load structured JSON brains, live Monid DB feed, live Google Drive asset catalog, starter kit & 3-axis selector catalog
 const liveDb = JSON.parse(readContent('data/winning_hooks_live.v1.json'));
 const driveAssets = JSON.parse(readContent('data/drive_assets_live.v1.json'));
+const starterManifest = JSON.parse(readContent('starter-kit/manifest.json'));
 const selectorCatalog = JSON.parse(readContent('data/prompt_selector_catalog.v1.json'));
 const tokensCss = fs.readFileSync(TOKENS_PATH, 'utf8');
 
@@ -167,22 +181,32 @@ function buildLiveMonidDigestMarkdown() {
     ? `${Math.round(Math.min(...ratios))}倍〜${Math.round(Math.max(...ratios))}倍差`
     : '同一投稿者比較';
 
+  const ca = driveAssets.common_assets || {};
+  const fontNames = (ca.fonts || []).map((f) => f.name).filter(Boolean);
+  const arrowNames = (ca.arrows || []).map((a) => a.name).filter(Boolean);
+  const sfxNames = (ca.sfx || []).map((s) => s.name).filter(Boolean);
+  const brollNames = (ca.sample_files || []).map((b) => b.name).filter(Boolean);
+
   const lines = [
     '',
     '---',
     '',
-    `## 5. 本日同期の共有素材ドライブ ＆ クリーンMonid勝ち動画ダイジェスト（同期: ${liveDb.synced_at}）`,
+    `## 5. マイ素材ドライブ自動連携 ＆ 同梱スターター素材（OSS各ユーザー独立環境・同期: ${liveDb.synced_at}）`,
     '',
-    `### 5-0. 共有素材ドライブ（Google Drive：TTSオートフロー）直結カタログ（同期: ${driveAssets.synced_at}）`,
-    `- 親フォルダ（ログイン不要）：\`${driveAssets.parent_folder_url}\` ／ 全商品一覧MD直DL：\`${driveAssets.master_index_download_url}\``,
-    `- 構造化JSON：\`${BASE_URL}/data/drive_assets_live.v1.json\`（※『参考動画』フォルダ内の他人の投稿は映像流用厳禁。HDR HLG素材はSDR bt709へ色変換する）`,
+    `### 5-0. マイ素材ドライブ自動構築 ＆ 同梱スターター素材（同期: ${driveAssets.synced_at}）`,
+    `- 各ユーザー独立のGoogleドライブ（\`TikTok Shop Studio（マイ素材ドライブ）\`）を自動構築可能（マニフェスト：\`${BASE_URL}/starter-kit/manifest.json\` ／ 自動構築GAS：\`${BASE_URL}/starter-kit/google_drive_auto_setup.gs\`）。`,
+    `- ユーザーから \`https://drive.google.com/uc?export=download&id=<FILE_ID>\` 形式の直DLリンクが渡された場合は \`@Image1\` 基準写真または自社実写素材として直結取得する（※『参考』フォルダ・画面録画の映像流用厳禁、HDR HLG素材はSDR bt709へ色変換）。`,
+    `- 同梱SIL OFL 1.1フォント（${fontNames.length}種）：${fontNames.join(' / ')}`,
+    `- 同梱矢印・ガイドパーツ（${arrowNames.length}種）：${arrowNames.join(' / ')}`,
+    `- 同梱CC0汎用効果音（${sfxNames.length}種）：${sfxNames.join(' / ')}`,
+    `- 同梱汎用背景クリップ（${brollNames.length}本・1080x1920 30fps）：${brollNames.join(' / ')}`,
   ];
 
   for (const dp of driveAssets.usable_products || []) {
     const cnts = [];
     if (dp.image_count) cnts.push(`基準静止画${dp.image_count}枚`);
     if (dp.first_party_video_count) cnts.push(`自社動画${dp.first_party_video_count}本`);
-    if (dp.red_video_count) cnts.push(`RED条件付${dp.red_video_count}本`);
+    if (dp.red_video_count) cnts.push(`補助素材${dp.red_video_count}本`);
     const anchorUrl = (dp.primary_anchor_asset && dp.primary_anchor_asset.download_url) || dp.folder_url;
     lines.push(
       `- **${dp.display_name}**（${cnts.join('＋')}）：直DL \`${anchorUrl}\` ｜ 注意：${cleanDigestText(dp.ng_summary, 86)}`
@@ -285,17 +309,33 @@ const abSpanLabel = abRatios.length > 0
 const DOC_FEEDS = [
   {
     id: 'llms',
-    title: '1URL自己完結マスター外部脳（llms.txt / v9.2 3手順ガイド＆素材ドライブ直結）',
+    title: '1URL自己完結マスター外部脳（llms.txt / v20.0 OSS独立環境＆マイドライブ連携）',
     path: 'llms.txt',
-    role: '初心者おまかせ自動運転、共有素材ドライブ直DL目録、福島式4段階台本エンジン、クリーン4型、48時間改善を1ファイルに集約',
+    role: '初心者おまかせ自動運転、同梱スターター素材目録、福島式4段階台本エンジン、クリーン4型、48時間改善を1ファイルに集約',
     format: 'Plain Text / Markdown',
     raw: expandedLlms,
   },
   {
+    id: 'starter-manifest',
+    title: `同梱スターター素材マニフェスト（フォント5種・矢印4種・CC0効果音6種・背景2本・雛形2種 / 計${starterManifest.asset_count}ファイル）`,
+    path: 'starter-kit/manifest.json',
+    role: '各ユーザーのGoogleドライブへ自動構築・格納される汎用スターター素材一式のSHA-256付き定義',
+    format: 'JSON',
+    raw: JSON.stringify(starterManifest, null, 2),
+  },
+  {
+    id: 'gas-auto-setup',
+    title: 'Google Apps Script マイドライブ自動構築＆同期コード',
+    path: 'starter-kit/google_drive_auto_setup.gs',
+    role: '無料Googleアカウントだけでマイ素材ドライブ一式とフォント・汎用素材を自動作成・Web同期するスクリプト',
+    format: 'Apps Script (JS)',
+    raw: distGasScript,
+  },
+  {
     id: 'drive-assets',
-    title: `共有素材ドライブ（TTSオートフロー）自動同期カタログ（実素材${(driveAssets.usable_products || []).length}商材＋共通素材）`,
+    title: `マイ素材ドライブ・共通スターター定義カタログ（OSSモード: ${driveAssets.mode || 'oss_per_user'}）`,
     path: 'data/drive_assets_live.v1.json',
-    role: 'Google Drive親フォルダ（1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW）から使える自社素材と基準写真の直DLリンクを自動抽出（参考動画は除外）',
+    role: '初期状態は未登録案件0件。同梱フォント・矢印・CC0効果音・汎用背景の共通資産メタデータを配信',
     format: 'JSON',
     raw: readContent('data/drive_assets_live.v1.json'),
   },
@@ -308,14 +348,6 @@ const DOC_FEEDS = [
     raw: JSON.stringify({ ...liveDb, entries: liveDb.entries.slice(0, 6) }, null, 2) + `\n// ... 全${cleanEntries.length}本収録（生ファイルを参照）`,
   },
   {
-    id: 'vessels-spec',
-    title: '福島式・構成＆台本4段階エンジン・クリーン4型・実売PDCA仕様',
-    path: 'data/vessels_and_prompts.v1.json',
-    role: '視聴直前の頭の中、疑問会話順プロットと感情起伏、原稿執筆規則、敵対的選抜の構造定義',
-    format: 'JSON',
-    raw: readContent('data/vessels_and_prompts.v1.json'),
-  },
-  {
     id: 'space-app',
     title: 'Muse Space固定アプリ＆単発起動・Secure VM導入ガイド',
     path: 'muse/SPACE_APP.md',
@@ -324,12 +356,12 @@ const DOC_FEEDS = [
     raw: readContent('muse/SPACE_APP.md'),
   },
   {
-    id: 'script-handbook',
-    title: '福島式・短尺構成＆台本プレイブック（Muse用）',
-    path: 'muse/SCRIPT_HANDBOOK.md',
-    role: 'プロットと原稿の分離、クリーン4型、公式Muse Video 2人物名ロックと10秒連結、仕上げデータ秒数規則',
-    format: 'Markdown',
-    raw: readContent('muse/SCRIPT_HANDBOOK.md'),
+    id: 'setup-drive-cli',
+    title: 'ローカルCLI マイドライブ自動構築スクリプト（setup_my_drive.py）',
+    path: 'scripts/setup_my_drive.py',
+    role: 'Google Drive Desktop または任意フォルダへ全23種のスターター素材を自動配置し workspace_config.v1.json を生成',
+    format: 'Python (OSS Tool)',
+    raw: readContent('scripts/setup_my_drive.py'),
   },
   {
     id: 'muse-vm-finisher',
@@ -337,7 +369,7 @@ const DOC_FEEDS = [
     path: 'scripts/muse_vm_finisher.py',
     role: 'MuseクラウドLinux VM内で無音トリム、倍速、中央息継ぎテロップ、強調帯、左下矢印を合成しMP4を直接出力',
     format: 'Python (OSS Tool)',
-    raw: readContent('scripts/muse_vm_finisher.py'),
+    raw: `# ${BASE_URL}/scripts/muse_vm_finisher.py\n# 完全なソースコードは右上の「生ファイルを開く」から直接参照できます。`,
   },
   {
     id: 'muse-oss-runner',
@@ -348,39 +380,26 @@ const DOC_FEEDS = [
     raw: readContent('scripts/muse_oss_runner.py'),
   },
   {
-    id: 'prompt-brain',
-    title: 'Muse Image 2 / Video 2 光学10原則＆12症状リペア辞書',
-    path: 'data/muse2_prompt_brain.v1.json',
-    role: 'ラベル崩れ、容器変形、指破綻、モーフ、語尾切れ、BGM混入の修復オペレータ',
-    format: 'JSON',
-    raw: readContent('data/muse2_prompt_brain.v1.json'),
-  },
-  {
     id: 'selector-catalog',
-    title: `3軸セレクタ ＆ 秒割り解剖済み参考動画カタログ（${(selectorCatalog.cases || []).length}案件・${(selectorCatalog.formats || []).length}型・${(selectorCatalog.reference_videos || []).length}本）`,
+    title: `3軸セレクタ ＆ 秒割り解剖済み参考動画カタログ（${(selectorCatalog.formats || []).length}型・${(selectorCatalog.reference_videos || []).length}本）`,
     path: 'data/prompt_selector_catalog.v1.json',
-    role: '案件確定事実・生口コミ・Drive素材一覧・型別v17設計規則・実視聴秒割りDNAを統合したMuseプロンプトコンパイラ用正本',
+    role: '型別v17設計規則・実視聴秒割りDNAを統合したMuseプロンプトコンパイラ用正本（初期案件0件）',
     format: 'JSON',
     raw: JSON.stringify({
       ...selectorCatalog,
       reference_videos: (selectorCatalog.reference_videos || []).slice(0, 6),
     }, null, 2) + `\n// ... 全${(selectorCatalog.reference_videos || []).length}本収録（生ファイルを参照）`,
   },
-  {
-    id: 'cases-db',
-    title: '検証済みサンプル案件ドシエ（クリーン4型・会話順プロット見本）',
-    path: 'data/cases_db.v1.json',
-    role: 'カームセブンとセンスウェアの口コミ3軸抽出から会話順プロット、完成台本までの実例',
-    format: 'JSON',
-    raw: readContent('data/cases_db.v1.json'),
-  },
 ];
 
 const clientPayload = {
   baseUrl: BASE_URL,
+  googleClientId: GOOGLE_CLIENT_ID,
   builtAt: new Date().toISOString().slice(0, 10),
   syncedAt: liveDb.synced_at,
   driveAssets,
+  starterManifest,
+  gasScriptTemplate: rawGasScript,
   selectorCatalog,
   stats: liveDb.stats,
   vessels: liveDb.vessels,
@@ -890,6 +909,80 @@ ${tokensCss}
       font-size: 0.7rem;
       font-weight: 400;
       opacity: 0.8;
+    }
+    .drive-pill--add {
+      border-style: dashed;
+      color: var(--color-ink-2);
+    }
+    .panel-head-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .empty-cases-box {
+      padding: var(--space-sm);
+      background-color: var(--color-paper);
+      border: var(--rule-hair) dashed var(--color-rule-2);
+      border-radius: var(--radius-input);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .empty-cases-text {
+      margin: 0;
+      font-size: var(--text-xs);
+      color: var(--color-ink-2);
+      line-height: 1.5;
+    }
+    .empty-cases-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .inline-subpanel {
+      margin-top: var(--space-sm);
+      padding: var(--space-sm);
+      background-color: var(--color-paper);
+      border: var(--rule-hair) solid var(--color-rule-2);
+      border-radius: var(--radius-input);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .inline-subpanel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .inline-subpanel-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .drive-setup-block {
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--color-surface);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-input);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .drive-setup-block-title {
+      margin: 0;
+      font-size: var(--text-xs);
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+    .case-search-wrap {
+      margin-bottom: var(--space-xs);
+    }
+    .btn-compact {
+      min-height: 2.125rem;
+      padding: var(--space-3xs) var(--space-sm);
+      font-size: var(--text-xs);
     }
 
     .status-notice {
@@ -1930,7 +2023,8 @@ ${tokensCss}
         </div>
       </div>
       <div class="nav-right">
-        <a class="btn-outline btn-nav-compact nav-folder-link" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">素材フォルダ ↗</a>
+        <button type="button" class="btn-outline btn-nav-compact nav-folder-link" id="navDriveSetupBtn">マイドライブ設定</button>
+        <a class="btn-outline btn-nav-compact nav-folder-link" id="navOpenMyDriveLink" href="#" target="_blank" rel="noopener" hidden>マイドライブ ↗</a>
         <a class="btn-primary btn-nav-compact" id="navOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
       </div>
     </div>
@@ -1968,18 +2062,143 @@ ${tokensCss}
       <!-- TAB 1: 1-Screen Split Workbench -->
       <div id="quickWorkflowWrap" class="workbench-grid">
         <section id="step1" class="workbench-left" aria-labelledby="axis1Heading">
-          <!-- Panel 1: Case / Product Selector -->
+          <!-- Panel 1: Per-User Case Manager & Automatic Google Drive Setup -->
           <div class="wb-panel">
             <div class="panel-head">
-              <h1 class="panel-title" id="axis1Heading">1. 案件を選ぶ</h1>
-              <a class="link-action" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有ドライブ ↗</a>
+              <h1 class="panel-title" id="axis1Heading">1. マイ案件を選ぶ・登録する</h1>
+              <div class="panel-head-actions">
+                <span class="panel-note" id="driveConnBadge">マイドライブ未接続</span>
+                <button type="button" class="link-action" id="syncMyDriveBtn" hidden>ドライブ同期</button>
+                <a class="link-action" id="openMyDriveFolderLink" href="#" target="_blank" rel="noopener" hidden>マイドライブ ↗</a>
+                <button type="button" class="link-action" id="openDriveSetupBtn">ドライブ自動設定</button>
+              </div>
             </div>
-            <div class="drive-pills" id="driveProductPills" role="group" aria-label="共有素材ドライブ登録済み商品"></div>
+
+            <div class="empty-cases-box" id="emptyMyCasesBox">
+              <p class="empty-cases-text">あなたが登録した案件だけがここに表示されます。初回はマイドライブを自動構築するとフォント・汎用素材も一式入ります。</p>
+              <div class="empty-cases-actions">
+                <button type="button" class="btn-primary btn-compact" id="openAddCaseBtn">＋ 自分の案件を登録する</button>
+                <button type="button" class="btn-outline btn-compact" id="openDriveSetupEmptyBtn">マイドライブを自動構築</button>
+              </div>
+            </div>
+
+            <div class="case-search-wrap" id="myCaseSearchWrap" hidden>
+              <label class="sr-only" for="inpMyCaseSearch">登録済み案件を検索</label>
+              <input class="input-ctrl" id="inpMyCaseSearch" type="search" placeholder="自分の登録案件を検索…">
+            </div>
+
+            <div class="drive-pills" id="driveProductPills" role="group" aria-label="登録済みのマイ案件一覧"></div>
             <div class="status-notice" id="driveSelectedCard" hidden aria-live="polite"></div>
+
+            <!-- Inline Collapsible Case Registration / Edit Panel -->
+            <div class="inline-subpanel" id="caseEditorPanel" hidden>
+              <div class="inline-subpanel-head">
+                <h2 class="inline-subpanel-title" id="caseEditorTitle">マイ案件を登録する</h2>
+                <button type="button" class="btn-outline btn-compact" id="cancelCaseBtn">閉じる</button>
+              </div>
+              <div class="form-grid form-grid-2" style="margin-bottom: 0;">
+                <div class="field">
+                  <label class="field-label" for="inpCaseName">案件名・商品名</label>
+                  <input class="input-ctrl" id="inpCaseName" type="text" placeholder="例: マイ独自セラムA / 折りたたみ日傘">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="selCaseCategory">商品ジャンル</label>
+                  <select class="select-ctrl" id="selCaseCategory">
+                    <option value="スキンケア・美容液">スキンケア・美容液</option>
+                    <option value="ヘアケア">ヘアケア</option>
+                    <option value="ボディ・香り・オーラル">ボディ・香り・オーラル</option>
+                    <option value="美容家電・ツール">美容家電・ツール</option>
+                    <option value="キッチン・日用品">キッチン・日用品</option>
+                    <option value="食品・ドリンク">食品・ドリンク</option>
+                    <option value="アパレル・雑貨">アパレル・雑貨</option>
+                    <option value="ガジェット・家電">ガジェット・家電</option>
+                    <option value="その他" selected>その他</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="selCaseBeforeAfter">使用前後の比較の可否</label>
+                <select class="select-ctrl" id="selCaseBeforeAfter">
+                  <option value="no" selected>使わない（話し言葉レビュー・手元の実演で作る）</option>
+                  <option value="yes">使う（髪・メイク・掃除・収納など見た目の変化を見せる）</option>
+                </select>
+              </div>
+              <div class="form-grid form-grid-2" style="margin-bottom: 0;">
+                <div class="field">
+                  <label class="field-label" for="inpCaseFacts">商品の確定事実・特徴（任意）</label>
+                  <textarea class="textarea-ctrl" id="inpCaseFacts" rows="2" placeholder="例: 1本30ml / とろみがあるのにベタつきにくい（1行ずつ入力）"></textarea>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inpCaseNg">避けたい表現・注意点（任意）</label>
+                  <textarea class="textarea-ctrl" id="inpCaseNg" rows="2" placeholder="例: 治る、消える、ランキング1位、未確認の割引率"></textarea>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inpCaseDriveUrl">Googleドライブの案件フォルダまたは基準写真URL（任意・複数改行可）</label>
+                <textarea class="textarea-ctrl" id="inpCaseDriveUrl" rows="2" placeholder="https://drive.google.com/drive/folders/... または https://drive.google.com/file/d/.../view"></textarea>
+              </div>
+              <div class="field">
+                <label class="field-label" for="inpCaseFiles">写真・実写動画ファイルをマイドライブへ追加（任意・ドライブ接続時に自動格納）</label>
+                <input class="input-ctrl" id="inpCaseFiles" type="file" multiple accept="image/*,video/*">
+              </div>
+              <div class="empty-cases-actions">
+                <button type="button" class="btn-primary btn-compact" id="saveCaseBtn">保存してこの案件を選ぶ</button>
+              </div>
+              <p class="field-hint" id="caseEditorHint" aria-live="polite">登録した案件はこのブラウザ（または接続したマイドライブ）にのみ保存されます。</p>
+            </div>
+
+            <!-- Inline Collapsible Automatic Google Drive Setup Panel -->
+            <div class="inline-subpanel" id="driveSetupPanel" hidden>
+              <div class="inline-subpanel-head">
+                <h2 class="inline-subpanel-title">マイGoogleドライブ自動構築 ＆ 同期設定</h2>
+                <button type="button" class="btn-outline btn-compact" id="closeDriveSetupBtn">閉じる</button>
+              </div>
+              <p class="empty-cases-text">あなた専用のGoogleドライブフォルダ「TikTok Shop Studio（マイ素材ドライブ）」を自動で作成し、丸太字フォント5種・矢印パーツ・汎用効果音・背景見本動画を最初から格納します。</p>
+
+              <div class="drive-setup-block">
+                <p class="drive-setup-block-title">方法1：設定不要・無料Googleアカウントだけで自動構築（おすすめ）</p>
+                <div class="empty-cases-actions">
+                  <button type="button" class="btn-primary btn-compact" id="copyGasSetupBtn">自動構築コードをコピー</button>
+                  <a class="btn-outline btn-compact" id="openScriptNewLink" href="https://script.new" target="_blank" rel="noopener">Google Apps Script を開く ↗</a>
+                </div>
+                <p class="field-hint">貼り付けて <code>setupMyDrive</code> を1回実行するとフォルダとフォント・汎用素材が自動格納されます。続けてウェブアプリ公開した専用接続URLを下に貼ると自動同期も有効になります。</p>
+                <div class="field">
+                  <label class="field-label" for="inpGasWebAppUrl">発行された専用接続URL（任意・同期とファイル格納が自動化されます）</label>
+                  <input class="input-ctrl" id="inpGasWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec?key=...">
+                </div>
+                <div class="empty-cases-actions">
+                  <button type="button" class="btn-outline btn-compact" id="connectGasDriveBtn">接続してマイドライブを読み込む</button>
+                </div>
+              </div>
+
+              <div class="drive-setup-block">
+                <p class="drive-setup-block-title">方法2：Googleログイン1クリック自動構築（独自クライアントID利用）</p>
+                <div class="field">
+                  <label class="field-label" for="inpGoogleClientId">Google OAuth クライアントID</label>
+                  <input class="input-ctrl" id="inpGoogleClientId" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com">
+                </div>
+                <div class="empty-cases-actions">
+                  <button type="button" class="btn-outline btn-compact" id="connectOauthDriveBtn">Googleで接続してマイドライブを自動作成</button>
+                </div>
+              </div>
+
+              <div class="drive-setup-block">
+                <p class="drive-setup-block-title">方法3：ローカル自動構築・設定ファイルの読み込み／書き出し</p>
+                <div class="field">
+                  <label class="field-label" for="inpWorkspaceBackupFile">マイ案件・ドライブ設定ファイルを読み込む</label>
+                  <input class="input-ctrl" id="inpWorkspaceBackupFile" type="file" accept=".json">
+                </div>
+                <div class="empty-cases-actions">
+                  <button type="button" class="btn-outline btn-compact" id="exportWorkspaceBtn">自分の案件設定をバックアップ保存</button>
+                  <button type="button" class="btn-outline btn-compact" id="disconnectDriveBtn">接続を解除</button>
+                </div>
+              </div>
+              <p class="field-hint" id="driveSetupStatus" aria-live="polite"></p>
+            </div>
 
             <div class="form-grid form-grid-2" style="margin-top: var(--space-sm); margin-bottom: 0;">
               <div class="field">
-                <label class="field-label" for="inpProduct">別の商品名・URL（全ジャンル）</label>
+                <label class="field-label" for="inpProduct">登録せず1回だけ作る商品名・URL（全ジャンル）</label>
                 <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / Amazon・楽天URL">
                 <p class="field-error" id="inpProductError" hidden></p>
                 <p class="field-hint" id="inpProductHint">写真1枚（実写動画があれば一緒に添付）で作成可</p>
@@ -2465,7 +2684,7 @@ ${tokensCss}
         <a href="#step1" data-foot-mode="quick">プロンプト作成</a>
         <a href="#finisher" data-foot-mode="finisher">動画仕上げ器</a>
         <a href="#catalog" data-foot-mode="reference">参考データ</a>
-        <a href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有素材フォルダ ↗</a>
+        <a href="./starter-kit/manifest.json" target="_blank" rel="noopener">同梱スターター素材 ↗</a>
       </div>
     </footer>
   </div>
@@ -2485,7 +2704,178 @@ ${tokensCss}
   <script>
     (function () {
       const DATA = JSON.parse(document.getElementById('osPayload').textContent);
-      const BASE = DATA.baseUrl;
+      const LIVE_SITE_BASE = (() => {
+        try {
+          if (
+            window.location &&
+            /^https?:$/i.test(String(window.location.protocol || '')) &&
+            window.location.origin &&
+            window.location.origin !== 'null' &&
+            window.location.hostname !== 'example.test'
+          ) {
+            const p = String(window.location.pathname || '/').replace(/\\/(?:index\\.html)?$/, '');
+            return (window.location.origin + p).replace(/\\/+$/, '');
+          }
+        } catch (_e) {}
+        return DATA.baseUrl;
+      })();
+      const BASE = LIVE_SITE_BASE || DATA.baseUrl;
+
+      const WORKSPACE_STORAGE_KEY = 'tts_studio_user_workspace_v1';
+      let oauthAccessToken = '';
+      let editingCaseKey = null;
+      let myCaseSearchQuery = '';
+
+      function createEmptyWorkspace() {
+        return {
+          schema: 'tiktok_shop_ai_os.user_workspace.v1',
+          version: '20.0.0',
+          synced_at: '',
+          drive_connection: {
+            mode: 'none',
+            gas_webapp_url: '',
+            google_client_id: String(DATA.googleClientId || ''),
+            root_folder_id: '',
+            root_folder_name: (DATA.starterManifest && DATA.starterManifest.drive_root_default_name) || 'TikTok Shop Studio（マイ素材ドライブ）',
+            root_folder_url: '',
+            starter_assets_count: (DATA.starterManifest && DATA.starterManifest.asset_count) || 23
+          },
+          cases: []
+        };
+      }
+
+      function normalizeUserCase(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const displayName = String(raw.display_name || raw.short_label || raw.folder_name || '').trim();
+        if (!displayName) return null;
+        const shortLabel = String(raw.short_label || displayName).trim();
+        const rawKey = String(raw.product_key || raw.case_id || '').trim();
+        const slugAscii = displayName.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+        const productKey = rawKey || (slugAscii.length >= 2 ? slugAscii.slice(0, 32) : ('case_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6)));
+        const category = String(raw.category || 'その他').trim() || 'その他';
+        const beforeAfter = Boolean(raw.before_after_eligible);
+        const images = Array.isArray(raw.images) ? raw.images.filter((x) => x && typeof x === 'object') : [];
+        const videos = Array.isArray(raw.videos) ? raw.videos.filter((x) => x && typeof x === 'object') : [];
+        const confirmedFacts = Array.isArray(raw.confirmed_facts)
+          ? raw.confirmed_facts.map((x) => String(x || '').trim()).filter(Boolean)
+          : [];
+        const ngWords = Array.isArray(raw.ng_words)
+          ? raw.ng_words.map((x) => String(x || '').trim()).filter(Boolean)
+          : [];
+        const ngSummary = String(
+          raw.ng_summary ||
+          (ngWords.length ? '避けたい表現：' + ngWords.join('・') : '未確認の価格・割引率・効能断定を避け、実物素材と確認済み事実のみで見せる。')
+        );
+        const primaryAnchor = raw.primary_anchor_asset || images[0] || videos[0] || null;
+        return {
+          product_key: productKey,
+          case_id: String(raw.case_id || productKey),
+          folder_name: String(raw.folder_name || shortLabel),
+          display_name: displayName,
+          short_label: shortLabel,
+          category: category,
+          before_after_eligible: beforeAfter,
+          confirmed_facts: confirmedFacts,
+          ng_words: ngWords,
+          ng_summary: ngSummary,
+          required_legal_note: String(raw.required_legal_note || ''),
+          folder_id: String(raw.folder_id || ''),
+          folder_url: String(raw.folder_url || ''),
+          raw_drive_urls: String(raw.raw_drive_urls || ''),
+          color_note: String(raw.color_note || 'マイ素材ドライブ直結素材（参考動画フォルダがある場合は流用禁止）'),
+          image_count: Number.isFinite(Number(raw.image_count)) ? Number(raw.image_count) : images.length,
+          first_party_video_count: Number.isFinite(Number(raw.first_party_video_count)) ? Number(raw.first_party_video_count) : videos.length,
+          red_video_count: Number.isFinite(Number(raw.red_video_count)) ? Number(raw.red_video_count) : 0,
+          total_usable_count: images.length + videos.length,
+          primary_anchor_asset: primaryAnchor,
+          images: images,
+          videos: videos
+        };
+      }
+
+      function loadUserWorkspace() {
+        const baseWs = createEmptyWorkspace();
+        try {
+          if (typeof localStorage !== 'undefined' && localStorage) {
+            const rawStr = localStorage.getItem(WORKSPACE_STORAGE_KEY);
+            if (rawStr) {
+              const parsed = JSON.parse(rawStr);
+              if (parsed && typeof parsed === 'object') {
+                baseWs.synced_at = String(parsed.synced_at || '');
+                if (parsed.drive_connection && typeof parsed.drive_connection === 'object') {
+                  baseWs.drive_connection = Object.assign({}, baseWs.drive_connection, parsed.drive_connection);
+                  if (!baseWs.drive_connection.google_client_id && DATA.googleClientId) {
+                    baseWs.drive_connection.google_client_id = String(DATA.googleClientId);
+                  }
+                }
+                if (Array.isArray(parsed.cases)) {
+                  baseWs.cases = parsed.cases.map(normalizeUserCase).filter(Boolean);
+                }
+              }
+            }
+          }
+        } catch (_e) {}
+        return baseWs;
+      }
+
+      let userWorkspace = loadUserWorkspace();
+
+      function saveUserWorkspace() {
+        userWorkspace.synced_at = new Date().toISOString();
+        try {
+          if (typeof localStorage !== 'undefined' && localStorage) {
+            localStorage.setItem(WORKSPACE_STORAGE_KEY, JSON.stringify(userWorkspace));
+          }
+        } catch (_e) {}
+        rebuildDriveFileIndex();
+      }
+
+      function getAllUserCases() {
+        const seeded = (DATA.driveAssets && Array.isArray(DATA.driveAssets.usable_products))
+          ? DATA.driveAssets.usable_products.map(normalizeUserCase).filter(Boolean)
+          : [];
+        const byKey = new Map();
+        seeded.forEach((c) => byKey.set(c.product_key, c));
+        (userWorkspace.cases || []).forEach((c) => {
+          const nc = normalizeUserCase(c);
+          if (nc) byKey.set(nc.product_key, nc);
+        });
+        return Array.from(byKey.values());
+      }
+
+      function parseDriveUrlsInput(rawText) {
+        const lines = String(rawText || '').split(/[\\r\\n,、]+/).map((s) => s.trim()).filter(Boolean);
+        let folderId = '';
+        let folderUrl = '';
+        const images = [];
+        const videos = [];
+        const seenIds = new Set();
+        lines.forEach((line, idx) => {
+          const folderM = line.match(/\\/folders\\/([A-Za-z0-9_-]{8,})/);
+          if (folderM) {
+            folderId = folderM[1];
+            folderUrl = 'https://drive.google.com/drive/folders/' + folderId;
+            return;
+          }
+          const fileM = line.match(/\\/file\\/d\\/([A-Za-z0-9_-]{8,})/) || line.match(/\\/d\\/([A-Za-z0-9_-]{8,})/) || line.match(/[?&]id=([A-Za-z0-9_-]{8,})/);
+          if (fileM) {
+            const fid = fileM[1];
+            if (seenIds.has(fid)) return;
+            seenIds.add(fid);
+            const isVid = /\\.(mp4|mov|m4v|webm)(?:[?#]|$)/i.test(line) || /video|clip|実写/i.test(line);
+            const entry = {
+              name: isVid ? ('drive_clip_' + (videos.length + 1) + '.mp4') : ('drive_anchor_' + (images.length + 1) + '.jpg'),
+              id: fid,
+              kind: isVid ? 'video' : 'image',
+              source_group: 'マイドライブURL登録',
+              download_url: 'https://drive.google.com/uc?export=download&id=' + fid
+            };
+            if (isVid) videos.push(entry);
+            else images.push(entry);
+          }
+        });
+        return { folderId, folderUrl, images, videos };
+      }
 
       let activeMode = 'quick';
       let selectedDriveProduct = null;
@@ -2710,25 +3100,19 @@ ${tokensCss}
         const masterUrl = BASE + '/llms.txt';
         const driveUrl = BASE + '/data/drive_assets_live.v1.json';
         return (
-          masterUrl + ' と ' + driveUrl + ' を読み込み、初心者でもプロンプトを1文字も書かずに使える共有アプリ（Space）『TikTok Shop かんたん勝ち動画メーカー』を作成してください。' +
+          masterUrl + ' と ' + driveUrl + ' を読み込み、初心者でもプロンプトを1文字も書かずに使える専用アプリ（Space）『TikTok Shop かんたん勝ち動画メーカー』を作成してください。' +
           '画面には専門用語や英語プロンプトを出さず、次のシンプルなかんたん画面にしてください。\\n' +
-          '①【ワンタップ素材ドライブ棚】共有Google Drive（TTSオートフロー）に実素材がある商品（カームセブン・センスウェア練り香水・ダーマユー・TYMOカールアイロン等）のワンタップボタンを並べ、押されたら写真添付を求めず drive_assets_live.v1.json の uc?export=download 直DLリンク（またはGoogle Drive Connector）から基準画像・自社撮影素材と案件NG規則を自動取得して制作を開始する（実写動画がある商品は商品接写・使用実演を実写最優先で使いつつ台本で足りない1〜3カットだけを Muse Image 2 / Video 2［R15連続性ロック］で差分補完して clip_sources＋clip_trims でハイブリッド結合、実写動画0本商品は基準写真から全カット自動生成。※参考動画フォルダは映像流用厳禁）。\\n' +
-          '②【新しい商品の1行入力箱】ドライブにない未知商品は「商品名 または Amazon/楽天/TikTok ShopのURL」を1行入れる（＋手元に写真があれば1枚貼る）だけで、出演方式や音声モード等の難しい質問は一切せず、生口コミ20件の3軸抽出 → 福島式4段階エンジン（予定調和70点レビュー禁止・衝撃/目新しさ/飽きないカード転換/買う言い訳の4大セールスライティング要件・実写視覚変化商品では曲ドロップ×1絵文字前後比較のT4-Bも選択・テロップ完全水平0°ロック）→ 独立変数が違う台本3案 → 推奨1案の公式Muse Image 2（引用符禁止・KF1持ち物一致）＆ Muse Video 2（1行目役割宣言＋Yui/Kenまたは手元固定・2本目 Continue seamlessly from the previous video.）直接生成 → 完成動画仕上げJSON（Secure VM内なら ' + BASE + '/scripts/muse_vm_finisher.py で控えめBGMベッド＋節目SE＋水平テロップ＋真っ直ぐ赤下矢印入りの完成MP4書き出し）まで全自動で実行する。\\n' +
+          '①【マイ案件ドライブ連携】利用者自身が自動構築したマイGoogleドライブ（TikTok Shop Studio（マイ素材ドライブ））の直DLリンク（uc?export=download&id=<FILE_ID>）または案件メモが渡されたら、基準画像・自社撮影素材と案件NG規則を自動取得して制作を開始する（実写動画がある案件は商品接写・使用実演を実写最優先で使いつつ台本で足りない1〜3カットだけを Muse Image 2 / Video 2［R15連続性ロック］で差分補完して clip_sources＋clip_trims でハイブリッド結合、実写動画0本案件は基準写真から全カット自動生成。※参考動画フォルダは映像流用厳禁）。\\n' +
+          '②【新しい商品の1行入力箱】ドライブ未登録商品は「商品名 または Amazon/楽天/TikTok ShopのURL」を1行入れる（＋手元に写真があれば1枚貼る）だけで、出演方式や音声モード等の難しい質問は一切せず、生口コミ20件の3軸抽出 → 福島式4段階エンジン（予定調和70点レビュー禁止・衝撃/目新しさ/飽きないカード転換/買う言い訳の4大セールスライティング要件・実写視覚変化商品では曲ドロップ×1絵文字前後比較のT4-Bも選択・テロップ完全水平0°ロック）→ 独立変数が違う台本3案 → 推奨1案の公式Muse Image 2（引用符禁止・KF1持ち物一致）＆ Muse Video 2（1行目役割宣言＋Yui/Kenまたは手元固定・2本目 Continue seamlessly from the previous video.）直接生成 → 完成動画仕上げJSON（Secure VM内なら ' + BASE + '/scripts/muse_vm_finisher.py で控えめBGMベッド＋節目SE＋水平テロップ＋真っ直ぐ赤下矢印入りの完成MP4書き出し）まで全自動で実行する。\\n' +
           '③【48時間後のスクショ2枚改善箱】投稿48時間後の「維持率グラフ」と「Shop売上」のスクショ2枚を貼るだけで、いいね率0.5%基準に惑わされず差し替えるべき1箇所だけを再生成する。'
         );
       }
 
-      const PRODUCT_BRAND_TOKENS = {
-        calm7: ['カームセブン', 'calm-7', 'calm7', 'スージングセラム', 'kinui'],
-        senseware_whitemusk: ['センスウェア', 'senseware', 'sense wear', 'magina'],
-        derma_u: ['ダーマユー', 'derma:u', 'dermau', 'derma u'],
-        tymo_curl: ['tymoカールアイロン', 'tymo カールアイロン', 'tymo 自動巻き', 'tymo']
-      };
-
       function matchDriveProductByInput(rawVal) {
         const raw = String(rawVal || '').trim();
         if (!raw) return null;
-        const list = (DATA.driveAssets && DATA.driveAssets.usable_products) || [];
+        const list = getAllUserCases();
+        if (!list.length) return null;
         if (/^https?:\\/\\//i.test(raw)) {
           const cleanUrl = raw.split('?')[0].replace(/\\/+$/, '').toLowerCase();
           return list.find((p) => {
@@ -2748,10 +3132,10 @@ ${tokensCss}
         }
         if (raw.length < 3) return null;
         for (const p of list) {
-          const tokens = PRODUCT_BRAND_TOKENS[p.product_key] || [p.short_label, p.folder_name].filter(Boolean);
+          const tokens = [p.short_label, p.display_name, p.folder_name].filter(Boolean);
           for (const tok of tokens) {
             const tLow = String(tok || '').toLowerCase();
-            if (!tLow) continue;
+            if (!tLow || tLow.length < 3) continue;
             if (/^[a-z0-9]+$/.test(tLow)) {
               const escaped = tLow.replace(/[.*+?^\${}()|[\\]\\\\]/g, '\\\\$&');
               const re = new RegExp('(?:^|[^a-z0-9])' + escaped + '(?:$|[^a-z0-9])', 'i');
@@ -2766,7 +3150,63 @@ ${tokensCss}
 
       function getCatalogCase(driveProd) {
         if (!driveProd) return null;
-        return (SELECTOR_CAT.cases || []).find((c) => c.product_key === driveProd.product_key || c.case_id === driveProd.case_id) || null;
+        const fromCat = (SELECTOR_CAT.cases || []).find((c) => c.product_key === driveProd.product_key || c.case_id === driveProd.case_id);
+        if (fromCat) return fromCat;
+        const baEligible = Boolean(driveProd.before_after_eligible);
+        const images = Array.isArray(driveProd.images) ? driveProd.images : [];
+        const videos = Array.isArray(driveProd.videos) ? driveProd.videos : [];
+        const clips = videos.map((v, idx) => ({
+          name: String(v.name || ('clip_' + (idx + 1) + '.mp4')),
+          id: String(v.id || ''),
+          download_url: String(v.download_url || ''),
+          source_group: String(v.source_group || 'マイドライブ実写'),
+          shot_label: String(v.shot_label || ('登録実写クリップ（' + (v.name || (idx + 1)) + '）'))
+        }));
+        const facts = (Array.isArray(driveProd.confirmed_facts) && driveProd.confirmed_facts.length)
+          ? driveProd.confirmed_facts
+          : ['対象商品：' + driveProd.display_name + '（マイ案件登録済み）'];
+        const bannedTerms = Array.from(new Set(
+          ['ランキング1位', '最安値', '絶対に治る'].concat(Array.isArray(driveProd.ng_words) ? driveProd.ng_words : [])
+        ));
+        return {
+          product_key: driveProd.product_key,
+          case_id: driveProd.case_id || driveProd.product_key,
+          short_label: driveProd.short_label || driveProd.display_name,
+          display_name: driveProd.display_name,
+          category: driveProd.category || 'その他',
+          before_after_eligible: baEligible,
+          recommended_formats: baEligible ? ['T4-B', 'T2', 'T1', 'T3'] : ['T2', 'T3', 'T1', 'T4-A'],
+          container_and_texture: 'マイ案件の基準写真・実写素材（@Image1）の実物形状・印字・カラーに完全固定（容器改変・ラベル省略厳禁）。',
+          confirmed_facts_lines: facts,
+          n1_pain_and_doubt: {
+            sample_basis: 'ユーザー登録案件メタデータ＋公開生口コミ20件の3軸抽出',
+            prior_method_frustrations: [],
+            biggest_pre_purchase_doubts: [],
+            honest_usage_conditions: []
+          },
+          raw_voice_quotes: [],
+          ng_rules: {
+            banned_terms: bannedTerms,
+            caution_note: driveProd.ng_summary || '未確認の価格・割引率・効能断定は禁止。',
+            ng_summary: driveProd.ng_summary || '未確認の価格・割引率・効能断定は禁止。'
+          },
+          required_legal_note: String(driveProd.required_legal_note || ''),
+          tts_pronunciations: {},
+          clip_rules: [
+            '実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル・照明がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『生活小物／引きカット』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。'
+          ],
+          drive_assets_summary: {
+            folder_url: driveProd.folder_url || '',
+            primary_anchor_asset: driveProd.primary_anchor_asset || images[0] || videos[0] || {},
+            color_note: driveProd.color_note || 'マイ素材ドライブ直結素材（参考動画フォルダがある場合は流用禁止）',
+            image_count: images.length,
+            first_party_video_count: videos.length,
+            total_usable_count: images.length + videos.length,
+            images: images,
+            clips: clips,
+            reference_folder: null
+          }
+        };
       }
 
       function getCatalogFormat(code) {
@@ -2815,6 +3255,16 @@ ${tokensCss}
             if (ref.recommended_case_keys.length <= 2) score += 12;
           } else if (idx > 0) {
             score += 25;
+          }
+        }
+        if (caseObj && caseObj.category && caseObj.category !== 'その他') {
+          const catLow = String(caseObj.category).toLowerCase();
+          const refTags = (ref.category_tags || []).join(' ').toLowerCase();
+          const catTokens = catLow.split(/[・\\/\\s]+/).filter((t) => t.length >= 2);
+          if (refTags.includes(catLow)) {
+            score += 40;
+          } else if (catTokens.some((tok) => refTags.includes(tok))) {
+            score += 24;
           }
         }
         const targetFmt = effectiveFormatCode === 'AUTO'
@@ -3031,7 +3481,7 @@ ${tokensCss}
               lines.push('    * [' + cl.name + '] ' + cl.shot_label + ' ｜ 直DL: ' + cl.download_url);
             });
             if (!(caseObj.clip_rules || []).some((cr) => String(cr).includes('実写×AIハイブリッド連続性ロック'))) {
-              lines.push('  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル（カームセブン実写の大粒クリアビジュー盛りロングネイル＋明るいツヤ肌等）がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『洗面台のティッシュ／鏡前の目元・引き』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。');
+              lines.push('  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル・照明がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『生活小物／鏡前の引きカット』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。');
             }
           } else {
             lines.push('  - 素材運用（写真起点フルAI生成）：実写動画が0本のため、基準写真 @Image1 固定で全カットを Muse Image 2 + Muse Video 2 で直接生成せよ。');
@@ -3085,7 +3535,7 @@ ${tokensCss}
         }
         lines.push('・終盤静止＆印字被り防止ルール：同じ実写クリップ（特に商品ボトル正面等）を同画角で2ビート以上（連続2.5秒超）並べることは厳禁。終盤は『使用後のツヤ肌／生活余韻カット → 最終1ビート＋無言余韻（計2.0〜2.6秒）だけ商品ボトル正面カット』と切り替え、ボトル正面に中央字幕を載せる時は zoom / pan_y で商品名ロゴ帯を中央（y=860〜1060）および左下赤矢印帯（x<280, y>1180）から外すこと。');
         if (['AUTO', 'T1', 'T2', 'T3'].includes(effectiveCode)) {
-          lines.push('・終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）：公式販売数とレビュー件数を2ビート連続で読み上げるパンフレット宣伝や「〜売れてる理由」の体言止めは厳禁（実績は最大1ビートまで）。リンク誘導の直前ビートには必ず視聴者の痛みを1息で呼び戻す「買う言い訳」（例：「朝のティッシュ押さえやめたい人は」「前のやり方で妥協したくないなら」）を置いてから「左下の公式リンクからカートに追加してみて」へ繋げよ。');
+          lines.push('・終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）：公式販売数とレビュー件数を2ビート連続で読み上げるパンフレット宣伝や「〜売れてる理由」の体言止めは厳禁（実績は最大1ビート・1フレーズ以内に絞ること）。リンク誘導の直前ビートには必ず視聴者の痛みを1息で呼び戻す「買う言い訳」（例：「朝のひと手間を減らしたい人は」「前のやり方で妥協したくないなら」）を置いてから「左下の公式リンクからカートに追加してみて」へ繋げよ。');
         }
         lines.push('・v16/v17 低認知負荷テロップ仕様：全字幕 position:"center"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行（※ただし【1】で確認済み公式特典等の「1文字も変えない正式表記」に読点「、」が含まれる箇所のみ正式表記の読点を保持）、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。');
         lines.push('');
@@ -3563,9 +4013,12 @@ ${tokensCss}
           if (activeDrive.first_party_video_count) cntParts.push('自社動画 ' + activeDrive.first_party_video_count + '本');
           if (activeDrive.red_video_count) cntParts.push('補助素材 ' + activeDrive.red_video_count + '本');
           const totalDriveVideos = (activeDrive.first_party_video_count || 0) + (activeDrive.red_video_count || 0);
-          const driveSummaryHtml = totalDriveVideos === 0
-            ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を自動連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
-            : esc(cntParts.join(' ＋ ')) + ' を自動連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）';
+          const totalAssetsCount = (activeDrive.image_count || 0) + totalDriveVideos;
+          const driveSummaryHtml = totalAssetsCount === 0
+            ? '案件メモ登録済み（Meta Museへ写真1枚を添付して作成できます）'
+            : (totalDriveVideos === 0
+              ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を自動連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
+              : esc(cntParts.join(' ＋ ')) + ' を自動連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）');
           const styleRecommendHtml = activeDrive.before_after_eligible
             ? '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・使用前後の比較（両方作れます）</span><br>'
             : '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・手元の実演（規約・商品特性上、使用前後の比較は使わず安全な型で作ります）</span><br>';
@@ -3574,19 +4027,32 @@ ${tokensCss}
             '<strong>選択中：' + esc(activeDrive.display_name) + '</strong>（' + driveSummaryHtml + '）<br>' +
             styleRecommendHtml +
             '<span>注意点：' + esc(activeDrive.ng_summary) + '</span> ' +
-            '<span style="display:inline-flex;flex-wrap:wrap;gap:var(--space-sm);margin-left:var(--space-xs);">' +
+            '<span style="display:inline-flex;flex-wrap:wrap;gap:var(--space-xs);margin-left:var(--space-xs);align-items:center;">' +
+              '<button type="button" class="btn-outline btn-compact" id="editSelectedCaseBtn">編集</button>' +
+              '<button type="button" class="btn-outline btn-compact" id="deleteSelectedCaseBtn">削除</button>' +
               (anchor.download_url ? '<a href="' + esc(anchor.download_url) + '" target="_blank" rel="noopener">基準素材を確認</a>' : '') +
-              '<a href="' + esc(activeDrive.folder_url) + '" target="_blank" rel="noopener">素材フォルダを開く ↗</a>' +
+              (activeDrive.folder_url ? '<a href="' + esc(activeDrive.folder_url) + '" target="_blank" rel="noopener">案件フォルダを開く ↗</a>' : '') +
             '</span>';
 
+          const editBtn = card.querySelector('#editSelectedCaseBtn');
+          if (editBtn) {
+            editBtn.addEventListener('click', () => openCaseEditorFor(activeDrive));
+          }
+          const delBtn = card.querySelector('#deleteSelectedCaseBtn');
+          if (delBtn) {
+            delBtn.addEventListener('click', () => deleteUserCaseByKey(activeDrive.product_key));
+          }
+
           step2Lead.textContent = stepProgress.step1Copied
-            ? '「' + activeDrive.short_label + '」の指示文をコピーしました。上の「Meta Muse を開く」を押して、そのまま貼り付けて送信してください（写真の添付は不要です）。'
-            : '上の「指示文をコピーする」を押したら、「Meta Muse を開く」へそのまま貼り付けます（写真の添付は不要です）。';
+            ? '「' + activeDrive.short_label + '」の指示文をコピーしました。上の「Meta Muse を開く」を押して、そのまま貼り付けて送信してください。'
+            : '上の「指示文をコピーする」を押したら、「Meta Muse を開く」へそのまま貼り付けます。';
 
           guide.innerHTML =
             '<li>上の「Meta Muse を開く」を押して、InstagramやFacebookと同じ無料アカウントでログインします。</li>' +
-            '<li><strong>写真の準備や添付は不要です。</strong>チャット欄にそのまま貼り付けて送信するだけで、素材フォルダの実物データを使って作成が始まります。</li>' +
-            '<li>Museの<strong>最後の返事の下にある「コピー」を押し</strong>（追加で作られた動画があれば保存し）、「動画仕上げ器」タブの1番に貼り付けてください。使う実写素材の保存ボタンが自動で出ます。</li>';
+            (totalAssetsCount > 0
+              ? '<li><strong>写真の準備や添付は不要です。</strong>チャット欄にそのまま貼り付けて送信するだけで、マイドライブの実物データを使って作成が始まります。</li>'
+              : '<li>チャット欄の「＋」から<strong>商品の写真を1枚添付</strong>して、コピーした指示文を貼り付けて送信します。</li>') +
+            '<li>Museの<strong>最後の返事の下にある「コピー」を押し</strong>（追加で作られた動画があれば保存し）、「動画仕上げ器」タブの1番に貼り付けてください。</li>';
         } else {
           card.hidden = true;
           card.innerHTML = '';
@@ -3646,10 +4112,179 @@ ${tokensCss}
         if (hint) hint.hidden = false;
       }
 
+      function updateDriveConnectionBadge() {
+        const badge = document.getElementById('driveConnBadge');
+        const syncBtn = document.getElementById('syncMyDriveBtn');
+        const folderLink = document.getElementById('openMyDriveFolderLink');
+        const conn = (userWorkspace && userWorkspace.drive_connection) || {};
+        const mode = conn.mode || 'none';
+        const isConnected = mode === 'gas_webapp' || mode === 'oauth_drive' || mode === 'local_sync';
+
+        if (badge) {
+          if (mode === 'gas_webapp') badge.textContent = 'マイドライブ接続中（自動同期）';
+          else if (mode === 'oauth_drive') badge.textContent = 'マイドライブ接続中（Google連携）';
+          else if (mode === 'local_sync') badge.textContent = 'ローカル同期ファイル読込済';
+          else badge.textContent = 'マイドライブ未接続';
+        }
+        if (syncBtn) {
+          syncBtn.hidden = !(mode === 'gas_webapp' || mode === 'oauth_drive');
+        }
+        if (folderLink) {
+          if (conn.root_folder_url) {
+            folderLink.href = conn.root_folder_url;
+            folderLink.hidden = false;
+          } else {
+            folderLink.hidden = true;
+          }
+        }
+        const navDriveBtn = document.getElementById('navDriveSetupBtn');
+        const navFolderLink = document.getElementById('navOpenMyDriveLink');
+        if (navFolderLink && navDriveBtn) {
+          if (conn.root_folder_url) {
+            navFolderLink.href = conn.root_folder_url;
+            navFolderLink.hidden = false;
+            navDriveBtn.hidden = true;
+          } else {
+            navFolderLink.hidden = true;
+            navDriveBtn.hidden = false;
+          }
+        }
+        const gasInp = document.getElementById('inpGasWebAppUrl');
+        if (gasInp && conn.gas_webapp_url && !gasInp.value) {
+          gasInp.value = conn.gas_webapp_url;
+        }
+        const cidInp = document.getElementById('inpGoogleClientId');
+        if (cidInp && (conn.google_client_id || DATA.googleClientId) && !cidInp.value) {
+          cidInp.value = conn.google_client_id || DATA.googleClientId;
+        }
+        return isConnected;
+      }
+
+      function setDriveSetupStatus(msg) {
+        const el = document.getElementById('driveSetupStatus');
+        if (el) el.textContent = String(msg || '');
+      }
+
+      function openCaseEditorFor(existingCase) {
+        const panel = document.getElementById('caseEditorPanel');
+        const titleEl = document.getElementById('caseEditorTitle');
+        const hintEl = document.getElementById('caseEditorHint');
+        const drivePanel = document.getElementById('driveSetupPanel');
+        if (drivePanel) drivePanel.hidden = true;
+        if (!panel) return;
+        panel.hidden = false;
+
+        if (existingCase) {
+          editingCaseKey = existingCase.product_key;
+          if (titleEl) titleEl.textContent = 'マイ案件を編集する：' + existingCase.short_label;
+          document.getElementById('inpCaseName').value = existingCase.display_name || existingCase.short_label || '';
+          document.getElementById('selCaseCategory').value = existingCase.category || 'その他';
+          document.getElementById('selCaseBeforeAfter').value = existingCase.before_after_eligible ? 'yes' : 'no';
+          document.getElementById('inpCaseFacts').value = (existingCase.confirmed_facts || []).join('\\n');
+          document.getElementById('inpCaseNg').value = (existingCase.ng_words || []).join('、');
+          const urlLines = [];
+          if (existingCase.folder_url) urlLines.push(existingCase.folder_url);
+          (existingCase.images || []).concat(existingCase.videos || []).forEach((a) => {
+            if (a && a.download_url) urlLines.push(a.download_url);
+          });
+          document.getElementById('inpCaseDriveUrl').value = existingCase.raw_drive_urls || urlLines.join('\\n');
+          if (hintEl) hintEl.textContent = '変更内容を保存すると、このブラウザと接続済みマイドライブに反映されます。';
+        } else {
+          editingCaseKey = null;
+          if (titleEl) titleEl.textContent = 'マイ案件を登録する';
+          document.getElementById('inpCaseName').value = '';
+          document.getElementById('selCaseCategory').value = 'その他';
+          document.getElementById('selCaseBeforeAfter').value = 'no';
+          document.getElementById('inpCaseFacts').value = '';
+          document.getElementById('inpCaseNg').value = '';
+          document.getElementById('inpCaseDriveUrl').value = '';
+          if (hintEl) hintEl.textContent = '登録した案件はこのブラウザ（または接続したマイドライブ）にのみ保存されます。';
+        }
+        const fInp = document.getElementById('inpCaseFiles');
+        if (fInp) fInp.value = '';
+        document.getElementById('inpCaseName').focus();
+      }
+
+      function closeCaseEditor() {
+        const panel = document.getElementById('caseEditorPanel');
+        if (panel) panel.hidden = true;
+        editingCaseKey = null;
+      }
+
+      function deleteUserCaseByKey(pkey) {
+        if (!pkey) return;
+        const target = (userWorkspace.cases || []).find((c) => c.product_key === pkey);
+        userWorkspace.cases = (userWorkspace.cases || []).filter((c) => c.product_key !== pkey);
+        if (selectedDriveProduct && selectedDriveProduct.product_key === pkey) {
+          selectedDriveProduct = null;
+          document.getElementById('inpProduct').value = '';
+          if (!userPinnedFormat) {
+            selectedFormatCode = 'T2';
+            syncSelectFromFormatCode('T2');
+          }
+        }
+        saveUserWorkspace();
+        renderDrivePills();
+        refreshPrompt();
+        showToast('マイ案件を削除しました');
+
+        if (target && userWorkspace.drive_connection && userWorkspace.drive_connection.mode === 'gas_webapp' && userWorkspace.drive_connection.gas_webapp_url && typeof fetch === 'function') {
+          fetch(userWorkspace.drive_connection.gas_webapp_url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'delete_case', folder_name: target.folder_name || target.display_name })
+          }).catch(() => {});
+        }
+      }
+
+      function applySelectCase(caseItem) {
+        clearProductError();
+        stepProgress.step1Copied = false;
+        selectedDriveProduct = caseItem || null;
+        if (selectedDriveProduct) {
+          document.getElementById('inpProduct').value = selectedDriveProduct.short_label;
+          if (!userPinnedFormat) {
+            const cObj = getCatalogCase(selectedDriveProduct);
+            if (cObj && cObj.recommended_formats && cObj.recommended_formats[0]) {
+              selectedFormatCode = cObj.recommended_formats[0];
+              syncSelectFromFormatCode(selectedFormatCode);
+              clearStep1RefSearch();
+            }
+          }
+        } else {
+          document.getElementById('inpProduct').value = '';
+          if (!userPinnedFormat) {
+            selectedFormatCode = 'T2';
+            syncSelectFromFormatCode('T2');
+          }
+          clearStep1RefSearch();
+        }
+        const nextCase = getCatalogCase(selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim()));
+        ensureRefMatchesFormat(nextCase);
+        refreshPrompt();
+      }
+
       function renderDrivePills() {
         const wrap = document.getElementById('driveProductPills');
-        const list = (DATA.driveAssets && DATA.driveAssets.usable_products) || [];
-        wrap.innerHTML = list.map((p) => {
+        const emptyBox = document.getElementById('emptyMyCasesBox');
+        const searchWrap = document.getElementById('myCaseSearchWrap');
+        const allList = getAllUserCases();
+
+        updateDriveConnectionBadge();
+        if (emptyBox) emptyBox.hidden = allList.length > 0;
+        if (searchWrap) searchWrap.hidden = allList.length < 5;
+
+        if (allList.length === 0) {
+          wrap.innerHTML = '';
+          return;
+        }
+
+        const q = String(myCaseSearchQuery || '').trim().toLowerCase();
+        const filtered = q
+          ? allList.filter((p) => (p.display_name + ' ' + p.short_label + ' ' + p.category).toLowerCase().includes(q))
+          : allList;
+
+        const pillsHtml = filtered.map((p) => {
           const totalAssets = (p.image_count || 0) + (p.first_party_video_count || 0) + (p.red_video_count || 0);
           return (
             '<button type="button" class="drive-pill" aria-pressed="false" data-drive-key="' + esc(p.product_key) + '">' +
@@ -3659,38 +4294,544 @@ ${tokensCss}
           );
         }).join('');
 
+        wrap.innerHTML = pillsHtml + '<button type="button" class="drive-pill drive-pill--add" id="addMoreCasePillBtn">＋ 案件を追加</button>';
+
         wrap.querySelectorAll('[data-drive-key]').forEach((btn) => {
           btn.addEventListener('click', () => {
             const key = btn.getAttribute('data-drive-key');
-            clearProductError();
-            stepProgress.step1Copied = false;
             if (selectedDriveProduct && selectedDriveProduct.product_key === key) {
-              selectedDriveProduct = null;
-              document.getElementById('inpProduct').value = '';
-              if (!userPinnedFormat) {
-                selectedFormatCode = 'T2';
-                syncSelectFromFormatCode('T2');
-              }
-              clearStep1RefSearch();
+              applySelectCase(null);
             } else {
-              selectedDriveProduct = list.find((x) => x.product_key === key) || null;
-              if (selectedDriveProduct) {
-                document.getElementById('inpProduct').value = selectedDriveProduct.short_label;
-                if (!userPinnedFormat) {
-                  const cObj = getCatalogCase(selectedDriveProduct);
-                  if (cObj && cObj.recommended_formats && cObj.recommended_formats[0]) {
-                    selectedFormatCode = cObj.recommended_formats[0];
-                    syncSelectFromFormatCode(selectedFormatCode);
-                    clearStep1RefSearch();
-                  }
-                }
-              }
+              const found = allList.find((x) => x.product_key === key) || null;
+              applySelectCase(found);
             }
-            const nextCase = getCatalogCase(selectedDriveProduct || matchDriveProductByInput(document.getElementById('inpProduct').value.trim()));
-            ensureRefMatchesFormat(nextCase);
-            refreshPrompt();
           });
         });
+
+        const addMoreBtn = wrap.querySelector('#addMoreCasePillBtn');
+        if (addMoreBtn) {
+          addMoreBtn.addEventListener('click', () => openCaseEditorFor(null));
+        }
+      }
+
+      // -----------------------------------------------------------------------
+      // Automatic Google Drive Setup Engines (Engine A: GAS / Engine B: OAuth / Engine C: Backup)
+      // -----------------------------------------------------------------------
+      function readFileAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const res = String(reader.result || '');
+            const comma = res.indexOf(',');
+            resolve(comma >= 0 ? res.slice(comma + 1) : res);
+          };
+          reader.onerror = () => reject(new Error('ファイル読み込みに失敗しました'));
+          reader.readAsDataURL(file);
+        });
+      }
+
+      async function syncFromGasWebApp(gasUrl) {
+        const cleanUrl = String(gasUrl || '').trim();
+        if (!cleanUrl || !/^https:\\/\\/script\\.google\\.com\\//i.test(cleanUrl)) {
+          setDriveSetupStatus('有効な Google Apps Script ウェブアプリURL（https://script.google.com/...）を入力してください。');
+          return;
+        }
+        setDriveSetupStatus('マイGoogleドライブへ接続して案件一覧を同期しています…');
+        try {
+          const sep = cleanUrl.includes('?') ? '&' : '?';
+          const resp = await fetch(cleanUrl + sep + 'action=sync');
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+          const data = await resp.json();
+          if (data && data.ok === false) throw new Error(data.error || '認証キーまたは設定を確認してください');
+          const conn = data.drive_connection || {};
+          userWorkspace.drive_connection = Object.assign({}, userWorkspace.drive_connection, {
+            mode: 'gas_webapp',
+            gas_webapp_url: cleanUrl,
+            root_folder_id: conn.root_folder_id || userWorkspace.drive_connection.root_folder_id || '',
+            root_folder_name: conn.root_folder_name || userWorkspace.drive_connection.root_folder_name,
+            root_folder_url: conn.root_folder_url || userWorkspace.drive_connection.root_folder_url || '',
+            starter_assets_count: conn.starter_assets_count || 23
+          });
+          if (Array.isArray(data.cases)) {
+            userWorkspace.cases = data.cases.map(normalizeUserCase).filter(Boolean);
+          }
+          saveUserWorkspace();
+          renderDrivePills();
+          refreshPrompt();
+          setDriveSetupStatus('マイGoogleドライブと同期しました（登録案件 ' + userWorkspace.cases.length + '件）。');
+          showToast('マイGoogleドライブと同期しました');
+        } catch (err) {
+          setDriveSetupStatus('接続エラー：' + String(err && err.message ? err.message : err));
+        }
+      }
+
+      function loadGoogleIdentityScript() {
+        return new Promise((resolve, reject) => {
+          if (typeof window !== 'undefined' && window.google && window.google.accounts && window.google.accounts.oauth2) {
+            resolve(window.google);
+            return;
+          }
+          const script = document.createElement('script');
+          script.src = 'https://accounts.google.com/gsi/client';
+          script.async = true;
+          script.onload = () => {
+            if (window.google && window.google.accounts && window.google.accounts.oauth2) resolve(window.google);
+            else reject(new Error('Googleログインライブラリの初期化に失敗しました'));
+          };
+          script.onerror = () => reject(new Error('Googleログインライブラリの読込に失敗しました'));
+          document.head.appendChild(script);
+        });
+      }
+
+      async function driveApiJson(url, token, opts) {
+        const headers = Object.assign({ Authorization: 'Bearer ' + token }, (opts && opts.headers) || {});
+        const resp = await fetch(url, Object.assign({}, opts || {}, { headers }));
+        if (!resp.ok) throw new Error('Google Drive API HTTP ' + resp.status);
+        return resp.json();
+      }
+
+      async function ensureOauthFolder(token, name, parentId) {
+        const safeName = String(name).replace(/'/g, "\\\\'");
+        const qParts = [
+          "mimeType='application/vnd.google-apps.folder'",
+          "name='" + safeName + "'",
+          'trashed=false'
+        ];
+        if (parentId) qParts.push("'" + parentId + "' in parents");
+        const listRes = await driveApiJson(
+          'https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q=' + encodeURIComponent(qParts.join(' and ')),
+          token
+        );
+        if (listRes.files && listRes.files.length > 0) return listRes.files[0].id;
+        const body = { name: name, mimeType: 'application/vnd.google-apps.folder' };
+        if (parentId) body.parents = [parentId];
+        const created = await driveApiJson('https://www.googleapis.com/drive/v3/files?fields=id,name', token, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+        return created.id;
+      }
+
+      async function ensureOauthFolderPath(token, rootId, relPath) {
+        const parts = String(relPath || '').split('/').filter(Boolean);
+        let cur = rootId;
+        for (let i = 0; i < parts.length; i++) {
+          cur = await ensureOauthFolder(token, parts[i], cur);
+        }
+        return cur;
+      }
+
+      async function oauthFileExists(token, folderId, fileName) {
+        const safeName = String(fileName).replace(/'/g, "\\\\'");
+        const q = "name='" + safeName + "' and '" + folderId + "' in parents and trashed=false";
+        const res = await driveApiJson(
+          'https://www.googleapis.com/drive/v3/files?fields=files(id,name)&q=' + encodeURIComponent(q),
+          token
+        );
+        return (res.files && res.files[0]) || null;
+      }
+
+      async function uploadBlobToOauthDrive(token, folderId, fileName, mimeType, blobOrBytes) {
+        const meta = { name: fileName, parents: [folderId] };
+        const boundary = 'tts_studio_boundary_' + Date.now().toString(36);
+        const head =
+          '--' + boundary + '\\r\\n' +
+          'Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n' +
+          JSON.stringify(meta) + '\\r\\n' +
+          '--' + boundary + '\\r\\n' +
+          'Content-Type: ' + (mimeType || 'application/octet-stream') + '\\r\\n\\r\\n';
+        const tail = '\\r\\n--' + boundary + '--';
+        const bodyBlob = new Blob([head, blobOrBytes, tail], { type: 'multipart/related; boundary=' + boundary });
+        const resp = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body: bodyBlob
+        });
+        if (!resp.ok) throw new Error('アップロード失敗 HTTP ' + resp.status);
+        return resp.json();
+      }
+
+      async function provisionWithOauthDrive(clientId) {
+        const cleanCid = String(clientId || '').trim();
+        if (!cleanCid) {
+          setDriveSetupStatus('Google OAuth クライアントIDを入力してください（未取得の場合は上の方法1をご利用ください）。');
+          return;
+        }
+        setDriveSetupStatus('Googleログインを準備しています…');
+        try {
+          const g = await loadGoogleIdentityScript();
+          const token = await new Promise((resolve, reject) => {
+            const tc = g.accounts.oauth2.initTokenClient({
+              client_id: cleanCid,
+              scope: 'https://www.googleapis.com/auth/drive.file',
+              callback: (resp) => {
+                if (resp && resp.access_token) resolve(resp.access_token);
+                else reject(new Error((resp && resp.error) || 'Google認証がキャンセルされました'));
+              }
+            });
+            tc.requestAccessToken({ prompt: 'consent' });
+          });
+          oauthAccessToken = token;
+
+          let manifest = DATA.starterManifest;
+          try {
+            const mResp = await fetch('./starter-kit/manifest.json');
+            if (mResp.ok) manifest = await mResp.json();
+          } catch (_e) {}
+
+          const rootName = (manifest && manifest.drive_root_default_name) || 'TikTok Shop Studio（マイ素材ドライブ）';
+          setDriveSetupStatus('マイドライブのフォルダ構造を作成しています…');
+          const rootId = await ensureOauthFolder(token, rootName, '');
+          const folders = (manifest && manifest.drive_folders) || [];
+          for (let i = 0; i < folders.length; i++) {
+            await ensureOauthFolderPath(token, rootId, folders[i]);
+          }
+
+          const assets = (manifest && manifest.assets) || [];
+          let uploaded = 0;
+          for (let j = 0; j < assets.length; j++) {
+            const item = assets[j];
+            setDriveSetupStatus('フォント・汎用素材をマイドライブへ格納中 (' + (j + 1) + '/' + assets.length + ')：' + item.name);
+            const targetFolderId = await ensureOauthFolderPath(token, rootId, item.drive_subfolder);
+            const exists = await oauthFileExists(token, targetFolderId, item.name);
+            if (exists) continue;
+            const fResp = await fetch('./' + String(item.source_rel_url || '').replace(/^\\/+/, ''));
+            if (!fResp.ok) continue;
+            const fBlob = await fResp.blob();
+            await uploadBlobToOauthDrive(token, targetFolderId, item.name, item.mime_type, fBlob);
+            uploaded++;
+          }
+
+          userWorkspace.drive_connection = Object.assign({}, userWorkspace.drive_connection, {
+            mode: 'oauth_drive',
+            google_client_id: cleanCid,
+            root_folder_id: rootId,
+            root_folder_name: rootName,
+            root_folder_url: 'https://drive.google.com/drive/folders/' + rootId,
+            starter_assets_count: assets.length
+          });
+          await uploadBlobToOauthDrive(
+            token,
+            rootId,
+            'workspace_config.v1.json',
+            'application/json',
+            new Blob([JSON.stringify(userWorkspace, null, 2)], { type: 'application/json' })
+          );
+          saveUserWorkspace();
+          renderDrivePills();
+          refreshPrompt();
+          setDriveSetupStatus('マイGoogleドライブを自動構築しました（新規格納 ' + uploaded + '件 ／ 全' + assets.length + '件準備完了）。');
+          showToast('マイGoogleドライブを自動作成しました');
+        } catch (err) {
+          setDriveSetupStatus('Google連携エラー：' + String(err && err.message ? err.message : err));
+        }
+      }
+
+      async function saveCaseFromEditor() {
+        const nameRaw = document.getElementById('inpCaseName').value.trim();
+        const hintEl = document.getElementById('caseEditorHint');
+        if (!nameRaw) {
+          if (hintEl) hintEl.textContent = '案件名・商品名を入力してください。';
+          document.getElementById('inpCaseName').focus();
+          return;
+        }
+        const category = document.getElementById('selCaseCategory').value || 'その他';
+        const beforeAfter = document.getElementById('selCaseBeforeAfter').value === 'yes';
+        const factsRaw = document.getElementById('inpCaseFacts').value.trim();
+        const ngRaw = document.getElementById('inpCaseNg').value.trim();
+        const driveUrlRaw = document.getElementById('inpCaseDriveUrl').value.trim();
+        const filesEl = document.getElementById('inpCaseFiles');
+        const pickedFiles = (filesEl && filesEl.files) ? Array.from(filesEl.files) : [];
+
+        const confirmedFacts = factsRaw
+          ? factsRaw.split(/[\\r\\n]+/).map((s) => s.trim()).filter(Boolean)
+          : [];
+        const ngWords = ngRaw
+          ? ngRaw.split(/[\\r\\n,、\\/／]+/).map((s) => s.trim()).filter(Boolean)
+          : [];
+
+        const existing = editingCaseKey
+          ? (userWorkspace.cases || []).find((c) => c.product_key === editingCaseKey)
+          : null;
+        const parsedDrive = parseDriveUrlsInput(driveUrlRaw);
+        const images = parsedDrive.images.slice();
+        const videos = parsedDrive.videos.slice();
+
+        // Keep existing uploaded files if user didn't clear URL field
+        if (existing && !driveUrlRaw) {
+          (existing.images || []).forEach((im) => images.push(im));
+          (existing.videos || []).forEach((vd) => videos.push(vd));
+        }
+
+        // Handle optional direct file upload when Drive is connected
+        const conn = userWorkspace.drive_connection || {};
+        if (pickedFiles.length > 0) {
+          for (let i = 0; i < pickedFiles.length; i++) {
+            const f = pickedFiles[i];
+            const isVideo = /^video\\//i.test(f.type) || /\\.(mp4|mov|m4v|webm)$/i.test(f.name);
+            let uploadedEntry = null;
+            if (conn.mode === 'gas_webapp' && conn.gas_webapp_url && typeof fetch === 'function') {
+              try {
+                if (hintEl) hintEl.textContent = 'マイドライブへファイルを格納中 (' + (i + 1) + '/' + pickedFiles.length + ')…';
+                const b64 = await readFileAsBase64(f);
+                const resp = await fetch(conn.gas_webapp_url, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({
+                    action: 'upload_asset',
+                    folder_name: nameRaw,
+                    file_name: f.name,
+                    mime_type: f.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
+                    base64: b64,
+                    share_with_link: true
+                  })
+                });
+                const resJson = await resp.json();
+                if (resJson && resJson.file && resJson.file.id) {
+                  uploadedEntry = {
+                    name: resJson.file.name || f.name,
+                    id: resJson.file.id,
+                    kind: isVideo ? 'video' : 'image',
+                    source_group: 'マイドライブ格納済',
+                    download_url: resJson.file.download_url
+                  };
+                }
+              } catch (_e) {}
+            } else if (conn.mode === 'oauth_drive' && oauthAccessToken && conn.root_folder_id) {
+              try {
+                if (hintEl) hintEl.textContent = 'Googleドライブへファイルを格納中 (' + (i + 1) + '/' + pickedFiles.length + ')…';
+                const folderId = await ensureOauthFolderPath(oauthAccessToken, conn.root_folder_id, '01_案件素材/' + nameRaw);
+                const created = await uploadBlobToOauthDrive(oauthAccessToken, folderId, f.name, f.type || 'application/octet-stream', f);
+                if (created && created.id) {
+                  uploadedEntry = {
+                    name: created.name || f.name,
+                    id: created.id,
+                    kind: isVideo ? 'video' : 'image',
+                    source_group: 'マイドライブ格納済',
+                    download_url: 'https://drive.google.com/uc?export=download&id=' + created.id
+                  };
+                }
+              } catch (_e) {}
+            }
+            if (!uploadedEntry) {
+              uploadedEntry = {
+                name: f.name,
+                id: 'local_' + Date.now().toString(36) + '_' + i,
+                kind: isVideo ? 'video' : 'image',
+                source_group: 'ローカル選択ファイル',
+                download_url: ''
+              };
+            }
+            if (isVideo) videos.push(uploadedEntry);
+            else images.push(uploadedEntry);
+          }
+        }
+
+        const savedCase = normalizeUserCase({
+          product_key: existing ? existing.product_key : '',
+          case_id: existing ? existing.case_id : '',
+          folder_name: nameRaw,
+          display_name: nameRaw,
+          short_label: nameRaw,
+          category: category,
+          before_after_eligible: beforeAfter,
+          confirmed_facts: confirmedFacts,
+          ng_words: ngWords,
+          folder_id: parsedDrive.folderId || (existing && existing.folder_id) || '',
+          folder_url: parsedDrive.folderUrl || (existing && existing.folder_url) || '',
+          raw_drive_urls: driveUrlRaw,
+          images: images,
+          videos: videos,
+          primary_anchor_asset: images[0] || videos[0] || null
+        });
+
+        if (!savedCase) return;
+        const idx = (userWorkspace.cases || []).findIndex((c) => c.product_key === savedCase.product_key);
+        if (idx >= 0) userWorkspace.cases[idx] = savedCase;
+        else userWorkspace.cases.push(savedCase);
+        saveUserWorkspace();
+
+        if (conn.mode === 'gas_webapp' && conn.gas_webapp_url && typeof fetch === 'function') {
+          fetch(conn.gas_webapp_url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'save_case', case: savedCase })
+          }).catch(() => {});
+        }
+
+        closeCaseEditor();
+        renderDrivePills();
+        applySelectCase(savedCase);
+        showToast('マイ案件「' + savedCase.short_label + '」を保存しました');
+      }
+
+      function importWorkspaceJsonText(rawText) {
+        try {
+          const parsed = JSON.parse(String(rawText || ''));
+          let importedCases = [];
+          if (Array.isArray(parsed)) {
+            importedCases = parsed.map(normalizeUserCase).filter(Boolean);
+          } else if (parsed && typeof parsed === 'object') {
+            if (Array.isArray(parsed.cases)) {
+              importedCases = parsed.cases.map(normalizeUserCase).filter(Boolean);
+            } else if (parsed.display_name || parsed.short_label) {
+              const single = normalizeUserCase(parsed);
+              if (single) importedCases = [single];
+            }
+            if (parsed.drive_connection && typeof parsed.drive_connection === 'object') {
+              userWorkspace.drive_connection = Object.assign({}, userWorkspace.drive_connection, parsed.drive_connection);
+            }
+          }
+          const byKey = new Map((userWorkspace.cases || []).map((c) => [c.product_key, c]));
+          importedCases.forEach((c) => byKey.set(c.product_key, c));
+          userWorkspace.cases = Array.from(byKey.values());
+          saveUserWorkspace();
+          renderDrivePills();
+          refreshPrompt();
+          setDriveSetupStatus('設定ファイルを読み込みました（マイ案件 ' + userWorkspace.cases.length + '件）。');
+          showToast('マイ案件設定を読み込みました');
+          return true;
+        } catch (err) {
+          setDriveSetupStatus('設定ファイルの形式が正しくありません：' + String(err && err.message ? err.message : err));
+          return false;
+        }
+      }
+
+      function exportWorkspaceBackup() {
+        const payloadText = JSON.stringify(userWorkspace, null, 2);
+        try {
+          const blob = new Blob([payloadText], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'workspace_config.v1.json';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          showToast('workspace_config.v1.json を書き出しました');
+        } catch (_e) {
+          copyToClipboard(payloadText, '案件設定をクリップボードへコピーしました');
+        }
+      }
+
+      function bindCaseAndDriveControls() {
+        const openAddBtn = document.getElementById('openAddCaseBtn');
+        if (openAddBtn) openAddBtn.addEventListener('click', () => openCaseEditorFor(null));
+
+        const cancelCaseBtn = document.getElementById('cancelCaseBtn');
+        if (cancelCaseBtn) cancelCaseBtn.addEventListener('click', closeCaseEditor);
+
+        const saveCaseBtn = document.getElementById('saveCaseBtn');
+        if (saveCaseBtn) saveCaseBtn.addEventListener('click', () => { saveCaseFromEditor(); });
+
+        const toggleDrivePanel = () => {
+          const dp = document.getElementById('driveSetupPanel');
+          const cp = document.getElementById('caseEditorPanel');
+          if (cp) cp.hidden = true;
+          if (dp) dp.hidden = !dp.hidden;
+        };
+        const openDriveBtn = document.getElementById('openDriveSetupBtn');
+        if (openDriveBtn) openDriveBtn.addEventListener('click', toggleDrivePanel);
+        const navDriveBtn = document.getElementById('navDriveSetupBtn');
+        if (navDriveBtn) navDriveBtn.addEventListener('click', () => {
+          setWorkspaceMode('quick');
+          const dp = document.getElementById('driveSetupPanel');
+          const cp = document.getElementById('caseEditorPanel');
+          if (cp) cp.hidden = true;
+          if (dp) dp.hidden = false;
+        });
+        const openDriveEmptyBtn = document.getElementById('openDriveSetupEmptyBtn');
+        if (openDriveEmptyBtn) openDriveEmptyBtn.addEventListener('click', () => {
+          const dp = document.getElementById('driveSetupPanel');
+          const cp = document.getElementById('caseEditorPanel');
+          if (cp) cp.hidden = true;
+          if (dp) dp.hidden = false;
+        });
+        const closeDriveBtn = document.getElementById('closeDriveSetupBtn');
+        if (closeDriveBtn) closeDriveBtn.addEventListener('click', () => {
+          const dp = document.getElementById('driveSetupPanel');
+          if (dp) dp.hidden = true;
+        });
+
+        const copyGasBtn = document.getElementById('copyGasSetupBtn');
+        if (copyGasBtn) {
+          copyGasBtn.addEventListener('click', () => {
+            const tpl = String(DATA.gasScriptTemplate || '');
+            const ready = tpl.replaceAll('__STARTER_BASE_URL__', BASE);
+            copyToClipboard(ready, '自動構築コードをコピーしました。Google Apps Script へ貼り付けて setupMyDrive を実行してください');
+            setDriveSetupStatus('自動構築コードをコピーしました。script.new に貼り付けて setupMyDrive を1回実行してください。');
+          });
+        }
+
+        const connectGasBtn = document.getElementById('connectGasDriveBtn');
+        if (connectGasBtn) {
+          connectGasBtn.addEventListener('click', () => {
+            const url = document.getElementById('inpGasWebAppUrl').value.trim();
+            syncFromGasWebApp(url);
+          });
+        }
+
+        const syncBtn = document.getElementById('syncMyDriveBtn');
+        if (syncBtn) {
+          syncBtn.addEventListener('click', () => {
+            const conn = userWorkspace.drive_connection || {};
+            if (conn.mode === 'gas_webapp' && conn.gas_webapp_url) {
+              syncFromGasWebApp(conn.gas_webapp_url);
+            } else if (conn.mode === 'oauth_drive') {
+              provisionWithOauthDrive(conn.google_client_id || document.getElementById('inpGoogleClientId').value.trim());
+            }
+          });
+        }
+
+        const connectOauthBtn = document.getElementById('connectOauthDriveBtn');
+        if (connectOauthBtn) {
+          connectOauthBtn.addEventListener('click', () => {
+            const cid = document.getElementById('inpGoogleClientId').value.trim() || DATA.googleClientId || '';
+            provisionWithOauthDrive(cid);
+          });
+        }
+
+        const backupFileInp = document.getElementById('inpWorkspaceBackupFile');
+        if (backupFileInp) {
+          backupFileInp.addEventListener('change', () => {
+            const file = backupFileInp.files && backupFileInp.files[0];
+            if (!file) return;
+            if (typeof file.text === 'function') {
+              file.text().then((txt) => importWorkspaceJsonText(txt));
+            } else {
+              const reader = new FileReader();
+              reader.onload = () => importWorkspaceJsonText(String(reader.result || ''));
+              reader.readAsText(file);
+            }
+          });
+        }
+
+        const exportBtn = document.getElementById('exportWorkspaceBtn');
+        if (exportBtn) exportBtn.addEventListener('click', exportWorkspaceBackup);
+
+        const disconnectBtn = document.getElementById('disconnectDriveBtn');
+        if (disconnectBtn) {
+          disconnectBtn.addEventListener('click', () => {
+            oauthAccessToken = '';
+            userWorkspace.drive_connection = createEmptyWorkspace().drive_connection;
+            const gasInp = document.getElementById('inpGasWebAppUrl');
+            if (gasInp) gasInp.value = '';
+            saveUserWorkspace();
+            renderDrivePills();
+            setDriveSetupStatus('マイGoogleドライブとの接続を解除しました（ローカル登録案件は残ります）。');
+            showToast('ドライブ接続を解除しました');
+          });
+        }
+
+        const searchInp = document.getElementById('inpMyCaseSearch');
+        if (searchInp) {
+          searchInp.addEventListener('input', () => {
+            myCaseSearchQuery = searchInp.value;
+            renderDrivePills();
+          });
+        }
       }
 
       function setActiveMode(nextMode) {
@@ -4121,6 +5262,21 @@ ${tokensCss}
           .map((meta) => canonicalVideoBase(meta && meta.name))
           .filter(Boolean)
       );
+
+      function rebuildDriveFileIndex() {
+        const merged = {
+          usable_products: getAllUserCases(),
+          common_assets: (DATA && DATA.driveAssets && DATA.driveAssets.common_assets) || {}
+        };
+        const fresh = buildDriveFileIndex(merged);
+        Object.keys(DRIVE_FILE_INDEX).forEach((k) => { delete DRIVE_FILE_INDEX[k]; });
+        Object.assign(DRIVE_FILE_INDEX, fresh);
+        DRIVE_CANON_NAMES.clear();
+        Object.values(DRIVE_FILE_INDEX).forEach((meta) => {
+          const base = canonicalVideoBase(meta && meta.name);
+          if (base) DRIVE_CANON_NAMES.add(base);
+        });
+      }
 
       const DRIVE_ALLOWED_DOWNLOAD_HOSTS = ['drive.google.com', 'drive.usercontent.google.com', 'docs.google.com'];
 
@@ -6264,6 +7420,8 @@ ${tokensCss}
         selectFeedDoc('llms');
       }
 
+      bindCaseAndDriveControls();
+      rebuildDriveFileIndex();
       syncSelectFromFormatCode(selectedFormatCode);
       renderDrivePills();
       initCatalogControls();

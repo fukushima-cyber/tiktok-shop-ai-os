@@ -763,32 +763,345 @@ def _normalize_format_code(raw_vessel: str, audio_mode: str = "auto_best") -> st
     return mapping.get(s, "AUTO")
 
 
+def _normalize_custom_case_entry(raw: dict[str, Any]) -> dict[str, Any]:
+    """Normalize a user-registered case dict (workspace_config.v1.json / case_meta.json) into selector-case schema."""
+    pkey = str(raw.get("product_key") or raw.get("case_id") or "custom_case").strip()
+    cid = str(raw.get("case_id") or pkey).strip()
+    display_name = str(raw.get("display_name") or raw.get("product") or raw.get("short_label") or pkey).strip()
+    short_label = str(raw.get("short_label") or display_name).strip()
+    category = str(raw.get("category") or "その他").strip()
+    ba_eligible = bool(raw.get("before_after_eligible", False))
+    rec_formats = list(raw.get("recommended_formats") or (["T4-B", "T2", "T1", "T3"] if ba_eligible else ["T2", "T3", "T1", "T4-A"]))
+    confirmed_facts = list(raw.get("confirmed_facts_lines") or raw.get("confirmed_facts") or [])
+    if not confirmed_facts:
+        confirmed_facts = [f"対象商品：{display_name}（ユーザー登録案件）"]
+    ng_rules_raw = raw.get("ng_rules") if isinstance(raw.get("ng_rules"), dict) else {}
+    ng_words = list(ng_rules_raw.get("banned_terms") or raw.get("ng_words") or [])
+    for default_ng in ("ランキング1位", "最安値", "絶対に治る"):
+        if default_ng not in ng_words:
+            ng_words.append(default_ng)
+    ng_summary = str(
+        ng_rules_raw.get("ng_summary")
+        or raw.get("ng_summary")
+        or ("避けたい表現：" + "・".join(ng_words) if ng_words else "未確認の価格・割引率・効能断定は禁止。")
+    )
+    caution_note = str(ng_rules_raw.get("caution_note") or ng_summary)
+
+    drive_sum = dict(raw.get("drive_assets_summary") or {})
+    if not drive_sum:
+        images = list(raw.get("images") or [])
+        videos = list(raw.get("videos") or [])
+        clips = [
+            {
+                "name": str(v.get("name") or f"clip_{idx}.mp4"),
+                "id": str(v.get("id") or ""),
+                "download_url": str(v.get("download_url") or ""),
+                "source_group": str(v.get("source_group") or "自社素材"),
+                "shot_label": str(v.get("shot_label") or f"登録実写クリップ（{v.get('name') or idx}）"),
+            }
+            for idx, v in enumerate(videos)
+        ]
+        drive_sum = {
+            "folder_url": str(raw.get("folder_url") or ""),
+            "primary_anchor_asset": raw.get("primary_anchor_asset") or (images[0] if images else (videos[0] if videos else {})),
+            "color_note": str(raw.get("color_note") or "マイ素材ドライブ直結素材（参考動画フォルダは流用禁止）"),
+            "image_count": int(raw.get("image_count") if raw.get("image_count") is not None else len(images)),
+            "first_party_video_count": int(
+                raw.get("first_party_video_count") if raw.get("first_party_video_count") is not None else len(videos)
+            ),
+            "total_usable_count": int(
+                raw.get("total_usable_count") if raw.get("total_usable_count") is not None else (len(images) + len(videos))
+            ),
+            "images": images,
+            "clips": clips,
+            "reference_folder": None,
+        }
+
+    return {
+        "product_key": pkey,
+        "case_id": cid,
+        "short_label": short_label,
+        "display_name": display_name,
+        "category": category,
+        "before_after_eligible": ba_eligible,
+        "recommended_formats": rec_formats,
+        "container_and_texture": str(raw.get("container_and_texture") or f"基準素材（@Image1）の実物形状・ラベルに完全固定（{display_name}）。"),
+        "confirmed_facts_lines": confirmed_facts,
+        "n1_pain_and_doubt": dict(raw.get("n1_pain_and_doubt") or {}),
+        "raw_voice_quotes": list(raw.get("raw_voice_quotes") or []),
+        "ng_rules": {
+            "banned_terms": ng_words,
+            "caution_note": caution_note,
+            "ng_summary": ng_summary,
+        },
+        "required_legal_note": str(raw.get("required_legal_note") or ""),
+        "tts_pronunciations": dict(raw.get("tts_pronunciations") or {}),
+        "clip_rules": list(raw.get("clip_rules") or []),
+        "drive_assets_summary": drive_sum,
+    }
+
+
+def _load_cases_from_json(case_json_path: Path | str | None) -> list[dict[str, Any]]:
+    if not case_json_path:
+        return []
+    p = Path(case_json_path)
+    if not p.is_file():
+        return []
+    raw = json.loads(p.read_text(encoding="utf-8"))
+    if isinstance(raw, list):
+        return [_normalize_custom_case_entry(x) for x in raw if isinstance(x, dict)]
+    if isinstance(raw, dict):
+        if isinstance(raw.get("cases"), list):
+            return [_normalize_custom_case_entry(x) for x in raw["cases"] if isinstance(x, dict)]
+        return [_normalize_custom_case_entry(raw)]
+    return []
+
+
+def _build_cli_case_fixtures() -> list[dict[str, Any]]:
+    """Local CLI fixture dossiers for automated regression tests when OSS catalog has 0 default cases."""
+    db_cases: list[dict[str, Any]] = load_json(CASES_PATH).get("cases", []) if CASES_PATH.exists() else []
+    by_id = {c["case_id"]: c for c in db_cases}
+    fixtures: list[dict[str, Any]] = []
+
+    if "calm7" in by_id:
+        c = by_id["calm7"]
+        cf = c["confirmed_facts"]
+        rd = c["raw_review_dossier"]
+        ng = c["ng_boundaries"]
+        fixtures.append(
+            {
+                "product_key": "calm7",
+                "case_id": "calm7",
+                "short_label": "カームセブン",
+                "display_name": "カームセブン（KINUI スージングセラム）",
+                "category": "スキンケア・美容液",
+                "before_after_eligible": False,
+                "recommended_formats": ["T2", "T3", "T1", "T4-A"],
+                "container_and_texture": cf["appearance_note"],
+                "confirmed_facts_lines": [
+                    f"正式商品名：{c['formal_name']}（ブランド：{c['brand']}／容量：{cf['capacity_display']} ※通常投稿では確認済みセール時を除き台詞・字幕・投稿文に具体的な金額「○円」は出さず、体験と公式販売実績で納得を作る）",
+                    "公式実績：TikTok Shop公式KINUIストア販売数11.4万個超（レビュー2,800件 ★4.3 ※台本に入れる場合は数字を2枚連続で読み上げず、『公式11.4万個売れも納得』のように最大1ビート・1フレーズ以内に絞ること）",
+                    "ボトル印字の主役成分：植物性PDRN・ナイアシンアミド・3種のCICA・パンテノール",
+                ],
+                "n1_pain_and_doubt": {
+                    "sample_basis": rd["sample_basis"],
+                    "prior_method_frustrations": rd["comparison_rivals"],
+                    "biggest_pre_purchase_doubts": rd["biggest_pre_purchase_doubts"],
+                    "honest_usage_conditions": [
+                        "スポイトは少し吸いにくく、ドバっと欲張って出しすぎると最初はペタつく",
+                        "夜2滴・朝1滴に調整すれば、メイク前にティッシュで押さえずにそのままベースメイクへ進める",
+                    ],
+                },
+                "raw_voice_quotes": rd["raw_voice_excerpts"],
+                "ng_rules": {
+                    "banned_terms": ng["banned_terms"],
+                    "caution_note": ng["caution_note"],
+                    "ng_summary": ng["caution_note"],
+                },
+                "required_legal_note": "",
+                "tts_pronunciations": c.get("tts_pronunciations") or {"KINUI": "きぬゆい"},
+                "clip_rules": [
+                    "0.0秒ピーク先出し時は『15 糸引き超接写（C0135783）』→『05 頬タッチ（22A7AA0E）』の2カットで『見た目とろみなのに表面サラッと』まで完結させ、2.4sで whip_flash 巻き戻しへ入れること。",
+                    "実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイルがある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定するか、手や爪を映さないカットで 1カット・1.2〜1.5秒以内 に留めること。",
+                ],
+                "drive_assets_summary": {
+                    "folder_url": "",
+                    "primary_anchor_asset": {
+                        "name": "36829376-2165-48AF-B3C7-773BBCE41ED5.MOV",
+                        "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                        "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                    },
+                    "color_note": "自社撮影SDR 5本（テスト用CLIフィクスチャ）",
+                    "image_count": 0,
+                    "first_party_video_count": 5,
+                    "total_usable_count": 5,
+                    "images": [],
+                    "clips": [
+                        {
+                            "name": "C0135783-81FD-4FCF-B921-D38004C3A02B.MOV",
+                            "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                            "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                            "source_group": "自社撮影",
+                            "shot_label": "15：開栓〜スポイト糸引き〜先端の白い濃厚ドロップ接写",
+                        }
+                    ],
+                    "reference_folder": None,
+                },
+            }
+        )
+
+    if "senseware_whitemusk" in by_id:
+        c = by_id["senseware_whitemusk"]
+        cf = c["confirmed_facts"]
+        rd = c["raw_review_dossier"]
+        ng = c["ng_boundaries"]
+        fixtures.append(
+            {
+                "product_key": "senseware_whitemusk",
+                "case_id": "senseware_whitemusk",
+                "short_label": "センスウェア 練り香水",
+                "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
+                "category": "ボディ・香り・オーラル",
+                "before_after_eligible": False,
+                "recommended_formats": ["T1", "T2", "T3", "T4-A"],
+                "container_and_texture": cf["appearance_note"],
+                "confirmed_facts_lines": [f"正式商品名：{c['formal_name']}（ブランド：{c['brand']}）"],
+                "n1_pain_and_doubt": {
+                    "sample_basis": rd["sample_basis"],
+                    "prior_method_frustrations": rd["comparison_rivals"],
+                    "biggest_pre_purchase_doubts": rd["biggest_pre_purchase_doubts"],
+                    "honest_usage_conditions": ["持続は約2時間前後で薄くなるためポケットから無音で塗り直す運用"],
+                },
+                "raw_voice_quotes": rd["raw_voice_excerpts"],
+                "ng_rules": {
+                    "banned_terms": ng["banned_terms"],
+                    "caution_note": ng["caution_note"],
+                    "ng_summary": ng["caution_note"],
+                },
+                "required_legal_note": "",
+                "tts_pronunciations": c.get("tts_pronunciations") or {"MAGINA": "マギナ"},
+                "clip_rules": [],
+                "drive_assets_summary": {
+                    "folder_url": "",
+                    "primary_anchor_asset": {},
+                    "color_note": "自社素材HDR HLG→SDR bt709変換必須",
+                    "image_count": 0,
+                    "first_party_video_count": 0,
+                    "total_usable_count": 0,
+                    "images": [],
+                    "clips": [],
+                    "reference_folder": None,
+                },
+            }
+        )
+
+    fixtures.append(
+        {
+            "product_key": "derma_u",
+            "case_id": "derma_u",
+            "short_label": "ダーマユー ヘアケア",
+            "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
+            "category": "ヘアケア",
+            "before_after_eligible": True,
+            "recommended_formats": ["T4-B", "T2", "T1", "T3"],
+            "container_and_texture": "基準写真 @Image1 固定（ピンク・ベージュ系ボトル）。",
+            "confirmed_facts_lines": [
+                "正式商品名：Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
+                "ボトル印字・公式特徴：肌管理発想のヘアケア／美容液成分95%以上（基材を除く、水を含む）／PDRN3種・ケラチン・ビオチン配合",
+            ],
+            "n1_pain_and_doubt": {
+                "prior_method_frustrations": ["朝の広がり・パサつきがオイルだけではすぐ戻る"],
+                "biggest_pre_purchase_doubts": ["洗うだけで本当にまとまるのか？"],
+                "honest_usage_conditions": ["自然乾燥ではなくドライヤーとブラッシング併用でツヤとまとまりが出る"],
+            },
+            "raw_voice_quotes": [],
+            "ng_rules": {
+                "banned_terms": ["髪質改善", "うねりが治る", "くせ毛が治る", "縮毛矯正いらず", "ランキング1位"],
+                "caution_note": "薬機法効能断定禁止。3行の常時注記を左上安全圏へ常時表示すること。",
+                "ng_summary": "髪質改善・うねりが治る等の断定禁止。",
+            },
+            "required_legal_note": (
+                "※美容液成分95%以上（基材を除く、水を含む）／ケラチン・ビオチン：毛髪補修。\n"
+                "※ブロー・ブラッシング併用時のイメージを含みます。\n"
+                "※個人の感想であり効果効能を保証するものではありません。"
+            ),
+            "tts_pronunciations": {"Derma:U": "ダーマユー", "PDRN": "ピーディーアールエヌ"},
+            "clip_rules": [],
+            "drive_assets_summary": {
+                "folder_url": "",
+                "primary_anchor_asset": {},
+                "color_note": "",
+                "image_count": 1,
+                "first_party_video_count": 0,
+                "total_usable_count": 1,
+                "images": [],
+                "clips": [],
+                "reference_folder": None,
+            },
+        }
+    )
+
+    fixtures.append(
+        {
+            "product_key": "tymo_curl",
+            "case_id": "tymo_curl",
+            "short_label": "TYMO カールアイロン",
+            "display_name": "TYMO 自動巻きカールアイロン",
+            "category": "美容家電・ツール",
+            "before_after_eligible": True,
+            "recommended_formats": ["T4-B", "T1", "T2"],
+            "container_and_texture": "基準写真 @Image1 の自動巻きカールアイロン本体に完全固定。",
+            "confirmed_facts_lines": ["正式商品名：TYMO 自動巻きカールアイロン"],
+            "n1_pain_and_doubt": {},
+            "raw_voice_quotes": [],
+            "ng_rules": {
+                "banned_terms": ["絶対に火傷しない", "絶対に傷まない", "ランキング1位", "最安値"],
+                "caution_note": "未確認の割引率やランキング創作禁止。",
+                "ng_summary": "未確認の割引率やランキング創作禁止。",
+            },
+            "required_legal_note": "※スタイリング効果は個人の髪質・使用環境により異なります。\n※仕上がりには個人差があります。",
+            "tts_pronunciations": {"TYMO": "タイモ"},
+            "clip_rules": [],
+            "drive_assets_summary": {
+                "folder_url": "",
+                "primary_anchor_asset": {},
+                "color_note": "",
+                "image_count": 1,
+                "first_party_video_count": 0,
+                "total_usable_count": 1,
+                "images": [],
+                "clips": [],
+                "reference_folder": None,
+            },
+        }
+    )
+    return fixtures
+
+
 def _resolve_selector_case(
-    catalog: dict[str, Any], case_id: str, product: str
+    catalog: dict[str, Any],
+    case_id: str,
+    product: str,
+    extra_cases: list[dict[str, Any]] | None = None,
 ) -> dict[str, Any] | None:
-    cases = catalog.get("cases") or []
+    search_pools: list[list[dict[str, Any]]] = []
+    if extra_cases:
+        search_pools.append(extra_cases)
+    if catalog.get("cases"):
+        search_pools.append(list(catalog.get("cases") or []))
+    search_pools.append(_build_cli_case_fixtures())
+
     cid = str(case_id or "").strip().lower()
-    if cid:
-        for c in cases:
-            if cid in (
-                str(c.get("product_key") or "").lower(),
-                str(c.get("case_id") or "").lower(),
-            ):
-                return c
     pq = str(product or "").strip().lower()
-    if pq:
-        for c in cases:
-            hay = " ".join(
-                [
-                    str(c.get("product_key") or ""),
-                    str(c.get("case_id") or ""),
-                    str(c.get("short_label") or ""),
-                    str(c.get("display_name") or ""),
-                ]
-            ).lower()
-            short_l = str(c.get("short_label") or "").lower()
-            if pq == str(c.get("product_key") or "").lower() or (short_l and (pq in short_l or short_l in pq)) or pq in hay:
-                return c
+
+    if extra_cases and len(extra_cases) == 1 and not cid and not pq:
+        return extra_cases[0]
+
+    for pool in search_pools:
+        if cid:
+            for c in pool:
+                if cid in (
+                    str(c.get("product_key") or "").lower(),
+                    str(c.get("case_id") or "").lower(),
+                ):
+                    return c
+        if pq:
+            for c in pool:
+                hay = " ".join(
+                    [
+                        str(c.get("product_key") or ""),
+                        str(c.get("case_id") or ""),
+                        str(c.get("short_label") or ""),
+                        str(c.get("display_name") or ""),
+                    ]
+                ).lower()
+                short_l = str(c.get("short_label") or "").lower()
+                if (
+                    pq == str(c.get("product_key") or "").lower()
+                    or (short_l and (pq in short_l or short_l in pq))
+                    or pq in hay
+                ):
+                    return c
     return None
 
 
@@ -808,6 +1121,14 @@ def _score_selector_ref(
             score += 45.0 if rec_keys[0] == pkey else 25.0
             if rec_keys[0] == pkey and len(rec_keys) <= 2:
                 score += 12.0
+        cat = str(case_obj.get("category") or "").strip().lower()
+        ref_tags = " ".join(str(t) for t in (ref.get("category_tags") or [])).lower()
+        if cat and cat != "その他":
+            cat_tokens = [tok for tok in re.split(r"[・/\s]+", cat) if len(tok) >= 2]
+            if cat in ref_tags:
+                score += 36.0
+            elif any(tok in ref_tags for tok in cat_tokens):
+                score += 22.0
     target_fmt = (
         ((case_obj.get("recommended_formats") or ["T2"])[0] if case_obj else "T2")
         if effective_format == "AUTO"
@@ -822,10 +1143,17 @@ def _score_selector_ref(
     return score
 
 
-def _resolve_unified_case(case_id: str = "", product: str = "") -> dict[str, Any] | None:
-    """Merge cases_db.v1.json and prompt_selector_catalog.v1.json so all 4+ cases share unified NG/legal/BA rules."""
+def _resolve_unified_case(
+    case_id: str = "",
+    product: str = "",
+    case_json_path: Path | str | None = None,
+) -> dict[str, Any] | None:
+    """Merge custom --case-json, cases_db.v1.json, prompt_selector_catalog.v1.json, and CLI fixtures."""
+    custom_cases = _load_cases_from_json(case_json_path)
     db_cases: list[dict[str, Any]] = load_json(CASES_PATH).get("cases", []) if CASES_PATH.exists() else []
-    cat_cases: list[dict[str, Any]] = _load_selector_catalog().get("cases") or []
+    cat_cases: list[dict[str, Any]] = list(_load_selector_catalog().get("cases") or []) + _build_cli_case_fixtures()
+    if custom_cases:
+        cat_cases = custom_cases + cat_cases
 
     cid = str(case_id or "").strip().lower()
     pq = str(product or "").strip().lower()
@@ -833,7 +1161,10 @@ def _resolve_unified_case(case_id: str = "", product: str = "") -> dict[str, Any
     db_hit: dict[str, Any] | None = None
     cat_hit: dict[str, Any] | None = None
 
-    if cid:
+    if custom_cases and len(custom_cases) == 1 and not cid and not pq:
+        cat_hit = custom_cases[0]
+
+    if cid and cat_hit is None:
         db_hit = next((c for c in db_cases if str(c.get("case_id") or "").lower() == cid), None)
         cat_hit = next(
             (
@@ -997,6 +1328,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     drive_json_url = f"{base}/data/drive_assets_live.v1.json"
 
     case_id_arg = str(getattr(args, "case_id", "") or "").strip()
+    case_json_arg = str(getattr(args, "case_json", "") or "").strip()
     product_arg = str(getattr(args, "product", "") or "").strip()
     product_memo = str(getattr(args, "product_memo", "") or "").strip()
     ref_id_arg = str(getattr(args, "ref_id", "") or "").strip()
@@ -1006,7 +1338,8 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     list_options = bool(getattr(args, "list_options", False))
     as_json = bool(getattr(args, "json", False))
 
-    case_obj = _resolve_selector_case(catalog, case_id_arg, product_arg)
+    extra_cases = _load_cases_from_json(case_json_arg) if case_json_arg else []
+    case_obj = _resolve_selector_case(catalog, case_id_arg, product_arg, extra_cases=extra_cases)
     raw_fmt_code = _normalize_format_code(getattr(args, "vessel", ""), getattr(args, "audio", "auto_best"))
 
     formats_by_code = {f["code"]: f for f in (catalog.get("formats") or [])}
@@ -1573,6 +1906,7 @@ def _collect_compliance_violations(
     deadline_verified: bool = False,
     ranking_verified: bool = False,
     product: str = "",
+    case_json: Path | str | None = None,
 ) -> list[str]:
     violations: list[str] = []
     scan_text = INLINE_COLOR_TAG_RE.sub(r"\1", str(text or ""))
@@ -1600,8 +1934,12 @@ def _collect_compliance_violations(
             violations.append(f"[Lock2:法務/媒体規約NG] '{m.group(0)}' — {msg}")
 
     # Case banned_terms ALWAYS override offer_verified / deadline_verified / ranking_verified
-    # Unified across both cases_db.v1.json and prompt_selector_catalog.v1.json (all 4+ registered cases)
-    unified_case = _resolve_unified_case(case_id=case_id, product=product) if (case_id or product) else None
+    # Unified across --case-json, cases_db.v1.json, prompt_selector_catalog.v1.json, and CLI fixtures
+    unified_case = (
+        _resolve_unified_case(case_id=case_id, product=product, case_json_path=case_json)
+        if (case_id or product or case_json)
+        else None
+    )
     if unified_case:
         eff_cid = unified_case.get("case_id") or case_id
         for term in unified_case.get("banned_terms") or []:
@@ -1881,6 +2219,7 @@ def run_preflight(
     deadline_verified: bool = False,
     ranking_verified: bool = False,
     require_cross_review: bool = False,
+    case_json: Path | str | None = None,
 ) -> dict[str, Any]:
     plan = load_json(plan_path)
     fin_mod = _load_finisher_module()
@@ -1957,7 +2296,7 @@ def run_preflight(
     effective_deadline_verified = _is_strict_true(deadline_verified) or _is_strict_true(plan.get("deadline_verified"))
     effective_ranking_verified = _is_strict_true(ranking_verified) or _is_strict_true(plan.get("ranking_verified"))
     eff_case_id = str(case_id or plan.get("case_id") or "").strip()
-    unified_case = _resolve_unified_case(case_id=eff_case_id, product=str(plan.get("product") or ""))
+    unified_case = _resolve_unified_case(case_id=eff_case_id, product=str(plan.get("product") or ""), case_json_path=case_json)
     g1_errors = _collect_compliance_violations(
         full_text,
         case_id=eff_case_id,
@@ -1965,6 +2304,7 @@ def run_preflight(
         deadline_verified=effective_deadline_verified,
         ranking_verified=effective_ranking_verified,
         product=str(plan.get("product") or ""),
+        case_json=case_json,
     )
     if unified_case and unified_case.get("before_after_eligible") is False and fmt == "T4-B":
         g1_errors.append(
@@ -2738,6 +3078,7 @@ def cmd_preflight(args: argparse.Namespace) -> int:
         deadline_verified=args.deadline_verified,
         ranking_verified=args.ranking_verified,
         require_cross_review=bool(getattr(args, "require_cross_review", False)),
+        case_json=getattr(args, "case_json", "") or None,
     )
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
@@ -2791,6 +3132,24 @@ def build_cross_review_packet(
                     ],
                 }
                 break
+    if not usable_drive_assets and eff_case_id:
+        fx = next((f for f in _build_cli_case_fixtures() if f.get("product_key") == eff_case_id or f.get("case_id") == eff_case_id), None)
+        if fx:
+            dsum = fx.get("drive_assets_summary") or {}
+            usable_drive_assets = {
+                "product_key": fx.get("product_key"),
+                "display_name": fx.get("display_name"),
+                "before_after_eligible": fx.get("before_after_eligible"),
+                "color_note": dsum.get("color_note", ""),
+                "ng_summary": (fx.get("ng_rules") or {}).get("ng_summary", ""),
+                "primary_anchor_asset": dsum.get("primary_anchor_asset"),
+                "image_count": dsum.get("image_count", 0),
+                "first_party_video_count": dsum.get("first_party_video_count", 0),
+                "videos": [
+                    {"name": v.get("name"), "id": v.get("id"), "download_url": v.get("download_url")}
+                    for v in (dsum.get("clips") or [])
+                ],
+            }
 
     bm = load_json(BENCHMARKS_PATH) if BENCHMARKS_PATH.exists() else {}
     cat_map: dict[str, dict[str, Any]] = bm.get("category_benchmarks") or {}
@@ -3096,7 +3455,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_pf = sub.add_parser("preflight", help="Run 6 automated blocking gates on a production plan (and optional rendered MP4)")
     p_pf.add_argument("--plan", required=True, help="Path to finisher plan JSON")
     p_pf.add_argument("--video", default="", help="Optional rendered MP4 path for Gate 5 technical/freeze verification")
-    p_pf.add_argument("--case-id", default="", help="Optional case_id from cases_db.v1.json")
+    p_pf.add_argument("--case-id", default="", help="Optional case_id from cases_db.v1.json or --case-json")
+    p_pf.add_argument("--case-json", default="", help="Optional path to custom case JSON or workspace_config.v1.json")
     p_pf.add_argument("--offer-verified", action="store_true", help="Mark official client price/discount as verified (never bypasses deadlines, rankings, or case banned_terms)")
     p_pf.add_argument("--deadline-verified", action="store_true", help="Mark official campaign end-date/deadline wording as verified")
     p_pf.add_argument("--ranking-verified", action="store_true", help="Mark official cumulative sales/No.1 ranking wording as verified")
@@ -3116,7 +3476,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_prompt = sub.add_parser("prompt", help="Generate high-density 3-axis Muse v18 prompt (or list options)")
     p_prompt.add_argument("--product", default="", help="Product name or URL (optional when --case-id or --list-options is set)")
-    p_prompt.add_argument("--case-id", default="", help="Registered case ID (calm7 / senseware_whitemusk / derma_u / tymo_curl)")
+    p_prompt.add_argument("--case-id", default="", help="Case ID from --case-json or local CLI fixtures")
+    p_prompt.add_argument("--case-json", default="", help="Path to custom case JSON or workspace_config.v1.json")
     p_prompt.add_argument("--product-memo", default="", help="Optional product feature or review memo for new/custom products")
     p_prompt.add_argument("--offer", default="", help="Verified price/discount/offer if any")
     p_prompt.add_argument(

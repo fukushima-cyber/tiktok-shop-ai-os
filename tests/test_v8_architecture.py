@@ -84,8 +84,10 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             self.assertIn(marker, llms, f"Missing Fukushima/Muse2 marker in llms.txt: {marker}")
 
         # Zero `模倣禁止` disclaimer clutter or banned hook pollution in Section 5 digest
-        digest_section = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
-        self.assertIn("1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW", digest_section)
+        digest_section = llms.split("## 5. マイ素材ドライブ自動連携", 1)[1]
+        self.assertNotIn("1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW", llms)
+        self.assertNotIn("1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI", llms)
+        self.assertIn("starter-kit/manifest.json", digest_section)
         self.assertIn("uc?export=download&id=", digest_section)
         for banned in ["模倣禁止", "毛穴消しゴム", "雪降ってる人", "剃っても剃っても", "バグセール", "彼女いる人は使用禁止", "🏻"]:
             self.assertNotIn(banned, digest_section, f"Banned pattern leaked into clean digest: {banned}")
@@ -339,22 +341,20 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
 
     def test_07_shared_drive_sync_and_beginner_zero_prompt_ui(self) -> None:
         drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
-        self.assertEqual(drive["parent_folder_id"], "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW")
-        keys = {p["product_key"] for p in drive["usable_products"]}
-        for expected_key in ("calm7", "senseware_whitemusk", "derma_u", "tymo_curl"):
-            self.assertIn(expected_key, keys)
-        for p in drive["usable_products"]:
-            anchor = p["primary_anchor_asset"]
-            self.assertTrue(anchor["download_url"].startswith("https://drive.google.com/uc?export=download&id="))
-        for ref in drive["reference_only_folders"]:
-            self.assertFalse(ref["usable_for_video"])
-        drive_blob = json.dumps(drive["usable_products"], ensure_ascii=False)
-        self.assertNotIn("1ZAqVpWiA1IGaNSffQuhDPHL0wKOpb7B2", drive_blob)
-        self.assertNotIn("とうあや", drive_blob)
-        self.assertNotIn("red_1118_A_whowants_spray", drive_blob)
+        self.assertEqual(drive.get("mode"), "oss_per_user")
+        self.assertEqual(drive["parent_folder_id"], "")
+        self.assertEqual(drive["usable_products"], [])
+        self.assertEqual(drive["reference_only_folders"], [])
+        ca = drive.get("common_assets") or {}
+        self.assertEqual(len(ca.get("fonts") or []), 5)
+        self.assertEqual(len(ca.get("arrows") or []), 4)
+        self.assertEqual(len(ca.get("sfx") or []), 6)
+        self.assertEqual(len(ca.get("sample_files") or []), 2)
 
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
         self.assertIn('id="driveProductPills"', html)
+        self.assertIn('id="openAddCaseBtn"', html)
+        self.assertIn('id="openDriveSetupBtn"', html)
         self.assertIn('id="copySpaceSetupBtn"', html)
         self.assertIn('id="inpProductError"', html)
         self.assertIn('<details class="disclosure-box"', html)
@@ -640,27 +640,19 @@ assert.strictEqual(res.subtitles.length, 1);
         import importlib.util
         from PIL import Image, ImageDraw
 
-        # 1. Verify calm7 yellow "第1位" sticker clips are excluded from drive_assets_live.v1.json
+        # 1. Verify sync_drive_assets.py runs in clean OSS per-user mode (zero hardcoded private Drive IDs or unregistered products)
         sync_spec = importlib.util.spec_from_file_location("sync_drive_assets", CONTENT_DIR / "scripts" / "sync_drive_assets.py")
         assert sync_spec is not None and sync_spec.loader is not None
         sync_mod = importlib.util.module_from_spec(sync_spec)
         sync_spec.loader.exec_module(sync_mod)
 
-        calm_meta = sync_mod.KNOWN_PRODUCT_META["カームセブン素材"]
-        excluded_ids = calm_meta.get("exclude_file_ids", {})
-        self.assertGreaterEqual(len(excluded_ids), 13)
-        self.assertIn("1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5", excluded_ids)  # FCAE3FA0
-        self.assertIn("1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F", excluded_ids)  # 021FE056
-        self.assertIn("1dahYD2vkQL-RRcHbxVeR__R7e141DGBB", excluded_ids)  # 85B10F02
-        for reason in excluded_ids.values():
-            self.assertEqual(reason, "外箱の未確認「第1位」シール映り込み除外")
-
+        self.assertFalse(hasattr(sync_mod, "KNOWN_PRODUCT_META"))
+        oss_payload = sync_mod.build_drive_payload()
+        self.assertEqual(oss_payload.get("mode"), "oss_per_user")
+        self.assertEqual(oss_payload.get("usable_products"), [])
+        self.assertEqual(oss_payload.get("parent_folder_id"), "")
         drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
-        calm_entry = next(p for p in drive["usable_products"] if p["product_key"] == "calm7")
-        calm_video_ids = {v["id"] for v in calm_entry["videos"]}
-        self.assertEqual(calm_entry["first_party_video_count"], 5)
-        self.assertEqual(calm_video_ids & set(excluded_ids.keys()), set())
-        self.assertEqual(calm_entry["primary_anchor_asset"]["id"], "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa")
+        self.assertEqual(drive.get("usable_products"), [])
 
         # 2. Verify dropper-bottle accuracy (zero "2プッシュ" in llms.txt, SCRIPT_HANDBOOK.md, cases_db.v1.json)
         for rel in ("llms.txt", "muse/SCRIPT_HANDBOOK.md", "data/cases_db.v1.json"):
@@ -1506,7 +1498,7 @@ assert.strictEqual(jet[jet.length - 1].text, '固定ブロック\\nそのまま'
         for marker in ("clip_sources", "--extract-ref", "ハイブリッド"):
             self.assertIn(marker, llms, f"Missing v10.0 hybrid marker in llms.txt: {marker}")
         self.assertNotIn("次首フレーム", llms, "Unnatural loanword '次首フレーム' still in llms.txt")
-        digest_section5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        digest_section5 = llms.split("## 5. マイ素材ドライブ自動連携", 1)[1]
         self.assertNotIn("(…", digest_section5, "Dangling '(…' truncation in dist/llms.txt Section 5")
         self.assertNotIn("（…", digest_section5, "Dangling '（…' truncation in dist/llms.txt Section 5")
         self.assertIsNone(
@@ -1537,8 +1529,24 @@ assert.strictEqual(jet[jet.length - 1].text, '固定ブロック\\nそのまま'
             script_js,
         )
         self.assertIsNotNone(fn_match, "Could not locate hybrid clip helpers in dist/index.html")
-        drive_json_str = (DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8")
+        drive_fixture = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
+        drive_fixture["usable_products"] = [
+            {
+                "product_key": "user_sample_hair",
+                "videos": [
+                    {
+                        "id": "1LmjqseWpnB3RG1WdVdkFGLuAIjEpaoFP",
+                        "name": "v01.mp4",
+                        "kind": "video",
+                        "download_url": "https://drive.google.com/uc?export=download&id=1LmjqseWpnB3RG1WdVdkFGLuAIjEpaoFP",
+                    }
+                ],
+                "images": [],
+            }
+        ]
+        drive_json_str = json.dumps(drive_fixture, ensure_ascii=False)
         node_test = (
+            "function getAllUserCases() { return (DATA.driveAssets && DATA.driveAssets.usable_products) || []; }\n"
             "const DATA = { driveAssets: "
             + drive_json_str
             + " };\n"
@@ -2148,30 +2156,60 @@ assert.strictEqual(bypassOut.subtitles[0].angle, -5);
     def test_19_product_dependent_ba_vs_format_switcher(self) -> None:
         import importlib.util
 
-        # 1. drive_assets_live.v1.json and sync_drive_assets.py carry accurate before_after_eligible flags
+        # 1. OSS default drive_assets_live.v1.json has 0 pre-registered products, while custom user cases preserve before_after_eligible
         drive = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
-        by_key = {p["product_key"]: p for p in drive["usable_products"]}
-        expected_ba = {
-            "calm7": False,
-            "senseware_whitemusk": False,
-            "derma_u": True,
-            "tymo_curl": True,
-        }
-        for key, flag in expected_ba.items():
-            self.assertIn(key, by_key, f"Missing product_key in drive_assets_live.v1.json: {key}")
-            self.assertIs(
-                by_key[key].get("before_after_eligible"),
-                flag,
-                f"Expected {key}.before_after_eligible == {flag}, got {by_key[key].get('before_after_eligible')}",
-            )
+        self.assertEqual(drive.get("mode"), "oss_per_user")
+        self.assertEqual(drive.get("usable_products"), [])
 
-        sync_spec = importlib.util.spec_from_file_location("sync_drive_assets", CONTENT_DIR / "scripts" / "sync_drive_assets.py")
-        assert sync_spec is not None and sync_spec.loader is not None
-        sync_mod = importlib.util.module_from_spec(sync_spec)
-        sync_spec.loader.exec_module(sync_mod)
-        meta_by_key = {m["product_key"]: m for m in sync_mod.KNOWN_PRODUCT_META.values()}
-        for key, flag in expected_ba.items():
-            self.assertIs(meta_by_key[key].get("before_after_eligible"), flag)
+        cat_spec = importlib.util.spec_from_file_location("build_selector_catalog", CONTENT_DIR / "scripts" / "build_selector_catalog.py")
+        assert cat_spec is not None and cat_spec.loader is not None
+        cat_mod = importlib.util.module_from_spec(cat_spec)
+        cat_spec.loader.exec_module(cat_mod)
+        synth_cases = cat_mod.build_cases(
+            {
+                "usable_products": [
+                    {
+                        "product_key": "user_serum",
+                        "display_name": "マイ美容液",
+                        "short_label": "マイ美容液",
+                        "category": "スキンケア・美容液",
+                        "before_after_eligible": False,
+                        "folder_url": "",
+                        "primary_anchor_asset": {},
+                        "color_note": "",
+                        "ng_summary": "薬機法断定禁止",
+                        "image_count": 1,
+                        "first_party_video_count": 0,
+                        "total_usable_count": 1,
+                        "images": [],
+                        "videos": [],
+                    },
+                    {
+                        "product_key": "user_hair",
+                        "display_name": "マイヘアケア",
+                        "short_label": "マイヘアケア",
+                        "category": "ヘアケア",
+                        "before_after_eligible": True,
+                        "folder_url": "",
+                        "primary_anchor_asset": {},
+                        "color_note": "",
+                        "ng_summary": "効能断定禁止",
+                        "image_count": 1,
+                        "first_party_video_count": 0,
+                        "total_usable_count": 1,
+                        "images": [],
+                        "videos": [],
+                    },
+                ],
+                "reference_only_folders": [],
+            },
+            {"cases": []},
+            None,
+        )
+        by_key = {c["product_key"]: c for c in synth_cases}
+        self.assertIs(by_key["user_serum"]["before_after_eligible"], False)
+        self.assertIs(by_key["user_hair"]["before_after_eligible"], True)
+        self.assertNotIn("絶対に火傷しない", by_key["user_serum"]["ng_rules"]["banned_terms"])
 
         # 2. dist/index.html contains #selVideoStyle with all 4 options & zero leaked jargon before #adminDisclosure
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
@@ -2336,7 +2374,7 @@ assert.strictEqual(bypassOut.subtitles[0].angle, -5);
         self.assertGreaterEqual(len(live_json.get("same_account_ab_pairs") or []), 3)
         for entry in live_json.get("entries") or []:
             self.assertGreater(float(entry.get("duration_sec") or 0), 0, f"Zero-duration entry: {entry.get('id')}")
-        llms_sec5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        llms_sec5 = llms.split("## 5. マイ素材ドライブ自動連携", 1)[1]
         self.assertNotIn("/photo/", llms_sec5, "/photo/ static carousel leaked into dist/llms.txt Section 5")
         self.assertNotIn("香水って、隣でふわっと香るくらいがちょうどいい", llms_sec5)
 
@@ -2542,7 +2580,7 @@ assert.strictEqual(bypassOut.subtitles[0].angle, -5);
         # 5. dist/llms.txt <= 35,840 bytes with zero unclosed quotes/truncation in Section 5
         llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
         self.assertLessEqual(len(llms.encode("utf-8")), 35840, "dist/llms.txt exceeded 35,840 bytes")
-        sec5 = llms.split("## 5. 本日同期の共有素材ドライブ", 1)[1]
+        sec5 = llms.split("## 5. マイ素材ドライブ自動連携", 1)[1]
         for line in sec5.splitlines():
             for op, cl in (("「", "」"), ("『", "』"), ("（", "）")):
                 self.assertLessEqual(
@@ -3076,11 +3114,11 @@ assert.strictEqual(bypassOut.subtitles[0].angle, -5);
 
         drive_live = json.loads((DIST_DIR / "data/drive_assets_live.v1.json").read_text(encoding="utf-8"))
         ca = drive_live.get("common_assets") or {}
-        self.assertIn("1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido", str(ca.get("fonts_folder_url") or ""))
+        self.assertEqual(str(ca.get("fonts_folder_url") or ""), "fonts/manifest.json")
         font_names = {f.get("name") for f in (ca.get("fonts") or [])}
         self.assertIn("MPLUSRounded1c-Black.ttf", font_names)
         self.assertIn("MPLUSRounded1c-Bold.ttf", font_names)
-        self.assertGreaterEqual(len(ca.get("arrows") or []), 2)
+        self.assertGreaterEqual(len(ca.get("arrows") or []), 4)
 
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
         self.assertIn("font-family: 'MPLUSRounded1c';", html)
@@ -3723,7 +3761,7 @@ assert.strictEqual(rawOut.subtitles[0].position, 'upper');
         catalog = json.loads(cat_path.read_text(encoding="utf-8"))
 
         case_keys = {c["product_key"] for c in catalog.get("cases", [])}
-        self.assertEqual(case_keys, {"calm7", "senseware_whitemusk", "derma_u", "tymo_curl"})
+        self.assertEqual(case_keys, set(), f"OSS default catalog must have 0 pre-registered cases, got: {case_keys}")
 
         fmt_codes = [f["code"] for f in catalog.get("formats", [])]
         self.assertEqual(fmt_codes, ["AUTO", "T1", "T2", "T3", "T4-A", "T4-B"])
@@ -3902,7 +3940,7 @@ assert.strictEqual(rawOut.subtitles[0].position, 'upper');
         )
         self.assertEqual(r_list.returncode, 0, r_list.stderr)
         opts = json.loads(r_list.stdout)
-        self.assertEqual(len(opts.get("cases", [])), 4)
+        self.assertEqual(len(opts.get("cases", [])), 0)
         self.assertEqual(len(opts.get("formats", [])), 6)
         matched_refs = opts.get("reference_videos", [])
         self.assertGreaterEqual(len(matched_refs), 5)
@@ -4285,16 +4323,34 @@ for (const rid of initRefIds) {
   assert.strictEqual(refById.get(rid).format_code, 'T2', `Non-T2 video leaked on initial render: ${rid}`);
 }
 
-// Check 4 first (before pinning format!): clicking Drive product derma_u auto-selects T4-B & shows @remi...chan (309万再生)
-const dermaBtn = getOrCreateById('driveProductPills').querySelectorAll('[data-drive-key]').find((b) => b.getAttribute('data-drive-key') === 'derma_u');
-assert.ok(dermaBtn, 'Missing derma_u Drive button');
-dermaBtn.click();
-assert.strictEqual(getCheckedFormatRadio().value, 'T4-B', 'Clicking derma_u before pinning format must auto-select T4-B');
+// Check 0 (OSS v20.0): Initial #driveProductPills MUST have 0 unregistered [data-drive-key] product buttons
+assert.strictEqual(
+  getOrCreateById('driveProductPills').querySelectorAll('[data-drive-key]').length,
+  0,
+  'Initial load must have 0 unregistered product pills'
+);
+
+// Check 4 first (before pinning format!): register user haircare case via UI, then clicking its pill auto-selects T4-B & shows @remi...chan (309万再生)
+getOrCreateById('openAddCaseBtn').click();
+getOrCreateById('inpCaseName').value = 'マイヘアケアA';
+getOrCreateById('selCaseCategory').value = 'ヘアケア';
+getOrCreateById('selCaseBeforeAfter').value = 'yes';
+getOrCreateById('inpCaseFacts').value = 'ドライヤー後に毛先までまとまる';
+getOrCreateById('inpCaseNg').value = '髪質改善, うねりが治る';
+getOrCreateById('inpCaseDriveUrl').value = 'https://drive.google.com/file/d/1AbCdEfGhIjKlMnOpQrStUvWx/view';
+getOrCreateById('saveCaseBtn').click();
+
+const userHairBtn = getOrCreateById('driveProductPills').querySelectorAll('[data-drive-key]')[0];
+assert.ok(userHairBtn, 'Missing newly registered user haircare pill');
+// Re-select via clear + pill click before pinning format
+getOrCreateById('clearRefBtn').click();
+userHairBtn.click();
+assert.strictEqual(getCheckedFormatRadio().value, 'T4-B', 'Clicking before_after=yes haircare case before pinning format must auto-select T4-B');
 const dermaRefIds = getRenderedVideoIds();
 assert.ok(dermaRefIds.includes('remi_chan_dermau'), 'T4-B list must include remi_chan_dermau (@remi...chan)');
 assert.ok(getOrCreateById('step1RefVideoList').innerHTML.includes('309.0万再生'), 'T4-B list must display 309万再生 badge for @remi...chan');
 for (const rid of dermaRefIds) {
-  assert.strictEqual(refById.get(rid).format_code, 'T4-B', `Non-T4-B video leaked after derma_u click: ${rid}`);
+  assert.strictEqual(refById.get(rid).format_code, 'T4-B', `Non-T4-B video leaked after user haircare click: ${rid}`);
 }
 
 // Reset back to clean state for Checks 2 & 3
@@ -4691,7 +4747,16 @@ console.log('E2E_STRICT_FORMAT_FIRST_OK');
             self.assertTrue(all(int(w["views"]) >= 100000 for w in hair_winners), f"<100k winner leaked: {hair_winners}")
 
             drive_dst = td / "drive.json"
-            shutil.copyfile(REPO_ROOT / "content/data/drive_assets_live.v1.json", drive_dst)
+            drive_dst.write_text(
+                json.dumps(
+                    {
+                        "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
+                        "usable_products": [{"product_key": "existing_user_case", "display_name": "既存案件"}],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
             root_html = '<div class="flip-entry" id="entry-item"><a href="/folders/item"><div class="flip-entry-title">商品</div>'
             with (
                 mock.patch.object(sync_drive, "ASSETS_INDEX_MD_PATH", td / "assets.md"),
@@ -4700,17 +4765,20 @@ console.log('E2E_STRICT_FORMAT_FIRST_OK');
                     "urlopen",
                     side_effect=[io.BytesIO(root_html.encode()), io.BytesIO(b"<html>Sign in</html>")],
                 ),
-                mock.patch.object(sys, "argv", ["sync_drive_assets.py", "--out", str(drive_dst), "--if-offline-keep"]),
+                mock.patch.object(
+                    sys,
+                    "argv",
+                    ["sync_drive_assets.py", "--folder-id", "dummy_public_folder", "--out", str(drive_dst), "--if-offline-keep"],
+                ),
             ):
                 self.assertEqual(sync_drive.main(), 0)
-            self.assertEqual(len(json.loads(drive_dst.read_text(encoding="utf-8"))["usable_products"]), 4)
+            self.assertEqual(len(json.loads(drive_dst.read_text(encoding="utf-8"))["usable_products"]), 1)
 
-            # build_selector_catalog determinism without workspace/
+            # build_selector_catalog determinism without workspace/ (OSS default: 0 pre-registered cases, >=44 refs)
             with mock.patch.object(build_cat, "DERMAU_PLAN_PATH", td / "absent.json"):
                 ci_cat = build_cat.build_catalog(ai_watched_path=td / "absent.jsonl")
-            ci_derma = next(c for c in ci_cat["cases"] if c["product_key"] == "derma_u")
-            self.assertIn("95％", ci_derma["tts_pronunciations"])
-            self.assertIn("3種類", ci_derma["tts_pronunciations"])
+            self.assertEqual(ci_cat["cases"], [])
+            self.assertGreaterEqual(len(ci_cat["reference_videos"]), 44)
 
         # 8. Browser JS (dist/index.html) Node vm security & finisher state hygiene verification
         node_v182 = r"""
@@ -4893,16 +4961,23 @@ for (const badSpace of ['https://evilmeta.ai/login', 'https://notmeta.com/x']) {
 
 const { getEl } = runWithSearch('');
 
-// 2. matchDriveProductByInput must NOT hijack generic nouns, 1-char inputs, or Amazon ASIN URLs
-for (const customInput of ['香水', 'シャンプー', '7', 'c', 'https://www.amazon.co.jp/dp/B0TYMO1234']) {
+// 2. Register a user case first; matchDriveProductByInput must NOT hijack generic nouns, 1-char inputs, or Amazon ASIN URLs
+getEl('openAddCaseBtn').click();
+getEl('inpCaseName').value = 'マイ独自セラム';
+getEl('selCaseCategory').value = 'スキンケア・美容液';
+getEl('selCaseBeforeAfter').value = 'no';
+getEl('saveCaseBtn').click();
+getEl('clearRefBtn').click();
+
+for (const customInput of ['香水', 'シャンプー', '7', 'c', 'https://www.amazon.co.jp/dp/B0SAMPLE123']) {
   getEl('inpProduct').value = customInput;
   getEl('inpProduct').dispatch('input');
   assert.strictEqual(getEl('driveSelectedCard').hidden, true, `False Drive hijack for input: ${customInput}`);
 }
-for (const realInput of ['カームセブン', 'ダーマユー', 'センスウェア']) {
+for (const realInput of ['マイ独自セラム']) {
   getEl('inpProduct').value = realInput;
   getEl('inpProduct').dispatch('input');
-  assert.strictEqual(getEl('driveSelectedCard').hidden, false, `Failed to match real Drive product: ${realInput}`);
+  assert.strictEqual(getEl('driveSelectedCard').hidden, false, `Failed to match user-registered case: ${realInput}`);
 }
 
 // Reset via clearRefBtn also clears inpOffer & chkFaceless
@@ -5340,10 +5415,23 @@ assert.strictEqual(getEl('pdcaFields').hidden, true);
 assert.strictEqual(getEl('referenceWrap').hidden, true);
 assert.strictEqual(getEl('mobileActionDock').hidden, false);
 
-// 2. Select calm7 + T2 and verify all 6 prompt fixes appear in #step1PromptPreview
-const calmBtn = getEl('driveProductPills').querySelectorAll('[data-drive-key]').find((b) => b.getAttribute('data-drive-key') === 'calm7');
-assert.ok(calmBtn, 'Missing calm7 pill');
-calmBtn.click();
+// 2. Initial #driveProductPills has 0 unregistered product pills; register user skincare case via UI and verify all v19.0 6-point prompt markers
+assert.strictEqual(
+  getEl('driveProductPills').querySelectorAll('[data-drive-key]').length,
+  0,
+  'Initial load must have 0 unregistered product pills'
+);
+getEl('openAddCaseBtn').click();
+getEl('inpCaseName').value = 'マイ独自セラムA';
+getEl('selCaseCategory').value = 'スキンケア・美容液';
+getEl('selCaseBeforeAfter').value = 'no';
+getEl('inpCaseFacts').value = '1本30mlの濃密とろみ液\n朝は1滴でベタつきにくい';
+getEl('inpCaseNg').value = '治る、消える、ランキング1位';
+getEl('inpCaseDriveUrl').value = 'https://drive.google.com/file/d/1UserClipAbCdEfGhIj/view?video=clip.mp4';
+getEl('saveCaseBtn').click();
+
+const userCaseBtn = getEl('driveProductPills').querySelectorAll('[data-drive-key]')[0];
+assert.ok(userCaseBtn, 'Missing newly registered user case pill');
 const preview = getEl('step1PromptPreview').textContent;
 for (const marker of [
   '0.0〜2.4秒には参考動画の元の0秒セリフ',
@@ -5354,7 +5442,6 @@ for (const marker of [
   '最大1ビート・1フレーズ以内に絞ること',
   '実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）',
   '11〜13発話ビート',
-  '0.0秒ピーク先出し時は『15 糸引き超接写',
 ]) {
   assert.ok(preview.includes(marker), 'Missing v19.0 marker in Browser prompt: ' + marker);
 }
@@ -5399,6 +5486,457 @@ console.log('V190_WORKBENCH_AND_6FIXES_OK');
         )
         self.assertEqual(proc_v19.returncode, 0, f"v19.0 Browser E2E failed:\n{proc_v19.stdout}\n{proc_v19.stderr}")
         self.assertIn("V190_WORKBENCH_AND_6FIXES_OK", proc_v19.stdout)
+
+    def test_32_v200_oss_self_service_drive_bootstrap_and_strict_case_isolation(self) -> None:
+        import hashlib
+        import importlib.util
+        import wave
+
+        # 1. Complete absence of private Drive IDs across dist/, content/, README.md, build.mjs
+        private_drive_ids = (
+            "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
+            "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
+        )
+        check_targets = [
+            DIST_DIR / "index.html",
+            DIST_DIR / "llms.txt",
+            DIST_DIR / "data/drive_assets_live.v1.json",
+            DIST_DIR / "data/prompt_selector_catalog.v1.json",
+            DIST_DIR / "cases/assets-index.md",
+            CONTENT_DIR / "llms.txt",
+            CONTENT_DIR / "data/drive_assets_live.v1.json",
+            CONTENT_DIR / "data/prompt_selector_catalog.v1.json",
+            CONTENT_DIR / "cases/assets-index.md",
+            REPO_ROOT / "README.md",
+            REPO_ROOT / "build.mjs",
+        ]
+        for target in check_targets:
+            txt = target.read_text(encoding="utf-8")
+            for pid in private_drive_ids:
+                self.assertNotIn(pid, txt, f"Private Drive ID '{pid}' leaked into {target}")
+
+        # 2. Complete absence of unregistered internal cases in OSS public outputs & initial UI
+        unregistered_names = ("カームセブン", "センスウェア", "ダーマユー", "TYMO")
+        for target in (
+            DIST_DIR / "index.html",
+            DIST_DIR / "llms.txt",
+            DIST_DIR / "data/drive_assets_live.v1.json",
+            DIST_DIR / "data/prompt_selector_catalog.v1.json",
+            CONTENT_DIR / "cases/assets-index.md",
+            REPO_ROOT / "README.md",
+        ):
+            txt = target.read_text(encoding="utf-8")
+            for name in unregistered_names:
+                self.assertNotIn(name, txt, f"Unregistered case '{name}' leaked into {target}")
+
+        # OSS packaging files exist & dist/llms.txt <= 35,840 bytes
+        self.assertTrue((REPO_ROOT / "LICENSE").is_file())
+        self.assertIn("MIT License", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("SIL Open Font License", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertTrue((REPO_ROOT / ".env.example").is_file())
+        self.assertLessEqual(len((DIST_DIR / "llms.txt").read_bytes()), 35840)
+
+        # 3. dist/starter-kit/manifest.json & all 23 starter assets match SHA-256 and pass wave/ffprobe validation
+        manifest_path = DIST_DIR / "starter-kit/manifest.json"
+        self.assertTrue(manifest_path.is_file(), "Missing dist/starter-kit/manifest.json")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        self.assertEqual(manifest.get("schema"), "tiktok_shop_ai_os.starter_kit.v1")
+        assets = manifest.get("assets") or []
+        self.assertEqual(len(assets), 23, f"Expected 23 starter assets, got {len(assets)}")
+
+        counts_by_cat: dict[str, int] = {}
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher_v200", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin_mod = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin_mod)
+        ffprobe_bin = fin_mod.find_ffprobe_binary()
+
+        for asset in assets:
+            for req_k in ("id", "name", "category", "source_rel_url", "drive_subfolder", "mime_type", "size_bytes", "sha256", "description"):
+                self.assertIn(req_k, asset, f"Missing key {req_k} in starter manifest entry {asset}")
+            fp = DIST_DIR / asset["source_rel_url"]
+            self.assertTrue(fp.is_file(), f"Missing dist starter asset: {fp}")
+            raw_bytes = fp.read_bytes()
+            self.assertEqual(len(raw_bytes), int(asset["size_bytes"]), f"Size mismatch for {fp}")
+            self.assertEqual(hashlib.sha256(raw_bytes).hexdigest(), asset["sha256"], f"SHA-256 mismatch for {fp}")
+            counts_by_cat[asset["category"]] = counts_by_cat.get(asset["category"], 0) + 1
+
+            if asset["category"] == "sfx":
+                with wave.open(str(fp), "rb") as wf:
+                    self.assertEqual(wf.getnchannels(), 1)
+                    self.assertEqual(wf.getsampwidth(), 2)
+                    self.assertEqual(wf.getframerate(), 48000)
+                    self.assertGreater(wf.getnframes(), 2000)
+            elif asset["category"] == "broll" and ffprobe_bin:
+                pr = subprocess.run(
+                    [
+                        ffprobe_bin,
+                        "-v",
+                        "error",
+                        "-select_streams",
+                        "v:0",
+                        "-show_entries",
+                        "stream=codec_name,width,height,r_frame_rate,pix_fmt,color_space",
+                        "-of",
+                        "json",
+                        str(fp),
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                )
+                st = (json.loads(pr.stdout).get("streams") or [{}])[0]
+                self.assertEqual(st.get("codec_name"), "h264")
+                self.assertEqual(int(st.get("width") or 0), 1080)
+                self.assertEqual(int(st.get("height") or 0), 1920)
+                self.assertEqual(st.get("pix_fmt"), "yuv420p")
+                self.assertEqual(st.get("color_space"), "bt709")
+                self.assertEqual(st.get("r_frame_rate"), "30/1")
+
+        self.assertEqual(counts_by_cat, {"font": 5, "font_license": 4, "arrow": 4, "sfx": 6, "broll": 2, "template": 2})
+
+        # 4. setup_my_drive.py --target-dir <tmp> provisions all 23 assets & discovers ONLY user's custom case + CLI --case-json works
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            r_init = subprocess.run(
+                [sys.executable, str(CONTENT_DIR / "scripts/setup_my_drive.py"), "--target-dir", str(td), "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            info1 = json.loads(r_init.stdout)
+            self.assertEqual(info1["copied_assets"], 23)
+            self.assertEqual(info1["cases_discovered"], 0)
+            root_dir = Path(info1["root_dir"])
+            self.assertTrue((root_dir / "02_動画素材共通/フォント/MPLUSRounded1c-Black.ttf").is_file())
+            self.assertTrue((root_dir / "02_動画素材共通/矢印・ガイドパーツ/arrow_red_straight_down.png").is_file())
+            self.assertTrue((root_dir / "02_動画素材共通/効果音（CC0汎用SE）/whip_flash.wav").is_file())
+            self.assertTrue((root_dir / "02_動画素材共通/汎用背景クリップ/studio_clean_light_9x16.mp4").is_file())
+            self.assertTrue((root_dir / "01_案件素材/_案件メモ_テンプレート.txt").is_file())
+
+            # Add user's own case + ignored 参考 subfolder
+            my_case_dir = root_dir / "01_案件素材" / "マイ独自セラム"
+            my_case_dir.mkdir(parents=True, exist_ok=True)
+            (my_case_dir / "案件メモ.txt").write_text(
+                "商品名: マイ独自セラムEX\nカテゴリ: スキンケア・美容液\n前後比較: NG\n確定事実: 30ml / とろみ高密着\nNGワード: シワが消える, 治る\n",
+                encoding="utf-8",
+            )
+            (my_case_dir / "bottle.jpg").write_bytes(b"\xff\xd8\xff\xe0fakejpg")
+            (my_case_dir / "hand_demo.mp4").write_bytes(b"fakemp4")
+            ref_sub = my_case_dir / "参考動画"
+            ref_sub.mkdir(exist_ok=True)
+            (ref_sub / "competitor.mp4").write_bytes(b"ignoreme")
+
+            r_scan = subprocess.run(
+                [sys.executable, str(CONTENT_DIR / "scripts/setup_my_drive.py"), "--target-dir", str(td), "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            info2 = json.loads(r_scan.stdout)
+            self.assertEqual(info2["copied_assets"], 0)
+            self.assertEqual(info2["skipped_assets"], 23)
+            self.assertEqual(info2["cases_discovered"], 1)
+            cfg_path = Path(info2["config_path"])
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            self.assertEqual(cfg["schema"], "tiktok_shop_ai_os.user_workspace.v1")
+            self.assertEqual(len(cfg["cases"]), 1)
+            c0 = cfg["cases"][0]
+            self.assertEqual(c0["display_name"], "マイ独自セラムEX")
+            self.assertIs(c0["before_after_eligible"], False)
+            self.assertEqual(c0["image_count"], 1)
+            self.assertEqual(c0["first_party_video_count"], 1)
+            self.assertNotIn("competitor.mp4", json.dumps(c0, ensure_ascii=False))
+
+            # Verify CLI muse_studio.py prompt --case-json <workspace_config.v1.json>
+            r_cli_custom = subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_STUDIO_CLI),
+                    "prompt",
+                    "--case-json",
+                    str(cfg_path),
+                    "--vessel",
+                    "T2",
+                    "--climax-first",
+                ],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertIn("マイ独自セラムEX", r_cli_custom.stdout)
+            self.assertIn("シワが消える", r_cli_custom.stdout)
+            self.assertIn("hand_demo.mp4", r_cli_custom.stdout)
+
+        # 5. dist/starter-kit/google_drive_auto_setup.gs passes node --check and contains all required entrypoints
+        gas_path = DIST_DIR / "starter-kit/google_drive_auto_setup.gs"
+        self.assertTrue(gas_path.is_file(), "Missing dist/starter-kit/google_drive_auto_setup.gs")
+        gas_txt = gas_path.read_text(encoding="utf-8")
+        self.assertNotIn("__STARTER_BASE_URL__", gas_txt, "Unreplaced placeholder in dist GAS script")
+        for token in ("function setupMyDrive", "function doGet", "function doPost", "starter-kit/manifest.json", "workspace_config.v1.json"):
+            self.assertIn(token, gas_txt, f"Missing required GAS construct: {token}")
+        with tempfile.NamedTemporaryFile("w", suffix=".cjs", encoding="utf-8", delete=False) as tf:
+            tf.write(gas_txt)
+            gas_tmp = tf.name
+        try:
+            r_gas = subprocess.run(["node", "--check", gas_tmp], capture_output=True, text=True)
+            self.assertEqual(r_gas.returncode, 0, f"GAS syntax check failed: {r_gas.stderr}")
+        finally:
+            Path(gas_tmp).unlink(missing_ok=True)
+
+        # 6. Browser E2E per-user case lifecycle: 0 initial cases, add, edit, T4-B fallback, Drive URL ID extraction, delete, backup import/export, cross-session isolation
+        node_v200 = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(payloadMatch && scriptMatch);
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+  let m;
+  while ((m = re.exec(raw))) attrs[m[1]] = m[2] !== undefined ? m[2] : '';
+  return attrs;
+}
+
+function bootSession(initialStorageObj = {}) {
+  const store = new Map(Object.entries(initialStorageObj));
+  const localStorageMock = {
+    getItem: (k) => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(String(k), String(v)); },
+    removeItem: (k) => { store.delete(k); },
+    clear: () => { store.clear(); },
+  };
+  const elementsById = new Map();
+  const docElements = [];
+  let copiedTexts = [];
+
+  class El {
+    constructor(tag, attrs = {}) {
+      this.tagName = String(tag || 'div').toUpperCase();
+      this.attrs = { ...attrs };
+      this.id = attrs.id || '';
+      this.value = attrs.value || '';
+      this.href = attrs.href || '';
+      this.checked = Object.prototype.hasOwnProperty.call(attrs, 'checked');
+      this.hidden = Object.prototype.hasOwnProperty.call(attrs, 'hidden');
+      this.open = Object.prototype.hasOwnProperty.call(attrs, 'open');
+      this.textContent = '';
+      this._innerHTML = '';
+      this.style = {};
+      this.options = [];
+      this.files = [];
+      this.children = [];
+      this.listeners = {};
+      this.width = 1080;
+      this.height = 1920;
+      this.classList = {
+        _set: new Set(String(attrs.class || '').split(/\s+/).filter(Boolean)),
+        add: (c) => this.classList._set.add(c),
+        remove: (c) => this.classList._set.delete(c),
+        contains: (c) => this.classList._set.has(c),
+      };
+    }
+    hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k); }
+    getAttribute(k) {
+      if (k === 'id') return this.id || null;
+      if (k === 'value') return this.value;
+      return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+    }
+    setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'id') this.id = String(v); if (k === 'value') this.value = String(v); }
+    removeAttribute(k) { delete this.attrs[k]; }
+    addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+    dispatch(type, ev = {}) {
+      const evt = { target: this, preventDefault() {}, stopPropagation() {}, ...ev };
+      for (const fn of (this.listeners[type] || []).slice()) fn(evt);
+    }
+    click() { this.dispatch('click'); }
+    focus() {}
+    remove() {}
+    scrollIntoView() {}
+    appendChild(ch) { this.children.push(ch); return ch; }
+    getContext() {
+      return new Proxy({}, {
+        get: (_t, prop) => {
+          if (prop === 'measureText') return (s) => ({ width: String(s || '').length * 36 });
+          if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
+          return () => {};
+        }
+      });
+    }
+    set innerHTML(val) {
+      this._innerHTML = String(val || '');
+      this.children = [];
+      const tagRe = /<(input|button|a|option)\b([^>]*)>/gi;
+      let m;
+      while ((m = tagRe.exec(this._innerHTML))) {
+        const el = new El(m[1], parseAttrs(m[2]));
+        this.children.push(el);
+        if (el.id) elementsById.set(el.id, el);
+      }
+    }
+    get innerHTML() { return this._innerHTML; }
+    querySelectorAll(sel) {
+      const out = [];
+      for (const ch of this.children) if (matchSel(ch, sel)) out.push(ch);
+      return out;
+    }
+    querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+  }
+  function matchSel(el, sel) {
+    let m;
+    if ((m = sel.match(/^#([a-zA-Z0-9_-]+)$/))) return el.id === m[1];
+    if ((m = sel.match(/^input\[name="([^"]+)"\]$/))) return el.tagName === 'INPUT' && el.getAttribute('name') === m[1];
+    if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)\]$/))) return el.getAttribute(m[1]) !== null;
+    if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)="([^"]+)"\]$/))) return el.getAttribute(m[1]) === m[2];
+    if ((m = sel.match(/^\.([a-zA-Z0-9_-]+)\[([a-zA-Z0-9_-]+)\]$/))) return el.classList.contains(m[1]) && el.getAttribute(m[2]) !== null;
+    return false;
+  }
+
+  const staticTagRe = /<([a-zA-Z0-9]+)\b([^>]*?)\bid="([^"]+)"([^>]*)>/g;
+  let sm;
+  while ((sm = staticTagRe.exec(html))) {
+    const attrs = parseAttrs(sm[2] + ' id="' + sm[3] + '" ' + sm[4]);
+    const el = new El(sm[1], attrs);
+    elementsById.set(el.id, el);
+    docElements.push(el);
+  }
+  const getEl = (id) => {
+    if (!elementsById.has(id)) { const el = new El('div', { id }); elementsById.set(id, el); docElements.push(el); }
+    return elementsById.get(id);
+  };
+  getEl('osPayload').textContent = payloadMatch[1];
+  for (const re of [/<button\b([^>]*data-ref-tab=[^>]*)>/g, /<button\b([^>]*data-mode=[^>]*)>/g]) {
+    let bm;
+    while ((bm = re.exec(html))) {
+      const attrs = parseAttrs(bm[1]);
+      const el = (attrs.id && elementsById.get(attrs.id)) || new El('button', attrs);
+      if (!docElements.includes(el)) docElements.push(el);
+    }
+  }
+  getEl('selPdcaChannel').value = 'screenshot_auto';
+  getEl('selPersona').value = 'auto_persona';
+  getEl('selAudio').value = 'auto_best';
+  getEl('selVideoStyle').value = 'auto_mix';
+  getEl('chkClimaxFirst').checked = true;
+  getEl('inpSpeed').options = [{ value: '1.0' }, { value: '1.15' }];
+  getEl('inpSpeed').value = '1.15';
+  getEl('inpTrimTail').value = '0.45';
+  getEl('selBurnSubs').value = 'yes';
+  getEl('inpArrowSec').value = '14.5';
+
+  const documentMock = {
+    documentElement: new El('html'),
+    head: new El('head'),
+    body: new El('body'),
+    getElementById: getEl,
+    querySelectorAll: (sel) => {
+      const out = [];
+      for (const el of docElements) if (matchSel(el, sel)) out.push(el);
+      for (const el of elementsById.values()) for (const ch of el.children) if (matchSel(ch, sel) && !out.includes(ch)) out.push(ch);
+      return out;
+    },
+    querySelector: (sel) => documentMock.querySelectorAll(sel)[0] || null,
+    createElement: (tag) => new El(tag),
+    createRange: () => ({ selectNodeContents() {} }),
+    fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
+  };
+  const windowMock = {
+    location: { protocol: 'https:', origin: 'https://example.test', hostname: 'example.test', pathname: '/', search: '', hash: '', href: 'https://example.test/' },
+    addEventListener() {},
+    scrollTo() {},
+    getSelection: () => ({ removeAllRanges() {}, addRange() {} }),
+    getComputedStyle: () => ({ getPropertyValue: () => '' }),
+  };
+  const sandbox = {
+    document: documentMock,
+    window: windowMock,
+    localStorage: localStorageMock,
+    getComputedStyle: windowMock.getComputedStyle,
+    navigator: { clipboard: { writeText: (t) => { copiedTexts.push(t); return Promise.resolve(); } } },
+    history: { replaceState() {} },
+    URL, URLSearchParams, console, Math, Date, JSON, Set, Map, RegExp, Number, String, Boolean, Array, Object, Promise,
+    setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+    Image: class { set src(_v) {} },
+  };
+  vm.runInNewContext(scriptMatch[1], sandbox);
+  return { getEl, store, copiedTexts };
+}
+
+// A. User 1 fresh session: 0 unregistered cases
+const u1 = bootSession();
+assert.strictEqual(u1.getEl('driveProductPills').querySelectorAll('[data-drive-key]').length, 0);
+assert.strictEqual(u1.getEl('emptyMyCasesBox').hidden, false);
+
+// B. Add case with Drive folder & file URL -> extracts uc?export=download&id=
+u1.getEl('openAddCaseBtn').click();
+u1.getEl('inpCaseName').value = '独自セラムAlpha';
+u1.getEl('selCaseCategory').value = 'スキンケア・美容液';
+u1.getEl('selCaseBeforeAfter').value = 'no';
+u1.getEl('inpCaseFacts').value = '30mlボトル\nさらっと密着';
+u1.getEl('inpCaseNg').value = 'ニキビが治る, 最安値';
+u1.getEl('inpCaseDriveUrl').value = 'https://drive.google.com/drive/folders/1MyOwnFolderId123456\nhttps://drive.google.com/file/d/1MyOwnAnchorFile7890/view';
+u1.getEl('saveCaseBtn').click();
+
+assert.strictEqual(u1.getEl('driveProductPills').querySelectorAll('[data-drive-key]').length, 1);
+assert.strictEqual(u1.getEl('emptyMyCasesBox').hidden, true);
+const prompt1 = u1.getEl('step1PromptPreview').textContent;
+assert.ok(prompt1.includes('独自セラムAlpha'));
+assert.ok(prompt1.includes('https://drive.google.com/uc?export=download&id=1MyOwnAnchorFile7890'));
+assert.ok(prompt1.includes('ニキビが治る'));
+
+// C. T4-B safety fallback on before_after=no user case
+const t4bRadio = u1.getEl('formatRadioCards').querySelectorAll('input[name="videoFormatChoice"]').find((r) => r.value === 'T4-B');
+t4bRadio.checked = true;
+t4bRadio.dispatch('change');
+assert.ok(u1.getEl('step1PromptPreview').textContent.includes('安全自動フォールバック発動'));
+
+// D. Edit selected case
+u1.getEl('editSelectedCaseBtn').click();
+u1.getEl('inpCaseName').value = '独自セラムAlpha改';
+u1.getEl('saveCaseBtn').click();
+assert.ok(u1.getEl('step1PromptPreview').textContent.includes('独自セラムAlpha改'));
+
+// E. GAS auto-setup copy injects live BASE URL
+u1.getEl('openDriveSetupBtn').click();
+u1.getEl('copyGasSetupBtn').click();
+assert.ok(u1.copiedTexts.some((t) => t.includes('function setupMyDrive') && !t.includes('__STARTER_BASE_URL__')));
+
+// F. Export backup & verify persisted localStorage JSON
+const savedRaw = u1.store.get('tts_studio_user_workspace_v1');
+assert.ok(savedRaw, 'Workspace must persist under tts_studio_user_workspace_v1');
+const savedWs = JSON.parse(savedRaw);
+assert.strictEqual(savedWs.cases.length, 1);
+assert.strictEqual(savedWs.cases[0].display_name, '独自セラムAlpha改');
+
+// G. Delete case -> returns to 0 cases & empty state visible
+u1.getEl('deleteSelectedCaseBtn').click();
+assert.strictEqual(u1.getEl('driveProductPills').querySelectorAll('[data-drive-key]').length, 0);
+assert.strictEqual(u1.getEl('emptyMyCasesBox').hidden, false);
+
+// H. Cross-session isolation: fresh User 2 with clean localStorage sees 0 cases, then imports backup file
+const u2 = bootSession();
+assert.strictEqual(u2.getEl('driveProductPills').querySelectorAll('[data-drive-key]').length, 0);
+u2.getEl('inpWorkspaceBackupFile').files = [{ text: () => Promise.resolve(savedRaw) }];
+u2.getEl('inpWorkspaceBackupFile').dispatch('change');
+
+setImmediate(() => {
+  assert.strictEqual(u2.getEl('driveProductPills').querySelectorAll('[data-drive-key]').length, 1);
+  console.log('V200_PER_USER_ISOLATION_AND_DRIVE_OK');
+});
+"""
+        proc_v20 = subprocess.run(
+            ["node", "-e", node_v200, str(DIST_DIR / "index.html")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_v20.returncode, 0, f"v20.0 Browser E2E failed:\n{proc_v20.stdout}\n{proc_v20.stderr}")
+        self.assertIn("V200_PER_USER_ISOLATION_AND_DRIVE_OK", proc_v20.stdout)
 
 
 if __name__ == "__main__":

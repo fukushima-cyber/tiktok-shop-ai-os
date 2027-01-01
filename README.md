@@ -1,46 +1,85 @@
-# TikTok Shop × Meta Muse 2 外部脳 ＆ クリーン勝ち動画図鑑（OS v9.0）
+# TikTok Shop AI OS（OSS Self-Service Workbench × Meta Muse 2）
 
-知識ゼロの第三者が「自分の売りたい未知の商材（非美容・DB未登録商材を含む）」の商品名/URLと実物写真（`@Image1`）を **Meta Muse（Muse Spark + Muse Image 2 + Muse Video 2）** に渡すだけで、外部の有料LLM APIやサーバーを一切使わずに **生口コミ20件N1抽出 → 福島式4段階構成＆台本（MOL×STOP/PAYOFF/CHOOSE → 疑問会話順プロット＆アイロニー → 当事者独り言原稿 → 敵対的N1選抜）→ 同一人物ロック×1.5〜2秒マルチアングル直接生成 → ブラウザ1クリック完成動画仕上げ → 投稿48時間後のMOL→MOA仮説検証1変数PDCA** までを一貫実行できる外部脳＆クリーン勝ち動画DB母艦です。
+各自が自分の案件だけを使って運用できる、オープンソース（MIT）の **TikTok Shop × Meta Muse 2 動画制作ワークベンチ** です。
 
-- **公開ポータル（STEP 1: 30秒Muse起動 ＋ STEP 2: 1クリック完成動画フィニッシャー ＋ 毎日更新・クリーン勝ち動画図鑑）**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/
-- **Muse 直読・1URL自己完結マスター外部脳（福島式エンジン＋クリーンMonid抜粋内蔵）**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt
-- **日次クリーンMonid勝ち動画図鑑＆クリーンA/BペアJSON（違反・禁止型0件）**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/winning_hooks_live.v1.json
-- **福島式4段階エンジン・クリーン4型（T1〜T4）・仕上げJSON・仮説検証PDCA定義**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/vessels_and_prompts.v1.json
-- **Muse Space / 単発チャット / 48hスクショPDCA 起動プロンプト集**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md
-- **福島式・短尺構成＆台本プレイブック**: https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SCRIPT_HANDBOOK.md
+初期状態では他人の案件や共有ドライブIDを一切表示せず（**未登録案件 0 件スタート**）、利用者が自分専用の Google ドライブ（`TikTok Shop Studio（マイ素材ドライブ）`）を自動構築して、フォント・矢印・効果音・汎用背景クリップを最初から揃えた状態で制作を始められます。
 
-## v9.0 の設計5本柱
+---
 
-1. **禁止型・違反リスク動画のDB完全排除（模倣禁止ノイズ0件）**：挑発禁止フック、未確認時に事故を起こすセール価格煽り型、AI偽ビフォーアフター経過型、および薬機法・景表法NG・属性名指し・バグセール煽りを含む動画を `sync_winning_db.py` の同期時点で完全除外。Museも利用者も「どれを参考にしても100%安全」なクリーン4型（`T1`〜`T4`）のみを配信。
-2. **福島式・短尺構成＆台本4段階エンジンの完全移植**：いきなりセリフを書かせず、①`MOL（視聴直前の頭の中）× 1シーン目の仕事（STOP/PAYOFF/CHOOSE）× クリーン4型（型と構成の分離）` → ②`20字×4〜5行の疑問会話順プロット（アイロニー＆ポジ・ネガ・ニュートラル感情起伏4ルール）` → ③`EX-005（要素1点化・圧縮禁止・売り手語ゼロ）× 当事者独り言 × EX-011（温度感×有益×物理デモ画面火力＋★1〜2弱点の正直開示）× 画音字幕の重複禁止 × EX-007/008（タメ読点ゼロ・中央息継ぎ改行）× EC専用MOA` → ④`敵対的N1の4問（機能裏返し・競合名差し替え処刑）＆独立変数A/B契約` で3案を設計。
-3. **100% Meta Muse 脳 × 1URL自己完結 `llms.txt` ＋ ブラウザ完結動画フィニッシャー**：最新クリーン勝ちフックを約33KBの `llms.txt` 1ファイルへ自動凝縮し、Museが生成した素のクリップは公開サイトの `#finisher`（ブラウザ内 `<canvas>` + WebAudio + `MediaRecorder`、外部送信ゼロ）で無音トリム・中央息継ぎテロップ・強調帯・左下矢印入りの完成MP4/WebMへ1クリック書き出し可能。
-4. **AI顔の偽ビフォーアフター禁止 × `Muse 2` 同一人物ロック**：顔は冒頭0〜2秒の日常リアクションと生活動線のみに使い、納得証拠は手元・容器・質感の超接写物理デモ（1.5秒無言＋接触Foley音）で証明。全クリップで `@Image1`＝商品実物・`@Image2`＝`KF1`（顔・服装・部屋マスター）を固定保持し、`KF2`/`KF3` は `@Image3` 以降に追加添付（単一生成時は `@Image3`＝KF2・`@Image4`＝KF3）して途中別人化を防止。
-5. **投稿48h後の「MOL→MOA仮説検証・スクショ2枚貼り1変数PDCA」**：いいね率0.5%基準の誤判定を排し、維持率グラフとShop商品CTR・注文数から「MOL未達（冒頭2秒3案差し替え）／プロット崩れ（中盤の崖差し替え）／MOA不足（ラスト3秒差し替え）／商品ページ断絶（動画維持）」の1手だけを返す。
+## 主な特徴（v20.0 OSS セルフサービス設計）
 
-## ローカルコマンド
+1. **未登録案件の完全非表示（ユーザー単位の厳格分離）**
+   - 初回アクセス時の案件一覧は 0 件です。各利用者が自分で登録した案件だけがブラウザ（`localStorage`）および自分専用の Google ドライブ（`workspace_config.v1.json`）に保存・表示されます。
+2. **Google ドライブの自動構築（3つのエンジンを1つのマニフェストで統一）**
+   - **方法1（設定不要・Google Apps Script）**：Web画面の「ドライブ自動設定」から自動構築コードをコピーし、`https://script.new` に貼って `setupMyDrive()` を1回実行するだけ。ウェブアプリ公開した専用接続URLを貼れば、Web画面からの案件登録・写真/動画アップロード・最新同期まで自動化されます。
+   - **方法2（ブラウザ1クリック Google OAuth `drive.file`）**：独自またはリポジトリ設定（`GOOGLE_CLIENT_ID`）のクライアントIDでログインするだけで、ブラウザから直接マイドライブを構築し全スターター素材を格納します。
+   - **方法3（ローカル1コマンド CLI）**：`npm run setup:drive` で Google Drive Desktop（または任意フォルダ）へ一括構築し、Web画面へ1クリック読込できる `workspace_config.v1.json` を自動生成します。
+3. **フォント・汎用素材の初期自動格納（計23ファイル）**
+   - 自動作成される `TikTok Shop Studio（マイ素材ドライブ）/` には最初から以下がすべて格納されます：
+     - `02_動画素材共通/フォント/`：SIL OFL 1.1 日本語フォント5種（`MPLUSRounded1c-Black.ttf`, `MPLUSRounded1c-ExtraBold.ttf`, `MPLUSRounded1c-Bold.ttf`, `ZenMaruGothic-Black.ttf`, `KleeOne-SemiBold.ttf`）＋公式ライセンス文書4種
+     - `02_動画素材共通/矢印・ガイドパーツ/`：MIT/CC0 透過PNG/アニメGIF 4種（`arrow_red_straight_down.png`, `arrow_red_bl_diagonal.png`, `arrow_white_bounce_bl.gif`, `cta_guide_pill.png`）
+     - `02_動画素材共通/効果音（CC0汎用SE）/`：オリジナル合成WAV 6種（`whip_flash.wav`, `pa_pop.wav`, `pikon_point.wav`, `don_impact.wav`, `shakin_reveal.wav`, `cta_chime.wav`）
+     - `02_動画素材共通/汎用背景クリップ/`：1080×1920 30fps bt709 MP4 2本（`studio_clean_light_9x16.mp4`, `studio_warm_morning_9x16.mp4`）
+     - `01_案件素材/`：`_案件フォルダ作成見本.md` と `_案件メモ_テンプレート.txt`
+4. **1画面スプリットワークベンチ ＋ ブラウザ完結動画仕上げ器 ＋ 48時間1変数改善**
+   - 登録した自分の案件 × 動画の型（`T1 / T2 / T3 / T4-A / T4-B / おまかせ3案`）× 秒割り解剖済みの参考動画から、Meta Muse へそのまま貼れる高精度プロンプトをリアルタイム生成します。
+   - 生成された動画と返答テキストは、ブラウザ内 `<canvas>` + WebAudio + `MediaRecorder` の動画仕上げ器（外部送信ゼロ）でテロップ・赤下矢印入り動画へ書き出せます。
+
+---
+
+## クイックスタート
+
+### 1. Fork ＆ GitHub Pages で自分専用サイトを公開（推奨）
+
+1. このリポジトリを GitHub で **Fork** します。
+2. リポジトリの **Settings → Pages → Source** で **GitHub Actions** を選びます。
+3. （任意・方法2のOAuth 1クリック構築を使う場合のみ）**Settings → Secrets and variables → Actions → Variables** に `GOOGLE_CLIENT_ID` を登録します。
+4. `main` ブランチへの push または Actions の手動実行で、自分専用の `https://<your-username>.github.io/tiktok-shop-ai-os/` が自動公開されます。
+
+### 2. ローカルでの起動・マイドライブ自動構築
 
 ```bash
-# 1. Monid日次収集DBから禁止型・違反動画をハード除外してクリーンJSON＋llms.txtを同期ビルド
+# 1. スターター素材の準備 ＆ 静的サイトビルド
 npm run build
 
-# 2. 日次自動同期ヘルパー（--push を付けた時のみ git commit & push）
-bash content/scripts/daily_publish_sync.sh
+# 2. 自分のPC（Google Drive Desktop または workspace/my_drive）へマイ素材ドライブを自動構築
+npm run setup:drive
+# 任意のフォルダへ構築したい場合:
+python3 content/scripts/setup_my_drive.py --target-dir ~/Documents/MyTikTokStudio
 
-# 3. クリーン勝ちフックを型別（T1〜T4）にCLI検索
-python3 content/scripts/muse_studio.py hooks --vessel T4 --limit 5
+# 3. ローカルプレビュー起動 (http://localhost:8790)
+npm run serve
 
-# 4. 未知商材のMuse起動プロンプトを生成
-python3 content/scripts/muse_studio.py prompt --product "黒豚肉汁 羽根つき冷凍生餃子" --audio silent_demo_t4
-
-# 5. 投稿48時間後の実売数字からMOL→MOA 1変数PDCA処方箋とプロンプトを出力
-python3 content/scripts/muse_studio.py pdca --product "カームセブン" --views 8500 --product-ctr 2.4 --orders 0
-
-# 6. Muse Secure VM 内への常駐スキル＆FFmpeg自動フィニッシャー導入
-bash content/scripts/install_muse_skill.sh
-
-# 7. 公式 Meta OSS（meta-models/meta-oss-cookbook: Muse Spark Open）または Meta Model API（api.meta.ai/v1）での一気通貫実行
-python3 content/scripts/muse_oss_runner.py --product "黒豚肉汁 羽根つき冷凍生餃子" --dry-run --out-dir /tmp/muse_dry
-
-# 8. クリーンDBゼロ違反監査＋福島式エンジン＋Secure VMフィニッシャー＋OSSランナー＋Hallmark検証テストの実行
+# 4. 全テストスイート実行
 npm test
 ```
+
+### 3. CLI で自分の案件JSON（`workspace_config.v1.json`）からプロンプト生成・提出前検査
+
+```bash
+# マイドライブから生成された workspace_config.v1.json を使ってMuse用プロンプトを生成
+python3 content/scripts/muse_studio.py prompt \
+  --case-json "workspace/my_drive/TikTok Shop Studio（マイ素材ドライブ）/workspace_config.v1.json" \
+  --vessel T2 --climax-first
+
+# 未知の商品名を1行で渡して生成
+python3 content/scripts/muse_studio.py prompt \
+  --product "黒豚肉汁 羽根つき冷凍生餃子" --vessel T4-A
+
+# 48時間後の実測数字から1変数改善案を出力
+python3 content/scripts/muse_studio.py pdca \
+  --product "マイ独自セラム" --views 8500 --product-ctr 2.4 --orders 0
+
+# 完成プランJSONの6段ゲート自動検査
+python3 content/scripts/muse_studio.py preflight \
+  --plan path/to/plan.json \
+  --case-json path/to/workspace_config.v1.json
+```
+
+---
+
+## ライセンス
+
+- ソフトウェア本体：[MIT License](./LICENSE)
+- 同梱日本語フォント（`content/fonts/`）：SIL Open Font License 1.1（詳細は `content/fonts/ライセンス.md` および各 `OFL_*.txt` を参照）
+- 同梱スターター素材（`content/starter-kit/`）：CC0 / MIT（再配布自由）

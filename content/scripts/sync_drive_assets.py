@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
 """
-Google Drive Shared Asset Hub (`TTSオートフロー`) -> Live JSON & Markdown Index Sync (`sync_drive_assets.py`)
+Google Drive Asset Sync (`sync_drive_assets.py`) for TikTok Shop AI OS v20.0 (OSS Per-User Mode).
 
-Crawls the login-free public shared Google Drive folder:
-  Parent: https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW
-  Master Index MD: https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI
+Default OSS mode (no `--folder-id` and no `TIKTOK_STUDIO_DRIVE_FOLDER_ID`):
+  - Outputs a clean, zero-case OSS `content/data/drive_assets_live.v1.json` (`mode: "oss_per_user"`,
+    `usable_products: []`, `parent_folder_id: ""`) with `common_assets` deterministically populated
+    from `content/starter-kit/manifest.json` (bundled OFL fonts, MIT/CC0 arrows, CC0 SFX, generic B-roll).
+  - Outputs a clean OSS `content/cases/assets-index.md` describing the auto-provisioned
+    `TikTok Shop Studio（マイ素材ドライブ）` structure (zero private Drive IDs or unregistered cases).
 
-Strictly separates:
-  1. `usable_products`: First-party raw footage & product reference photos (`@Image1` direct download ready)
-  2. `common_assets`: Shared free B-roll (`Mixkit/Pexels`), fonts, and neutral arrows
-  3. `reference_only_folders`: Third-party TikTok reference videos (NEVER used as video footage)
+Optional self-hosted folder crawl mode (`--folder-id <ID>` or `TIKTOK_STUDIO_DRIVE_FOLDER_ID=<ID>`):
+  - Crawls a public Google Drive folder via `embeddedfolderview` generically, collecting images/videos
+    from both direct product folders and non-`参考` subfolders while excluding `参考` / `ScreenRecording`.
 """
 
 from __future__ import annotations
 
 import argparse
 import datetime as dt
+import hashlib
 import html
 import json
+import os
 import re
 import urllib.error
 import urllib.request
@@ -25,13 +29,11 @@ from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent.parent
-OUT_JSON_PATH = REPO_ROOT / "content" / "data" / "drive_assets_live.v1.json"
-ASSETS_INDEX_MD_PATH = REPO_ROOT / "content" / "cases" / "assets-index.md"
-
-PARENT_FOLDER_ID = "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW"
-PARENT_FOLDER_URL = f"https://drive.google.com/drive/folders/{PARENT_FOLDER_ID}"
-MASTER_MD_FILE_ID = "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI"
-MASTER_MD_DOWNLOAD_URL = f"https://drive.google.com/uc?export=download&id={MASTER_MD_FILE_ID}"
+CONTENT_DIR = REPO_ROOT / "content"
+OUT_JSON_PATH = CONTENT_DIR / "data" / "drive_assets_live.v1.json"
+ASSETS_INDEX_MD_PATH = CONTENT_DIR / "cases" / "assets-index.md"
+STARTER_MANIFEST_PATH = CONTENT_DIR / "starter-kit" / "manifest.json"
+BUNDLED_FONTS_DIR = CONTENT_DIR / "fonts"
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
 VIDEO_EXTS = {".mp4", ".mov", ".m4v", ".webm"}
@@ -43,97 +45,7 @@ FONT_USAGE_NOTES: dict[str, tuple[str, str]] = {
     "MPLUSRounded1c-Bold.ttf": ("rounded_bold", "法務注記・補足用（22px・同梱）"),
     "ZenMaruGothic-Black.ttf": ("maru_black", "柔らか丸ゴシック比較用（同梱）"),
     "KleeOne-SemiBold.ttf": ("klee_semibold", "手書き風補足用（細線のため標準字幕非推奨・同梱）"),
-    "NotoSansJP.ttf": ("noto_sans_thin", "Thinウェイトのため動画字幕非推奨（索引収録のみ・非同梱）"),
 }
-BUNDLED_FONTS_DIR = REPO_ROOT / "content" / "fonts"
-
-# Known product metadata & case_id linkage (new folders discovered on Drive are also added automatically)
-KNOWN_PRODUCT_META: dict[str, dict[str, Any]] = {
-    "カームセブン素材": {
-        "product_key": "calm7",
-        "case_id": "calm7",
-        "display_name": "カームセブン（KINUI スージングセラム）",
-        "short_label": "カームセブン",
-        "category": "スキンケア・美容液",
-        "before_after_eligible": False,
-        "usable_mode": "direct_files",
-        "preferred_anchor_id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-        "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
-        "ng_summary": "未確認の累計100万本・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止（公式11.4万個販売・7大整肌成分・濃密1滴のなじみは使用可）。",
-        "exclude_filename_re": r"ScreenRecording|参考",
-        "exclude_file_ids": {
-            "1aJayS3VBlWruh4xjQ6vmpJg0MDElau6F": "外箱の未確認「第1位」シール映り込み除外",
-            "1_oZj6timmQCpozv-hNvgeaycYPOZ6fR5": "外箱の未確認「第1位」シール映り込み除外",
-            "1S7Tv37_dhVSZxPckJo0I1vC7uXph_lnC": "外箱の未確認「第1位」シール映り込み除外",
-            "1_x0hHtYmowqe4T3mD7XO2PN60CxNtoZV": "外箱の未確認「第1位」シール映り込み除外",
-            "1dahYD2vkQL-RRcHbxVeR__R7e141DGBB": "外箱の未確認「第1位」シール映り込み除外",
-            "1IS6z1PSV_gd_qoRJ40kY1eFtwvLNnqgL": "外箱の未確認「第1位」シール映り込み除外",
-            "10B2tjv1OOtiCv0mMQWx06S5ziKNNohHN": "外箱の未確認「第1位」シール映り込み除外",
-            "1EBk9Lfqm0rTOX3-anA1K501Cv6fvGCFz": "外箱の未確認「第1位」シール映り込み除外",
-            "1aQbjpo13kfcGoHsFHH8Hr4ukrdr0rfrF": "外箱の未確認「第1位」シール映り込み除外",
-            "1kY0yXQelJRcXBIEPxTq5AQjC6eIGUrG6": "外箱の未確認「第1位」シール映り込み除外",
-            "1Y1z8okmT2XdAR03j5FkZxrf8YnBONoj5": "外箱の未確認「第1位」シール映り込み除外",
-            "1TC_J25bJbtLXy23jsV3MN_z2edojzFSW": "外箱の未確認「第1位」シール映り込み除外",
-            "1lIsZeldor_YWLRA6weLbiJLlMCfqjtkE": "外箱の未確認「第1位」シール映り込み除外",
-        },
-    },
-    "センスウェア香水": {
-        "product_key": "senseware_whitemusk",
-        "case_id": "senseware_whitemusk",
-        "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
-        "short_label": "センスウェア 練り香水",
-        "category": "ボディ・香り・オーラル",
-        "before_after_eligible": False,
-        "usable_mode": "subfolders",
-        "usable_subfolders": {"自社素材": "自社撮影（HDR HLG→SDR変換して使用）"},
-        "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須。ベルガモット単独缶08とRED転載フォルダは除外済み）",
-        "ng_summary": "価格（円・半額・お得）・無料単独・モテ・フェロモン・体臭が消える断定は厳禁。黒い平缶の白い固形バーム（スプレー描写厳禁）。",
-        "exclude_filename_re": r"参考|ScreenRecording|08_can_rotate_logo",
-    },
-    "ダーマユー": {
-        "product_key": "derma_u",
-        "case_id": "",
-        "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
-        "short_label": "ダーマユー ヘアケア",
-        "category": "ヘアケア",
-        "before_after_eligible": True,
-        "usable_mode": "subfolders",
-        "usable_subfolders": {"素材": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ"},
-        "color_note": "IMG_8009.jpg を @Image1 基準画像に直結利用可。参考動画サブフォルダは映像流用禁止。",
-        "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさを見せる。",
-        "exclude_filename_re": r"参考",
-    },
-    "TYMO": {
-        "product_key": "tymo_curl",
-        "case_id": "",
-        "display_name": "TYMO 自動巻きカールアイロン",
-        "short_label": "TYMO カールアイロン",
-        "category": "美容家電・ツール",
-        "before_after_eligible": True,
-        "usable_mode": "subfolders",
-        "usable_subfolders": {"素材": "商品基準写真（IMG_8010.jpg）"},
-        "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
-        "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で見せる。",
-        "exclude_filename_re": r"参考|ScreenRecording|とうあや|YouTube",
-    },
-}
-
-REFERENCE_ONLY_FOLDERS = {
-    "AHRES香水",
-    "イトシルクリーム",
-    "コレオロジー カットゼリー",
-    "ビオルチア まつ毛美容液",
-    "相互フォロー参考動画",
-}
-
-
-def uc_download_url(file_id: str) -> str:
-    return f"https://drive.google.com/uc?export=download&id={file_id}"
-
-
-def folder_view_url(folder_id: str) -> str:
-    return f"https://drive.google.com/drive/folders/{folder_id}"
-
 
 DRIVE_LOGIN_OR_ERROR_RE = re.compile(
     r"<title[^>]*>[^<]*(?:Sign\s*in|Google\s*Accounts|Error\s*\d{3}|Access\s*Denied)"
@@ -150,6 +62,14 @@ DRIVE_FOLDER_HTML_MARKERS = (
     "flip-empty",
     "embeddedfolderview",
 )
+
+
+def uc_download_url(file_id: str) -> str:
+    return f"https://drive.google.com/uc?export=download&id={file_id}"
+
+
+def folder_view_url(folder_id: str) -> str:
+    return f"https://drive.google.com/drive/folders/{folder_id}"
 
 
 def list_public_drive_folder(folder_id: str, timeout: int = 15) -> list[dict[str, str]]:
@@ -203,197 +123,200 @@ def classify_media_file(title: str) -> str:
         return "font"
     if ext == ".gif":
         return "gif"
+    if ext == ".wav":
+        return "audio"
     if ext == ".md":
         return "markdown"
     return "other"
 
 
-def build_drive_payload() -> dict[str, Any]:
-    top_items = list_public_drive_folder(PARENT_FOLDER_ID)
-    if not top_items:
-        raise RuntimeError("Could not read items from public Google Drive folder")
+def _load_starter_common_assets() -> dict[str, Any]:
+    fonts_list: list[dict[str, Any]] = []
+    arrows_list: list[dict[str, Any]] = []
+    sfx_list: list[dict[str, Any]] = []
+    sample_files: list[dict[str, Any]] = []
 
-    usable_products: list[dict[str, Any]] = []
-    reference_only: list[dict[str, Any]] = []
-    common_assets: dict[str, Any] = {
+    if STARTER_MANIFEST_PATH.is_file():
+        manifest = json.loads(STARTER_MANIFEST_PATH.read_text(encoding="utf-8"))
+        for asset in manifest.get("assets") or []:
+            cat = asset.get("category")
+            name = asset.get("name", "")
+            rel = asset.get("source_rel_url", "")
+            aid = asset.get("id", "")
+            if cat == "font":
+                preset_key, usage_note = FONT_USAGE_NOTES.get(name, ("", asset.get("description", "")))
+                fonts_list.append(
+                    {
+                        "name": name,
+                        "preset_key": preset_key,
+                        "id": aid,
+                        "download_url": rel,
+                        "drive_subfolder": asset.get("drive_subfolder", "02_動画素材共通/フォント"),
+                        "usage": usage_note,
+                        "bundled": (BUNDLED_FONTS_DIR / name).is_file(),
+                    }
+                )
+            elif cat == "arrow":
+                arrows_list.append(
+                    {
+                        "name": name,
+                        "id": aid,
+                        "download_url": rel,
+                        "drive_subfolder": asset.get("drive_subfolder", "02_動画素材共通/矢印・ガイドパーツ"),
+                        "description": asset.get("description", ""),
+                    }
+                )
+            elif cat == "sfx":
+                sfx_list.append(
+                    {
+                        "name": name,
+                        "id": aid,
+                        "download_url": rel,
+                        "drive_subfolder": asset.get("drive_subfolder", "02_動画素材共通/効果音（CC0汎用SE）"),
+                        "description": asset.get("description", ""),
+                    }
+                )
+            elif cat == "broll":
+                sample_files.append(
+                    {
+                        "name": name,
+                        "id": aid,
+                        "download_url": rel,
+                        "drive_subfolder": asset.get("drive_subfolder", "02_動画素材共通/汎用背景クリップ"),
+                        "description": asset.get("description", ""),
+                    }
+                )
+
+    return {
         "folder_id": "",
         "folder_url": "",
         "free_broll_folder_url": "",
-        "free_broll_count": 0,
-        "sample_files": [],
+        "free_broll_count": len(sample_files),
+        "sample_files": sample_files,
         "fonts_folder_id": "",
-        "fonts_folder_url": "",
-        "fonts": [],
-        "arrows": [],
+        "fonts_folder_url": "fonts/manifest.json",
+        "fonts": fonts_list,
+        "arrows": arrows_list,
+        "sfx": sfx_list,
     }
 
+
+def build_oss_default_payload() -> dict[str, Any]:
+    now_jst = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M:%S JST")
+    return {
+        "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
+        "version": "20.0.0",
+        "mode": "oss_per_user",
+        "synced_at": now_jst,
+        "parent_folder_id": "",
+        "parent_folder_url": "",
+        "master_index_file_id": "",
+        "master_index_download_url": "",
+        "direct_download_template": "https://drive.google.com/uc?export=download&id=<FILE_ID>",
+        "starter_manifest_rel_url": "starter-kit/manifest.json",
+        "policy": "OSS各ユーザー独立環境のため、初期状態では未登録案件を一切表示しません。各ユーザーが自身のGoogleドライブ（TikTok Shop Studio（マイ素材ドライブ））を自動構築し、『01_案件素材/<案件名>/』に格納した実物写真・自社実写動画のみを使用します。『参考』フォルダや画面録画の映像流用は厳禁。HDR HLG素材はSDR（bt709）へ色変換してから結合します。",
+        "usable_products": [],
+        "common_assets": _load_starter_common_assets(),
+        "reference_only_folders": [],
+    }
+
+
+def _slug_from_title(title: str, fid: str) -> str:
+    ascii_part = re.sub(r"[^a-z0-9]+", "_", title.lower()).strip("_")
+    if len(ascii_part) >= 2:
+        return ascii_part[:32]
+    return f"case_{hashlib.sha1((title + fid).encode('utf-8')).hexdigest()[:10]}"
+
+
+def build_drive_payload(folder_id: str = "") -> dict[str, Any]:
+    target_fid = str(folder_id or "").strip()
+    if not target_fid:
+        return build_oss_default_payload()
+
+    top_items = list_public_drive_folder(target_fid)
+    if not top_items:
+        raise RuntimeError(f"Could not read items from public Google Drive folder {target_fid}")
+
+    usable_products: list[dict[str, Any]] = []
+    reference_only: list[dict[str, Any]] = []
+    common_assets = _load_starter_common_assets()
+    exclude_re = re.compile(r"参考|ScreenRecording", re.I)
+
+    # Support either root folder containing `01_案件素材` or direct product folders
+    scan_items = top_items
     for item in top_items:
+        if item["kind"] == "folder" and item["title"] == "01_案件素材":
+            scan_items = list_public_drive_folder(item["id"])
+            break
+
+    for item in scan_items:
         title = item["title"]
         fid = item["id"]
         if item["kind"] != "folder":
             continue
-
-        if title == "動画素材共通":
-            sub_items = list_public_drive_folder(fid)
-            free_count = 0
-            free_url = ""
-            samples: list[dict[str, str]] = []
-            fonts_folder_id = ""
-            fonts_folder_url = ""
-            fonts_list: list[dict[str, Any]] = []
-            arrows_list: list[dict[str, str]] = []
-            for sf in sub_items:
-                if sf["kind"] == "folder" and "フリー素材" in sf["title"]:
-                    free_url = folder_view_url(sf["id"])
-                    free_files = [
-                        x for x in list_public_drive_folder(sf["id"])
-                        if classify_media_file(x["title"]) in ("video", "image")
-                    ]
-                    free_count = len(free_files)
-                    for ff in free_files[:5]:
-                        samples.append(
-                            {
-                                "name": ff["title"],
-                                "id": ff["id"],
-                                "download_url": uc_download_url(ff["id"]),
-                            }
-                        )
-                elif sf["kind"] == "folder" and "フォント" in sf["title"]:
-                    fonts_folder_id = sf["id"]
-                    fonts_folder_url = folder_view_url(sf["id"])
-                    for ff in list_public_drive_folder(sf["id"]):
-                        if ff["kind"] != "file" or classify_media_file(ff["title"]) != "font":
-                            continue
-                        preset_key, usage_note = FONT_USAGE_NOTES.get(
-                            ff["title"], ("", "共有ドライブ収録フォント")
-                        )
-                        bundled = (BUNDLED_FONTS_DIR / ff["title"]).exists()
-                        fonts_list.append(
-                            {
-                                "name": ff["title"],
-                                "preset_key": preset_key,
-                                "id": ff["id"],
-                                "download_url": uc_download_url(ff["id"]),
-                                "usage": usage_note,
-                                "bundled": bundled,
-                            }
-                        )
-                elif sf["kind"] == "file" and (
-                    classify_media_file(sf["title"]) == "gif" or "矢印" in sf["title"]
-                ):
-                    arrows_list.append(
-                        {
-                            "name": sf["title"],
-                            "id": sf["id"],
-                            "download_url": uc_download_url(sf["id"]),
-                        }
-                    )
-            fonts_list.sort(key=lambda x: (0 if x["bundled"] else 1, x["name"]))
-            common_assets = {
-                "folder_id": fid,
-                "folder_url": folder_view_url(fid),
-                "free_broll_folder_url": free_url,
-                "free_broll_count": free_count,
-                "sample_files": samples,
-                "fonts_folder_id": fonts_folder_id,
-                "fonts_folder_url": fonts_folder_url,
-                "fonts": fonts_list,
-                "arrows": arrows_list,
-            }
+        if title.startswith("_") or title in ("02_動画素材共通", "動画素材共通"):
             continue
-
-        if title in REFERENCE_ONLY_FOLDERS or "参考" in title:
+        if "参考" in title:
             reference_only.append(
                 {
                     "folder_name": title,
                     "folder_id": fid,
                     "folder_url": folder_view_url(fid),
                     "usable_for_video": False,
-                    "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）",
+                    "rule": "研究参考専用（映像素材としての流用厳禁）",
                 }
             )
             continue
 
-        meta = KNOWN_PRODUCT_META.get(title)
         children = list_public_drive_folder(fid)
-
-        # Auto-detect unknown future product folders if they contain `素材` / `自社素材` or direct media files
-        if meta is None:
-            child_folders = {c["title"]: c["id"] for c in children if c["kind"] == "folder"}
-            usable_sub_map = {
-                k: "実素材"
-                for k in child_folders
-                if ("素材" in k and "参考" not in k)
-            }
-            meta = {
-                "product_key": re.sub(r"\W+", "_", title.lower()).strip("_") or fid[:8],
-                "case_id": "",
-                "display_name": title,
-                "short_label": title,
-                "category": "共有ドライブ登録商材",
-                "before_after_eligible": False,
-                "usable_mode": "subfolders" if usable_sub_map else "direct_files",
-                "usable_subfolders": usable_sub_map,
-                "color_note": "共有ドライブ直結素材（参考動画フォルダがある場合は流用禁止）",
-                "ng_summary": "未確認の価格・割引率・効能断定を避け、実物素材と口コミの事実のみで見せる。",
-                "exclude_filename_re": r"参考|ScreenRecording",
-            }
-
-        exclude_re = re.compile(meta.get("exclude_filename_re", r"参考|ScreenRecording"), re.I)
-        exclude_file_ids: dict[str, str] = dict(meta.get("exclude_file_ids") or {})
         collected_images: list[dict[str, str]] = []
         collected_videos: list[dict[str, str]] = []
-        usable_folder_urls: list[str] = []
+        usable_folder_urls: list[str] = [folder_view_url(fid)]
 
-        if meta["usable_mode"] == "direct_files":
-            usable_folder_urls.append(folder_view_url(fid))
-            for c in children:
-                if c["kind"] != "file" or exclude_re.search(c["title"]) or c["id"] in exclude_file_ids:
+        for c in children:
+            if c["kind"] == "file":
+                if exclude_re.search(c["title"]):
                     continue
                 mtype = classify_media_file(c["title"])
                 entry = {
                     "name": c["title"],
                     "id": c["id"],
                     "kind": mtype,
-                    "source_group": "自社撮影",
+                    "source_group": "直下素材",
                     "download_url": uc_download_url(c["id"]),
                 }
                 if mtype == "image":
                     collected_images.append(entry)
                 elif mtype == "video":
                     collected_videos.append(entry)
-        else:
-            wanted_subs: dict[str, str] = meta.get("usable_subfolders", {})
-            for c in children:
-                if c["kind"] == "folder" and c["title"] in wanted_subs:
-                    usable_folder_urls.append(folder_view_url(c["id"]))
-                    sub_files = list_public_drive_folder(c["id"])
-                    for sf in sub_files:
-                        if sf["kind"] != "file" or exclude_re.search(sf["title"]) or sf["id"] in exclude_file_ids:
-                            continue
-                        mtype = classify_media_file(sf["title"])
-                        entry = {
-                            "name": sf["title"],
-                            "id": sf["id"],
-                            "kind": mtype,
-                            "source_group": c["title"],
-                            "usage_note": wanted_subs[c["title"]],
-                            "download_url": uc_download_url(sf["id"]),
-                        }
-                        if mtype == "image":
-                            collected_images.append(entry)
-                        elif mtype == "video":
-                            collected_videos.append(entry)
-                elif c["kind"] == "folder" and ("参考" in c["title"] or c["title"] == "RED"):
+            elif c["kind"] == "folder":
+                if "参考" in c["title"] or c["title"].upper() == "RED":
                     reference_only.append(
                         {
                             "folder_name": f"{title}/{c['title']}",
                             "folder_id": c["id"],
                             "folder_url": folder_view_url(c["id"]),
                             "usable_for_video": False,
-                            "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）",
+                            "rule": "第三者投稿・参考素材のため自動流用対象外",
                         }
                     )
+                    continue
+                usable_folder_urls.append(folder_view_url(c["id"]))
+                for sf in list_public_drive_folder(c["id"]):
+                    if sf["kind"] != "file" or exclude_re.search(sf["title"]):
+                        continue
+                    mtype = classify_media_file(sf["title"])
+                    entry = {
+                        "name": sf["title"],
+                        "id": sf["id"],
+                        "kind": mtype,
+                        "source_group": c["title"],
+                        "download_url": uc_download_url(sf["id"]),
+                    }
+                    if mtype == "image":
+                        collected_images.append(entry)
+                    elif mtype == "video":
+                        collected_videos.append(entry)
 
         if not collected_images and not collected_videos:
             reference_only.append(
@@ -402,59 +325,50 @@ def build_drive_payload() -> dict[str, Any]:
                     "folder_id": fid,
                     "folder_url": folder_view_url(fid),
                     "usable_for_video": False,
-                    "rule": "実素材未検出（参考動画のみのため映像流用禁止）",
+                    "rule": "実素材未検出",
                 }
             )
             continue
 
-        primary_image = collected_images[0] if collected_images else None
-        first_party_videos = [v for v in collected_videos if v.get("source_group") != "RED"]
-        red_videos = [v for v in collected_videos if v.get("source_group") == "RED"]
-        preferred_anchor_id = str(meta.get("preferred_anchor_id") or "")
-        preferred_anchor = next(
-            (a for a in (collected_images + first_party_videos + red_videos) if a["id"] == preferred_anchor_id),
-            None,
-        )
-        primary_anchor = preferred_anchor or primary_image or (first_party_videos[0] if first_party_videos else collected_videos[0])
-
+        pkey = _slug_from_title(title, fid)
+        primary_anchor = collected_images[0] if collected_images else collected_videos[0]
         usable_products.append(
             {
-                "product_key": meta["product_key"],
-                "case_id": meta["case_id"],
+                "product_key": pkey,
+                "case_id": pkey,
                 "folder_name": title,
-                "display_name": meta["display_name"],
-                "short_label": meta["short_label"],
-                "category": meta["category"],
-                "before_after_eligible": bool(meta.get("before_after_eligible", False)),
+                "display_name": title,
+                "short_label": title,
+                "category": "その他",
+                "before_after_eligible": False,
                 "folder_id": fid,
                 "folder_url": folder_view_url(fid),
                 "usable_subfolder_urls": usable_folder_urls,
                 "image_count": len(collected_images),
-                "first_party_video_count": len(first_party_videos),
-                "red_video_count": len(red_videos),
+                "first_party_video_count": len(collected_videos),
+                "red_video_count": 0,
                 "total_usable_count": len(collected_images) + len(collected_videos),
                 "primary_anchor_asset": primary_anchor,
-                "color_note": meta["color_note"],
-                "ng_summary": meta["ng_summary"],
+                "color_note": "マイドライブ直結素材（参考動画フォルダがある場合は流用禁止）",
+                "ng_summary": "未確認の価格・割引率・効能断定を避け、実物素材と確認済み事実のみで見せる。",
                 "images": collected_images,
-                "videos": first_party_videos[:18] + red_videos[:8],
+                "videos": collected_videos[:24],
             }
         )
-
-    order_keys = {"calm7": 0, "senseware_whitemusk": 1, "derma_u": 2, "tymo_curl": 3}
-    usable_products.sort(key=lambda p: (order_keys.get(p["product_key"], 99), p["display_name"]))
 
     now_jst = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).strftime("%Y-%m-%d %H:%M:%S JST")
     return {
         "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
-        "version": "9.1.0",
+        "version": "20.0.0",
+        "mode": "custom_public_folder",
         "synced_at": now_jst,
-        "parent_folder_id": PARENT_FOLDER_ID,
-        "parent_folder_url": PARENT_FOLDER_URL,
-        "master_index_file_id": MASTER_MD_FILE_ID,
-        "master_index_download_url": MASTER_MD_DOWNLOAD_URL,
+        "parent_folder_id": target_fid,
+        "parent_folder_url": folder_view_url(target_fid),
+        "master_index_file_id": "",
+        "master_index_download_url": "",
         "direct_download_template": "https://drive.google.com/uc?export=download&id=<FILE_ID>",
-        "policy": "『使用可（自社撮影・商品基準写真・素材サブフォルダ）』のファイルのみを @Image1 または実写Bロールとして使用する。『参考動画』フォルダ内の他人のTikTok投稿や画面録画を映像素材として流用することは厳禁。HDR HLG素材はSDR（bt709）へ色変換してから結合する。",
+        "starter_manifest_rel_url": "starter-kit/manifest.json",
+        "policy": "『01_案件素材』配下の自社撮影・商品基準写真のみを @Image1 または実写Bロールとして使用します。『参考』フォルダ内の第三者映像流用は厳禁です。",
         "usable_products": usable_products,
         "common_assets": common_assets,
         "reference_only_folders": reference_only,
@@ -462,85 +376,114 @@ def build_drive_payload() -> dict[str, Any]:
 
 
 def render_assets_index_markdown(payload: dict[str, Any]) -> str:
+    ca = payload.get("common_assets") or {}
     lines = [
-        "# 標準の共有素材置き場（Google Drive：TTSオートフロー / 自動同期）",
+        "# マイ素材ドライブ自動構築 ＆ 同梱スターター素材一覧（OSS v20.0）",
         "",
-        f"> **全利用者共通のデフォルト素材ドライブ（ログイン不要・最終同期 {payload['synced_at']}）**：",
-        f"> `{payload['parent_folder_url']}`",
-        ">",
-        "> - 全商品の詳細一覧（直DL）：`" + payload["master_index_download_url"] + "`",
-        "> - 構造化JSONカタログ（Muse自動参照用）：`https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/drive_assets_live.v1.json`",
-        "> - 個別ファイル直DL形式：`https://drive.google.com/uc?export=download&id=<ファイルID>`（閲覧ページURLではなく必ず `uc?export=download` を使う）",
+        "> **各ユーザー独立環境（未登録案件0件スタート）**：",
+        "> このOSSは他人の案件データを一切初期表示しません。Web画面の「ドライブ自動設定」またはローカルコマンド `npm run setup:drive` を実行すると、あなた専用の Google Drive フォルダ **`TikTok Shop Studio（マイ素材ドライブ）`** が自動作成され、下の汎用スターター素材一式が最初から格納されます。",
         "",
-        "---",
+        "## 1. 自動構築されるマイ素材ドライブのフォルダ構造",
         "",
-        "## 1. そのまま使える実素材登録済み商材（写真添付不要で自動取得可）",
+        "```text",
+        "TikTok Shop Studio（マイ素材ドライブ）/",
+        "├── workspace_config.v1.json               # Web画面と自動同期・1クリック読込できる設定ファイル",
+        "├── 01_案件素材/",
+        "│   ├── _案件フォルダ作成見本.md            # 案件フォルダの作り方ガイド",
+        "│   ├── _案件メモ_テンプレート.txt          # 商品名・確定事実・NG語を自動読込させる雛形",
+        "│   └── <あなたが登録した案件名>/           # 写真（@Image1）・実写動画・案件メモを配置",
+        "└── 02_動画素材共通/",
+        "    ├── フォント/                          # SIL OFL 1.1 日本語フォント5種＋ライセンス文書4種",
+        "    ├── 矢印・ガイドパーツ/                # 透過PNG/アニメーションGIFの案内矢印パーツ4種",
+        "    ├── 効果音（CC0汎用SE）/               # 再配布自由なCC0オリジナル合成WAV効果音6種",
+        "    └── 汎用背景クリップ/                  # 1080x1920 30fps bt709 汎用スタジオ背景MP4 2本",
+        "```",
         "",
-        "| 商材名 | 使える実素材数 | 代表基準ファイル（`@Image1` / 実写直DL） | 色・案件注意点 |",
+        "- 個別ファイル直DL形式（Google Drive）：`https://drive.google.com/uc?export=download&id=<ファイルID>`",
+        "- スターター素材マニフェスト：`./starter-kit/manifest.json`",
+        "- Google Apps Script 自動構築コード：`./starter-kit/google_drive_auto_setup.gs`",
+        "",
+        "## 2. 最初から自動格納される共通スターター素材（計23ファイル）",
+        "",
+        "### 2-1. 日本語テロップ用フォント（SIL OFL 1.1・`02_動画素材共通/フォント/`）",
+        "",
+        "| フォントファイル | プリセット | 用途 | ソースパス |",
         "|---|---|---|---|",
     ]
-    for p in payload["usable_products"]:
-        cnt_parts = []
-        if p["image_count"]:
-            cnt_parts.append(f"静止画{p['image_count']}枚")
-        if p["first_party_video_count"]:
-            cnt_parts.append(f"自社動画{p['first_party_video_count']}本")
-        if p["red_video_count"]:
-            cnt_parts.append(f"RED条件付{p['red_video_count']}本")
-        anchor = p["primary_anchor_asset"]
-        lines.append(
-            f"| **{p['display_name']}** ([フォルダ]({p['folder_url']})) | {'＋'.join(cnt_parts)} | "
-            f"`{anchor['name']}` ([直DL]({anchor['download_url']})) | {p['color_note']} ／ {p['ng_summary']} |"
-        )
-
-    ca = payload["common_assets"]
-    if ca.get("folder_url"):
-        lines.extend(
-            [
-                "",
-                "## 2. 共通補助素材（フリーBロール・共有フォント・矢印）",
-                f"- **動画素材共通**：`{ca['folder_url']}`（フリー素材 {ca['free_broll_count']}本：`{ca['free_broll_folder_url']}`）",
-            ]
-        )
-        if ca.get("fonts_folder_url"):
-            lines.append(
-                f"- **共有フォントフォルダ（SIL OFL 1.1）**：`{ca['fonts_folder_url']}`（標準：`MPLUSRounded1c-Black.ttf` ／ 注記：`MPLUSRounded1c-Bold.ttf`、`content/fonts/` に同梱済み）"
-            )
-            if ca.get("fonts"):
-                lines.extend(
-                    [
-                        "",
-                        "| フォントファイル | プリセット | 用途 | 同梱 | 直DL |",
-                        "|---|---|---|---|---|",
-                    ]
-                )
-                for fn in ca["fonts"]:
-                    b_label = "同梱済" if fn.get("bundled") else "索引のみ"
-                    pkey = f"`{fn['preset_key']}`" if fn.get("preset_key") else "—"
-                    lines.append(
-                        f"| `{fn['name']}` | {pkey} | {fn.get('usage', '')} | {b_label} | [直DL]({fn['download_url']}) |"
-                    )
-        if ca.get("arrows"):
-            arrow_txt = " ／ ".join(
-                f"`{ar['name']}` ([直DL]({ar['download_url']}))" for ar in ca["arrows"]
-            )
-            lines.append(f"- **矢印素材**：{arrow_txt}")
+    for fn in ca.get("fonts") or []:
+        pkey = f"`{fn['preset_key']}`" if fn.get("preset_key") else "—"
+        lines.append(f"| `{fn['name']}` | {pkey} | {fn.get('usage', '')} | `{fn.get('download_url', '')}` |")
 
     lines.extend(
         [
             "",
-            "## 3. 映像流用禁止フォルダ（他人のTikTok参考動画・研究のみ）",
-            "- 以下のフォルダ内の動画は構成・訴求の研究用であり、映像素材として切り貼り・流用することは厳禁です：",
-            "  " + " ／ ".join(f"`{r['folder_name']}`" for r in payload["reference_only_folders"]),
-            "",
+            "### 2-2. 矢印・ガイドパーツ（MIT/CC0・`02_動画素材共通/矢印・ガイドパーツ/`）",
         ]
     )
+    for ar in ca.get("arrows") or []:
+        lines.append(f"- `{ar['name']}`（`{ar.get('download_url', '')}`）：{ar.get('description', '')}")
+
+    lines.extend(
+        [
+            "",
+            "### 2-3. 汎用効果音（CC0オリジナル合成WAV・`02_動画素材共通/効果音（CC0汎用SE）/`）",
+        ]
+    )
+    for sx in ca.get("sfx") or []:
+        lines.append(f"- `{sx['name']}`（`{sx.get('download_url', '')}`）：{sx.get('description', '')}")
+
+    lines.extend(
+        [
+            "",
+            "### 2-4. 汎用背景クリップ（1080x1920 30fps bt709・`02_動画素材共通/汎用背景クリップ/`）",
+        ]
+    )
+    for br in ca.get("sample_files") or []:
+        lines.append(f"- `{br['name']}`（`{br.get('download_url', '')}`）：{br.get('description', '')}")
+
+    usable = payload.get("usable_products") or []
+    if usable:
+        lines.extend(
+            [
+                "",
+                "## 3. カスタム連携フォルダで検出された案件",
+                "",
+                "| 案件名 | 素材数 | フォルダ |",
+                "|---|---|---|",
+            ]
+        )
+        for p in usable:
+            lines.append(f"| **{p['display_name']}** | {p['total_usable_count']}件 | [フォルダ]({p['folder_url']}) |")
+
+    lines.append("")
     return "\n".join(lines)
 
 
+def _write_if_changed(out_path: Path, payload: dict[str, Any]) -> bool:
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.is_file():
+        try:
+            existing = json.loads(out_path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                ex_cmp = {k: v for k, v in existing.items() if k != "synced_at"}
+                new_cmp = {k: v for k, v in payload.items() if k != "synced_at"}
+                if ex_cmp == new_cmp and existing.get("synced_at"):
+                    payload["synced_at"] = existing["synced_at"]
+                    return False
+        except Exception:
+            pass
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return True
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sync shared Google Drive TTS assets to drive_assets_live.v1.json")
+    parser = argparse.ArgumentParser(description="Generate OSS starter drive_assets_live.v1.json or sync a custom public Google Drive folder")
     parser.add_argument("--out", type=Path, default=OUT_JSON_PATH)
+    parser.add_argument(
+        "--folder-id",
+        default=os.environ.get("TIKTOK_STUDIO_DRIVE_FOLDER_ID", ""),
+        help="Optional public Google Drive folder ID for self-hosted folder crawl (empty = OSS per-user mode)",
+    )
     parser.add_argument(
         "--if-offline-keep",
         action="store_true",
@@ -548,15 +491,17 @@ def main() -> int:
     )
     args = parser.parse_args()
 
+    target_folder_id = str(args.folder_id or "").strip()
+
     try:
-        payload = build_drive_payload()
+        payload = build_drive_payload(folder_id=target_folder_id)
     except (urllib.error.URLError, TimeoutError, RuntimeError) as exc:
         if args.if_offline_keep and args.out.exists():
             print(f"[sync_drive_assets] Offline/unreachable ({exc}); keeping existing {args.out}")
             return 0
         raise
 
-    if args.if_offline_keep and args.out.exists() and len(payload.get("usable_products") or []) == 0:
+    if target_folder_id and args.if_offline_keep and args.out.exists() and len(payload.get("usable_products") or []) == 0:
         try:
             existing = json.loads(args.out.read_text(encoding="utf-8"))
             if isinstance(existing, dict) and len(existing.get("usable_products") or []) > 0:
@@ -568,13 +513,15 @@ def main() -> int:
         except Exception:
             pass
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    ASSETS_INDEX_MD_PATH.write_text(render_assets_index_markdown(payload), encoding="utf-8")
+    changed = _write_if_changed(args.out, payload)
+    md_text = render_assets_index_markdown(payload)
+    if not ASSETS_INDEX_MD_PATH.is_file() or ASSETS_INDEX_MD_PATH.read_text(encoding="utf-8") != md_text:
+        ASSETS_INDEX_MD_PATH.write_text(md_text, encoding="utf-8")
+    status_label = "Wrote" if changed else "Unchanged"
     print(
-        f"[sync_drive_assets] Wrote {args.out} "
-        f"(usable_products={len(payload['usable_products'])}, "
-        f"reference_only={len(payload['reference_only_folders'])})"
+        f"[sync_drive_assets] {status_label} {args.out} "
+        f"(mode={payload.get('mode')}, usable_products={len(payload['usable_products'])}, "
+        f"common_fonts={len((payload.get('common_assets') or {}).get('fonts') or [])})"
     )
     return 0
 

@@ -1,591 +1,160 @@
 {
   "schema": "tiktok_shop_ai_os.drive_assets_live.v1",
-  "version": "9.1.0",
-  "synced_at": "2027-01-01 15:55:11 JST",
-  "parent_folder_id": "1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
-  "parent_folder_url": "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW",
-  "master_index_file_id": "1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
-  "master_index_download_url": "https://drive.google.com/uc?export=download&id=1ypjOJlJQbRdsYdpx1JzLuTinDahbXFbI",
+  "version": "20.0.0",
+  "mode": "oss_per_user",
+  "synced_at": "2027-01-01 17:47:22 JST",
+  "parent_folder_id": "",
+  "parent_folder_url": "",
+  "master_index_file_id": "",
+  "master_index_download_url": "",
   "direct_download_template": "https://drive.google.com/uc?export=download&id=<FILE_ID>",
-  "policy": "『使用可（自社撮影・商品基準写真・素材サブフォルダ）』のファイルのみを @Image1 または実写Bロールとして使用する。『参考動画』フォルダ内の他人のTikTok投稿や画面録画を映像素材として流用することは厳禁。HDR HLG素材はSDR（bt709）へ色変換してから結合する。",
-  "usable_products": [
-    {
-      "product_key": "calm7",
-      "case_id": "calm7",
-      "folder_name": "カームセブン素材",
-      "display_name": "カームセブン（KINUI スージングセラム）",
-      "short_label": "カームセブン",
-      "category": "スキンケア・美容液",
-      "before_after_eligible": false,
-      "folder_id": "1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P",
-      "folder_url": "https://drive.google.com/drive/folders/1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P",
-      "usable_subfolder_urls": [
-        "https://drive.google.com/drive/folders/1fS_3z_bx_8E2YrOem82YkLhycVPCXk7P"
-      ],
-      "image_count": 0,
-      "first_party_video_count": 5,
-      "red_video_count": 0,
-      "total_usable_count": 5,
-      "primary_anchor_asset": {
-        "name": "36829376-2165-48AF-B3C7-773BBCE41ED5.MOV",
-        "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-        "kind": "video",
-        "source_group": "自社撮影",
-        "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
-      },
-      "color_note": "自社撮影SDR 5本のみ収録（背景の外箱に未確認「第1位」シールが映り込む13本は自動除外済み）",
-      "ng_summary": "未確認の累計100万本・第1位・ニキビや毛穴が治る/消える断定・AIによる肌変化の前後比較は禁止（公式11.4万個販売・7大整肌成分・濃密1滴のなじみは使用可）。",
-      "images": [],
-      "videos": [
-        {
-          "name": "15A9C73E-CE06-4214-854F-3A9C9ED838AC.MOV",
-          "id": "1-Jqlwan6BoDwEXHTVsF7Tbqw3nCGYwMy",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1-Jqlwan6BoDwEXHTVsF7Tbqw3nCGYwMy"
-        },
-        {
-          "name": "22A7AA0E-A06D-4A6D-BCAF-9FEEBD460260.MOV",
-          "id": "1nLfqSl_aW6KrC2baZgL5Or1f-gIHiXDY",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1nLfqSl_aW6KrC2baZgL5Or1f-gIHiXDY"
-        },
-        {
-          "name": "36829376-2165-48AF-B3C7-773BBCE41ED5.MOV",
-          "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa"
-        },
-        {
-          "name": "C0135783-81FD-4FCF-B921-D38004C3A02B.MOV",
-          "id": "1nHUT1O49OdIVQDPFUd8nSpV_ASALgKE_",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1nHUT1O49OdIVQDPFUd8nSpV_ASALgKE_"
-        },
-        {
-          "name": "FCBAE53A-69C9-4590-A957-3B7D30DEF804.MOV",
-          "id": "1tYl-7nHugQbekLpMgRc-u-7PFcgLx0_i",
-          "kind": "video",
-          "source_group": "自社撮影",
-          "download_url": "https://drive.google.com/uc?export=download&id=1tYl-7nHugQbekLpMgRc-u-7PFcgLx0_i"
-        }
-      ]
-    },
-    {
-      "product_key": "senseware_whitemusk",
-      "case_id": "senseware_whitemusk",
-      "folder_name": "センスウェア香水",
-      "display_name": "MAGINA センスウェア 練り香水 ホワイトムスク",
-      "short_label": "センスウェア 練り香水",
-      "category": "ボディ・香り・オーラル",
-      "before_after_eligible": false,
-      "folder_id": "1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
-      "folder_url": "https://drive.google.com/drive/folders/1SxgOEx_108cbLA1838TJm_G1eeY_Mkgz",
-      "usable_subfolder_urls": [
-        "https://drive.google.com/drive/folders/1XNnSKbXVoAo2Jm5p-DZdwp_4CZDYLCA8"
-      ],
-      "image_count": 0,
-      "first_party_video_count": 13,
-      "red_video_count": 0,
-      "total_usable_count": 13,
-      "primary_anchor_asset": {
-        "name": "senseware_add20261031_01_wrist_apply_raw.mp4",
-        "id": "1nLcQ439nYJ4LSoefNwozmsvQ5PvPa181",
-        "kind": "video",
-        "source_group": "自社素材",
-        "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-        "download_url": "https://drive.google.com/uc?export=download&id=1nLcQ439nYJ4LSoefNwozmsvQ5PvPa181"
-      },
-      "color_note": "自社素材13本はHDR HLG（SDRとつなぐ時はbt709へ色変換必須。ベルガモット単独缶08とRED転載フォルダは除外済み）",
-      "ng_summary": "価格（円・半額・お得）・無料単独・モテ・フェロモン・体臭が消える断定は厳禁。黒い平缶の白い固形バーム（スプレー描写厳禁）。",
-      "images": [],
-      "videos": [
-        {
-          "name": "senseware_add20261031_01_wrist_apply_raw.mp4",
-          "id": "1nLcQ439nYJ4LSoefNwozmsvQ5PvPa181",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1nLcQ439nYJ4LSoefNwozmsvQ5PvPa181"
-        },
-        {
-          "name": "senseware_add20261031_02_cans_boxes_pushin_raw.mp4",
-          "id": "1e51jDrV6MvafniQ2kjaxZt57ArQRRLyQ",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1e51jDrV6MvafniQ2kjaxZt57ArQRRLyQ"
-        },
-        {
-          "name": "senseware_add20261031_03_wrist_twist_raw.mp4",
-          "id": "1aH_kx-E2_Qox_nUzBYZiPA2H93WgeYPG",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1aH_kx-E2_Qox_nUzBYZiPA2H93WgeYPG"
-        },
-        {
-          "name": "senseware_add20261031_04_open_lid_raw.mp4",
-          "id": "1rRLhv_oE8SKU3rFZjHoYP7YbvekTIyLv",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1rRLhv_oE8SKU3rFZjHoYP7YbvekTIyLv"
-        },
-        {
-          "name": "senseware_add20261031_05_palms_present_raw.mp4",
-          "id": "16LtR74rlacSq73MBQCOnKvzEMjzBcwpn",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=16LtR74rlacSq73MBQCOnKvzEMjzBcwpn"
-        },
-        {
-          "name": "senseware_add20261031_06_finger_scoop_raw.mp4",
-          "id": "1AfcQvvDLcuLh_0a_DF4iiJvM9kvCVQ0-",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1AfcQvvDLcuLh_0a_DF4iiJvM9kvCVQ0-"
-        },
-        {
-          "name": "senseware_add20261031_09_two_cans_hands_raw.mp4",
-          "id": "1CY51gTbC3OUKoDHMco_cmr60mL31B2I1",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1CY51gTbC3OUKoDHMco_cmr60mL31B2I1"
-        },
-        {
-          "name": "senseware_add20261031_10_cans_boxes_pushin2_raw.mp4",
-          "id": "1r23z_3F24WO7TzpaWEVMcDUMeFeDO3eY",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1r23z_3F24WO7TzpaWEVMcDUMeFeDO3eY"
-        },
-        {
-          "name": "senseware_add20261031_11_wrist_apply_4k_raw.mp4",
-          "id": "1O8XLCPcU_TnuXQki58cTLn5kxdRI_NAt",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1O8XLCPcU_TnuXQki58cTLn5kxdRI_NAt"
-        },
-        {
-          "name": "senseware_add20261031_12a_boxes_present_raw.mp4",
-          "id": "1ndHRUox4tJNj95Fu5GwQdVbBuryfXo8e",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1ndHRUox4tJNj95Fu5GwQdVbBuryfXo8e"
-        },
-        {
-          "name": "senseware_add20261031_12b_cans_only_raw.mp4",
-          "id": "1l_Vb4TaiyHRO73krv8kj5QwNkAZI1q_F",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1l_Vb4TaiyHRO73krv8kj5QwNkAZI1q_F"
-        },
-        {
-          "name": "senseware_add20261031_13_flatlay_pushin_raw.mp4",
-          "id": "12hYckhvn47bj12rwR6JOZPUGACezeCmN",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=12hYckhvn47bj12rwR6JOZPUGACezeCmN"
-        },
-        {
-          "name": "senseware_add20261031_14_single_can_gray_raw.mp4",
-          "id": "1oeMwvfjrTWJHVrlWDAQ1qjN_T9D7qQ28",
-          "kind": "video",
-          "source_group": "自社素材",
-          "usage_note": "自社撮影（HDR HLG→SDR変換して使用）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1oeMwvfjrTWJHVrlWDAQ1qjN_T9D7qQ28"
-        }
-      ]
-    },
-    {
-      "product_key": "derma_u",
-      "case_id": "",
-      "folder_name": "ダーマユー",
-      "display_name": "Derma:U（ダーマユー）美容液シャンプー＆トリートメント",
-      "short_label": "ダーマユー ヘアケア",
-      "category": "ヘアケア",
-      "before_after_eligible": true,
-      "folder_id": "1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
-      "folder_url": "https://drive.google.com/drive/folders/1gFZ7PIR7qYh_O6Yp96Vet-P35PxOJEun",
-      "usable_subfolder_urls": [
-        "https://drive.google.com/drive/folders/1wY8T9RREHC6dgdO_l4puDUzWdcQ3vrl3"
-      ],
-      "image_count": 1,
-      "first_party_video_count": 23,
-      "red_video_count": 0,
-      "total_usable_count": 24,
-      "primary_anchor_asset": {
-        "name": "IMG_8009.jpg",
-        "id": "1OmRiLuLgxcBcq_vmpyjJgki_UJjepwxh",
-        "kind": "image",
-        "source_group": "素材",
-        "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-        "download_url": "https://drive.google.com/uc?export=download&id=1OmRiLuLgxcBcq_vmpyjJgki_UJjepwxh"
-      },
-      "color_note": "IMG_8009.jpg を @Image1 基準画像に直結利用可。参考動画サブフォルダは映像流用禁止。",
-      "ng_summary": "髪質改善・うねりが治る等の薬機法効能断定や未確認セール煽りを避け、指通り・まとまり・朝の扱いやすさを見せる。",
-      "images": [
-        {
-          "name": "IMG_8009.jpg",
-          "id": "1OmRiLuLgxcBcq_vmpyjJgki_UJjepwxh",
-          "kind": "image",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1OmRiLuLgxcBcq_vmpyjJgki_UJjepwxh"
-        }
-      ],
-      "videos": [
-        {
-          "name": "v01.mp4",
-          "id": "1LmjqseWpnB3RG1WdVdkFGLuAIjEpaoFP",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1LmjqseWpnB3RG1WdVdkFGLuAIjEpaoFP"
-        },
-        {
-          "name": "v02.mp4",
-          "id": "1gUHxKK3rKkTtv--3TRGPIc_0ntCd1iNi",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1gUHxKK3rKkTtv--3TRGPIc_0ntCd1iNi"
-        },
-        {
-          "name": "v03.mp4",
-          "id": "1irmU_1Bd3DXsNo7HYLe973wWZ3hQp4os",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1irmU_1Bd3DXsNo7HYLe973wWZ3hQp4os"
-        },
-        {
-          "name": "v04.mp4",
-          "id": "1WsuLY2WUGxED-ftwsrJJM4AiPsxzf-cb",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1WsuLY2WUGxED-ftwsrJJM4AiPsxzf-cb"
-        },
-        {
-          "name": "v05.mp4",
-          "id": "1JCBFceaifLGb_Tojm4c7raHg26kZea7v",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1JCBFceaifLGb_Tojm4c7raHg26kZea7v"
-        },
-        {
-          "name": "v06.mp4",
-          "id": "1tcQSOlzGyjn0Z1U6elXgqVCFNTSdkfQe",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1tcQSOlzGyjn0Z1U6elXgqVCFNTSdkfQe"
-        },
-        {
-          "name": "v07.mp4",
-          "id": "12XTYnDVGrPFWIkr3BSIMlynRg0MjU1wO",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=12XTYnDVGrPFWIkr3BSIMlynRg0MjU1wO"
-        },
-        {
-          "name": "v08.mp4",
-          "id": "1QaOwAgk-kXFO-cY8RCE0R7mpcd74Z6Wv",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1QaOwAgk-kXFO-cY8RCE0R7mpcd74Z6Wv"
-        },
-        {
-          "name": "v09.mp4",
-          "id": "16Wu0bauyC-NZXry4tn5c3WVzz1_Cb9Q1",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=16Wu0bauyC-NZXry4tn5c3WVzz1_Cb9Q1"
-        },
-        {
-          "name": "v10.mp4",
-          "id": "1Q2puE_ElYd0QdI7sGfBiWvkBbZu6ETZd",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1Q2puE_ElYd0QdI7sGfBiWvkBbZu6ETZd"
-        },
-        {
-          "name": "v11.mp4",
-          "id": "1ncYw1keP9SF9KelKHVXH0hoQk1PthwK0",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1ncYw1keP9SF9KelKHVXH0hoQk1PthwK0"
-        },
-        {
-          "name": "v12.mp4",
-          "id": "1u3wc0FSwitIAguAxSzFHKZSbMxJYqtoo",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1u3wc0FSwitIAguAxSzFHKZSbMxJYqtoo"
-        },
-        {
-          "name": "v13.mp4",
-          "id": "1VTfT6pZ0GE3dE7u1_9KfGODyRmaP0-3i",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1VTfT6pZ0GE3dE7u1_9KfGODyRmaP0-3i"
-        },
-        {
-          "name": "v14.mp4",
-          "id": "19iSviS5U5gFKZ9l7v7LOkYYp06VIG2Su",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=19iSviS5U5gFKZ9l7v7LOkYYp06VIG2Su"
-        },
-        {
-          "name": "v15.mp4",
-          "id": "1-6eX7qpGls2ri-RFgVFHeQYPQ7quWuDD",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1-6eX7qpGls2ri-RFgVFHeQYPQ7quWuDD"
-        },
-        {
-          "name": "v16.mp4",
-          "id": "1-M10fdOL3IUcglFTTSvK-aGdXm6TgNuA",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1-M10fdOL3IUcglFTTSvK-aGdXm6TgNuA"
-        },
-        {
-          "name": "v17.mp4",
-          "id": "1X6JLSUi1LjD4zuIWzcBuzSoWz9FWn4g_",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1X6JLSUi1LjD4zuIWzcBuzSoWz9FWn4g_"
-        },
-        {
-          "name": "v18.mp4",
-          "id": "1OcZC-OJPibWm0NFkWu1nvRTAgU2f9gSg",
-          "kind": "video",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8009.jpg）＋実写動画クリップ",
-          "download_url": "https://drive.google.com/uc?export=download&id=1OcZC-OJPibWm0NFkWu1nvRTAgU2f9gSg"
-        }
-      ]
-    },
-    {
-      "product_key": "tymo_curl",
-      "case_id": "",
-      "folder_name": "TYMO",
-      "display_name": "TYMO 自動巻きカールアイロン",
-      "short_label": "TYMO カールアイロン",
-      "category": "美容家電・ツール",
-      "before_after_eligible": true,
-      "folder_id": "1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
-      "folder_url": "https://drive.google.com/drive/folders/1T1p1QYX5zJjT8yvH_9ttAFnOj-6abqGZ",
-      "usable_subfolder_urls": [
-        "https://drive.google.com/drive/folders/1UuaIw0Ss-usf3zkNzy04lSMW2OzOTgA3"
-      ],
-      "image_count": 1,
-      "first_party_video_count": 0,
-      "red_video_count": 0,
-      "total_usable_count": 1,
-      "primary_anchor_asset": {
-        "name": "IMG_8010.jpg",
-        "id": "1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij",
-        "kind": "image",
-        "source_group": "素材",
-        "usage_note": "商品基準写真（IMG_8010.jpg）",
-        "download_url": "https://drive.google.com/uc?export=download&id=1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij"
-      },
-      "color_note": "IMG_8010.jpg を @Image1 基準画像に直結利用可。参考動画および第三者YouTube動画ファイルは映像流用禁止として除外済み。",
-      "ng_summary": "未確認の割引率やランキングを捏造せず、不器用でも片手で巻ける構造・朝のセット時短の手元実演で見せる。",
-      "images": [
-        {
-          "name": "IMG_8010.jpg",
-          "id": "1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij",
-          "kind": "image",
-          "source_group": "素材",
-          "usage_note": "商品基準写真（IMG_8010.jpg）",
-          "download_url": "https://drive.google.com/uc?export=download&id=1RcMdZ6JaoybtPnWoMI1PqqIz_4s9Leij"
-        }
-      ],
-      "videos": []
-    }
-  ],
+  "starter_manifest_rel_url": "starter-kit/manifest.json",
+  "policy": "OSS各ユーザー独立環境のため、初期状態では未登録案件を一切表示しません。各ユーザーが自身のGoogleドライブ（TikTok Shop Studio（マイ素材ドライブ））を自動構築し、『01_案件素材/<案件名>/』に格納した実物写真・自社実写動画のみを使用します。『参考』フォルダや画面録画の映像流用は厳禁。HDR HLG素材はSDR（bt709）へ色変換してから結合します。",
+  "usable_products": [],
   "common_assets": {
-    "folder_id": "1AYT7k-TjXdtdRuFtV-oKXiEJ5emTsNXF",
-    "folder_url": "https://drive.google.com/drive/folders/1AYT7k-TjXdtdRuFtV-oKXiEJ5emTsNXF",
-    "free_broll_folder_url": "https://drive.google.com/drive/folders/1SWE0WDJ5OhVd-pt5Qjb8jkwT97rzHB1A",
-    "free_broll_count": 14,
+    "folder_id": "",
+    "folder_url": "",
+    "free_broll_folder_url": "",
+    "free_broll_count": 2,
     "sample_files": [
       {
-        "name": "mixkit_24581.mp4",
-        "id": "1adGhvCQ229VHOmCQY7j9-_Rn5iVuyMLF",
-        "download_url": "https://drive.google.com/uc?export=download&id=1adGhvCQ229VHOmCQY7j9-_Rn5iVuyMLF"
+        "name": "studio_clean_light_9x16.mp4",
+        "id": "broll_studio_clean_light",
+        "download_url": "starter-kit/broll/studio_clean_light_9x16.mp4",
+        "drive_subfolder": "02_動画素材共通/汎用背景クリップ",
+        "description": "クリーンライト背景見本クリップ（1080x1920 30fps 3秒・仕上げ器テスト＆背景用）"
       },
       {
-        "name": "mixkit_30010.mp4",
-        "id": "1cP15slHQ7ro6AseUPXy96N1e3BCILLF7",
-        "download_url": "https://drive.google.com/uc?export=download&id=1cP15slHQ7ro6AseUPXy96N1e3BCILLF7"
-      },
-      {
-        "name": "mixkit_33029.mp4",
-        "id": "1_Sje3uBUlVO7jwZeVyMdzufoMdr9upH7",
-        "download_url": "https://drive.google.com/uc?export=download&id=1_Sje3uBUlVO7jwZeVyMdzufoMdr9upH7"
-      },
-      {
-        "name": "mixkit_33599.mp4",
-        "id": "1SG3SXxT39HcyvM57cG7C0npPka_xZ4VM",
-        "download_url": "https://drive.google.com/uc?export=download&id=1SG3SXxT39HcyvM57cG7C0npPka_xZ4VM"
-      },
-      {
-        "name": "mixkit_4872.mp4",
-        "id": "1TCMAs2BTyqAlKg2N5A88yok6S3XjRhie",
-        "download_url": "https://drive.google.com/uc?export=download&id=1TCMAs2BTyqAlKg2N5A88yok6S3XjRhie"
+        "name": "studio_warm_morning_9x16.mp4",
+        "id": "broll_studio_warm_morning",
+        "download_url": "starter-kit/broll/studio_warm_morning_9x16.mp4",
+        "drive_subfolder": "02_動画素材共通/汎用背景クリップ",
+        "description": "朝の自然光風背景見本クリップ（1080x1920 30fps 3秒・仕上げ器テスト＆背景用）"
       }
     ],
-    "fonts_folder_id": "1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido",
-    "fonts_folder_url": "https://drive.google.com/drive/folders/1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido",
+    "fonts_folder_id": "",
+    "fonts_folder_url": "fonts/manifest.json",
     "fonts": [
-      {
-        "name": "KleeOne-SemiBold.ttf",
-        "preset_key": "klee_semibold",
-        "id": "1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
-        "download_url": "https://drive.google.com/uc?export=download&id=1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
-        "usage": "手書き風補足用（細線のため標準字幕非推奨・同梱）",
-        "bundled": true
-      },
       {
         "name": "MPLUSRounded1c-Black.ttf",
         "preset_key": "rounded_black",
-        "id": "1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
-        "download_url": "https://drive.google.com/uc?export=download&id=1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
+        "id": "font_mplus_rounded_black",
+        "download_url": "fonts/MPLUSRounded1c-Black.ttf",
+        "drive_subfolder": "02_動画素材共通/フォント",
         "usage": "標準テロップ本命（丸太字・高視認・同梱）",
-        "bundled": true
-      },
-      {
-        "name": "MPLUSRounded1c-Bold.ttf",
-        "preset_key": "rounded_bold",
-        "id": "1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
-        "download_url": "https://drive.google.com/uc?export=download&id=1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
-        "usage": "法務注記・補足用（22px・同梱）",
         "bundled": true
       },
       {
         "name": "MPLUSRounded1c-ExtraBold.ttf",
         "preset_key": "rounded_extrabold",
-        "id": "14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
-        "download_url": "https://drive.google.com/uc?export=download&id=14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
+        "id": "font_mplus_rounded_extrabold",
+        "download_url": "fonts/MPLUSRounded1c-ExtraBold.ttf",
+        "drive_subfolder": "02_動画素材共通/フォント",
         "usage": "漢字過密時の代替太字（丸太字・同梱）",
+        "bundled": true
+      },
+      {
+        "name": "MPLUSRounded1c-Bold.ttf",
+        "preset_key": "rounded_bold",
+        "id": "font_mplus_rounded_bold",
+        "download_url": "fonts/MPLUSRounded1c-Bold.ttf",
+        "drive_subfolder": "02_動画素材共通/フォント",
+        "usage": "法務注記・補足用（22px・同梱）",
         "bundled": true
       },
       {
         "name": "ZenMaruGothic-Black.ttf",
         "preset_key": "maru_black",
-        "id": "1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
-        "download_url": "https://drive.google.com/uc?export=download&id=1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
+        "id": "font_zen_maru_black",
+        "download_url": "fonts/ZenMaruGothic-Black.ttf",
+        "drive_subfolder": "02_動画素材共通/フォント",
         "usage": "柔らか丸ゴシック比較用（同梱）",
         "bundled": true
       },
       {
-        "name": "NotoSansJP.ttf",
-        "preset_key": "noto_sans_thin",
-        "id": "1GGiwPXTeO_vrDZsQVAqs2xJXYeLggaOA",
-        "download_url": "https://drive.google.com/uc?export=download&id=1GGiwPXTeO_vrDZsQVAqs2xJXYeLggaOA",
-        "usage": "Thinウェイトのため動画字幕非推奨（索引収録のみ・非同梱）",
-        "bundled": false
+        "name": "KleeOne-SemiBold.ttf",
+        "preset_key": "klee_semibold",
+        "id": "font_klee_one_semibold",
+        "download_url": "fonts/KleeOne-SemiBold.ttf",
+        "drive_subfolder": "02_動画素材共通/フォント",
+        "usage": "手書き風補足用（細線のため標準字幕非推奨・同梱）",
+        "bundled": true
       }
     ],
     "arrows": [
       {
-        "name": "ノーマル矢印.gif",
-        "id": "1_ilZ0768yDvFIyyxva54oQAApfc6Sm1J",
-        "download_url": "https://drive.google.com/uc?export=download&id=1_ilZ0768yDvFIyyxva54oQAApfc6Sm1J"
+        "name": "arrow_red_straight_down.png",
+        "id": "arrow_red_straight_down",
+        "download_url": "starter-kit/arrows/arrow_red_straight_down.png",
+        "drive_subfolder": "02_動画素材共通/矢印・ガイドパーツ",
+        "description": "標準・真っ直ぐ下向き赤矢印（白フチ透過PNG）"
       },
       {
-        "name": "猫矢印.gif",
-        "id": "1oNmy-7ADeS0jJEkGJhsIFM09ocTc-I5o",
-        "download_url": "https://drive.google.com/uc?export=download&id=1oNmy-7ADeS0jJEkGJhsIFM09ocTc-I5o"
+        "name": "arrow_red_bl_diagonal.png",
+        "id": "arrow_red_bl_diagonal",
+        "download_url": "starter-kit/arrows/arrow_red_bl_diagonal.png",
+        "drive_subfolder": "02_動画素材共通/矢印・ガイドパーツ",
+        "description": "左下向き斜め赤矢印（白フチ透過PNG）"
+      },
+      {
+        "name": "arrow_white_bounce_bl.gif",
+        "id": "arrow_white_bounce_bl",
+        "download_url": "starter-kit/arrows/arrow_white_bounce_bl.gif",
+        "drive_subfolder": "02_動画素材共通/矢印・ガイドパーツ",
+        "description": "上下バウンス白矢印（透過アニメーションGIF）"
+      },
+      {
+        "name": "cta_guide_pill.png",
+        "id": "cta_guide_pill",
+        "download_url": "starter-kit/arrows/cta_guide_pill.png",
+        "drive_subfolder": "02_動画素材共通/矢印・ガイドパーツ",
+        "description": "「ここから買えるよ」＋赤下矢印セット（透過PNG）"
+      }
+    ],
+    "sfx": [
+      {
+        "name": "whip_flash.wav",
+        "id": "sfx_whip_flash",
+        "download_url": "starter-kit/sfx/whip_flash.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "場面巻き戻し・高速切替スウィープ音（CC0合成WAV）"
+      },
+      {
+        "name": "pa_pop.wav",
+        "id": "sfx_pa_pop",
+        "download_url": "starter-kit/sfx/pa_pop.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "軽快なポップ出現音（CC0合成WAV）"
+      },
+      {
+        "name": "pikon_point.wav",
+        "id": "sfx_pikon_point",
+        "download_url": "starter-kit/sfx/pikon_point.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "要点・気づきピコン音（CC0合成WAV）"
+      },
+      {
+        "name": "don_impact.wav",
+        "id": "sfx_don_impact",
+        "download_url": "starter-kit/sfx/don_impact.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "衝撃フック・結論ドン音（CC0合成WAV）"
+      },
+      {
+        "name": "shakin_reveal.wav",
+        "id": "sfx_shakin_reveal",
+        "download_url": "starter-kit/sfx/shakin_reveal.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "商品登場・仕上がりキラキラ音（CC0合成WAV）"
+      },
+      {
+        "name": "cta_chime.wav",
+        "id": "sfx_cta_chime",
+        "download_url": "starter-kit/sfx/cta_chime.wav",
+        "drive_subfolder": "02_動画素材共通/効果音（CC0汎用SE）",
+        "description": "終盤リンク案内チャイム音（CC0合成WAV）"
       }
     ]
   },
-  "reference_only_folders": [
-    {
-      "folder_name": "AHRES香水",
-      "folder_id": "1kNmHouRbp4F0w4mk6WEq6XyHExQQcnTF",
-      "folder_url": "https://drive.google.com/drive/folders/1kNmHouRbp4F0w4mk6WEq6XyHExQQcnTF",
-      "usable_for_video": false,
-      "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
-    },
-    {
-      "folder_name": "TYMO/参考動画",
-      "folder_id": "114W8s5ga9-0WJTTPkHEfRMA9dYMwBN09",
-      "folder_url": "https://drive.google.com/drive/folders/114W8s5ga9-0WJTTPkHEfRMA9dYMwBN09",
-      "usable_for_video": false,
-      "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
-    },
-    {
-      "folder_name": "イトシルクリーム",
-      "folder_id": "1jD9BeaVJQP6CsbUpL2zuPH6nIFSV8EX2",
-      "folder_url": "https://drive.google.com/drive/folders/1jD9BeaVJQP6CsbUpL2zuPH6nIFSV8EX2",
-      "usable_for_video": false,
-      "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
-    },
-    {
-      "folder_name": "コレオロジー カットゼリー",
-      "folder_id": "1y1BLx-84HExqLZ2NbjjshOQGskH5s-Vl",
-      "folder_url": "https://drive.google.com/drive/folders/1y1BLx-84HExqLZ2NbjjshOQGskH5s-Vl",
-      "usable_for_video": false,
-      "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
-    },
-    {
-      "folder_name": "センスウェア香水/RED",
-      "folder_id": "1AV59RlMztj7T7aQTJ6KKO07SLFFcgran",
-      "folder_url": "https://drive.google.com/drive/folders/1AV59RlMztj7T7aQTJ6KKO07SLFFcgran",
-      "usable_for_video": false,
-      "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
-    },
-    {
-      "folder_name": "ダーマユー/参考動画",
-      "folder_id": "1SwJ78psMimE-DaUocLqPKOcfi-o3_w2k",
-      "folder_url": "https://drive.google.com/drive/folders/1SwJ78psMimE-DaUocLqPKOcfi-o3_w2k",
-      "usable_for_video": false,
-      "rule": "第三者投稿・転載または参考素材のため自動流用対象外（映像生成には自社素材＋Muse 2を使用）"
-    },
-    {
-      "folder_name": "ビオルチア まつ毛美容液",
-      "folder_id": "1XVneZERFBx2D4wjIc-cwz6xiUH09y6A6",
-      "folder_url": "https://drive.google.com/drive/folders/1XVneZERFBx2D4wjIc-cwz6xiUH09y6A6",
-      "usable_for_video": false,
-      "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
-    },
-    {
-      "folder_name": "相互フォロー参考動画",
-      "folder_id": "1ob4MGS80VMl1GdMSA_g-yOx0ov8XiET2",
-      "folder_url": "https://drive.google.com/drive/folders/1ob4MGS80VMl1GdMSA_g-yOx0ov8XiET2",
-      "usable_for_video": false,
-      "rule": "他人のTikTok投稿・研究参考のみ（映像素材としての流用厳禁）"
-    }
-  ]
+  "reference_only_folders": []
 }

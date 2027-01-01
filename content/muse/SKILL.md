@@ -8,7 +8,7 @@ metadata:
   studio_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/"
   finisher_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/#finisher"
   drive_assets_live_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/drive_assets_live.v1.json"
-  drive_parent_folder_url: "https://drive.google.com/drive/folders/1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW"
+  starter_manifest_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/starter-kit/manifest.json"
   winning_hooks_live_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/winning_hooks_live.v1.json"
   vessels_and_prompts_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/vessels_and_prompts.v1.json"
   script_handbook_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SCRIPT_HANDBOOK.md"
@@ -18,12 +18,12 @@ metadata:
   space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"
 ---
 
-# Meta Muse 用 TikTok Shop 勝ち動画OS（v9.2 共有素材ドライブ直結＆初心者おまかせ自動運転）
+# Meta Muse 用 TikTok Shop 勝ち動画OS（v20.0 OSS個人ドライブ自動構築＆初心者おまかせ自動運転）
 
-`guide_url`（1URL自己完結マスター外部脳 `llms.txt`）と `drive_assets_live_url`（共有Google Drive「TTSオートフロー」自動同期カタログ）を読むだけで、初心者からの「商品名1行だけ」の入力でも設定質問ゼロで福島基準の構成・台本・映像生成までを100% Meta Muse内で一貫実行します。
+`guide_url`（1URL自己完結マスター外部脳 `llms.txt`）と `starter_manifest_url`（同梱スターター素材マニフェスト）を読むだけで、初心者からの「商品名1行だけ」の入力でも設定質問ゼロで福島基準の構成・台本・映像生成までを100% Meta Muse内で一貫実行します。
 
-0. **共有素材ドライブ（TTSオートフロー）自動照合 ＆ 3モードハイブリッド運転**：
-   - 利用者から商品名またはURLが1行だけ届いたら、まず `drive_assets_live_url`（親フォルダ `1OPd1eGR5EpWh3-QVqDrG1W86MjlGoMuW`）を照合します。登録商材（カームセブン・センスウェア・ダーマユー・TYMO等）なら写真添付を求めず `uc?export=download&id=<FILE_ID>` から基準画像・自社撮影素材を自動取得して制作します（`参考動画` フォルダは流用厳禁）。実写動画で全カットが揃う時は実写完結、実写はあるが冒頭や生活動線等が足りない時は実写優先＋不足1〜3カットのみAI差分補完（R15）、動画0本・写真のみの時は写真起点フルAI生成を自動選択します。
+0. **マイ素材ドライブ自動連携 ＆ 3モードハイブリッド運転**：
+   - 利用者が自身のGoogleドライブ（`TikTok Shop Studio（マイ素材ドライブ）`）から渡した `uc?export=download&id=<FILE_ID>` 直DLリンクや案件ルールがある場合は、写真添付を求めず基準画像・自社撮影素材を自動取得して制作します（`参考` フォルダは流用厳禁）。実写動画で全カットが揃う時は実写完結、実写はあるが冒頭や生活動線等が足りない時は実写優先＋不足1〜3カットのみAI差分補完（R15）、動画0本・写真のみの時は写真起点フルAI生成を自動選択します。
 
 1. **クリーンDB原則（禁止型・違反リスク動画は収録時点で完全排除）**：
    - 挑発禁止フック、未確認時に事故を起こすセール価格煽り型、AIによる肌・歯の偽ビフォーアフター経過型、および薬機法・景表法・属性名指しリスクのある動画はDBから完全除外されており、どの構造見本を選んでも安全に転用できます。
