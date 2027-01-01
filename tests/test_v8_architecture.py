@@ -4985,6 +4985,421 @@ console.log('V182_BROWSER_SECURITY_AND_HYGIENE_OK');
         self.assertEqual(proc_js.returncode, 0, f"v18.2 Browser E2E failed:\nSTDOUT:\n{proc_js.stdout}\nSTDERR:\n{proc_js.stderr}")
         self.assertIn("V182_BROWSER_SECURITY_AND_HYGIENE_OK", proc_js.stdout)
 
+    def test_31_v190_calm7_feedback_6fixes_and_clean_light_workbench_ui(self) -> None:
+        import importlib.util
+        from unittest import mock
+
+        def _load_mod(name: str, path: Path):
+            spec = importlib.util.spec_from_file_location(name, path)
+            assert spec is not None and spec.loader is not None
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod
+
+        studio = _load_mod("muse_studio_v190", MUSE_STUDIO_CLI)
+        fin = _load_mod("muse_vm_finisher_v190", MUSE_VM_FINISHER)
+
+        # 1. Verify all 6 prompt fixes in CLI (`muse_studio.py prompt --case-id calm7 --vessel T2 --climax-first`)
+        r_cli = subprocess.run(
+            [
+                sys.executable,
+                str(MUSE_STUDIO_CLI),
+                "prompt",
+                "--case-id",
+                "calm7",
+                "--vessel",
+                "T2",
+                "--climax-first",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        p_cli = r_cli.stdout
+        expected_v19_markers = (
+            "0.0〜2.4秒には参考動画の元の0秒セリフ",
+            "0秒先出しON時の冒頭上書き規則（最優先）",
+            "終盤静止＆印字被り防止ルール",
+            "最終誘導ビート（ラスト1〜2ビート・動画終了の2.2〜3.0秒前）",
+            "終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）",
+            "最大1ビート・1フレーズ以内に絞ること",
+            "実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）",
+            "11〜13発話ビート",
+            "0.0秒ピーク先出し時は『15 糸引き超接写",
+        )
+        for marker in expected_v19_markers:
+            self.assertIn(marker, p_cli, f"Missing v19.0 marker in CLI prompt: {marker}")
+
+        # 2. Gate 4 rejects 3-cut static bottle stall (>3.2s) for layout_version>=17, allows framing shift, and passes all existing v15..v17 plans
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+
+            def _pf(plan_dict: dict) -> dict:
+                pp = td / "plan_v190.json"
+                pp.write_text(json.dumps(plan_dict, ensure_ascii=False), encoding="utf-8")
+                return studio.run_preflight(pp)
+
+            stall_plan = {
+                "format": "T2",
+                "layout_version": 17,
+                "cta_arrow_from_beat": 3,
+                "subtitles": [
+                    {"text": "朝の一滴で\nまとまるよ", "start": 0.0, "end": 1.2},
+                    {"text": "公式リンクから", "start": 1.2, "end": 2.4},
+                    {"text": "カートに追加してみて", "start": 2.4, "end": 3.8},
+                ],
+                "clip_trims": [
+                    {"clip": 2, "start": 0.0, "end": 1.2, "zoom": 1.0, "pan_y": 0.0},
+                    {"clip": 2, "start": 1.2, "end": 2.4, "zoom": 1.05, "pan_y": 0.0},
+                    {"clip": 2, "start": 2.4, "end": 3.8, "zoom": 1.05, "pan_y": 0.05},
+                ],
+            }
+            pf_stall = _pf(stall_plan)
+            self.assertEqual(pf_stall["status"], "REJECTED")
+            self.assertIn(
+                "[Gate4:同一クリップ3連続静止]",
+                "\n".join(pf_stall["gates"]["gate_4_shot_pacing"]["errors"]),
+            )
+
+            # Framing shift >= 0.25 breaks the static stall
+            shifted_plan = json.loads(json.dumps(stall_plan, ensure_ascii=False))
+            shifted_plan["clip_trims"][1]["zoom"] = 1.35
+            pf_shifted = _pf(shifted_plan)
+            self.assertNotIn(
+                "[Gate4:同一クリップ3連続静止]",
+                "\n".join(pf_shifted["gates"]["gate_4_shot_pacing"]["errors"]),
+            )
+
+        work_dir = REPO_ROOT / "workspace" / "work"
+        existing_v15_v17 = sorted(work_dir.glob("*v1[567]*.json"))
+        self.assertGreaterEqual(len(existing_v15_v17), 10)
+        for plan_p in existing_v15_v17:
+            res_pf = studio.run_preflight(plan_p)
+            self.assertEqual(
+                res_pf["status"],
+                "PASS",
+                f"Existing plan {plan_p.name} regressed on preflight: {res_pf.get('failures')}",
+            )
+
+        # 3. Finisher cadence defaults: DEFAULT_INTER_GAP_SEC == 0.065, DEFAULT_TAIL_PAD_SEC == 0.90, silent unobstructed tail
+        self.assertAlmostEqual(fin.DEFAULT_INTER_GAP_SEC, 0.065, places=4)
+        self.assertAlmostEqual(fin.DEFAULT_TAIL_PAD_SEC, 0.90, places=4)
+        with tempfile.TemporaryDirectory() as tmp:
+            tp = Path(tmp)
+            mock_plan = {
+                "product": "カームセブン",
+                "format": "T2",
+                "speed": 1.0,
+                "layout_version": 17,
+                "subtitles": [
+                    {"text": "朝の乾き待ちを\nなくしたいなら"},
+                    {"text": "左下の公式リンクから"},
+                    {"text": "カートに追加してみて"},
+                ],
+                "clip_trims": [
+                    {"clip": 0, "start": 0.0, "end": 1.2},
+                    {"clip": 0, "start": 1.2, "end": 2.4},
+                    {"clip": 0, "start": 2.4, "end": 4.2},
+                ],
+            }
+
+            def _fake_run(cmd: list[str], **_kwargs: object) -> subprocess.CompletedProcess[str]:
+                Path(cmd[-1]).write_bytes(b"RIFFfake")
+                return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
+
+            meta_out: dict = {}
+            with (
+                mock.patch.object(fin, "find_edge_tts_binary", return_value="edge-tts"),
+                mock.patch.object(fin, "find_ffmpeg_binary", return_value="ffmpeg"),
+                mock.patch.object(fin.subprocess, "run", side_effect=_fake_run),
+                mock.patch.object(fin, "probe_duration_sec", side_effect=[1.1, 1.0, 1.2, 4.33]),
+            ):
+                _, upd = fin.build_jetcut_voice_track(
+                    plan=mock_plan,
+                    work_dir=tp,
+                    clip_infos=[{"duration": 10.0, "probed": True}],
+                    meta_out=meta_out,
+                )
+            # speech_end = 1.1 + 0.065 + 1.0 + 0.065 + 1.2 = 3.43; tail_pad = 0.90 -> total_voice_dur = 4.3333
+            self.assertAlmostEqual(meta_out["tail_pad_sec"], 0.90, places=3)
+            self.assertAlmostEqual(meta_out["speech_end_sec"], 3.43, places=3)
+            self.assertAlmostEqual(upd["subtitles"][-1]["end"], round(3.43 + 0.18, 3), places=3)
+            self.assertGreater(
+                meta_out["total_voice_dur_sec"] - upd["subtitles"][-1]["end"],
+                0.65,
+                "Final silent hold after last subtitle should be >=0.65s unobstructed",
+            )
+
+        # 4. Hallmark Clean-Light Graphite tokens & log rotation + 3-font ceiling
+        tokens_css = (REPO_ROOT / ".hallmark/tokens.css").read_text(encoding="utf-8")
+        self.assertIn("macrostructure: Component Playground", tokens_css)
+        self.assertIn("theme: Graphite", tokens_css)
+        self.assertIn("nav: N9", tokens_css)
+        self.assertIn("footer: Ft5", tokens_css)
+        for token_name in ("--color-paper:", "--color-paper-2:", "--color-paper-3:", "--color-surface:", "--color-ink:"):
+            line = next((ln for ln in tokens_css.splitlines() if token_name in ln), "")
+            self.assertIn("250)", line, f"Expected cool-neutral hue 250 on {token_name}: {line}")
+            self.assertNotIn("65)", line, f"Warm hue 65 leaked into {token_name}: {line}")
+        for font_name in ("Space Grotesk", "Geist", "Geist Mono"):
+            self.assertIn(font_name, tokens_css)
+        self.assertNotIn("Fraunces", tokens_css)
+
+        hallmark_log = json.loads((REPO_ROOT / ".hallmark/log.json").read_text(encoding="utf-8"))
+        latest_log = hallmark_log[-1]
+        self.assertEqual(latest_log["macrostructure"], "Component Playground")
+        self.assertEqual(latest_log["theme"], "Graphite")
+        self.assertEqual(latest_log["nav"], "N9")
+        self.assertEqual(latest_log["footer"], "Ft5")
+
+        # 5. Browser dist/index.html: 6 fixes parity, 4-tab switching, #goToStep3Btn, #catalog clone, #mobileCopyPromptBtn, zero jargon, llms.txt <= 35,840 bytes
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        beginner_html = html.split('id="adminDisclosure"', 1)[0]
+        beginner_jargon = (
+            "MOL", "MOA", "EX-005", "EX-007", "EX-011", "PAYOFF", "CHOOSE",
+            "Foley", "POV", "Monid", "JSON", "CTA", "CTR", "オーガニック", "AI肌変化BA", "商材",
+        )
+        for j in beginner_jargon:
+            self.assertNotIn(j, beginner_html, f"Beginner jargon '{j}' leaked before #adminDisclosure")
+        self.assertIsNone(re.search(r"\bBA\b|肌変化BA", beginner_html), "BA leaked before #adminDisclosure")
+        self.assertLessEqual(len((DIST_DIR / "llms.txt").read_bytes()), 35840)
+
+        node_v190 = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+assert.ok(payloadMatch && scriptMatch);
+
+function parseAttrs(raw) {
+  const attrs = {};
+  const re = /([a-zA-Z0-9_-]+)(?:="([^"]*)")?/g;
+  let m;
+  while ((m = re.exec(raw))) attrs[m[1]] = m[2] !== undefined ? m[2] : '';
+  return attrs;
+}
+
+const elementsById = new Map();
+const docElements = [];
+let copiedTexts = [];
+
+class El {
+  constructor(tag, attrs = {}) {
+    this.tagName = String(tag || 'div').toUpperCase();
+    this.attrs = { ...attrs };
+    this.id = attrs.id || '';
+    this.value = attrs.value || '';
+    this.href = attrs.href || '';
+    this.checked = Object.prototype.hasOwnProperty.call(attrs, 'checked');
+    this.hidden = Object.prototype.hasOwnProperty.call(attrs, 'hidden');
+    this.open = Object.prototype.hasOwnProperty.call(attrs, 'open');
+    this.textContent = '';
+    this._innerHTML = '';
+    this.style = {};
+    this.options = [];
+    this.files = [];
+    this.children = [];
+    this.listeners = {};
+    this.width = 1080;
+    this.height = 1920;
+    this.classList = {
+      _set: new Set(String(attrs.class || '').split(/\s+/).filter(Boolean)),
+      add: (c) => this.classList._set.add(c),
+      remove: (c) => this.classList._set.delete(c),
+      contains: (c) => this.classList._set.has(c),
+    };
+  }
+  hasAttribute(k) { return Object.prototype.hasOwnProperty.call(this.attrs, k); }
+  getAttribute(k) {
+    if (k === 'id') return this.id || null;
+    if (k === 'value') return this.value;
+    return Object.prototype.hasOwnProperty.call(this.attrs, k) ? this.attrs[k] : null;
+  }
+  setAttribute(k, v) { this.attrs[k] = String(v); if (k === 'id') this.id = String(v); if (k === 'value') this.value = String(v); }
+  removeAttribute(k) { delete this.attrs[k]; }
+  addEventListener(type, fn) { (this.listeners[type] = this.listeners[type] || []).push(fn); }
+  dispatch(type, ev = {}) {
+    const evt = { target: this, preventDefault() {}, stopPropagation() {}, ...ev };
+    for (const fn of (this.listeners[type] || []).slice()) fn(evt);
+  }
+  click() { this.dispatch('click'); }
+  focus() {}
+  scrollIntoView() {}
+  appendChild(ch) { this.children.push(ch); return ch; }
+  getContext() {
+    return new Proxy({}, {
+      get: (_t, prop) => {
+        if (prop === 'measureText') return (s) => ({ width: String(s || '').length * 36 });
+        if (prop === 'createLinearGradient') return () => ({ addColorStop() {} });
+        return () => {};
+      }
+    });
+  }
+  set innerHTML(val) {
+    this._innerHTML = String(val || '');
+    this.children = [];
+    const tagRe = /<(input|button|a|option)\b([^>]*)>/gi;
+    let m;
+    while ((m = tagRe.exec(this._innerHTML))) {
+      const el = new El(m[1], parseAttrs(m[2]));
+      this.children.push(el);
+      if (el.id) elementsById.set(el.id, el);
+    }
+  }
+  get innerHTML() { return this._innerHTML; }
+  querySelectorAll(sel) {
+    const out = [];
+    for (const ch of this.children) if (matchSel(ch, sel)) out.push(ch);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+
+function matchSel(el, sel) {
+  let m;
+  if ((m = sel.match(/^input\[name="([^"]+)"\]$/))) return el.tagName === 'INPUT' && el.getAttribute('name') === m[1];
+  if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)\]$/))) return el.getAttribute(m[1]) !== null;
+  if ((m = sel.match(/^\[([a-zA-Z0-9_-]+)="([^"]+)"\]$/))) return el.getAttribute(m[1]) === m[2];
+  if ((m = sel.match(/^\.([a-zA-Z0-9_-]+)\[([a-zA-Z0-9_-]+)\]$/))) return el.classList.contains(m[1]) && el.getAttribute(m[2]) !== null;
+  if (sel === 'a[href^="#"]') return el.tagName === 'A' && String(el.getAttribute('href') || '').startsWith('#');
+  return false;
+}
+
+const staticTagRe = /<([a-zA-Z0-9]+)\b([^>]*?)\bid="([^"]+)"([^>]*)>/g;
+let sm;
+while ((sm = staticTagRe.exec(html))) {
+  const attrs = parseAttrs(sm[2] + ' id="' + sm[3] + '" ' + sm[4]);
+  const el = new El(sm[1], attrs);
+  elementsById.set(el.id, el);
+  docElements.push(el);
+}
+const getEl = (id) => {
+  if (!elementsById.has(id)) { const el = new El('div', { id }); elementsById.set(id, el); docElements.push(el); }
+  return elementsById.get(id);
+};
+getEl('osPayload').textContent = payloadMatch[1];
+for (const re of [/<button\b([^>]*data-ref-tab=[^>]*)>/g, /<button\b([^>]*data-mode=[^>]*)>/g, /<a\b([^>]*data-step-mode=[^>]*)>/g, /<a\b([^>]*data-foot-mode=[^>]*)>/g]) {
+  let bm;
+  while ((bm = re.exec(html))) {
+    const attrs = parseAttrs(bm[1]);
+    const el = (attrs.id && elementsById.get(attrs.id)) || new El('button', attrs);
+    if (!docElements.includes(el)) docElements.push(el);
+  }
+}
+getEl('selPdcaChannel').value = 'screenshot_auto';
+getEl('selPersona').value = 'auto_persona';
+getEl('selAudio').value = 'auto_best';
+getEl('selVideoStyle').value = 'auto_mix';
+getEl('chkClimaxFirst').checked = true;
+getEl('inpSpeed').options = [{ value: '1.0' }, { value: '1.15' }, { value: '1.25' }];
+getEl('inpSpeed').value = '1.15';
+getEl('inpTrimTail').value = '0.45';
+getEl('selBurnSubs').value = 'yes';
+getEl('inpArrowSec').value = '14.5';
+
+const documentMock = {
+  documentElement: new El('html'),
+  body: new El('body'),
+  getElementById: getEl,
+  querySelectorAll: (sel) => {
+    const out = [];
+    for (const el of docElements) if (matchSel(el, sel)) out.push(el);
+    for (const el of elementsById.values()) for (const ch of el.children) if (matchSel(ch, sel) && !out.includes(ch)) out.push(ch);
+    return out;
+  },
+  querySelector: (sel) => documentMock.querySelectorAll(sel)[0] || null,
+  createElement: (tag) => new El(tag),
+  createRange: () => ({ selectNodeContents() {} }),
+  fonts: { ready: Promise.resolve(), load: () => Promise.resolve() },
+};
+const windowMock = {
+  location: { search: '', hash: '', href: 'https://example.test/' },
+  addEventListener() {},
+  scrollTo() {},
+  getSelection: () => ({ removeAllRanges() {}, addRange() {} }),
+  getComputedStyle: () => ({ getPropertyValue: () => '' }),
+};
+const sandbox = {
+  document: documentMock,
+  window: windowMock,
+  getComputedStyle: windowMock.getComputedStyle,
+  navigator: { clipboard: { writeText: (t) => { copiedTexts.push(t); return Promise.resolve(); } } },
+  history: { replaceState() {} },
+  URL, URLSearchParams, console, Math, Date, JSON, Set, Map, RegExp, Number, String, Boolean, Array, Object, Promise,
+  setTimeout: () => 0, clearTimeout: () => {}, requestAnimationFrame: () => 0, cancelAnimationFrame: () => {},
+  Image: class { set src(_v) {} },
+};
+vm.runInNewContext(scriptMatch[1], sandbox);
+
+// 1. Initial tab state: quick visible, finisher/pdca/reference hidden
+assert.strictEqual(getEl('quickWorkflowWrap').hidden, false);
+assert.strictEqual(getEl('finisher').hidden, true);
+assert.strictEqual(getEl('pdcaFields').hidden, true);
+assert.strictEqual(getEl('referenceWrap').hidden, true);
+assert.strictEqual(getEl('mobileActionDock').hidden, false);
+
+// 2. Select calm7 + T2 and verify all 6 prompt fixes appear in #step1PromptPreview
+const calmBtn = getEl('driveProductPills').querySelectorAll('[data-drive-key]').find((b) => b.getAttribute('data-drive-key') === 'calm7');
+assert.ok(calmBtn, 'Missing calm7 pill');
+calmBtn.click();
+const preview = getEl('step1PromptPreview').textContent;
+for (const marker of [
+  '0.0〜2.4秒には参考動画の元の0秒セリフ',
+  '0秒先出しON時の冒頭上書き規則（最優先）',
+  '終盤静止＆印字被り防止ルール',
+  '最終誘導ビート（ラスト1〜2ビート・動画終了の2.2〜3.0秒前）',
+  '終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）',
+  '最大1ビート・1フレーズ以内に絞ること',
+  '実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）',
+  '11〜13発話ビート',
+  '0.0秒ピーク先出し時は『15 糸引き超接写',
+]) {
+  assert.ok(preview.includes(marker), 'Missing v19.0 marker in Browser prompt: ' + marker);
+}
+
+// 3. #mobileCopyPromptBtn parity with #copyPromptBtn
+copiedTexts = [];
+getEl('copyPromptBtn').click();
+getEl('mobileCopyPromptBtn').click();
+assert.strictEqual(copiedTexts.length, 2, 'Both copy buttons must invoke clipboard write');
+assert.strictEqual(copiedTexts[0], copiedTexts[1], 'Mobile copy button must copy exact same prompt as desktop button');
+
+// 4. 4-tab workspace switching & #goToStep3Btn -> finisher
+getEl('goToStep3Btn').click();
+assert.strictEqual(getEl('tabFinisher').getAttribute('aria-selected'), 'true');
+assert.strictEqual(getEl('finisher').hidden, false);
+assert.strictEqual(getEl('quickWorkflowWrap').hidden, true);
+assert.strictEqual(getEl('mobileActionDock').hidden, true);
+
+getEl('tabPdca').click();
+assert.strictEqual(getEl('pdcaFields').hidden, false);
+assert.strictEqual(getEl('finisher').hidden, true);
+
+getEl('tabRef').click();
+assert.strictEqual(getEl('referenceWrap').hidden, false);
+assert.strictEqual(getEl('pdcaFields').hidden, true);
+
+// 5. Clicking #catalog [data-clone-id] switches back to quick tab
+const cloneBtn = getEl('catalogGrid').querySelectorAll('[data-clone-id]')[0];
+assert.ok(cloneBtn, 'Missing catalog [data-clone-id] button');
+cloneBtn.click();
+assert.strictEqual(getEl('tabQuick').getAttribute('aria-selected'), 'true');
+assert.strictEqual(getEl('quickWorkflowWrap').hidden, false);
+assert.strictEqual(getEl('referenceWrap').hidden, true);
+
+console.log('V190_WORKBENCH_AND_6FIXES_OK');
+"""
+        proc_v19 = subprocess.run(
+            ["node", "-e", node_v190, str(DIST_DIR / "index.html")],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc_v19.returncode, 0, f"v19.0 Browser E2E failed:\n{proc_v19.stdout}\n{proc_v19.stderr}")
+        self.assertIn("V190_WORKBENCH_AND_6FIXES_OK", proc_v19.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

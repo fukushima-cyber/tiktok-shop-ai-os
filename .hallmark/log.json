@@ -25,5 +25,14 @@
     "theme": "Coral",
     "nav": "N1b",
     "footer": "Ft1"
+  },
+  {
+    "date": "2027-01-01",
+    "genre": "modern-minimal",
+    "mode": "app-ui",
+    "macrostructure": "Component Playground",
+    "theme": "Graphite",
+    "nav": "N9",
+    "footer": "Ft5"
   }
 ]

@@ -135,6 +135,8 @@ ARROW_BOUNCE_X_EXPR = "0"
 ARROW_BOUNCE_Y_EXPR = "round(16*(0.5+0.5*sin(8.8*t)))"
 
 DEFAULT_SFX_VOLUME = 0.46
+DEFAULT_INTER_GAP_SEC = 0.065
+DEFAULT_TAIL_PAD_SEC = 0.90
 AUTO_UGC_SFX_CYCLE = (
     "drum-japanese2",
     "whip-gesture1",
@@ -2521,21 +2523,22 @@ def build_jetcut_voice_track(
     voice: str = "ja-JP-NanamiNeural",
     voice_speed: float = 1.24,
     voice_rate: str = "+0%",
-    inter_gap_sec: float = 0.025,
+    inter_gap_sec: float = DEFAULT_INTER_GAP_SEC,
     tail_pad_sec: float | None = None,
     ffmpeg_bin: str | None = None,
     edge_tts_bin: str | None = None,
     meta_out: dict[str, Any] | None = None,
 ) -> tuple[Path, dict[str, Any]]:
     """
-    Synthesize breathless Neural TTS per subtitle beat using `edge-tts`:
+    Synthesize natural-cadence Neural TTS per subtitle beat using `edge-tts`:
       - Natural prosody (`--voice-rate "+0%"`) with clean crisp tempo (`--voice-speed 1.24`)
       - Supports per-beat `voice`, `voice_rate`, and `mic_profile` (`"camera"` / `"subject"`) for T3 banter
-      - Trims dead air tightly between beats while preserving soft final-beat endings (`-52dB`)
-      - Stitches all beats with `inter_gap_sec` (default 0.025s — zero dead air!) + `tail_pad_sec`
-        (default `plan.tail_pad_sec` or 0.35s natural breathing tail so the final syllable never gets cut)
+      - Trims dead air cleanly between beats while preserving soft final-beat endings (`-52dB`)
+      - Stitches all beats with `inter_gap_sec` (default 0.065s natural breathing gap) + `tail_pad_sec`
+        (default `plan.tail_pad_sec` or 0.90s unobstructed visual tail hold)
       - Locks every subtitle's `[start, end]`, `cta_arrow_from_sec`, and `clip_trims` 1:1 on the
-        30fps frame grid to `max(speech_end + tail_pad_sec, actual_stitched_dur)`
+        30fps frame grid, ending the last subtitle at `speech_end + min(0.18, effective_tail_pad)`
+        while extending the final `clip_trims[-1]` video cut through `total_voice_dur`
     Returns `(voice_wav_path, updated_plan)`.
     """
     resolved_ffmpeg = ffmpeg_bin or find_ffmpeg_binary()
@@ -2564,7 +2567,7 @@ def build_jetcut_voice_track(
         else (
             float(updated_plan["tail_pad_sec"])
             if updated_plan.get("tail_pad_sec") is not None
-            else 0.35
+            else DEFAULT_TAIL_PAD_SEC
         )
     )
     effective_tail_pad = max(0.35, resolved_tail_pad)
@@ -2764,15 +2767,20 @@ def build_jetcut_voice_track(
             beat_timings=beat_timings,
         )
 
-    # Lock every subtitle timestamp 1:1 with the 30fps frame-aligned shot boundaries (or exact audio beats)
+    # Lock every subtitle timestamp 1:1 with the 30fps frame-aligned shot boundaries (or exact audio beats).
+    # For the final subtitle, end at `speech_end + min(0.18, effective_tail_pad)` while keeping the final
+    # video cut (`clip_trims[-1]`) extended through `total_voice_dur` for an unobstructed silent tail hold.
+    last_sub_end_out = round(speech_end + min(0.18, effective_tail_pad), 3)
     for wav_idx, (_, sub, _) in enumerate(spoken_entries):
+        is_last = wav_idx == len(spoken_entries) - 1
         if locked_beat_bounds is not None and wav_idx < len(locked_beat_bounds):
             s_out, e_out = locked_beat_bounds[wav_idx]
         else:
             b_start, b_end = beat_timings[wav_idx]
-            is_last = wav_idx == len(beat_durs) - 1
             s_out = b_start
             e_out = total_voice_dur if is_last else (b_end + inter_gap_sec)
+        if is_last:
+            e_out = min(e_out, max(s_out + 0.1, last_sub_end_out))
         sub["start"] = round(s_out * speed, 4)
         sub["end"] = round(e_out * speed, 4)
         sub["lock_chunk"] = True
@@ -4331,7 +4339,7 @@ def write_render_receipt(
         resolved_tail_pad = (
             float(render_meta["tail_pad_sec"])
             if render_meta.get("tail_pad_sec") is not None
-            else (float(tail_pad_sec) if tail_pad_sec is not None else 0.35)
+            else (float(tail_pad_sec) if tail_pad_sec is not None else DEFAULT_TAIL_PAD_SEC)
         )
     else:
         voices_used = []
@@ -4393,8 +4401,8 @@ def main() -> int:
     p.add_argument("--voice", default="ja-JP-NanamiNeural", help="edge-tts voice name (default: ja-JP-NanamiNeural)")
     p.add_argument("--voice-speed", type=float, default=1.24, help="Neural TTS atempo speed multiplier (default: 1.24)")
     p.add_argument("--voice-rate", default="+0%", help="edge-tts natural prosody rate adjustment (default: +0%%)")
-    p.add_argument("--inter-gap-sec", type=float, default=0.025, help="Gap between TTS beats in seconds (default: 0.025)")
-    p.add_argument("--tail-pad-sec", type=float, default=None, help="Trailing silence hold after final beat in seconds (default: plan.tail_pad_sec or 0.35)")
+    p.add_argument("--inter-gap-sec", type=float, default=DEFAULT_INTER_GAP_SEC, help="Gap between TTS beats in seconds (default: 0.065)")
+    p.add_argument("--tail-pad-sec", type=float, default=None, help="Trailing silence hold after final beat in seconds (default: plan.tail_pad_sec or 0.90)")
     p.add_argument("--sfx-dir", default="", help="Optional directory containing SFX files referenced by clip_trims[].sfx")
     p.add_argument("--bgm-track", default="", help="Optional BGM audio track (MP3/WAV/M4A) mixed cleanly under speech or driving T4 BA")
     p.add_argument("--bgm-volume", "--bgm-gain", dest="bgm_volume", type=float, default=-1.0, help="BGM linear volume override (<0 auto-resolves: 0.095 w/ voice, 0.80 w/o voice)")

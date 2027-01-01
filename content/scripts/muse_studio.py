@@ -806,6 +806,8 @@ def _score_selector_ref(
         pkey = case_obj.get("product_key")
         if pkey in rec_keys:
             score += 45.0 if rec_keys[0] == pkey else 25.0
+            if rec_keys[0] == pkey and len(rec_keys) <= 2:
+                score += 12.0
     target_fmt = (
         ((case_obj.get("recommended_formats") or ["T2"])[0] if case_obj else "T2")
         if effective_format == "AUTO"
@@ -1263,6 +1265,10 @@ def cmd_prompt(args: argparse.Namespace) -> int:
             )
             for cl in clips:
                 lines.append(f"    * [{cl['name']}] {cl['shot_label']} ｜ 直DL: {cl['download_url']}")
+            if not any("実写×AIハイブリッド連続性ロック" in str(cr) for cr in (case_obj.get("clip_rules") or [])):
+                lines.append(
+                    "  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル（カームセブン実写の大粒クリアビジュー盛りロングネイル＋明るいツヤ肌等）がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『洗面台のティッシュ／鏡前の目元・引き』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。"
+                )
         else:
             lines.append(
                 "  - 素材運用（写真起点フルAI生成）：実写動画が0本のため、基準写真 @Image1 固定で全カットを Muse Image 2 + Muse Video 2 で直接生成せよ。"
@@ -1317,7 +1323,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
 
     if climax_on:
         lines.append(
-            "・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：素材の中で一番衝撃的なピーク映像（3秒以降にある宙返り・膨張・濃厚糸引き→非粘着ギャップ等）を0.0秒に0.8〜1.6秒先出しし、0秒の画を見ている人にしか言えない驚き・疑問（「え、どういうこと！？」「なんで破れないの！？」等）を1〜2枚目に置いてから transition:\"whip_flash\"（sfx:\"whip-gesture1\", sfx_offset_sec:-0.11）で日常の無自覚な損へ巻き戻し、後半の再実演（protected_source 着地保護）で回収すること。0秒のピーク画の上に「前は〜」と過去説明を載せる時制ズレ、および「何枚も比べたけど」「いいから見てて」等の空虚な繋ぎカードは厳禁。"
+            "・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:\"whip_flash\"（sfx:\"whip-gesture1\", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。"
         )
     elif effective_code == "T4-B":
         lines.append(
@@ -1326,6 +1332,13 @@ def cmd_prompt(args: argparse.Namespace) -> int:
     else:
         lines.append(
             "・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フックで直進せよ（冒頭巻き戻し whip_flash は不要）。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。"
+        )
+    lines.append(
+        "・終盤静止＆印字被り防止ルール：同じ実写クリップ（特に商品ボトル正面等）を同画角で2ビート以上（連続2.5秒超）並べることは厳禁。終盤は『使用後のツヤ肌／生活余韻カット → 最終1ビート＋無言余韻（計2.0〜2.6秒）だけ商品ボトル正面カット』と切り替え、ボトル正面に中央字幕を載せる時は zoom / pan_y で商品名ロゴ帯を中央（y=860〜1060）および左下赤矢印帯（x<280, y>1180）から外すこと。"
+    )
+    if effective_code in ("AUTO", "T1", "T2", "T3"):
+        lines.append(
+            "・終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）：公式販売数とレビュー件数を2ビート連続で読み上げるパンフレット宣伝や「〜売れてる理由」の体言止めは厳禁（実績は最大1ビートまで）。リンク誘導の直前ビートには必ず視聴者の痛みを1息で呼び戻す「買う言い訳」（例：「朝のティッシュ押さえやめたい人は」「前のやり方で妥協したくないなら」）を置いてから「左下の公式リンクからカートに追加してみて」へ繋げよ。"
         )
     lines.append(
         "・v16/v17 低認知負荷テロップ仕様：全字幕 position:\"center\"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行（※ただし【1】で確認済み公式特典等の「1文字も変えない正式表記」に読点「、」が含まれる箇所のみ正式表記の読点を保持）、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。"
@@ -1360,6 +1373,10 @@ def cmd_prompt(args: argparse.Namespace) -> int:
             f"・実測テンポ仕様：目標総尺 {dna['target_duration_sec']}秒 ／ 目標カット数 {dna['target_cuts']}カット ／ 1カット中央値 {dna['median_shot_sec']}秒"
         )
         lines.append(f"・0.0〜2.0秒の実映像＆第一声の仕組み：{dna['opening_0_to_2s_anatomy']}")
+        if climax_on:
+            lines.append(
+                "・【0秒先出しON時の冒頭上書き規則（最優先）】：下の秒割りの Cut 1（0.0〜2.0s）だけは冒頭に使わず、【2】の『0.0〜1.2s ピーク現象 → 1.2〜2.4s ギャップ完結 → 2.4s whip_flash巻き戻し』に置換せよ（参考元の冒頭後悔・結論セリフは中盤の乗り換え転換ビートへ移動）。"
+            )
         lines.append("・秒割りフェーズ解剖（この秒割りリズムを1:1でトレース）：")
         for ph in dna.get("second_by_second_phases") or []:
             lines.append(f"  - {ph}")
@@ -1394,7 +1411,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         '  - `subtitles`: 各ビートに start / end（累積秒数）を必ず付与し、全ビート `position: "center"`、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 `tts_text`（T3 2人掛け合い時は `mic_profile: "camera"|"subject"`、`speaker_tint: "ice_cyan"|"white"`、`voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural"` ＆全ビート `accent: ""`）'
     )
     lines.append(
-        "  - `cta_arrow_from_beat`: ラスト2〜3ビート前から左下公式リンク赤下矢印、および `#PR` 付きの自然な `caption`（案件NG語ゼロ）。"
+        "  - `cta_arrow_from_beat`: 最終誘導ビート（ラスト1〜2ビート・動画終了の2.2〜3.0秒前）から左下公式リンク赤下矢印を表示、および `#PR` 付きの自然な `caption`（案件NG語ゼロ）。"
     )
     if case_obj and case_obj.get("required_legal_note"):
         lines.append("  - `legal_note`: 上記【1】の必須常時注記を改行込みでそのまま出力すること。")
@@ -2545,6 +2562,36 @@ def run_preflight(
         g4_errors.append(f"[Gate4:実レンダ平均カット尺超過] 実動画平均ショット尺 {rendered_avg:.2f}s > {avg_limit:.2f}s")
     if max_shot > max_single_limit:
         g4_errors.append(f"[Gate4:最長カット尺超過] 最長ショット尺 {max_shot:.2f}s > {max_single_limit:.2f}s")
+
+    # v17+ anti-stall check: ban >=3 consecutive clip_trims using the exact same clip & framing for >3.2s
+    if int(plan.get("layout_version") or 0) >= 17 and len(clip_trims) >= 3:
+        run_entries: list[tuple[int, float, float, float]] = []
+        stall_detected = False
+        for ct_i, ct_obj in enumerate(clip_trims):
+            if not isinstance(ct_obj, dict):
+                run_entries = []
+                continue
+            c_idx = int(ct_obj["clip"]) if ct_obj.get("clip") is not None else ct_i
+            c_dur = max(0.0, float(ct_obj.get("end") or 0.0) - float(ct_obj.get("start") or 0.0))
+            c_zoom = float(ct_obj.get("zoom") if ct_obj.get("zoom") is not None else 1.0)
+            c_pany = float(ct_obj.get("pan_y") if ct_obj.get("pan_y") is not None else 0.0)
+            if run_entries:
+                prev_clip, _, prev_zoom, prev_pany = run_entries[-1]
+                same_clip = c_idx == prev_clip
+                framing_changed = (abs(c_zoom - prev_zoom) >= 0.25) or (abs(c_pany - prev_pany) >= 0.25)
+                if same_clip and not framing_changed:
+                    run_entries.append((c_idx, c_dur, c_zoom, c_pany))
+                else:
+                    run_entries = [(c_idx, c_dur, c_zoom, c_pany)]
+            else:
+                run_entries = [(c_idx, c_dur, c_zoom, c_pany)]
+            if len(run_entries) >= 3 and sum(x[1] for x in run_entries) > 3.2:
+                stall_detected = True
+                break
+        if stall_detected:
+            g4_errors.append(
+                "[Gate4:同一クリップ3連続静止] 同じクリップが同画角で3カット以上連続（計3.2秒超）し画面が静止しています。別カットを挟むか構成を切り替えてください"
+            )
 
     effective_voice_speed: float | None = None
     if isinstance(render_receipt, dict) and render_receipt.get("effective_voice_speed") is not None:

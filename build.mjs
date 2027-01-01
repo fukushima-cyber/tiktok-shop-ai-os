@@ -397,11 +397,11 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TikTok Shop 動画メーカー（v9.2 はじめてでも3手順で完成・Meta Muse連携）</title>
-  <meta name="description" content="知識ゼロでも説明不要の3手順。商品名を入れるだけで無料AIのMeta Museが口コミ調査から台本作成と動画生成まで自動実行し、この画面でテロップと矢印入りの完成動画をそのまま保存できます。">
+  <title>TikTok Shop Studio（v9.2 Clean-Light ワークベンチ・Meta Muse連携）</title>
+  <meta name="description" content="1画面ワークベンチで案件・型・参考動画を選び、Meta Museへ貼る指示文を即生成。動画仕上げ器と48h改善もタブ切替で完結します。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Geist+Mono:wght@400;500&family=Geist:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
   <style>
 ${tokensCss}
     @font-face {
@@ -440,6 +440,7 @@ ${tokensCss}
       font-display: swap;
     }
     *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { overflow-x: clip; scroll-behavior: smooth; }
     body {
       overflow-x: clip;
@@ -448,11 +449,27 @@ ${tokensCss}
       color: var(--color-ink);
       font-family: var(--font-body);
       font-size: var(--text-base);
-      line-height: 1.65;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      padding-bottom: max(var(--space-2xl), env(safe-area-inset-bottom));
+      padding-bottom: max(5.5rem, env(safe-area-inset-bottom));
+    }
+    @media (min-width: 60rem) {
+      body {
+        padding-bottom: var(--space-lg);
+      }
     }
 
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
     .tnum { font-variant-numeric: tabular-nums; }
     .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
@@ -472,41 +489,42 @@ ${tokensCss}
     }
 
     .page-shell {
-      max-width: 78rem;
+      max-width: 88rem;
       margin-inline: auto;
       padding-inline: var(--page-gutter);
     }
 
-    /* N1b · Canonical SaaS three-section top bar */
+    /* N9 · Edge-aligned Clean-Light Studio Bar */
     .top-nav {
       position: sticky;
       top: 0;
-      z-index: var(--z-sticky);
+      z-index: var(--z-sticky-nav);
       background-color: var(--color-surface);
       border-bottom: var(--rule-hair) solid var(--color-rule);
     }
     .top-nav-inner {
-      max-width: 78rem;
+      max-width: 88rem;
       margin-inline: auto;
       padding-inline: var(--page-gutter);
-      min-height: 3.75rem;
+      min-height: 3.375rem;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: var(--space-sm);
+      gap: var(--space-xs) var(--space-md);
+      padding-block: var(--space-2xs);
     }
-    @media (min-width: 58rem) {
+    @media (min-width: 60rem) {
       .top-nav-inner {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        flex-wrap: nowrap;
+        padding-block: 0;
       }
     }
     .nav-brand {
-      justify-self: start;
       font-family: var(--font-wordmark);
       font-weight: 700;
-      font-size: var(--text-base);
-      letter-spacing: -0.015em;
+      font-size: var(--text-md);
+      letter-spacing: -0.025em;
       color: var(--color-ink);
       text-decoration: none;
       white-space: nowrap;
@@ -514,45 +532,170 @@ ${tokensCss}
       display: inline-flex;
       align-items: center;
     }
-    @media (min-width: 40rem) {
-      .nav-brand { font-size: var(--text-md); }
+    .nav-tabs-wrap {
+      order: 3;
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: var(--space-2xs);
     }
-    .nav-center {
-      display: none;
+    .nav-tabs-wrap::-webkit-scrollbar { display: none; }
+    @media (min-width: 60rem) {
+      .nav-tabs-wrap {
+        order: 2;
+        width: auto;
+        overflow-x: visible;
+        padding-bottom: 0;
+      }
+    }
+    .mode-tabs {
+      display: flex;
+      width: 100%;
+      flex-wrap: nowrap;
       align-items: center;
-      gap: var(--space-xs);
-      justify-self: center;
+      gap: var(--space-3xs);
+      padding: var(--space-3xs);
+      background-color: var(--color-paper-2);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-pill);
     }
-    @media (min-width: 58rem) {
-      .nav-center { display: flex; }
+    @media (min-width: 48rem) {
+      .mode-tabs {
+        display: inline-flex;
+        width: auto;
+        gap: var(--space-3xs);
+      }
     }
-    .nav-link {
+    .tab-btn {
+      appearance: none;
+      flex: 1 1 auto;
       display: inline-flex;
       align-items: center;
-      min-height: 2.75rem;
-      padding-inline: var(--space-sm);
-      font-size: var(--text-sm);
-      font-weight: 600;
+      justify-content: center;
+      background: transparent;
       color: var(--color-ink-2);
-      text-decoration: none;
-      white-space: nowrap;
+      border: 0;
       border-radius: var(--radius-pill);
+      min-height: 2.25rem;
+      padding-inline: var(--space-xs);
+      font-family: var(--font-body);
+      font-size: var(--text-xs);
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
       transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
     }
+    @media (min-width: 48rem) {
+      .tab-btn {
+        flex: 0 0 auto;
+        min-height: 2.375rem;
+        padding-inline: var(--space-md);
+        font-size: var(--text-sm);
+      }
+    }
+    .tab-btn[aria-selected="true"] {
+      background-color: var(--color-surface);
+      color: var(--color-accent);
+      box-shadow: 0 0 0 1px var(--color-rule);
+    }
     @media (hover: hover) and (pointer: fine) {
-      .nav-link:hover {
-        background-color: var(--color-paper-2);
+      .tab-btn:not([aria-selected="true"]):hover {
         color: var(--color-ink);
       }
     }
     .nav-right {
-      justify-self: end;
+      order: 2;
       display: flex;
       align-items: center;
       gap: var(--space-xs);
+      flex-shrink: 0;
+    }
+    @media (min-width: 60rem) {
+      .nav-right { order: 3; }
+    }
+    @media (max-width: 41.99rem) {
+      .top-nav .nav-folder-link {
+        display: none;
+      }
     }
 
-    /* Buttons — single-line pill affordances (modern-minimal Coral) */
+    /* Slim inline 3-step progress sub-strip */
+    .stepper-strip {
+      display: none;
+      background-color: var(--color-paper);
+      border-top: var(--rule-hair) solid var(--color-rule);
+    }
+    @media (min-width: 60rem) {
+      .stepper-strip { display: block; }
+    }
+    .stepper-list {
+      list-style: none;
+      max-width: 88rem;
+      margin: 0 auto;
+      padding: 0 var(--page-gutter);
+      min-height: 2.125rem;
+      display: flex;
+      align-items: center;
+      gap: var(--space-lg);
+    }
+    .stepper-item { display: inline-flex; align-items: center; }
+    .stepper-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 2rem;
+      font-size: var(--text-xs);
+      color: var(--color-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+    .stepper-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--color-paper-3);
+      color: var(--color-ink-2);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+    }
+    .stepper-title { font-weight: 600; color: var(--color-ink-2); }
+    .stepper-badge {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      padding: var(--space-3xs) var(--space-xs);
+      border-radius: var(--radius-pill);
+      background-color: var(--color-paper-2);
+      color: var(--color-muted);
+      white-space: nowrap;
+    }
+    .stepper-item[data-step-state="current"] .stepper-num {
+      background-color: var(--color-accent);
+      color: var(--color-accent-ink);
+    }
+    .stepper-item[data-step-state="current"] .stepper-title { color: var(--color-ink); }
+    .stepper-item[data-step-state="current"] .stepper-badge {
+      background-color: var(--color-accent-tint);
+      color: var(--color-accent);
+      font-weight: 600;
+    }
+    .stepper-item[data-step-state="done"] .stepper-num {
+      background-color: var(--color-ok);
+      color: var(--color-surface);
+    }
+    .stepper-item[data-step-state="done"] .stepper-badge {
+      background-color: var(--color-ok-tint);
+      color: var(--color-ok);
+      font-weight: 600;
+    }
+
+    /* Buttons — single-line crisp pill affordances */
     .btn-primary, .btn-outline, .btn-accent {
       appearance: none;
       display: inline-flex;
@@ -568,12 +711,12 @@ ${tokensCss}
       white-space: nowrap;
       text-decoration: none;
       cursor: pointer;
-      border-radius: var(--radius-pill);
+      border-radius: var(--radius-input);
       border: 1px solid var(--color-ink);
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
     @media (pointer: coarse) {
-      .btn-primary, .btn-outline, .btn-accent { min-height: 3rem; }
+      .btn-primary, .btn-outline, .btn-accent { min-height: 2.875rem; }
     }
     .btn-primary {
       background-color: var(--color-ink);
@@ -591,356 +734,127 @@ ${tokensCss}
       border-color: var(--color-rule-2);
     }
     .btn-nav-compact {
+      min-height: 2.25rem;
       padding-inline: var(--space-sm);
       font-size: var(--text-xs);
     }
-    @media (min-width: 26rem) {
-      .btn-nav-compact {
-        padding-inline: var(--space-md);
-        font-size: var(--text-sm);
-      }
+    .btn-dock-copy {
+      width: 100%;
+      min-height: 2.875rem;
+      font-size: var(--text-base);
+    }
+    .btn-hero-action {
+      min-height: 2.875rem;
+      padding-inline: var(--space-lg);
+      font-size: var(--text-sm);
     }
     @media (hover: hover) and (pointer: fine) {
       .btn-primary:hover:not(:disabled) {
         background-color: var(--color-ink-2);
         color: var(--color-paper);
-        transform: translateY(-1px);
       }
       .btn-accent:hover:not(:disabled) {
         background-color: var(--color-accent-hover);
         color: var(--color-accent-ink);
-        transform: translateY(-1px);
       }
       .btn-outline:hover:not(:disabled) {
         background-color: var(--color-paper-2);
         border-color: var(--color-ink);
-        transform: translateY(-1px);
       }
     }
-    .btn-primary:active, .btn-accent:active, .btn-outline:active {
-      transform: translateY(0);
-    }
 
-    /* Two-column modern-minimal Hero + Live 3-Step Overview (padding-bottom >= 1.3x padding-top) */
-    .hero-intro {
+    /* 1-Screen Split Workbench Layout (Tab 1: quick) */
+    .workbench-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-lg);
-      padding-top: var(--space-lg);
-      padding-bottom: var(--space-xl);
-    }
-    @media (min-width: 58rem) {
-      .hero-intro {
-        grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-        gap: var(--space-2xl);
-        align-items: end;
-      }
-    }
-    .hero-title {
-      margin: 0 0 var(--space-sm);
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-style: normal;
-      font-size: var(--text-display);
-      line-height: 1.18;
-      letter-spacing: -0.025em;
-      overflow-wrap: anywhere;
-      min-width: 0;
-    }
-    .hero-lede {
-      margin: 0;
-      max-width: 60ch;
-      font-size: var(--text-base);
-      color: var(--color-ink-2);
-    }
-    .hero-reassure {
-      padding: var(--space-md);
-      background-color: var(--color-surface);
-      border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
-      display: grid;
-      gap: var(--space-xs);
-    }
-    .hero-reassure-title {
-      margin: 0;
-      font-size: var(--text-sm);
-      font-weight: 700;
-      color: var(--color-ink);
-    }
-    .hero-reassure-list {
-      margin: 0;
-      padding-left: var(--space-lg);
-      font-size: var(--text-xs);
-      color: var(--color-ink-2);
-      display: grid;
-      gap: var(--space-3xs);
-    }
-
-    /* Mode Switcher (New Video vs 2-Day Improvement) */
-    .mode-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
       gap: var(--space-sm);
       padding-block: var(--space-sm);
-      margin-bottom: var(--space-md);
-      border-top: var(--rule-hair) solid var(--color-rule);
-      border-bottom: var(--rule-hair) solid var(--color-rule);
+      align-items: start;
     }
-    .mode-tabs {
-      display: inline-flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-2xs);
-      padding: var(--space-3xs);
-      background-color: var(--color-paper-2);
-      border-radius: var(--radius-pill);
-    }
-    .tab-btn {
-      appearance: none;
-      background: transparent;
-      color: var(--color-ink-2);
-      border: 0;
-      border-radius: var(--radius-pill);
-      min-height: 2.75rem;
-      padding-inline: var(--space-md);
-      font-family: var(--font-body);
-      font-size: var(--text-sm);
-      font-weight: 600;
-      line-height: 1;
-      white-space: nowrap;
-      cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
-    }
-    .tab-btn[aria-selected="true"] {
-      background-color: var(--color-ink);
-      color: var(--color-paper);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .tab-btn:not([aria-selected="true"]):hover {
-        color: var(--color-ink);
+    @media (min-width: 60rem) {
+      .workbench-grid {
+        grid-template-columns: minmax(0, 1.32fr) minmax(21.5rem, 0.92fr);
+        gap: var(--space-md);
       }
     }
-    .mode-bar-note {
-      margin: 0;
-      font-size: var(--text-xs);
-      color: var(--color-muted);
-    }
-
-    /* Digital Agency Step Navigation / Stepper */
-    .stepper-nav {
-      margin-bottom: var(--space-xl);
-    }
-    .stepper-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+    .workbench-left {
       display: grid;
-      grid-template-columns: minmax(0, 1fr);
       gap: var(--space-xs);
+      min-width: 0;
     }
-    @media (min-width: 50rem) {
-      .stepper-list {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: var(--space-sm);
+    .workbench-dock {
+      min-width: 0;
+    }
+    @media (min-width: 60rem) {
+      .workbench-dock {
+        position: sticky;
+        top: var(--banner-height);
+        z-index: var(--z-sticky);
       }
     }
-    .stepper-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-sm);
-      min-height: 3.5rem;
+    .wb-panel {
+      background-color: var(--color-surface);
+      border: var(--rule-hair) solid var(--color-rule);
+      border-radius: var(--radius-card);
       padding: var(--space-sm) var(--space-md);
-      background-color: var(--color-surface);
-      border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
-      text-decoration: none;
-      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .stepper-link:hover {
-        border-color: var(--color-ink);
-        color: var(--color-ink);
-      }
-    }
-    .stepper-item[data-step-state="current"] .stepper-link {
-      border-color: var(--color-ink);
-      background-color: var(--color-surface);
-    }
-    .stepper-item[data-step-state="done"] .stepper-link {
-      background-color: var(--color-ok-tint);
-      border-color: var(--color-ok);
-    }
-    .stepper-left {
-      display: flex;
-      align-items: center;
-      gap: var(--space-sm);
       min-width: 0;
     }
-    .stepper-num {
-      flex-shrink: 0;
-      width: 2rem;
-      height: 2rem;
-      border-radius: var(--radius-pill);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 500;
-      background-color: var(--color-paper-2);
-      color: var(--color-ink);
-    }
-    .stepper-item[data-step-state="current"] .stepper-num {
-      background-color: var(--color-accent);
-      color: var(--color-accent-ink);
-    }
-    .stepper-item[data-step-state="done"] .stepper-num {
-      background-color: var(--color-ok);
-      color: var(--color-paper);
-    }
-    .stepper-label-group {
-      display: grid;
-      min-width: 0;
-    }
-    .stepper-title {
-      font-size: var(--text-sm);
-      font-weight: 700;
-      color: var(--color-ink);
-      line-height: 1.25;
-    }
-    .stepper-time {
-      font-size: var(--text-xs);
-      color: var(--color-muted);
-    }
-    .stepper-badge {
-      flex-shrink: 0;
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 500;
-      padding: var(--space-3xs) var(--space-xs);
-      border-radius: var(--radius-pill);
-      background-color: var(--color-paper-2);
-      color: var(--color-ink-2);
-      white-space: nowrap;
-    }
-    .stepper-item[data-step-state="current"] .stepper-badge {
-      background-color: var(--color-accent-tint);
-      color: var(--color-accent);
-      font-weight: 600;
-    }
-    .stepper-item[data-step-state="done"] .stepper-badge {
-      background-color: var(--color-ok);
-      color: var(--color-paper);
-    }
-
-    /* F4 · Narrative Workflow Stage Sequence (vertical stack with connector line) */
-    .workflow-stages {
-      display: grid;
-      gap: var(--space-xl);
-      position: relative;
-      margin-bottom: var(--space-2xl);
-    }
-    .stage-panel {
-      background-color: var(--color-surface);
-      border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
-      padding: var(--space-lg);
-      transition: border-color var(--dur-short) var(--ease-out);
-    }
-    @media (min-width: 48rem) {
-      .stage-panel {
-        padding: var(--space-xl);
-      }
-    }
-    .stage-panel.is-highlighted {
+    .wb-panel.is-highlighted {
       border-color: var(--color-accent);
     }
-    .stage-head {
-      display: grid;
-      gap: var(--space-xs);
-      margin-bottom: var(--space-lg);
-      max-width: 64ch;
-    }
-    .stage-kicker-row {
+    .panel-head {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-xs);
+      justify-content: space-between;
+      gap: var(--space-xs) var(--space-sm);
+      margin-bottom: var(--space-xs);
     }
-    .stage-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: var(--space-3xs) var(--space-sm);
-      border-radius: var(--radius-pill);
-      background-color: var(--color-ink);
-      color: var(--color-paper);
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-    .stage-panel.is-highlighted .stage-pill {
-      background-color: var(--color-accent);
-      color: var(--color-accent-ink);
-    }
-    .stage-duration {
-      font-size: var(--text-xs);
-      color: var(--color-muted);
-    }
-    .stage-title {
+    .panel-title {
       margin: 0;
       font-family: var(--font-display);
       font-weight: 700;
-      font-style: normal;
-      font-size: var(--text-lg);
+      font-size: var(--text-md);
       line-height: 1.25;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
+      color: var(--color-ink);
       overflow-wrap: anywhere;
       min-width: 0;
     }
-    @media (min-width: 48rem) {
-      .stage-title { font-size: var(--text-xl); }
+    .panel-note {
+      font-size: var(--text-xs);
+      color: var(--color-muted);
     }
-    .stage-desc {
-      margin: 0;
-      font-size: var(--text-base);
-      color: var(--color-ink-2);
-    }
-
-    /* Step 1 Sub-blocks */
-    .choice-group {
+    .dock-panel {
       display: grid;
-      gap: var(--space-md);
-      margin-bottom: var(--space-lg);
+      gap: var(--space-sm);
     }
-    .choice-block {
-      padding: var(--space-md);
-      background-color: var(--color-paper);
-      border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
-    }
-    .choice-block-head {
+    .dock-secondary-row {
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
+      align-items: center;
       gap: var(--space-xs);
-      margin-bottom: var(--space-2xs);
     }
-    .choice-block-title {
+    .dock-secondary-row > a,
+    .dock-secondary-row > button {
+      flex: 1 1 auto;
+      min-height: 2.375rem;
+      padding-inline: var(--space-sm);
+      font-size: var(--text-xs);
+    }
+    .dock-status {
       margin: 0;
-      font-size: var(--text-sm);
-      font-weight: 700;
-      color: var(--color-ink);
+      font-size: var(--text-xs);
+      color: var(--color-ink-2);
+      line-height: 1.45;
     }
+
+    /* Drive Pills */
     .drive-pills {
       display: flex;
       flex-wrap: wrap;
       gap: var(--space-xs);
-      margin-top: var(--space-sm);
+      margin-top: var(--space-2xs);
     }
     .drive-pill {
       appearance: none;
@@ -948,17 +862,17 @@ ${tokensCss}
       align-items: center;
       gap: var(--space-2xs);
       min-height: 2.75rem;
-      padding: var(--space-2xs) var(--space-md);
-      background-color: var(--color-surface);
+      padding: var(--space-2xs) var(--space-sm);
+      background-color: var(--color-paper);
       color: var(--color-ink);
       border: 1px solid var(--color-rule-2);
       border-radius: var(--radius-pill);
       font-family: var(--font-body);
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 600;
       white-space: nowrap;
       cursor: pointer;
-      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
     @media (hover: hover) and (pointer: fine) {
       .drive-pill:not([aria-pressed="true"]):hover {
@@ -973,110 +887,75 @@ ${tokensCss}
     }
     .drive-pill-badge {
       font-family: var(--font-mono);
-      font-size: var(--text-xs);
+      font-size: 0.7rem;
       font-weight: 400;
-      opacity: 0.85;
+      opacity: 0.8;
     }
 
     .status-notice {
-      margin-top: var(--space-sm);
-      padding: var(--space-sm) var(--space-md);
+      margin-top: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
       background-color: var(--color-ok-tint);
       border: var(--rule-hair) solid var(--color-ok);
       border-radius: var(--radius-input);
       font-size: var(--text-xs);
       color: var(--color-ink);
+      line-height: 1.5;
     }
     .status-notice--accent {
       background-color: var(--color-accent-tint);
       border-color: var(--color-accent);
+      margin-top: 0;
     }
 
-    /* Plain-Japanese Checkboxes */
-    .quick-checks {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xs);
-      margin-bottom: var(--space-md);
-    }
-    @media (min-width: 46rem) {
-      .quick-checks {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      }
-    }
-    .check-card {
+    /* Compact horizontal option strip (Panel 2) */
+    .option-strip {
       display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      margin-top: var(--space-sm);
+    }
+    .check-chip {
+      display: inline-flex;
       align-items: center;
-      gap: var(--space-sm);
-      min-height: 3rem;
-      padding: var(--space-xs) var(--space-md);
+      gap: var(--space-2xs);
+      min-height: 2.375rem;
+      padding: var(--space-2xs) var(--space-sm);
       background-color: var(--color-paper);
       border: var(--rule-hair) solid var(--color-rule-2);
       border-radius: var(--radius-input);
       cursor: pointer;
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 600;
       color: var(--color-ink);
+      white-space: nowrap;
       transition: background-color var(--dur-micro) var(--ease-out);
     }
     @media (hover: hover) and (pointer: fine) {
-      .check-card:hover { background-color: var(--color-paper-2); }
+      .check-chip:hover { background-color: var(--color-paper-2); }
     }
     .check-input {
-      width: 1.25rem;
-      height: 1.25rem;
+      width: 1rem;
+      height: 1rem;
       margin: 0;
       flex-shrink: 0;
       accent-color: var(--color-accent);
       cursor: pointer;
     }
-    .check-card--wide {
-      grid-column: 1 / -1;
-      background-color: var(--color-surface);
-    }
 
-    /* v18.0 3-Axis Selector (Digital Agency Design System compliant circular radio cards) */
-    .axis-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-xs);
-      margin-bottom: var(--space-xs);
-    }
-    .axis-title-row {
-      display: flex;
-      align-items: center;
-      gap: var(--space-xs);
-      min-width: 0;
-    }
-    .axis-num-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: var(--space-3xs) var(--space-xs);
-      border-radius: var(--radius-pill);
-      background-color: var(--color-ink);
-      color: var(--color-paper);
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      font-weight: 500;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
+    /* Compact 3-Column Format Cards & Scrollable Reference Selector */
     .format-radio-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-xs);
-      margin-top: var(--space-sm);
-      margin-bottom: var(--space-sm);
+      margin-top: var(--space-xs);
     }
-    @media (min-width: 44rem) {
+    @media (min-width: 32rem) {
       .format-radio-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    @media (min-width: 64rem) {
+    @media (min-width: 48rem) {
       .format-radio-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));
       }
@@ -1086,25 +965,24 @@ ${tokensCss}
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
       align-items: start;
-      gap: var(--space-sm);
-      min-height: 4.5rem;
-      padding: var(--space-sm) var(--space-md);
-      background-color: var(--color-surface);
-      border: 1px solid var(--color-rule-2);
-      border-radius: var(--radius-card);
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      background-color: var(--color-paper);
+      border: 1px solid var(--color-rule);
+      border-radius: var(--radius-input);
       cursor: pointer;
       transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
     }
     @media (hover: hover) and (pointer: fine) {
       .radio-card:hover {
         background-color: var(--color-paper-2);
-        border-color: var(--color-ink);
+        border-color: var(--color-rule-2);
       }
     }
     .radio-card:has(.radio-input:checked) {
       background-color: var(--color-surface);
-      border-color: var(--color-ink);
-      box-shadow: inset 0 0 0 1px var(--color-ink);
+      border-color: var(--color-accent);
+      box-shadow: inset 0 0 0 1px var(--color-accent);
     }
     .radio-card:has(.radio-input:focus-visible) {
       outline: 2px solid var(--color-focus);
@@ -1113,9 +991,9 @@ ${tokensCss}
     .radio-input {
       appearance: none;
       -webkit-appearance: none;
-      width: 1.25rem;
-      height: 1.25rem;
-      margin: 0.125rem 0 0;
+      width: 1.0625rem;
+      height: 1.0625rem;
+      margin: var(--space-3xs) 0 0;
       border-radius: 9999px;
       border: 2px solid var(--color-rule-2);
       background-color: var(--color-surface);
@@ -1126,19 +1004,15 @@ ${tokensCss}
     }
     .radio-input::before {
       content: "";
-      width: 0.5625rem;
-      height: 0.5625rem;
+      width: 0.45rem;
+      height: 0.45rem;
       border-radius: 9999px;
       background-color: var(--color-accent);
       transform: scale(0);
       transition: transform var(--dur-micro) var(--ease-out);
     }
-    .radio-input:checked {
-      border-color: var(--color-accent);
-    }
-    .radio-input:checked::before {
-      transform: scale(1);
-    }
+    .radio-input:checked { border-color: var(--color-accent); }
+    .radio-input:checked::before { transform: scale(1); }
     .radio-card-body {
       display: grid;
       gap: var(--space-3xs);
@@ -1151,7 +1025,7 @@ ${tokensCss}
       gap: var(--space-2xs);
     }
     .radio-card-title {
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 700;
       color: var(--color-ink);
       line-height: 1.3;
@@ -1159,11 +1033,11 @@ ${tokensCss}
     .radio-card-badge {
       display: inline-flex;
       align-items: center;
-      padding: 0.125rem 0.5rem;
+      padding: var(--space-3xs) var(--space-xs);
       border-radius: var(--radius-pill);
       background-color: var(--color-paper-2);
       color: var(--color-ink-2);
-      font-size: 0.7rem;
+      font-size: 0.6875rem;
       font-weight: 600;
       white-space: nowrap;
     }
@@ -1177,28 +1051,48 @@ ${tokensCss}
     }
     .radio-card-desc {
       margin: 0;
-      font-size: var(--text-xs);
+      font-size: 0.72rem;
       color: var(--color-ink-2);
-      line-height: 1.5;
+      line-height: 1.4;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .format-radio-grid .radio-card-desc {
+      -webkit-line-clamp: 1;
     }
     .radio-card-meta {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-xs);
-      font-size: var(--text-xs);
+      font-size: 0.7rem;
       color: var(--color-muted);
-      margin-top: var(--space-3xs);
+    }
+
+    /* Reference Toolbar & Scroll Viewport */
+    .ref-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xs);
+    }
+    .ref-toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
     }
     .ref-tabs-bar {
       display: inline-flex;
-      flex-wrap: wrap;
-      gap: var(--space-2xs);
+      flex-wrap: nowrap;
+      gap: var(--space-3xs);
       padding: var(--space-3xs);
       background-color: var(--color-paper-2);
       border-radius: var(--radius-pill);
-      margin-top: var(--space-xs);
-      margin-bottom: var(--space-sm);
     }
     .ref-tab-btn {
       appearance: none;
@@ -1206,8 +1100,8 @@ ${tokensCss}
       color: var(--color-ink-2);
       border: 0;
       border-radius: var(--radius-pill);
-      min-height: 2.75rem;
-      padding-inline: var(--space-md);
+      min-height: 2.125rem;
+      padding-inline: var(--space-sm);
       font-family: var(--font-body);
       font-size: var(--text-xs);
       font-weight: 600;
@@ -1219,32 +1113,45 @@ ${tokensCss}
       background-color: var(--color-ink);
       color: var(--color-paper);
     }
+    .ref-search-inline {
+      min-width: 11rem;
+      max-width: 15rem;
+    }
+    .ref-search-inline .input-ctrl {
+      min-height: 2.25rem;
+      font-size: var(--text-xs);
+      padding-block: var(--space-2xs);
+    }
+    @media (min-width: 60rem) {
+      .ref-list-scroll {
+        max-height: 20rem;
+        overflow-y: auto;
+        padding-right: var(--space-2xs);
+      }
+    }
     .ref-radio-list {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--space-xs);
-      margin-top: var(--space-xs);
     }
-    @media (min-width: 52rem) {
+    @media (min-width: 48rem) {
       .ref-radio-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
-    .radio-card--full {
-      grid-column: 1 / -1;
-    }
+    .radio-card--full { grid-column: 1 / -1; }
     .ref-state-card {
       grid-column: 1 / -1;
-      padding: var(--space-md);
+      padding: var(--space-sm) var(--space-md);
       background-color: var(--color-paper);
       border: 1px solid var(--color-rule);
-      border-radius: var(--radius-card);
+      border-radius: var(--radius-input);
       display: grid;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
     }
     .ref-state-title {
       margin: 0;
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 700;
       color: var(--color-ink);
     }
@@ -1252,7 +1159,7 @@ ${tokensCss}
       margin: 0;
       font-size: var(--text-xs);
       color: var(--color-ink-2);
-      line-height: 1.55;
+      line-height: 1.45;
     }
     .ref-quick-formats {
       display: flex;
@@ -1260,35 +1167,34 @@ ${tokensCss}
       gap: var(--space-xs);
     }
     .selection-summary-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-xs) var(--space-md);
-      padding: var(--space-sm) var(--space-md);
+      display: grid;
+      gap: var(--space-2xs);
+      padding: var(--space-xs) var(--space-sm);
       background-color: var(--color-paper);
       border: 1px solid var(--color-rule);
       border-radius: var(--radius-input);
       font-size: var(--text-xs);
       color: var(--color-ink);
-      margin-bottom: var(--space-md);
     }
     .summary-chip {
       display: inline-flex;
-      align-items: center;
+      align-items: baseline;
       gap: var(--space-2xs);
       min-width: 0;
+      overflow-wrap: anywhere;
     }
     .summary-chip strong {
       color: var(--color-muted);
       font-weight: 600;
+      white-space: nowrap;
     }
 
-    /* Form Controls — constant 1px border, zero layout shift */
+    /* Form Controls */
     .form-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-md);
-      margin-bottom: var(--space-md);
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
     }
     @media (min-width: 44rem) {
       .form-grid-2 {
@@ -1302,21 +1208,21 @@ ${tokensCss}
       display: grid;
       gap: var(--space-2xs);
       min-width: 0;
+      align-content: start;
     }
     .field-label {
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 600;
       color: var(--color-ink);
     }
     .field-hint {
       margin: 0;
-      min-height: 1.5rem;
-      font-size: var(--text-xs);
+      min-height: 1lh;
+      font-size: 0.72rem;
       color: var(--color-muted);
     }
     .field-error {
       margin: 0;
-      min-height: 1.5rem;
       font-size: var(--text-xs);
       font-weight: 600;
       color: var(--color-error);
@@ -1326,7 +1232,7 @@ ${tokensCss}
       min-height: 2.75rem;
       padding: var(--space-xs) var(--space-sm);
       font-family: var(--font-body);
-      font-size: var(--text-base);
+      font-size: var(--text-sm);
       color: var(--color-ink);
       background-color: var(--color-surface);
       border: 1px solid var(--color-rule-2);
@@ -1340,17 +1246,17 @@ ${tokensCss}
       background-color: var(--color-error-tint);
     }
     .textarea-ctrl {
-      min-height: 8.5rem;
+      min-height: 8rem;
       resize: vertical;
       font-family: var(--font-mono);
       font-size: var(--text-xs);
-      line-height: 1.55;
+      line-height: 1.5;
     }
     .file-label-wrap {
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 4.75rem;
+      min-height: 4.5rem;
       padding: var(--space-md);
       background-color: var(--color-paper);
       border: 1px dashed var(--color-rule-2);
@@ -1390,40 +1296,60 @@ ${tokensCss}
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
     }
-    .btn-hero-action {
-      min-height: 3.25rem;
-      padding-inline: var(--space-lg);
-      font-size: var(--text-base);
+    .choice-block-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-2xs);
     }
 
-    /* Step 2 Guide List */
-    .step2-checklist {
-      margin: var(--space-md) 0;
-      padding-left: var(--space-lg);
-      display: grid;
-      gap: var(--space-xs);
-      font-size: var(--text-base);
-      color: var(--color-ink);
-      max-width: 64ch;
-    }
-    .step2-expect-box {
-      padding: var(--space-sm) var(--space-md);
-      background-color: var(--color-paper);
+    /* Tab Panels (Finisher / PDCA / Reference) */
+    .workspace-panel {
+      margin-block: var(--space-md);
+      background-color: var(--color-surface);
       border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-input);
+      border-radius: var(--radius-card);
+      padding: var(--space-lg);
+    }
+    .stage-head {
+      display: grid;
+      gap: var(--space-2xs);
+      margin-bottom: var(--space-md);
+      max-width: 68ch;
+    }
+    .stage-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-lg);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    .stage-desc {
+      margin: 0;
       font-size: var(--text-sm);
       color: var(--color-ink-2);
-      margin-bottom: var(--space-md);
-      max-width: 64ch;
+    }
+    .step2-checklist {
+      margin: 0;
+      padding-left: var(--space-md);
+      display: grid;
+      gap: var(--space-2xs);
+      font-size: var(--text-xs);
+      color: var(--color-ink-2);
     }
 
-    /* Step 3 Finisher Layout */
+    /* Finisher Layout */
     .finisher-layout {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-xl);
+      gap: var(--space-lg);
     }
     @media (min-width: 58rem) {
       .finisher-layout {
@@ -1442,7 +1368,7 @@ ${tokensCss}
     }
     .finisher-canvas {
       width: 100%;
-      max-width: 18.5rem;
+      max-width: 18rem;
       aspect-ratio: 9 / 16;
       background-color: var(--color-ink);
       border: var(--rule-hair) solid var(--color-rule-2);
@@ -1454,12 +1380,12 @@ ${tokensCss}
       font-size: var(--text-xs);
       color: var(--color-ink-2);
       text-align: center;
-      min-height: 1.5rem;
+      min-height: 1.25rem;
     }
     .hybrid-checklist,
     .selected-clips-order {
       margin-top: var(--space-xs);
-      padding: var(--space-sm) var(--space-md);
+      padding: var(--space-sm);
       background-color: var(--color-paper);
       border: var(--rule-hair) solid var(--color-rule);
       border-radius: var(--radius-card);
@@ -1578,19 +1504,23 @@ ${tokensCss}
       }
     }
 
-    /* Accordions & Disclosures (Digital Agency Design System <details>) */
+    /* Disclosures */
     .disclosure-box {
-      margin-top: var(--space-md);
       border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
+      border-radius: var(--radius-input);
       background-color: var(--color-surface);
+    }
+    .disclosure-box--compact .disclosure-summary {
+      min-height: 2.375rem;
+      padding: var(--space-2xs) var(--space-sm);
+      font-size: var(--text-xs);
     }
     .disclosure-summary {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: var(--space-sm);
-      min-height: 3rem;
+      min-height: 2.75rem;
       padding: var(--space-xs) var(--space-md);
       font-size: var(--text-sm);
       font-weight: 600;
@@ -1601,46 +1531,42 @@ ${tokensCss}
       padding: var(--space-md);
       border-top: var(--rule-hair) solid var(--color-rule);
     }
+    .disclosure-body--tight {
+      padding: var(--space-sm);
+    }
 
     .faq-section {
-      padding-top: var(--space-lg);
-      padding-bottom: var(--space-2xl);
+      padding-block: var(--space-lg);
       border-bottom: var(--rule-hair) solid var(--color-rule);
     }
     .faq-stack {
       display: grid;
       gap: var(--space-xs);
-      max-width: 56rem;
-    }
-    .faq-stack .disclosure-box {
-      margin-top: 0;
     }
     .faq-answer {
       margin: 0;
       font-size: var(--text-sm);
       color: var(--color-ink-2);
-      max-width: 65ch;
+      max-width: 68ch;
     }
 
-    /* Secondary Sections: Inspiration Catalog & Data/Admin Drawers */
+    /* Reference / Admin Sections */
     .section-block {
-      padding-top: var(--space-2xl);
-      padding-bottom: var(--space-2xl);
+      padding-block: var(--space-lg);
       border-bottom: var(--rule-hair) solid var(--color-rule);
     }
     .section-head {
       display: grid;
-      gap: var(--space-xs);
-      margin-bottom: var(--space-lg);
-      max-width: 64ch;
+      gap: var(--space-2xs);
+      margin-bottom: var(--space-md);
+      max-width: 68ch;
     }
     .section-title {
       margin: 0;
       font-family: var(--font-display);
       font-weight: 700;
-      font-style: normal;
-      font-size: var(--text-xl);
-      line-height: 1.22;
+      font-size: var(--text-lg);
+      line-height: 1.25;
       letter-spacing: -0.02em;
       overflow-wrap: anywhere;
       min-width: 0;
@@ -1648,7 +1574,7 @@ ${tokensCss}
     .section-desc {
       margin: 0;
       color: var(--color-ink-2);
-      font-size: var(--text-base);
+      font-size: var(--text-sm);
     }
 
     .link-action {
@@ -1656,7 +1582,7 @@ ${tokensCss}
       background: none;
       border: 0;
       padding: var(--space-2xs) 0;
-      min-height: 2.75rem;
+      min-height: 2.25rem;
       display: inline-flex;
       align-items: center;
       font-family: var(--font-body);
@@ -1677,14 +1603,14 @@ ${tokensCss}
       flex-wrap: wrap;
       align-items: center;
       gap: var(--space-xs);
-      margin-bottom: var(--space-md);
+      margin-bottom: var(--space-sm);
     }
     .chip-btn {
       appearance: none;
       display: inline-flex;
       align-items: center;
-      min-height: 2.75rem;
-      padding-inline: var(--space-md);
+      min-height: 2.375rem;
+      padding-inline: var(--space-sm);
       background-color: var(--color-surface);
       color: var(--color-ink-2);
       border: 1px solid var(--color-rule-2);
@@ -1702,12 +1628,6 @@ ${tokensCss}
       color: var(--color-paper);
       border-color: var(--color-ink);
     }
-    @media (hover: hover) and (pointer: fine) {
-      .chip-btn:not([aria-pressed="true"]):hover {
-        background-color: var(--color-paper-2);
-        color: var(--color-ink);
-      }
-    }
 
     .filter-summary-bar {
       display: flex;
@@ -1716,32 +1636,28 @@ ${tokensCss}
       justify-content: space-between;
       gap: var(--space-sm);
       padding-block: var(--space-xs);
-      margin-bottom: var(--space-md);
+      margin-bottom: var(--space-sm);
       border-bottom: var(--rule-hair) solid var(--color-rule);
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       color: var(--color-muted);
     }
 
     .catalog-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: var(--space-md);
+      gap: var(--space-sm);
     }
     @media (min-width: 46rem) {
-      .catalog-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
+      .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (min-width: 68rem) {
-      .catalog-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+      .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .video-card {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: var(--space-sm);
+      gap: var(--space-xs);
       padding: var(--space-md);
       background-color: var(--color-surface);
       border: var(--rule-hair) solid var(--color-rule);
@@ -1757,13 +1673,10 @@ ${tokensCss}
       font-size: var(--text-xs);
       color: var(--color-muted);
     }
-    .card-vessel-tag {
-      color: var(--color-accent);
-      font-weight: 600;
-    }
+    .card-vessel-tag { color: var(--color-accent); font-weight: 600; }
     .card-hook {
       margin: var(--space-2xs) 0;
-      font-size: var(--text-base);
+      font-size: var(--text-sm);
       font-weight: 600;
       line-height: 1.45;
       color: var(--color-ink);
@@ -1785,7 +1698,7 @@ ${tokensCss}
       margin: 0;
       font-size: var(--text-xs);
       color: var(--color-ink-2);
-      line-height: 1.55;
+      line-height: 1.5;
     }
     .card-actions {
       display: flex;
@@ -1797,65 +1710,46 @@ ${tokensCss}
     }
 
     .empty-state {
-      padding: var(--space-xl);
+      padding: var(--space-lg);
       background-color: var(--color-surface);
       border: var(--rule-hair) solid var(--color-rule);
       border-radius: var(--radius-card);
       max-width: 44rem;
     }
-    .empty-state h3 {
-      margin: 0 0 var(--space-xs);
-      font-size: var(--text-md);
-    }
-    .empty-state p {
-      margin: 0 0 var(--space-md);
-      color: var(--color-ink-2);
-      font-size: var(--text-sm);
-    }
+    .empty-state h3 { margin: 0 0 var(--space-xs); font-size: var(--text-md); }
+    .empty-state p { margin: 0 0 var(--space-md); color: var(--color-ink-2); font-size: var(--text-sm); }
 
     .stat-strip {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--space-md) var(--space-lg);
-      padding-bottom: var(--space-lg);
-      margin-bottom: var(--space-lg);
+      gap: var(--space-md);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-md);
       border-bottom: var(--rule-hair) solid var(--color-rule);
     }
     @media (min-width: 52rem) {
-      .stat-strip {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
+      .stat-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
-    .stat-cell {
-      display: grid;
-      gap: var(--space-3xs);
-    }
+    .stat-cell { display: grid; gap: var(--space-3xs); }
     .stat-num {
       font-family: var(--font-display);
       font-weight: 700;
-      font-style: normal;
       font-size: var(--text-xl);
       line-height: 1.05;
       font-variant-numeric: tabular-nums;
       color: var(--color-ink);
-      overflow-wrap: anywhere;
-      min-width: 0;
     }
-    .stat-label {
-      font-size: var(--text-xs);
-      color: var(--color-muted);
-    }
+    .stat-label { font-size: var(--text-xs); color: var(--color-muted); }
 
     .spec-table {
       width: 100%;
       border-collapse: collapse;
       font-size: var(--text-sm);
     }
-    .spec-table th,
-    .spec-table td {
+    .spec-table th, .spec-table td {
       text-align: left;
       vertical-align: top;
-      padding: var(--space-sm) var(--space-xs);
+      padding: var(--space-xs);
       border-bottom: var(--rule-hair) solid var(--color-rule);
     }
     .spec-table thead th {
@@ -1875,10 +1769,7 @@ ${tokensCss}
         padding-block: var(--space-sm);
         border-bottom: var(--rule-hair) solid var(--color-rule-2);
       }
-      .spec-table td {
-        border-bottom: 0;
-        padding-block: var(--space-3xs);
-      }
+      .spec-table td { border-bottom: 0; padding-block: var(--space-3xs); }
       .spec-table td::before {
         content: attr(data-label);
         display: block;
@@ -1889,11 +1780,11 @@ ${tokensCss}
     }
 
     .prompt-frame, .reader-panel {
-      margin-top: var(--space-md);
+      margin-top: var(--space-sm);
       border: var(--rule-hair) solid var(--color-rule);
-      border-radius: var(--radius-card);
+      border-radius: var(--radius-input);
       background-color: var(--color-paper);
-      padding: var(--space-md);
+      padding: var(--space-sm);
     }
     .prompt-bar {
       display: flex;
@@ -1901,9 +1792,9 @@ ${tokensCss}
       align-items: center;
       justify-content: space-between;
       gap: var(--space-sm);
-      padding-bottom: var(--space-sm);
+      padding-bottom: var(--space-xs);
       border-bottom: var(--rule-hair) solid var(--color-rule);
-      margin-bottom: var(--space-sm);
+      margin-bottom: var(--space-xs);
     }
     .prompt-caption {
       font-family: var(--font-mono);
@@ -1912,85 +1803,104 @@ ${tokensCss}
     }
     .prompt-pre, .reader-pre {
       margin: 0;
-      max-height: 20rem;
+      max-height: 18rem;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-word;
       font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      line-height: 1.6;
+      font-size: 0.72rem;
+      line-height: 1.55;
       color: var(--color-ink);
+    }
+    .prompt-pre--dock {
+      max-height: 16.5rem;
     }
 
-    /* Ft1 · Mast-headed quiet footer */
-    .foot-mast {
-      padding-top: var(--space-2xl);
+    /* Mobile Sticky Action Dock (< 60rem in quick mode) */
+    .mobile-action-dock {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: var(--z-sticky);
+      background-color: var(--color-surface);
+      border-top: var(--rule-hair) solid var(--color-rule);
+      padding: var(--space-xs) var(--page-gutter) max(var(--space-xs), env(safe-area-inset-bottom));
       display: grid;
+      gap: var(--space-2xs);
+    }
+    @media (min-width: 60rem) {
+      .mobile-action-dock { display: none !important; }
+    }
+    .mobile-dock-summary {
+      margin: 0;
+      font-size: 0.7rem;
+      color: var(--color-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-dock-actions {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: var(--space-xs);
     }
-    .foot-mast-top {
+    .mobile-dock-actions > button,
+    .mobile-dock-actions > a {
+      min-height: 2.625rem;
+      padding-inline: var(--space-sm);
+      font-size: var(--text-xs);
+    }
+
+    /* Ft5 · Minimal Single-Line Colophon */
+    .foot-colophon {
+      margin-top: var(--space-lg);
+      padding-block: var(--space-sm);
+      border-top: var(--rule-hair) solid var(--color-rule);
       display: flex;
       flex-wrap: wrap;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
-      gap: var(--space-sm) var(--space-lg);
-      padding-bottom: var(--space-sm);
-      border-bottom: var(--rule-hair) solid var(--color-rule);
+      gap: var(--space-xs) var(--space-md);
     }
-    .foot-wordmark {
+    .foot-meta {
       margin: 0;
-      font-family: var(--font-wordmark);
-      font-weight: 700;
-      font-style: normal;
-      font-size: var(--text-md);
-      color: var(--color-ink);
-      overflow-wrap: anywhere;
-      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--color-muted);
     }
     .foot-links {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: var(--space-xs) var(--space-md);
     }
     .foot-links a {
-      display: inline-flex;
-      align-items: center;
-      min-height: 2.75rem;
       font-size: var(--text-xs);
       font-weight: 600;
       color: var(--color-ink-2);
       text-decoration: none;
       white-space: nowrap;
     }
-    .foot-tagline {
-      margin: 0;
-      font-size: var(--text-sm);
-      color: var(--color-ink-2);
-      max-width: 72ch;
-    }
-    .foot-meta {
-      margin: 0;
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
-      color: var(--color-muted);
-      max-width: 90ch;
-    }
 
     .toast {
       position: fixed;
       right: var(--page-gutter);
-      bottom: max(var(--space-lg), env(safe-area-inset-bottom));
+      bottom: max(5.25rem, env(safe-area-inset-bottom));
       z-index: var(--z-toast);
       background-color: var(--color-ink);
       color: var(--color-paper);
       padding: var(--space-sm) var(--space-md);
       border-radius: var(--radius-input);
-      font-size: var(--text-sm);
+      font-size: var(--text-xs);
       font-weight: 600;
       opacity: 0;
       transform: translateY(8px);
       pointer-events: none;
       transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    @media (min-width: 60rem) {
+      .toast { bottom: var(--space-lg); }
     }
     .toast.is-visible {
       opacity: 1;
@@ -2010,231 +1920,194 @@ ${tokensCss}
 <body>
   <header class="top-nav">
     <div class="top-nav-inner">
-      <a class="nav-brand" href="#launch">TikTok Shop 動画メーカー</a>
-      <nav class="nav-center" aria-label="完成までの手順">
-        <a class="nav-link" href="#step1">手順1 商品選択</a>
-        <a class="nav-link" href="#step2">手順2 AI作成</a>
-        <a class="nav-link" href="#finisher">手順3 動画仕上げ</a>
-        <a class="nav-link" href="#catalog">お手本から選ぶ</a>
-      </nav>
+      <a class="nav-brand" href="#launch">TikTok Shop Studio</a>
+      <div class="nav-tabs-wrap">
+        <div class="mode-tabs" role="tablist" aria-label="作業モード切替">
+          <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">プロンプト作成</button>
+          <button type="button" class="tab-btn" role="tab" id="tabFinisher" aria-selected="false" data-mode="finisher">動画仕上げ器</button>
+          <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">48h改善</button>
+          <button type="button" class="tab-btn" role="tab" id="tabRef" aria-selected="false" data-mode="reference">データ・管理</button>
+        </div>
+      </div>
       <div class="nav-right">
-        <a class="btn-outline btn-nav-compact" id="navOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Museを開く ↗</a>
+        <a class="btn-outline btn-nav-compact nav-folder-link" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">素材フォルダ ↗</a>
+        <a class="btn-primary btn-nav-compact" id="navOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
       </div>
     </div>
+    <nav class="stepper-strip" aria-label="完成までの3手順">
+      <ol class="stepper-list">
+        <li class="stepper-item" id="stepperItem1" data-step-state="current">
+          <a class="stepper-link" href="#step1" data-step-mode="quick">
+            <span class="stepper-num">1</span>
+            <span class="stepper-title">案件・型・参考動画を選択</span>
+            <span class="stepper-badge" id="stepperBadge1">いまここ</span>
+          </a>
+        </li>
+        <li class="stepper-item" id="stepperItem2" data-step-state="pending">
+          <a class="stepper-link" href="#step2" data-step-mode="quick">
+            <span class="stepper-num">2</span>
+            <span class="stepper-title">指示文コピー＆Meta Muse送信</span>
+            <span class="stepper-badge" id="stepperBadge2">つぎ</span>
+          </a>
+        </li>
+        <li class="stepper-item" id="stepperItem3" data-step-state="pending">
+          <a class="stepper-link" href="#finisher" data-step-mode="finisher">
+            <span class="stepper-num">3</span>
+            <span class="stepper-title">動画仕上げ器で書き出し</span>
+            <span class="stepper-badge" id="stepperBadge3">仕上げ</span>
+          </a>
+        </li>
+      </ol>
+    </nav>
   </header>
 
   <div class="page-shell">
     <main id="launch">
-      <section class="hero-intro" aria-labelledby="heroHeading">
-        <div>
-          <h1 class="hero-title" id="heroHeading">商品の名前を入れるだけで、売れる縦型動画が完成します。</h1>
-          <p class="hero-lede">難しい指示文（プロンプト）の入力も、動画編集アプリもいりません。この画面で自動作成される文章をMetaの無料AI「Meta Muse」に貼り付け、出てきた動画を下の仕上げ枠に入れるだけで、テロップと矢印入りの投稿用動画が手元に保存できます。</p>
-        </div>
-        <aside class="hero-reassure" aria-label="はじめての方への案内">
-          <p class="hero-reassure-title">事前準備はこれだけ（所要時間：約3分）</p>
-          <ul class="hero-reassure-list">
-            <li>Metaアカウント（InstagramやFacebookと同じ無料ログイン）</li>
-            <li>共有フォルダにある商品は写真の用意も不要（それ以外はスマホ写真1枚）</li>
-            <li>動画の仕上げはこのブラウザ内で行うため、外部サーバーへ動画は送信されません</li>
-          </ul>
-        </aside>
-      </section>
+      <p id="modeBarNote" class="sr-only" aria-live="polite">案件・型・参考動画を選んで指示文をコピーし、Meta Museへ貼り付けてください。</p>
 
-      <div class="mode-bar">
-        <div class="mode-tabs" role="tablist" aria-label="やりたい作業を選ぶ">
-          <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">新規動画を作る</button>
-          <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">投稿後の改善</button>
-        </div>
-        <p class="mode-bar-note" id="modeBarNote">まずは下の「手順1 → 手順2 → 手順3」の順に進めるだけで1本目が完成します。</p>
-      </div>
-
-      <div id="quickWorkflowWrap">
-        <nav class="stepper-nav" aria-label="完成までの3手順">
-          <ol class="stepper-list">
-            <li class="stepper-item" id="stepperItem1" data-step-state="current">
-              <a class="stepper-link" href="#step1">
-                <span class="stepper-left">
-                  <span class="stepper-num">01</span>
-                  <span class="stepper-label-group">
-                    <span class="stepper-title">商品を選んでコピー</span>
-                    <span class="stepper-time">この画面・約10秒</span>
-                  </span>
-                </span>
-                <span class="stepper-badge" id="stepperBadge1">いまここ</span>
-              </a>
-            </li>
-            <li class="stepper-item" id="stepperItem2" data-step-state="pending">
-              <a class="stepper-link" href="#step2">
-                <span class="stepper-left">
-                  <span class="stepper-num">02</span>
-                  <span class="stepper-label-group">
-                    <span class="stepper-title">Meta Museに貼り付け</span>
-                    <span class="stepper-time">別タブ・約2分</span>
-                  </span>
-                </span>
-                <span class="stepper-badge" id="stepperBadge2">つぎ</span>
-              </a>
-            </li>
-            <li class="stepper-item" id="stepperItem3" data-step-state="pending">
-              <a class="stepper-link" href="#finisher">
-                <span class="stepper-left">
-                  <span class="stepper-num">03</span>
-                  <span class="stepper-label-group">
-                    <span class="stepper-title">テロップを入れて保存</span>
-                    <span class="stepper-time">この画面・約30秒</span>
-                  </span>
-                </span>
-                <span class="stepper-badge" id="stepperBadge3">仕上げ</span>
-              </a>
-            </li>
-          </ol>
-        </nav>
-
-        <div class="workflow-stages">
-          <!-- STAGE 01 -->
-          <section id="step1" class="stage-panel" aria-labelledby="step1Heading">
-            <div class="stage-head">
-              <div class="stage-kicker-row">
-                <span class="stage-pill">手順 1 / 3</span>
-                <span class="stage-duration">所要時間：約15秒</span>
-              </div>
-              <h2 class="stage-title" id="step1Heading">案件・型・参考動画を選んで、指示文をコピーする</h2>
-              <p class="stage-desc">①どの案件（商品）をやるか、②どの型で作るか、③どの参考動画の秒割りをなぞるかを選ぶだけで、案件の確定情報・素材・型の規則・参考動画の秒割りを1本にまとめた指示文が自動で出来上がります。</p>
+      <!-- TAB 1: 1-Screen Split Workbench -->
+      <div id="quickWorkflowWrap" class="workbench-grid">
+        <section id="step1" class="workbench-left" aria-labelledby="axis1Heading">
+          <!-- Panel 1: Case / Product Selector -->
+          <div class="wb-panel">
+            <div class="panel-head">
+              <h1 class="panel-title" id="axis1Heading">1. 案件を選ぶ</h1>
+              <a class="link-action" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有ドライブ ↗</a>
             </div>
+            <div class="drive-pills" id="driveProductPills" role="group" aria-label="共有素材ドライブ登録済み商品"></div>
+            <div class="status-notice" id="driveSelectedCard" hidden aria-live="polite"></div>
 
-            <div class="choice-group">
-              <!-- 1-1: Case / Product Selector -->
-              <div class="choice-block" aria-labelledby="axis1Heading">
-                <div class="axis-head">
-                  <div class="axis-title-row">
-                    <span class="axis-num-pill">1-1</span>
-                    <h3 class="choice-block-title" id="axis1Heading">どの案件（商品）をやるか選ぶ</h3>
-                  </div>
-                  <a class="link-action" href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">素材フォルダを見る ↗</a>
-                </div>
-                <p class="field-hint" style="min-height: 0;">登録済みの案件ボタンを押すだけで、確定情報・実写動画や基準写真・注意点が自動で指示文に入ります（写真の準備も不要です）。</p>
-                <div class="drive-pills" id="driveProductPills" role="group" aria-label="共有素材ドライブ登録済み商品"></div>
-                <div class="status-notice" id="driveSelectedCard" hidden aria-live="polite"></div>
-
-                <div class="field" style="margin-top: var(--space-md);">
-                  <label class="field-label" for="inpProduct">方法B：別の商品名 または 商品ページのURLを入力（全ジャンル対応）</label>
-                  <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / Anker直挿し充電器 / Amazonや楽天のURL">
-                  <p class="field-error" id="inpProductError" hidden></p>
-                  <p class="field-hint" id="inpProductHint">キッチン用品、家電、食品、日用雑貨、美容など全ジャンル対応。スマホ写真1枚（短い実写動画があれば一緒に添付）で作れます。</p>
-                </div>
-
-                <div class="field" style="margin-top: var(--space-sm);">
-                  <label class="field-label" for="inpProductMemo">商品の特徴や入れたい口コミメモ（任意・空欄でもOK）</label>
-                  <input class="input-ctrl" id="inpProductMemo" type="text" placeholder="例: 薄焼き卵が破れないフライパン / 豆のまま届く珈琲">
-                </div>
+            <div class="form-grid form-grid-2" style="margin-top: var(--space-sm); margin-bottom: 0;">
+              <div class="field">
+                <label class="field-label" for="inpProduct">別の商品名・URL（全ジャンル）</label>
+                <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / Amazon・楽天URL">
+                <p class="field-error" id="inpProductError" hidden></p>
+                <p class="field-hint" id="inpProductHint">写真1枚（実写動画があれば一緒に添付）で作成可</p>
               </div>
-
-              <!-- 1-2: Format Selector -->
-              <div class="choice-block" aria-labelledby="axis2Heading">
-                <div class="axis-head">
-                  <div class="axis-title-row">
-                    <span class="axis-num-pill">1-2</span>
-                    <h3 class="choice-block-title" id="axis2Heading">どの型で作るか選ぶ</h3>
-                  </div>
-                </div>
-                <p class="field-hint" style="min-height: 0;">先にここで「型（T1〜T4-B）」を1つ選ぶと、下の 1-3 にその型の参考動画だけが表示されます（3パターン比べたい時だけ「おまかせ3案」を選んでください）。</p>
-                <div class="format-radio-grid" id="formatRadioCards" role="radiogroup" aria-labelledby="axis2Heading"></div>
-
-                <div class="quick-checks" role="group" aria-label="冒頭の見せ方・出演・声の希望" style="margin-bottom: 0;">
-                  <label class="check-card check-card--wide" for="chkClimaxFirst">
-                    <input class="check-input" type="checkbox" id="chkClimaxFirst" checked>
-                    <span>中盤の一番衝撃的なシーンを0.0秒にも先出しして「どういうこと！？」から巻き戻す（おすすめ）</span>
-                  </label>
-                  <label class="check-card" for="chkFaceless">
-                    <input class="check-input" type="checkbox" id="chkFaceless">
-                    <span>自分の顔は出さない（手元と商品の映像だけで作る）</span>
-                  </label>
-                  <label class="check-card" for="chkSilent">
-                    <input class="check-input" type="checkbox" id="chkSilent">
-                    <span>ナレーション声なしで作る（文字テロップと生活音のみ）</span>
-                  </label>
-                </div>
-                <p class="field-hint" id="climaxFirstHint" hidden style="margin-top: var(--space-xs);"></p>
+              <div class="field">
+                <label class="field-label" for="inpProductMemo">特徴・口コミメモ（任意）</label>
+                <input class="input-ctrl" id="inpProductMemo" type="text" placeholder="例: 薄焼き卵が破れない / 豆のまま届く珈琲">
               </div>
+            </div>
+          </div>
 
-              <!-- 1-3: Reference Video Selector -->
-              <div class="choice-block" aria-labelledby="axis3Heading">
-                <div class="axis-head">
-                  <div class="axis-title-row">
-                    <span class="axis-num-pill">1-3</span>
-                    <h3 class="choice-block-title" id="axis3Heading">選んだ型の参考動画から選ぶ</h3>
-                  </div>
-                </div>
-                <p class="field-hint" style="min-height: 0;">リンクだけでなく、実際の尺・カット数・0〜2秒の画と第一声・秒割りの流れまで指示文へ直接組み込みます。</p>
+          <!-- Panel 2: Format Selector -->
+          <div class="wb-panel">
+            <div class="panel-head">
+              <h2 class="panel-title" id="axis2Heading">2. 型を選ぶ</h2>
+              <span class="panel-note">選んだ型の参考動画だけが下に表示されます</span>
+            </div>
+            <div class="format-radio-grid" id="formatRadioCards" role="radiogroup" aria-labelledby="axis2Heading"></div>
+            <div class="option-strip" role="group" aria-label="冒頭の見せ方・出演・声の希望">
+              <label class="check-chip" for="chkClimaxFirst">
+                <input class="check-input" type="checkbox" id="chkClimaxFirst" checked>
+                <span>0秒衝撃先出し（推奨）</span>
+              </label>
+              <label class="check-chip" for="chkFaceless">
+                <input class="check-input" type="checkbox" id="chkFaceless">
+                <span>顔出しなし</span>
+              </label>
+              <label class="check-chip" for="chkSilent">
+                <input class="check-input" type="checkbox" id="chkSilent">
+                <span>声なし・テロップのみ</span>
+              </label>
+            </div>
+            <p class="field-hint" id="climaxFirstHint" hidden style="margin-top: var(--space-2xs);"></p>
+          </div>
 
+          <!-- Panel 3: Reference Video Selector -->
+          <div class="wb-panel">
+            <div class="ref-toolbar">
+              <h2 class="panel-title" id="axis3Heading">3. 選んだ型の参考動画</h2>
+              <div class="ref-toolbar-controls">
                 <div class="ref-tabs-bar" id="refFilterTabs" role="tablist" aria-label="参考動画の選び方">
                   <button type="button" class="ref-tab-btn" role="tab" id="refTabListBtn" aria-selected="true" data-ref-tab="list">この型の動画から選ぶ</button>
                   <button type="button" class="ref-tab-btn" role="tab" id="refTabCustomBtn" aria-selected="false" data-ref-tab="custom">URL・メモを直接入力</button>
                 </div>
-
-                <div id="refSearchWrap" hidden style="margin-bottom: var(--space-sm);">
-                  <label class="field-label" for="inpStep1RefSearch">この型の参考動画を絞り込む（任意）</label>
-                  <input class="input-ctrl" id="inpStep1RefSearch" type="search" placeholder="例: カームセブン / 2人掛け合い / 曲切り替え / 声なし / 寝坊">
-                </div>
-
-                <div id="refCustomPanel" hidden style="margin-bottom: var(--space-sm);">
-                  <div class="status-notice" id="driveRefFolderBanner" hidden style="margin-top: 0; margin-bottom: var(--space-sm);"></div>
-                  <div class="form-grid form-grid-2" style="margin-bottom: 0;">
-                    <div class="field">
-                      <label class="field-label" for="inpCustomRefUrl">参考にする動画のURL（TikTokやドライブのリンク・任意）</label>
-                      <input class="input-ctrl" id="inpCustomRefUrl" type="url" placeholder="例: https://www.tiktok.com/@.../video/...">
-                    </div>
-                    <div class="field">
-                      <label class="field-label" for="inpCustomRefMemo">真似したいポイントメモ（任意）</label>
-                      <input class="input-ctrl" id="inpCustomRefMemo" type="text" placeholder="例: 0秒の驚きリアクションからテンポよく実演へ入る流れ">
-                    </div>
-                  </div>
-                </div>
-
-                <div class="ref-radio-list" id="step1RefVideoList" role="radiogroup" aria-label="参考動画を選ぶ"></div>
-                <div id="step1RefMoreWrap" hidden style="margin-top: var(--space-sm);">
-                  <button type="button" class="btn-outline" id="step1RefMoreBtn">他の参考動画をもっと見る</button>
+                <div id="refSearchWrap" class="ref-search-inline" hidden>
+                  <label class="sr-only" for="inpStep1RefSearch">この型の参考動画を絞り込む</label>
+                  <input class="input-ctrl" id="inpStep1RefSearch" type="search" placeholder="この型の中で検索…">
                 </div>
               </div>
             </div>
 
-            <!-- 1-4: Selection Summary & Prompt Preview / Copy -->
-            <div class="selection-summary-bar" id="selectionSummaryBar" aria-live="polite"></div>
-
-            <div class="status-notice status-notice--accent" id="activeStructureBanner" hidden style="margin-bottom: var(--space-md);"></div>
-
-            <div class="action-row" style="margin-bottom: var(--space-md);">
-              <button type="button" class="btn-primary btn-hero-action" id="copyPromptBtn">指示文をコピーする</button>
-              <button type="button" class="btn-outline" id="clearRefBtn" hidden>選択をリセット</button>
+            <div id="refCustomPanel" hidden style="margin-bottom: var(--space-sm);">
+              <div class="status-notice" id="driveRefFolderBanner" hidden style="margin-top: 0; margin-bottom: var(--space-xs);"></div>
+              <div class="form-grid form-grid-2" style="margin-bottom: 0;">
+                <div class="field">
+                  <label class="field-label" for="inpCustomRefUrl">参考にする動画のURL（任意）</label>
+                  <input class="input-ctrl" id="inpCustomRefUrl" type="url" placeholder="例: https://www.tiktok.com/@.../video/...">
+                </div>
+                <div class="field">
+                  <label class="field-label" for="inpCustomRefMemo">真似したいポイントメモ（任意）</label>
+                  <input class="input-ctrl" id="inpCustomRefMemo" type="text" placeholder="例: 0秒の驚きリアクションからテンポよく実演">
+                </div>
+              </div>
             </div>
 
-            <details class="disclosure-box" id="step1PromptPreviewDetails" style="margin-bottom: var(--space-sm);">
-              <summary class="disclosure-summary">Museに渡す指示文の中身を確認する（選んだ案件・型・参考動画の秒割りがそのまま入ります）</summary>
-              <div class="disclosure-body">
-                <pre class="prompt-pre" id="step1PromptPreview" tabindex="0"></pre>
+            <div class="ref-list-scroll">
+              <div class="ref-radio-list" id="step1RefVideoList" role="radiogroup" aria-label="参考動画を選ぶ"></div>
+            </div>
+            <div id="step1RefMoreWrap" hidden style="margin-top: var(--space-xs);">
+              <button type="button" class="btn-outline" id="step1RefMoreBtn">他の参考動画をもっと見る</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Right Sticky Output & Launch Dock -->
+        <aside class="workbench-dock" aria-label="出力と実行">
+          <section id="step2" class="wb-panel dock-panel" aria-labelledby="step2Heading">
+            <h2 class="panel-title" id="step2Heading">指示文コピー ＆ Muse起動</h2>
+            <div class="selection-summary-bar" id="selectionSummaryBar" aria-live="polite"></div>
+            <div class="status-notice status-notice--accent" id="activeStructureBanner" hidden></div>
+
+            <button type="button" class="btn-primary btn-dock-copy" id="copyPromptBtn">指示文をコピーする</button>
+            <div class="dock-secondary-row">
+              <a class="btn-accent" id="openMuseWebLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse を開く ↗</a>
+              <a class="btn-primary" id="openSharedSpaceLink" href="#" target="_blank" rel="noopener" hidden>専用Spaceを開く ↗</a>
+              <button type="button" class="btn-outline" id="goToStep3Btn">動画仕上げ器へ →</button>
+              <button type="button" class="btn-outline" id="clearRefBtn" hidden>リセット</button>
+            </div>
+
+            <p class="dock-status" id="step2StatusLead">案件・型・参考動画を選んで「指示文をコピーする」を押し、Meta Museへ貼り付けてください。</p>
+
+            <details class="disclosure-box disclosure-box--compact">
+              <summary class="disclosure-summary">はじめての使い方（3ステップ）</summary>
+              <div class="disclosure-body disclosure-body--tight">
+                <ol class="step2-checklist" id="nextStepGuide" aria-live="polite">
+                  <li>「Meta Muse を開く」から無料アカウントでログインします。</li>
+                  <li>チャット欄に<strong>商品の写真1枚を添付</strong>し、コピーした指示文を貼り付けて送信します（共有ドライブ登録案件は写真添付不要）。</li>
+                  <li>生成された動画を保存し、Museの最後の返事をコピーして「動画仕上げ器」タブへ貼り付けます。</li>
+                </ol>
               </div>
             </details>
 
-            <details class="disclosure-box">
-              <summary class="disclosure-summary">セール価格が決まっている時・音声方式を細かく変えたい時だけ開く（任意）</summary>
-              <div class="disclosure-body">
-                <div class="field" style="margin-bottom: var(--space-md);">
-                  <label class="field-label" for="selVideoStyle">動画の型の使い分け（上のカードと自動連動）</label>
+            <details class="disclosure-box disclosure-box--compact" id="step1PromptPreviewDetails" open>
+              <summary class="disclosure-summary">生成される指示文プレビュー（リアルタイム更新）</summary>
+              <div class="disclosure-body disclosure-body--tight">
+                <pre class="prompt-pre prompt-pre--dock" id="step1PromptPreview" tabindex="0"></pre>
+              </div>
+            </details>
+
+            <details class="disclosure-box disclosure-box--compact">
+              <summary class="disclosure-summary">セール価格・出演・音声の詳細設定（任意）</summary>
+              <div class="disclosure-body disclosure-body--tight">
+                <div class="field" style="margin-bottom: var(--space-sm);">
+                  <label class="field-label" for="selVideoStyle">動画の型の使い分け（左のカードと自動連動）</label>
                   <select class="select-ctrl" id="selVideoStyle">
                     <option value="auto_mix" selected>おまかせ：商品に合う型を3パターン提案（前後比較が使える商品は話し言葉型と両方提案）</option>
                     <option value="spoken_ugc">話し言葉の本音レビューで作る（体験・乗り換え・正直な検証）</option>
-                    <option value="t1_payoff">T1 結論・変化先出し（15〜20秒・12〜14カット）</option>
-                    <option value="t2_switch">T2 本音・乗り換え物語（18〜21.5秒・13〜15カット）</option>
-                    <option value="t3_banter">T3 疑問検証・2人掛け合い（18〜22秒・13〜16カット）</option>
+                    <option value="t1_payoff">T1 結論・変化先出し（15〜20秒・11〜13カット）</option>
+                    <option value="t2_switch">T2 本音・乗り換え物語（18〜21.5秒・11〜13カット）</option>
+                    <option value="t3_banter">T3 疑問検証・2人掛け合い（18〜22秒・11〜13カット）</option>
                     <option value="silent_macro">T4-A 台本なし・手元の実演だけで作る（とろみ・断面・動きと音で見せる）</option>
                     <option value="before_after_drop">T4-B 台本なし・使用前後の比較で作る（😢→曲切り替え→😎 ※髪・メイク・掃除・収納など見た目が変わる商品向け）</option>
                   </select>
                 </div>
-                <div class="form-grid form-grid-2">
+                <div class="form-grid form-grid-2" style="margin-bottom: var(--space-xs);">
                   <div class="field">
                     <label class="field-label" for="inpOffer">確認済みのセール価格・特典（任意）</label>
                     <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%OFF">
-                    <p class="field-hint">空欄のままなら価格や割引率を勝手に作らず、事実だけの安全な案内にします。</p>
                   </div>
                   <div class="field">
                     <label class="field-label" for="selPersona">出演スタイルの詳細設定</label>
@@ -2257,135 +2130,99 @@ ${tokensCss}
               </div>
             </details>
           </section>
-
-          <!-- STAGE 02 -->
-          <section id="step2" class="stage-panel" aria-labelledby="step2Heading">
-            <div class="stage-head">
-              <div class="stage-kicker-row">
-                <span class="stage-pill" id="step2PillLabel">手順 2 / 3</span>
-                <span class="stage-duration">所要時間：約2分（無料AI）</span>
-              </div>
-              <h2 class="stage-title" id="step2Heading">Meta Muse を開いて貼り付け、動画を作ってもらう</h2>
-              <p class="stage-desc" id="step2StatusLead">手順1で「指示文をコピーする」を押したら、下のボタンから Meta Muse（meta.ai）を開いて貼り付けるだけです。</p>
-            </div>
-
-            <div class="action-row">
-              <a class="btn-accent btn-hero-action" id="openMuseWebLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse を開く ↗</a>
-              <a class="btn-primary btn-hero-action" id="openSharedSpaceLink" href="#" target="_blank" rel="noopener" hidden>専用Spaceを開く ↗</a>
-              <a class="btn-outline" id="goToStep3Btn" href="#finisher">手順3（動画仕上げ）へ ↓</a>
-            </div>
-
-            <ol class="step2-checklist" id="nextStepGuide" aria-live="polite">
-              <li>上の「Meta Muse を開く」を押して、InstagramやFacebookと同じ無料アカウントでログインします。</li>
-              <li>チャット入力欄の「＋」から<strong>手元にある商品の写真を1枚添付</strong>し、コピーした文章を<strong>貼り付けて送信</strong>します（共有素材フォルダの商品を選んだ場合は写真の添付も不要です）。</li>
-              <li>約1〜2分で台本と<strong>動画ファイル（1〜2本）</strong>、最後に<strong>仕上げ用データ</strong>が出てきます。追加で作られた動画を保存し、<strong>Museの最後の返事をコピー</strong>して下の手順3の1番に貼り付けてください。</li>
-            </ol>
-
-            <div class="step2-expect-box">
-              <strong>ポイント：</strong>動画が前半と後半の2本に分かれて出てきた場合もそのままで大丈夫です。次の手順3で2本まとめて選ぶと、自動で1本の動画につなぎます。
-            </div>
-          </section>
-
-          <!-- STAGE 03 -->
-          <section id="finisher" class="stage-panel" aria-labelledby="finisherHeading">
-            <div class="stage-head">
-              <div class="stage-kicker-row">
-                <span class="stage-pill">手順 3 / 3</span>
-                <span class="stage-duration">所要時間：約30秒・ブラウザ内完結</span>
-              </div>
-              <h2 class="stage-title" id="finisherHeading">保存した動画にテロップと左下矢印を入れて完成させる</h2>
-              <p class="stage-desc">まず1番にMuseの最後の返事を貼り付け、次に2番で動画ファイルを選んで「完成動画を書き出す」を押してください（共有素材フォルダの実写を使う時は、1番に返事を貼ると使う実写素材の保存リンクが2番に自動で出ます）。</p>
-            </div>
-
-            <div class="finisher-layout">
-              <div>
-                <div class="field" style="margin-bottom: var(--space-md);">
-                  <div class="choice-block-head">
-                    <label class="field-label" for="inpFinisherJson">1. Museの最後の返事を貼り付ける（返事の全文丸ごとコピーでも自動認識します）</label>
-                    <div class="action-row">
-                      <button type="button" class="btn-outline" id="pasteFinisherBtn">コピーした返事を貼る</button>
-                      <button type="button" class="btn-outline" id="loadSampleFinisherBtn">見本で動きを試す</button>
-                    </div>
-                  </div>
-                  <textarea class="textarea-ctrl" id="inpFinisherJson" spellcheck="false" placeholder="Museの返事の下にあるコピーボタンを押して、ここにそのまま貼り付けてください（{ &quot;product&quot;: … } の部分だけを自動で抜き出します）"></textarea>
-                  <p class="field-hint" id="jsonParseHint">まだ貼り付けられていません。先に動きを試したい時は「見本で動きを試す」を押してください。</p>
-                </div>
-
-                <div class="field" style="margin-bottom: var(--space-md);">
-                  <span class="field-label" id="clipFilesHeading">2. 動画ファイルを選ぶ（実写素材とMuseで作った動画を混ぜる時もまとめて選択）</span>
-                  <label class="file-label-wrap" for="inpClipFiles">
-                    <input class="sr-file-input" id="inpClipFiles" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" multiple aria-labelledby="clipFilesHeading">
-                    <span id="fileDropText">ここを押して保存した動画（MP4 / MOV / WebM）を選ぶ</span>
-                  </label>
-                  <p class="field-hint" id="clipListHint">複数選んだ場合はファイル順につなぎ、各クリップ末尾の無音も自動でカットします。</p>
-                  <div class="hybrid-checklist" id="hybridClipChecklist" hidden aria-live="polite"></div>
-                  <div class="selected-clips-order" id="selectedClipsOrder" hidden aria-live="polite"></div>
-                </div>
-
-                <div class="action-row" style="margin-bottom: var(--space-md);">
-                  <button type="button" class="btn-primary btn-hero-action" id="exportVideoBtn">完成動画を書き出す</button>
-                  <a class="btn-accent btn-hero-action" id="downloadVideoLink" hidden download="tiktok_shop_finished.mp4">完成動画を保存</a>
-                  <button type="button" class="btn-outline" id="previewFinisherBtn">プレビュー再生</button>
-                </div>
-
-                <div class="field" style="margin-bottom: var(--space-sm);">
-                  <label class="field-label" for="outCaptionPreview">3. TikTok投稿時に貼る説明文（#PR・ハッシュタグ付き）</label>
-                  <div class="caption-copy-row">
-                    <input class="input-ctrl" id="outCaptionPreview" type="text" readonly value="#PR 左下のリンクから詳細をチェックしてみてください #TikTokショップ">
-                    <button type="button" class="btn-outline" id="copyCaptionBtn">投稿文をコピー</button>
-                  </div>
-                </div>
-
-                <details class="disclosure-box">
-                  <summary class="disclosure-summary">文字の表示や倍速を細かく調整する（通常はそのままでOK）</summary>
-                  <div class="disclosure-body">
-                    <div class="form-grid form-grid-4" style="margin-bottom: 0;">
-                      <div class="field">
-                        <label class="field-label" for="inpSpeed">テンポ倍速</label>
-                        <select class="select-ctrl" id="inpSpeed">
-                          <option value="1.0">1.00x（等速）</option>
-                          <option value="1.15" selected>1.15x（標準推奨）</option>
-                          <option value="1.25">1.25x（速め）</option>
-                        </select>
-                      </div>
-                      <div class="field">
-                        <label class="field-label" for="inpTrimTail">末尾カット秒数</label>
-                        <input class="input-ctrl tnum" id="inpTrimTail" type="number" min="0" max="2" step="0.05" value="0.45">
-                      </div>
-                      <div class="field">
-                        <label class="field-label" for="selBurnSubs">テロップ合成</label>
-                        <select class="select-ctrl" id="selBurnSubs">
-                          <option value="yes" selected>動画に入れる（推奨）</option>
-                          <option value="no">入れない（アプリ側で入力）</option>
-                        </select>
-                      </div>
-                      <div class="field">
-                        <label class="field-label" for="inpArrowSec">左下矢印の開始秒</label>
-                        <input class="input-ctrl tnum" id="inpArrowSec" type="number" min="0" max="60" step="0.5" value="14.5">
-                      </div>
-                    </div>
-                  </div>
-                </details>
-              </div>
-
-              <div class="canvas-stage">
-                <canvas class="finisher-canvas" id="finisherCanvas" width="1080" height="1920" aria-label="縦型9:16完成動画プレビュー"></canvas>
-                <p class="finisher-status mono" id="finisherStatus">縦型プレビュー待機中（1に返事を貼り、2で動画を選ぶと反映されます）</p>
-              </div>
-            </div>
-          </section>
-        </div>
+        </aside>
       </div>
 
-      <!-- 48-Hour PDCA Tab Panel -->
-      <section id="pdcaFields" class="stage-panel" hidden aria-labelledby="pdcaHeading" style="margin-bottom: var(--space-2xl);">
+      <!-- TAB 2: Browser Video Finisher -->
+      <section id="finisher" class="workspace-panel" hidden aria-labelledby="finisherHeading">
         <div class="stage-head">
-          <div class="stage-kicker-row">
-            <span class="stage-pill">投稿から2日後の改善</span>
-            <span class="stage-duration">スクショ2枚で1箇所だけ手直し</span>
+          <h2 class="stage-title" id="finisherHeading">動画仕上げ器（テロップ・左下矢印合成・ブラウザ内完結）</h2>
+          <p class="stage-desc">1番にMuseの最後の返事を貼り付け、2番で動画ファイルを選んで「完成動画を書き出す」を押してください（動画は外部サーバーへ送信されません）。</p>
+        </div>
+
+        <div class="finisher-layout">
+          <div>
+            <div class="field" style="margin-bottom: var(--space-md);">
+              <div class="choice-block-head">
+                <label class="field-label" for="inpFinisherJson">1. Museの最後の返事を貼り付ける（返事の全文丸ごとコピーでも自動認識します）</label>
+                <div class="action-row">
+                  <button type="button" class="btn-outline" id="pasteFinisherBtn">コピーした返事を貼る</button>
+                  <button type="button" class="btn-outline" id="loadSampleFinisherBtn">見本で動きを試す</button>
+                </div>
+              </div>
+              <textarea class="textarea-ctrl" id="inpFinisherJson" spellcheck="false" placeholder="Museの返事の下にあるコピーボタンを押して、ここにそのまま貼り付けてください（{ &quot;product&quot;: … } の部分だけを自動で抜き出します）"></textarea>
+              <p class="field-hint" id="jsonParseHint">まだ貼り付けられていません。先に動きを試したい時は「見本で動きを試す」を押してください。</p>
+            </div>
+
+            <div class="field" style="margin-bottom: var(--space-md);">
+              <span class="field-label" id="clipFilesHeading">2. 動画ファイルを選ぶ（実写素材とMuseで作った動画を混ぜる時もまとめて選択）</span>
+              <label class="file-label-wrap" for="inpClipFiles">
+                <input class="sr-file-input" id="inpClipFiles" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" multiple aria-labelledby="clipFilesHeading">
+                <span id="fileDropText">ここを押して保存した動画（MP4 / MOV / WebM）を選ぶ</span>
+              </label>
+              <p class="field-hint" id="clipListHint">複数選んだ場合はファイル順につなぎ、各クリップ末尾の無音も自動でカットします。</p>
+              <div class="hybrid-checklist" id="hybridClipChecklist" hidden aria-live="polite"></div>
+              <div class="selected-clips-order" id="selectedClipsOrder" hidden aria-live="polite"></div>
+            </div>
+
+            <div class="action-row" style="margin-bottom: var(--space-md);">
+              <button type="button" class="btn-primary btn-hero-action" id="exportVideoBtn">完成動画を書き出す</button>
+              <a class="btn-accent btn-hero-action" id="downloadVideoLink" hidden download="tiktok_shop_finished.mp4">完成動画を保存</a>
+              <button type="button" class="btn-outline" id="previewFinisherBtn">プレビュー再生</button>
+            </div>
+
+            <div class="field" style="margin-bottom: var(--space-sm);">
+              <label class="field-label" for="outCaptionPreview">3. TikTok投稿時に貼る説明文（#PR・ハッシュタグ付き）</label>
+              <div class="caption-copy-row">
+                <input class="input-ctrl" id="outCaptionPreview" type="text" readonly value="#PR 左下のリンクから詳細をチェックしてみてください #TikTokショップ">
+                <button type="button" class="btn-outline" id="copyCaptionBtn">投稿文をコピー</button>
+              </div>
+            </div>
+
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">文字の表示や倍速を細かく調整する（通常はそのままでOK）</summary>
+              <div class="disclosure-body">
+                <div class="form-grid form-grid-4" style="margin-bottom: 0;">
+                  <div class="field">
+                    <label class="field-label" for="inpSpeed">テンポ倍速</label>
+                    <select class="select-ctrl" id="inpSpeed">
+                      <option value="1.0">1.00x（等速）</option>
+                      <option value="1.15" selected>1.15x（標準推奨）</option>
+                      <option value="1.25">1.25x（速め）</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="inpTrimTail">末尾カット秒数</label>
+                    <input class="input-ctrl tnum" id="inpTrimTail" type="number" min="0" max="2" step="0.05" value="0.45">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="selBurnSubs">テロップ合成</label>
+                    <select class="select-ctrl" id="selBurnSubs">
+                      <option value="yes" selected>動画に入れる（推奨）</option>
+                      <option value="no">入れない（アプリ側で入力）</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="inpArrowSec">左下矢印の開始秒</label>
+                    <input class="input-ctrl tnum" id="inpArrowSec" type="number" min="0" max="60" step="0.5" value="14.5">
+                  </div>
+                </div>
+              </div>
+            </details>
           </div>
-          <h2 class="stage-title" id="pdcaHeading">再生や売上が伸び悩んだら、動画全体を作り直さず1箇所だけ差し替える</h2>
-          <p class="stage-desc">TikTokの「視聴維持率グラフ」と「TikTok Shop売上画面」のスクリーンショット2枚を撮って Meta Muse に貼るだけで、最初の2秒、途中の実演、最後の案内のうち直すべき1箇所だけを特定して作り直します。</p>
+
+          <div class="canvas-stage">
+            <canvas class="finisher-canvas" id="finisherCanvas" width="1080" height="1920" aria-label="縦型9:16完成動画プレビュー"></canvas>
+            <p class="finisher-status mono" id="finisherStatus">縦型プレビュー待機中（1に返事を貼り、2で動画を選ぶと反映されます）</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: 48-Hour PDCA Tab Panel -->
+      <section id="pdcaFields" class="workspace-panel" hidden aria-labelledby="pdcaHeading">
+        <div class="stage-head">
+          <h2 class="stage-title" id="pdcaHeading">投稿後48時間改善（スクショ2枚で1箇所だけ差し替え）</h2>
+          <p class="stage-desc">TikTokの「視聴維持率グラフ」と「TikTok Shop売上画面」のスクリーンショット2枚を Meta Muse に貼るだけで、最初の2秒・途中の実演・最後の案内のうち直すべき1箇所だけを作り直します。</p>
         </div>
 
         <div class="status-notice status-notice--accent" id="pdcaDiagnosisBox" style="margin-bottom: var(--space-md);"></div>
@@ -2438,203 +2275,208 @@ ${tokensCss}
         <p class="field-hint" style="margin-top: var(--space-xs);">コピーしたら Meta Muse を開き、「維持率グラフ」と「Shop売上」のスクショ2枚を添付して貼り付けてください。</p>
       </section>
 
-      <!-- Beginner FAQ Accordion Group -->
-      <section class="faq-section" aria-labelledby="faqHeading">
-        <div class="section-head">
-          <h2 class="section-title" id="faqHeading">はじめての方のよくある質問</h2>
-          <p class="section-desc">操作で迷いやすいポイントをまとめました。</p>
-        </div>
-        <div class="faq-stack">
-          <details class="disclosure-box">
-            <summary class="disclosure-summary">Meta Muse（meta.ai）とは何ですか？お金はかかりますか？</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer">Meta社（InstagramやFacebookの運営会社）が提供している無料AIです。InstagramやFacebookのアカウントでログインするだけで、台本作成から画像や動画の生成までブラウザ上で使えます。このページの仕上げ機能もブラウザ内で動くため無料です。</p>
-            </div>
-          </details>
-          <details class="disclosure-box">
-            <summary class="disclosure-summary">手元に商品の写真がない時でも作れますか？</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer">手順1の「共有素材フォルダにある商品」から選ぶ場合は、すでに実物写真と動画が連携されているため写真の用意は不要です。それ以外の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
-            </div>
-          </details>
-          <details class="disclosure-box">
-            <summary class="disclosure-summary">Museの返事のどこからどこまでを手順3にコピーすればいいですか？</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer">範囲を選んでコピーする必要はありません。Museの最後の返事の下にある「コピー」アイコンを押して、メッセージ全文をそのまま手順3の「コピーした返事を貼る」で貼り付けてください。必要なテロップと投稿文のデータだけを自動で抜き出します。</p>
-            </div>
-          </details>
-          <details class="disclosure-box">
-            <summary class="disclosure-summary">Museから動画が2本に分かれて出てきた時はどうすればいいですか？</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer">18〜22秒の動画では、映像の品質を高めるために前半と後半の2本に分けて出力されることがあります。2本とも保存し、手順3の「動画ファイルを選ぶ」で2本まとめて選択すると、自動で1本の完成動画につながります。</p>
-            </div>
-          </details>
-          <details class="disclosure-box">
-            <summary class="disclosure-summary">手元に短い実写動画が少しだけある場合、足りない場面だけAIで作って混ぜられますか？</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer">はい、混ぜられます。商品アップや実際に使っている手元は実写動画を優先して使い、冒頭の日常シーンなど足りない1〜3カットだけをAIで追加作成できます。手順2で商品の写真1枚と一緒に手元の短い実写動画を添付して送信すれば、実写を優先して足りない場面だけAIが追加作成します。手順3の1番にMuseの返事を貼り、2番で実写動画とAIで作った動画をまとめて選べば、自動で順番を整えて1本に合成します。</p>
-            </div>
-          </details>
-        </div>
-      </section>
-
-      <!-- Optional Inspiration Gallery -->
-      <section id="catalog" class="section-block" aria-labelledby="catalogHeading">
-        <div class="section-head">
-          <h2 class="section-title" id="catalogHeading">売れ筋のお手本動画から構成を選ぶ（任意）</h2>
-          <p class="section-desc">どんな切り口にするか迷った時は、実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押してください。誇大表現や規約リスクのある動画は事前にすべて除外してあるため、どれを選んでもあなたの商品向けに安全な台本へ自動で組み替えます。</p>
-        </div>
-
-        <div class="vessel-chips" role="group" aria-label="動画の切り口で絞り込む" id="vesselChips"></div>
-
-        <div class="form-grid form-grid-4">
-          <div class="field">
-            <label class="field-label" for="fltCategory">商品ジャンル</label>
-            <select class="select-ctrl" id="fltCategory">
-              <option value="">すべてのジャンル</option>
-            </select>
+      <!-- TAB 4: Reference Gallery, FAQ & Admin -->
+      <div id="referenceWrap" hidden>
+        <section id="catalog" class="section-block" aria-labelledby="catalogHeading">
+          <div class="section-head">
+            <h2 class="section-title" id="catalogHeading">売れ筋のお手本動画から構成を選ぶ</h2>
+            <p class="section-desc">実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押すと、プロンプト作成タブへ自動で型と参考動画をセットします。</p>
           </div>
-          <div class="field">
-            <label class="field-label" for="fltBrand">商品の知名度</label>
-            <select class="select-ctrl" id="fltBrand">
-              <option value="">すべて（新商品＋定番）</option>
-              <option value="new">まだ知られていない新商品向け</option>
-              <option value="known">すでに知られている定番商品向け</option>
-            </select>
+
+          <div class="vessel-chips" role="group" aria-label="動画の切り口で絞り込む" id="vesselChips"></div>
+
+          <div class="form-grid form-grid-4">
+            <div class="field">
+              <label class="field-label" for="fltCategory">商品ジャンル</label>
+              <select class="select-ctrl" id="fltCategory">
+                <option value="">すべてのジャンル</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fltBrand">商品の知名度</label>
+              <select class="select-ctrl" id="fltBrand">
+                <option value="">すべて（新商品＋定番）</option>
+                <option value="new">まだ知られていない新商品向け</option>
+                <option value="known">すでに知られている定番商品向け</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fltPeriod">集計期間</label>
+              <select class="select-ctrl" id="fltPeriod">
+                <option value="">直近90日の好調動画</option>
+                <option value="直近1ヶ月">直近30日以内の急上昇のみ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="fltSearch">キーワード検索</label>
+              <input class="input-ctrl" id="fltSearch" type="search" placeholder="例: 麻辣湯 / リップ / 寝坊">
+            </div>
           </div>
-          <div class="field">
-            <label class="field-label" for="fltPeriod">集計期間</label>
-            <select class="select-ctrl" id="fltPeriod">
-              <option value="">直近90日の好調動画</option>
-              <option value="直近1ヶ月">直近30日以内の急上昇のみ</option>
-            </select>
+
+          <div class="filter-summary-bar">
+            <span id="catalogCountLabel" class="mono">読み込み中…</span>
+            <button type="button" class="link-action" id="resetFiltersBtn">絞り込みを解除</button>
           </div>
-          <div class="field">
-            <label class="field-label" for="fltSearch">キーワード検索</label>
-            <input class="input-ctrl" id="fltSearch" type="search" placeholder="例: 麻辣湯 / リップ / 寝坊">
+
+          <div class="catalog-grid" id="catalogGrid"></div>
+
+          <div id="catalogEmpty" class="empty-state" hidden>
+            <h3>条件に合うお手本動画が見つかりませんでした</h3>
+            <p>検索ワードを短くするか、切り口やジャンルの絞り込みを解除すると他のお手本動画を表示できます。</p>
+            <button type="button" class="btn-outline" id="emptyResetBtn">絞り込みをすべて解除</button>
           </div>
-        </div>
 
-        <div class="filter-summary-bar">
-          <span id="catalogCountLabel" class="mono">読み込み中…</span>
-          <button type="button" class="link-action" id="resetFiltersBtn">絞り込みを解除</button>
-        </div>
+          <div style="margin-top: var(--space-md);" id="loadMoreWrap">
+            <button type="button" class="btn-outline" id="loadMoreBtn">さらに表示する</button>
+          </div>
+        </section>
 
-        <div class="catalog-grid" id="catalogGrid"></div>
-
-        <div id="catalogEmpty" class="empty-state" hidden>
-          <h3>条件に合うお手本動画が見つかりませんでした</h3>
-          <p>検索ワードを短くするか、切り口やジャンルの絞り込みを解除すると他のお手本動画を表示できます。</p>
-          <button type="button" class="btn-outline" id="emptyResetBtn">絞り込みをすべて解除</button>
-        </div>
-
-        <div style="margin-top: var(--space-lg);" id="loadMoreWrap">
-          <button type="button" class="btn-outline" id="loadMoreBtn">さらに表示する</button>
-        </div>
-      </section>
-
-      <!-- Advanced Data & Admin Accordion Group (Hidden from beginner main flow, 1-click accessible) -->
-      <section class="section-block" aria-labelledby="advancedHeading" style="border-bottom: 0; padding-bottom: 0;">
-        <div class="section-head">
-          <h2 class="section-title" id="advancedHeading">参考データ・管理者向けメニュー</h2>
-          <p class="section-desc">通常は開かなくて問題ありません。伸びた動画の比較データを確認したい方や、チーム配布用の専用リンクを発行する管理者の方だけ開いてください。</p>
-        </div>
-
-        <div class="faq-stack" style="max-width: none;">
-          <details class="disclosure-box" id="pairsDisclosure">
-            <summary class="disclosure-summary" id="pairs">集計データ根拠・同じ投稿者の伸びた動画／伸びなかった動画の比較（${abMaxRatioLabel}）</summary>
-            <div class="disclosure-body">
-              <div class="stat-strip tnum" aria-label="勝ち動画データベース集計状況">
-                <div class="stat-cell">
-                  <span class="stat-num">${liveDb.stats.total_collected_videos.toLocaleString()}</span>
-                  <span class="stat-label">累計収集TikTok Shop動画</span>
-                </div>
-                <div class="stat-cell">
-                  <span class="stat-num">${liveDb.stats.active_30d_winners.toLocaleString()}</span>
-                  <span class="stat-label">直近30日以内の好調動画</span>
-                </div>
-                <div class="stat-cell">
-                  <span class="stat-num">${liveDb.stats.watched_frame_analyzed.toLocaleString()}</span>
-                  <span class="stat-label">0.1秒単位の構造分析本数</span>
-                </div>
-                <div class="stat-cell">
-                  <span class="stat-num">${liveDb.stats.monitored_creators.toLocaleString()}</span>
-                  <span class="stat-label">日次集計中のShop投稿者</span>
-                </div>
+        <section class="faq-section" aria-labelledby="faqHeading">
+          <div class="section-head">
+            <h2 class="section-title" id="faqHeading">よくある質問</h2>
+            <p class="section-desc">操作で迷いやすいポイントをまとめました。</p>
+          </div>
+          <div class="faq-stack">
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">Meta Muse（meta.ai）とは何ですか？お金はかかりますか？</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer">Meta社（InstagramやFacebookの運営会社）が提供している無料AIです。InstagramやFacebookのアカウントでログインするだけで、台本作成から画像や動画の生成までブラウザ上で使えます。このページの仕上げ機能もブラウザ内で動くため無料です。</p>
               </div>
-              <p class="faq-answer" style="margin-bottom: var(--space-md);">同じ投稿者でフォロワー数も同じでありながら、最初の2秒の見せ方で1日あたり再生数が${abSpanLabel}変わった実測ペアです。この法則はコピーされる指示文の参照データに最初から組み込まれています。</p>
-              <table class="spec-table tnum" aria-label="同一アカウント比較表">
-                <thead>
-                  <tr>
-                    <th>投稿者 / 再生倍率</th>
-                    <th>伸びた動画の冒頭</th>
-                    <th>伸びなかった動画との違い</th>
-                    <th>実物リンク</th>
-                  </tr>
-                </thead>
-                <tbody id="abPairsBody"></tbody>
-              </table>
-            </div>
-          </details>
-
-          <details class="disclosure-box" id="adminDisclosure">
-            <summary class="disclosure-summary" id="feeds">管理者・開発者メニュー（配布用 Shared Space 作成 ／ 裏で送信される指示文・配信データ一覧）</summary>
-            <div class="disclosure-body">
-              <p class="faq-answer" style="margin-bottom: var(--space-sm);">
-                <strong>チームメンバーにコピペすらさせたくない場合（初回1回だけ）</strong>：下の「配布用Space作成文をコピー」を押して Meta Muse に貼り付け、作られた Space の右上メニュー「共有（Shared Space）」からリンクを発行して配ってください。また、このページのURL末尾に <code class="mono">?space=発行したURL</code> を付けて配ると、手順2に専用Spaceボタンが表示されます。
-              </p>
-              <div class="action-row" style="margin-bottom: var(--space-md);">
-                <button type="button" class="btn-outline" id="copySpaceSetupBtn">配布用Space作成文をコピー</button>
+            </details>
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">手元に商品の写真がない時でも作れますか？</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer">共有素材フォルダに登録済みの商品を選ぶ場合は、すでに実物写真と動画が連携されているため写真の用意は不要です。それ以外の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
               </div>
-
-              <div class="prompt-frame" style="margin-bottom: var(--space-lg);">
-                <div class="prompt-bar">
-                  <span class="prompt-caption" id="promptFrameLabel">現在裏側でセットされている指示文（編集不要）</span>
-                </div>
-                <pre class="prompt-pre" id="promptPreview" tabindex="0"></pre>
+            </details>
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">Museの返事のどこからどこまでを動画仕上げ器にコピーすればいいですか？</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer">範囲を選んでコピーする必要はありません。Museの最後の返事の下にある「コピー」アイコンを押して、メッセージ全文をそのまま動画仕上げ器の「コピーした返事を貼る」で貼り付けてください。必要なテロップと投稿文のデータだけを自動で抜き出します。</p>
               </div>
+            </details>
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">Museから動画が2本に分かれて出てきた時はどうすればいいですか？</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer">18〜22秒の動画では、映像の品質を高めるために前半と後半の2本に分けて出力されることがあります。2本とも保存し、動画仕上げ器の「動画ファイルを選ぶ」で2本まとめて選択すると、自動で1本の完成動画につながります。</p>
+              </div>
+            </details>
+            <details class="disclosure-box">
+              <summary class="disclosure-summary">手元に短い実写動画が少しだけある場合、足りない場面だけAIで作って混ぜられますか？</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer">はい、混ぜられます。商品アップや実際に使っている手元は実写動画を優先して使い、冒頭の日常シーンなど足りない1〜3カットだけをAIで追加作成できます。商品の写真1枚と一緒に手元の短い実写動画を添付して送信し、動画仕上げ器で実写とAI動画をまとめて選べば自動で1本に合成します。</p>
+              </div>
+            </details>
+          </div>
+        </section>
 
-              <table class="spec-table" aria-label="外部脳配信ファイル一覧">
-                <thead>
-                  <tr>
-                    <th>配信ファイル</th>
-                    <th>役割と収録データ</th>
-                    <th>形式</th>
-                    <th>操作</th>
-                  </tr>
-                </thead>
-                <tbody id="feedsTableBody"></tbody>
-              </table>
+        <section class="section-block" aria-labelledby="advancedHeading" style="border-bottom: 0; padding-bottom: 0;">
+          <div class="section-head">
+            <h2 class="section-title" id="advancedHeading">参考データ・管理者向けメニュー</h2>
+            <p class="section-desc">伸びた動画の比較データ確認や、チーム配布用の専用リンク発行を行えます。</p>
+          </div>
 
-              <div class="reader-panel" id="docReaderPanel">
-                <div class="prompt-bar">
-                  <span class="prompt-caption" id="readerTitleLabel">llms.txt</span>
-                  <div class="action-row">
-                    <button type="button" class="btn-outline" id="copyReaderUrlBtn">URLをコピー</button>
-                    <a class="btn-outline" id="openReaderRawLink" href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">生ファイルを開く</a>
+          <div class="faq-stack">
+            <details class="disclosure-box" id="pairsDisclosure">
+              <summary class="disclosure-summary" id="pairs">集計データ根拠・同じ投稿者の伸びた動画／伸びなかった動画の比較（${abMaxRatioLabel}）</summary>
+              <div class="disclosure-body">
+                <div class="stat-strip tnum" aria-label="勝ち動画データベース集計状況">
+                  <div class="stat-cell">
+                    <span class="stat-num">${liveDb.stats.total_collected_videos.toLocaleString()}</span>
+                    <span class="stat-label">累計収集TikTok Shop動画</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-num">${liveDb.stats.active_30d_winners.toLocaleString()}</span>
+                    <span class="stat-label">直近30日以内の好調動画</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-num">${liveDb.stats.watched_frame_analyzed.toLocaleString()}</span>
+                    <span class="stat-label">0.1秒単位の構造分析本数</span>
+                  </div>
+                  <div class="stat-cell">
+                    <span class="stat-num">${liveDb.stats.monitored_creators.toLocaleString()}</span>
+                    <span class="stat-label">日次集計中のShop投稿者</span>
                   </div>
                 </div>
-                <pre class="reader-pre" id="readerContentPre" tabindex="0"></pre>
+                <p class="faq-answer" style="margin-bottom: var(--space-md);">同じ投稿者でフォロワー数も同じでありながら、最初の2秒の見せ方で1日あたり再生数が${abSpanLabel}変わった実測ペアです。この法則はコピーされる指示文の参照データに最初から組み込まれています。</p>
+                <table class="spec-table tnum" aria-label="同一アカウント比較表">
+                  <thead>
+                    <tr>
+                      <th>投稿者 / 再生倍率</th>
+                      <th>伸びた動画の冒頭</th>
+                      <th>伸びなかった動画との違い</th>
+                      <th>実物リンク</th>
+                    </tr>
+                  </thead>
+                  <tbody id="abPairsBody"></tbody>
+                </table>
               </div>
-            </div>
-          </details>
-        </div>
-      </section>
+            </details>
+
+            <details class="disclosure-box" id="adminDisclosure">
+              <summary class="disclosure-summary" id="feeds">管理者・開発者メニュー（配布用 Shared Space 作成 ／ 裏で送信される指示文・配信データ一覧）</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer" style="margin-bottom: var(--space-sm);">
+                  <strong>チームメンバーにコピペすらさせたくない場合（初回1回だけ）</strong>：下の「配布用Space作成文をコピー」を押して Meta Muse に貼り付け、作られた Space の右上メニュー「共有（Shared Space）」からリンクを発行して配ってください。また、このページのURL末尾に <code class="mono">?space=発行したURL</code> を付けて配ると、専用Spaceボタンが表示されます。
+                </p>
+                <div class="action-row" style="margin-bottom: var(--space-md);">
+                  <button type="button" class="btn-outline" id="copySpaceSetupBtn">配布用Space作成文をコピー</button>
+                </div>
+
+                <div class="prompt-frame" style="margin-bottom: var(--space-md);">
+                  <div class="prompt-bar">
+                    <span class="prompt-caption" id="promptFrameLabel">現在裏側でセットされている指示文（編集不要）</span>
+                  </div>
+                  <pre class="prompt-pre" id="promptPreview" tabindex="0"></pre>
+                </div>
+
+                <table class="spec-table" aria-label="外部脳配信ファイル一覧">
+                  <thead>
+                    <tr>
+                      <th>配信ファイル</th>
+                      <th>役割と収録データ</th>
+                      <th>形式</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="feedsTableBody"></tbody>
+                </table>
+
+                <div class="reader-panel" id="docReaderPanel">
+                  <div class="prompt-bar">
+                    <span class="prompt-caption" id="readerTitleLabel">llms.txt</span>
+                    <div class="action-row">
+                      <button type="button" class="btn-outline" id="copyReaderUrlBtn">URLをコピー</button>
+                      <a class="btn-outline" id="openReaderRawLink" href="${BASE_URL}/llms.txt" target="_blank" rel="noopener">生ファイルを開く</a>
+                    </div>
+                  </div>
+                  <pre class="reader-pre" id="readerContentPre" tabindex="0"></pre>
+                </div>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
     </main>
 
-    <footer class="foot-mast">
-      <div class="foot-mast-top">
-        <p class="foot-wordmark">TikTok Shop 動画メーカー</p>
-        <div class="foot-links">
-          <a href="#step1">手順1 商品選択</a>
-          <a href="#finisher">手順3 動画仕上げ</a>
-          <a href="#catalog">お手本から選ぶ</a>
-          <a href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有素材フォルダ ↗</a>
-        </div>
+    <footer class="foot-colophon">
+      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v9.2) · Clean DB Sync: ${liveDb.synced_at} · Active 30d: ${liveDb.stats.active_30d_winners.toLocaleString()}</p>
+      <div class="foot-links">
+        <a href="#step1" data-foot-mode="quick">プロンプト作成</a>
+        <a href="#finisher" data-foot-mode="finisher">動画仕上げ器</a>
+        <a href="#catalog" data-foot-mode="reference">参考データ</a>
+        <a href="${driveAssets.parent_folder_url}" target="_blank" rel="noopener">共有素材フォルダ ↗</a>
       </div>
-      <p class="foot-tagline">商品名を1つ入れるだけで、Meta Muse による口コミ調査、台本作成、映像生成から、テロップと矢印入りの完成動画保存まで迷わず進められます。</p>
-      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v9.2) · 100% Meta Muse Brain + Shared Drive Direct Sync · Clean DB Sync: ${liveDb.synced_at} · Active 30d Pool: ${liveDb.stats.active_30d_winners.toLocaleString()} videos (Purged ${liveDb.stats.purged_non_compliant_candidates} non-compliant candidates).</p>
     </footer>
+  </div>
+
+  <!-- Mobile Sticky Action Dock (< 60rem in quick mode) -->
+  <div class="mobile-action-dock" id="mobileActionDock" role="region" aria-label="モバイル実行バー">
+    <p class="mobile-dock-summary" id="mobileDockSummary">T2 本音・乗り換え物語 · 自動セット</p>
+    <div class="mobile-dock-actions">
+      <button type="button" class="btn-primary" id="mobileCopyPromptBtn">指示文をコピー</button>
+      <a class="btn-outline" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
+    </div>
   </div>
 
   <div class="toast" id="toastEl" role="status" aria-live="polite"></div>
@@ -2968,8 +2810,12 @@ ${tokensCss}
         if (ref.is_canonical) score += 20;
         if (caseObj && Array.isArray(ref.recommended_case_keys)) {
           const idx = ref.recommended_case_keys.indexOf(caseObj.product_key);
-          if (idx === 0) score += 45;
-          else if (idx > 0) score += 25;
+          if (idx === 0) {
+            score += 45;
+            if (ref.recommended_case_keys.length <= 2) score += 12;
+          } else if (idx > 0) {
+            score += 25;
+          }
         }
         const targetFmt = effectiveFormatCode === 'AUTO'
           ? (caseObj && caseObj.recommended_formats && caseObj.recommended_formats[0]) || 'T2'
@@ -3184,6 +3030,9 @@ ${tokensCss}
             clips.forEach((cl) => {
               lines.push('    * [' + cl.name + '] ' + cl.shot_label + ' ｜ 直DL: ' + cl.download_url);
             });
+            if (!(caseObj.clip_rules || []).some((cr) => String(cr).includes('実写×AIハイブリッド連続性ロック'))) {
+              lines.push('  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル（カームセブン実写の大粒クリアビジュー盛りロングネイル＋明るいツヤ肌等）がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『洗面台のティッシュ／鏡前の目元・引き』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。');
+            }
           } else {
             lines.push('  - 素材運用（写真起点フルAI生成）：実写動画が0本のため、基準写真 @Image1 固定で全カットを Muse Image 2 + Muse Video 2 で直接生成せよ。');
           }
@@ -3228,11 +3077,15 @@ ${tokensCss}
         }
 
         if (climaxOn) {
-          lines.push('・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：素材の中で一番衝撃的なピーク映像（3秒以降にある宙返り・膨張・濃厚糸引き→非粘着ギャップ等）を0.0秒に0.8〜1.6秒先出しし、0秒の画を見ている人にしか言えない驚き・疑問（「え、どういうこと！？」「なんで破れないの！？」等）を1〜2枚目に置いてから transition:"whip_flash"（sfx:"whip-gesture1", sfx_offset_sec:-0.11）で日常の無自覚な損へ巻き戻し、後半の再実演（protected_source 着地保護）で回収すること。0秒のピーク画の上に「前は〜」と過去説明を載せる時制ズレ、および「何枚も比べたけど」「いいから見てて」等の空虚な繋ぎカードは厳禁。');
+          lines.push('・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:"whip_flash"（sfx:"whip-gesture1", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。');
         } else if (effectiveCode === 'T4-B') {
           lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bの強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
         } else {
           lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フックで直進せよ（冒頭巻き戻し whip_flash は不要）。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
+        }
+        lines.push('・終盤静止＆印字被り防止ルール：同じ実写クリップ（特に商品ボトル正面等）を同画角で2ビート以上（連続2.5秒超）並べることは厳禁。終盤は『使用後のツヤ肌／生活余韻カット → 最終1ビート＋無言余韻（計2.0〜2.6秒）だけ商品ボトル正面カット』と切り替え、ボトル正面に中央字幕を載せる時は zoom / pan_y で商品名ロゴ帯を中央（y=860〜1060）および左下赤矢印帯（x<280, y>1180）から外すこと。');
+        if (['AUTO', 'T1', 'T2', 'T3'].includes(effectiveCode)) {
+          lines.push('・終盤セールスライティング鉄則（実績連呼禁止＆買う言い訳必須）：公式販売数とレビュー件数を2ビート連続で読み上げるパンフレット宣伝や「〜売れてる理由」の体言止めは厳禁（実績は最大1ビートまで）。リンク誘導の直前ビートには必ず視聴者の痛みを1息で呼び戻す「買う言い訳」（例：「朝のティッシュ押さえやめたい人は」「前のやり方で妥協したくないなら」）を置いてから「左下の公式リンクからカートに追加してみて」へ繋げよ。');
         }
         lines.push('・v16/v17 低認知負荷テロップ仕様：全字幕 position:"center"（540, 960）固定、Drive丸太字 MPLUSRounded1c-Black.ttf 66px、1行10文字以内・最大2行、句読点なし息継ぎ改行（※ただし【1】で確認済み公式特典等の「1文字も変えない正式表記」に読点「、」が含まれる箇所のみ正式表記の読点を保持）、絵文字ベタ貼り禁止（T4-Bの😢/😎のみ例外）。');
         lines.push('');
@@ -3252,6 +3105,9 @@ ${tokensCss}
           lines.push('・参考元（' + (effectiveRefMode === 'auto' ? '案件×型に最適自動マッチ' : 'ユーザー指定') + '）：@' + resolvedRef.handle + '（' + resolvedRef.views_label + ' ／ 元尺' + resolvedRef.duration_sec + '秒 ／ ' + resolvedRef.url + '）');
           lines.push('・実測テンポ仕様：目標総尺 ' + dna.target_duration_sec + '秒 ／ 目標カット数 ' + dna.target_cuts + 'カット ／ 1カット中央値 ' + dna.median_shot_sec + '秒');
           lines.push('・0.0〜2.0秒の実映像＆第一声の仕組み：' + dna.opening_0_to_2s_anatomy);
+          if (climaxOn) {
+            lines.push('・【0秒先出しON時の冒頭上書き規則（最優先）】：下の秒割りの Cut 1（0.0〜2.0s）だけは冒頭に使わず、【2】の『0.0〜1.2s ピーク現象 → 1.2〜2.4s ギャップ完結 → 2.4s whip_flash巻き戻し』に置換せよ（参考元の冒頭後悔・結論セリフは中盤の乗り換え転換ビートへ移動）。');
+          }
           lines.push('・秒割りフェーズ解剖（この秒割りリズムを1:1でトレース）：');
           (dna.second_by_second_phases || []).forEach((ph) => lines.push('  - ' + ph));
           if (dna.watched_observation_excerpt) {
@@ -3277,7 +3133,7 @@ ${tokensCss}
           lines.push('  - clip_trims: 0.9〜1.5秒刻み（0秒ピーク先出しOFFのため冒頭巻き戻し whip_flash は不要。本編の時系列順でテンポ良く切替）');
         }
         lines.push('  - subtitles: 各ビートに start / end（累積秒数）を必ず付与し、全ビート position: "center"、1行10文字以内・最大2行・句読点なし息継ぎ改行、自然な漢字かな混在 tts_text（T3 2人掛け合い時は mic_profile: "camera"|"subject"、speaker_tint: "ice_cyan"|"white"、voice: "ja-JP-KeitaNeural"|"ja-JP-NanamiNeural" ＆全ビート accent: ""）');
-        lines.push('  - cta_arrow_from_beat: ラスト2〜3ビート前から左下公式リンク赤下矢印、および #PR 付きの自然な caption（案件NG語ゼロ）。');
+        lines.push('  - cta_arrow_from_beat: 最終誘導ビート（ラスト1〜2ビート・動画終了の2.2〜3.0秒前）から左下公式リンク赤下矢印を表示、および #PR 付きの自然な caption（案件NG語ゼロ）。');
         if (caseObj && caseObj.required_legal_note) {
           lines.push('  - legal_note: 上記【1】の必須常時注記を改行込みでそのまま出力すること。');
         }
@@ -3673,6 +3529,10 @@ ${tokensCss}
             '<span class="summary-chip"><strong>① 案件：</strong>' + esc(caseLabel) + '</span>' +
             '<span class="summary-chip"><strong>② 型：</strong>' + esc(fmtLabel) + (climaxOn ? '＋0秒先出し' : '') + '</span>' +
             '<span class="summary-chip"><strong>③ 参考動画：</strong>' + esc(refLabel) + '</span>';
+          const mobileSum = document.getElementById('mobileDockSummary');
+          if (mobileSum) {
+            mobileSum.textContent = caseLabel + ' · ' + fmtLabel + ' · ' + refLabel;
+          }
         }
 
         if (fmtRes.fallbackTriggered) {
@@ -3720,25 +3580,25 @@ ${tokensCss}
             '</span>';
 
           step2Lead.textContent = stepProgress.step1Copied
-            ? '「' + activeDrive.short_label + '」の指示文をコピーしました。下の「Meta Muse を開く」を押して、そのまま貼り付けて送信してください（写真の添付は不要です）。'
-            : '手順1で「指示文をコピーする」を押したら、下のボタンから Meta Muse を開いてそのまま貼り付けます（写真の添付は不要です）。';
+            ? '「' + activeDrive.short_label + '」の指示文をコピーしました。上の「Meta Muse を開く」を押して、そのまま貼り付けて送信してください（写真の添付は不要です）。'
+            : '上の「指示文をコピーする」を押したら、「Meta Muse を開く」へそのまま貼り付けます（写真の添付は不要です）。';
 
           guide.innerHTML =
             '<li>上の「Meta Muse を開く」を押して、InstagramやFacebookと同じ無料アカウントでログインします。</li>' +
             '<li><strong>写真の準備や添付は不要です。</strong>チャット欄にそのまま貼り付けて送信するだけで、素材フォルダの実物データを使って作成が始まります。</li>' +
-            '<li>Museの<strong>最後の返事の下にある「コピー」を押し</strong>（追加で作られた動画があれば保存し）、下の手順3の1番に貼り付けてください。使う実写素材の保存ボタンが自動で出ます。</li>';
+            '<li>Museの<strong>最後の返事の下にある「コピー」を押し</strong>（追加で作られた動画があれば保存し）、「動画仕上げ器」タブの1番に貼り付けてください。使う実写素材の保存ボタンが自動で出ます。</li>';
         } else {
           card.hidden = true;
           card.innerHTML = '';
 
           step2Lead.textContent = (stepProgress.step1Copied && typedProd)
-            ? '「' + typedProd + '」の指示文をコピーしました。下の「Meta Muse を開く」を押し、商品の写真を1枚添えて貼り付けてください。'
-            : '手順1で「指示文をコピーする」を押したら、下のボタンから Meta Muse（meta.ai）を開いて貼り付けるだけです。';
+            ? '「' + typedProd + '」の指示文をコピーしました。上の「Meta Muse を開く」を押し、商品の写真を1枚添えて貼り付けてください。'
+            : '上の「指示文をコピーする」を押したら、「Meta Muse を開く」から貼り付けるだけです。';
 
           guide.innerHTML =
             '<li>上の「Meta Muse を開く」を押して、InstagramやFacebookと同じ無料アカウントでログインします。</li>' +
             '<li>チャット欄の「＋」から<strong>商品の写真を1枚添付</strong>（手元に短い実写動画もある時は写真と一緒に添付すれば、実写を優先して足りない場面だけAIが追加作成します）し、コピーした文章を<strong>貼り付けて送信</strong>します（写真がない時は文章だけ送れば先に台本が出ます）。</li>' +
-            '<li>出てきた<strong>動画（1〜2本）を保存</strong>し、Museの<strong>最後の返事の下にある「コピー」を押して</strong>下の手順3の1番に貼り付け、2番で動画を選んでください。</li>';
+            '<li>出てきた<strong>動画（1〜2本）を保存</strong>し、Museの<strong>最後の返事の下にある「コピー」を押して</strong>「動画仕上げ器」タブの1番に貼り付け、2番で動画を選んでください。</li>';
         }
       }
 
@@ -3833,12 +3693,30 @@ ${tokensCss}
         });
       }
 
+      function setActiveMode(nextMode) {
+        activeMode = nextMode || 'quick';
+        document.querySelectorAll('.tab-btn[data-mode]').forEach((b) => {
+          b.setAttribute('aria-selected', String(b.getAttribute('data-mode') === activeMode));
+        });
+        refreshPrompt();
+      }
+
       function refreshPrompt() {
         document.getElementById('quickWorkflowWrap').hidden = activeMode !== 'quick';
+        document.getElementById('finisher').hidden = activeMode !== 'finisher';
         document.getElementById('pdcaFields').hidden = activeMode !== 'pdca';
-        document.getElementById('modeBarNote').textContent = activeMode === 'quick'
-          ? 'まずは下の「手順1 → 手順2 → 手順3」の順に進めるだけで1本目が完成します。'
-          : '投稿から2日後にTikTokの分析スクショ2枚を使って、伸び悩んだ1箇所だけを手直しします。';
+        const refWrap = document.getElementById('referenceWrap');
+        if (refWrap) refWrap.hidden = activeMode !== 'reference';
+        const mobileDock = document.getElementById('mobileActionDock');
+        if (mobileDock) mobileDock.hidden = activeMode !== 'quick';
+
+        const noteMap = {
+          quick: '案件・型・参考動画を選んで指示文をコピーし、Meta Museへ貼り付けてください。',
+          finisher: 'Museの最後の返事と動画ファイルを選んで、テロップと左下矢印入りの完成動画を書き出します。',
+          pdca: '投稿から2日後にTikTokの分析スクショ2枚を使って、伸び悩んだ1箇所だけを手直しします。',
+          reference: '売れ筋のお手本動画ギャラリー・比較データ・管理者向けメニューを参照できます。'
+        };
+        document.getElementById('modeBarNote').textContent = noteMap[activeMode] || noteMap.quick;
 
         const labelMap = {
           quick: '現在裏側でセットされている指示文（編集不要・コピーボタンで自動コピーされます）',
@@ -3859,11 +3737,35 @@ ${tokensCss}
 
       document.querySelectorAll('.tab-btn[data-mode]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          activeMode = btn.getAttribute('data-mode');
-          document.querySelectorAll('.tab-btn[data-mode]').forEach((b) => {
-            b.setAttribute('aria-selected', String(b === btn));
-          });
-          refreshPrompt();
+          setActiveMode(btn.getAttribute('data-mode'));
+        });
+      });
+
+      const goToStep3Btn = document.getElementById('goToStep3Btn');
+      if (goToStep3Btn) {
+        goToStep3Btn.addEventListener('click', () => {
+          setActiveMode('finisher');
+          if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      }
+
+      document.querySelectorAll('[data-step-mode]').forEach((el) => {
+        el.addEventListener('click', (ev) => {
+          const mode = el.getAttribute('data-step-mode');
+          if (!mode) return;
+          ev.preventDefault();
+          setActiveMode(mode);
+          if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      document.querySelectorAll('[data-foot-mode]').forEach((el) => {
+        el.addEventListener('click', (ev) => {
+          const mode = el.getAttribute('data-foot-mode');
+          if (!mode) return;
+          ev.preventDefault();
+          setActiveMode(mode);
+          if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
         });
       });
 
@@ -3993,17 +3895,19 @@ ${tokensCss}
       let copyBtnResetTimer = null;
       function triggerStep1CopySuccess() {
         const copyBtn = document.getElementById('copyPromptBtn');
+        const mobileBtn = document.getElementById('mobileCopyPromptBtn');
         stepProgress.step1Copied = true;
         refreshPrompt();
-        copyBtn.textContent = 'コピー完了（下の手順2へ）';
+        copyBtn.textContent = 'コピー完了（Meta Museへ）';
+        if (mobileBtn) mobileBtn.textContent = 'コピー完了';
         if (copyBtnResetTimer) clearTimeout(copyBtnResetTimer);
         copyBtnResetTimer = setTimeout(() => {
           copyBtn.textContent = '指示文をコピーする';
+          if (mobileBtn) mobileBtn.textContent = '指示文をコピー';
         }, 3200);
-        document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
 
-      document.getElementById('copyPromptBtn').addEventListener('click', () => {
+      function handleCopyPromptClick() {
         const typedProd = document.getElementById('inpProduct').value.trim();
         const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
         if (!activeDrive && !typedProd) {
@@ -4014,10 +3918,16 @@ ${tokensCss}
         clearProductError();
         copyToClipboard(
           document.getElementById('promptPreview').textContent,
-          '指示文をコピーしました。手順2の「Meta Muse を開く」へ進んでください',
+          '指示文をコピーしました。「Meta Muse を開く」へ進んで貼り付けてください',
           triggerStep1CopySuccess
         );
-      });
+      }
+
+      document.getElementById('copyPromptBtn').addEventListener('click', handleCopyPromptClick);
+      const mobileCopyBtn = document.getElementById('mobileCopyPromptBtn');
+      if (mobileCopyBtn) {
+        mobileCopyBtn.addEventListener('click', handleCopyPromptClick);
+      }
 
       document.getElementById('copyPdcaBtn').addEventListener('click', () => {
         const pdcaProd = document.getElementById('inpPdcaProduct').value.trim();
@@ -4079,35 +3989,22 @@ ${tokensCss}
         refreshPrompt();
       });
 
-      // Open collapsed <details> or switch back to quick mode when navigating to in-page anchors
-      const QUICK_ANCHORS = new Set(['#launch', '#step1', '#step2', '#finisher']);
-      function ensureQuickModeForHash(h) {
-        if (QUICK_ANCHORS.has(h) && activeMode !== 'quick') {
-          activeMode = 'quick';
-          document.querySelectorAll('.tab-btn[data-mode]').forEach((b) => {
-            b.setAttribute('aria-selected', String(b.getAttribute('data-mode') === 'quick'));
-          });
-          refreshPrompt();
+      // Open collapsed <details> and route workspace tabs when navigating to in-page anchors
+      const HASH_MODE_MAP = {
+        '#launch': 'quick',
+        '#step1': 'quick',
+        '#step2': 'quick',
+        '#finisher': 'finisher',
+        '#pdcaFields': 'pdca',
+        '#catalog': 'reference',
+        '#pairs': 'reference',
+        '#feeds': 'reference'
+      };
+      function routeModeForHash(h) {
+        const targetMode = HASH_MODE_MAP[h];
+        if (targetMode && activeMode !== targetMode) {
+          setActiveMode(targetMode);
         }
-      }
-      document.querySelectorAll('a[href^="#"]').forEach((link) => {
-        link.addEventListener('click', (ev) => {
-          const targetHash = link.getAttribute('href') || '';
-          if (QUICK_ANCHORS.has(targetHash) && activeMode !== 'quick') {
-            ev.preventDefault();
-            ensureQuickModeForHash(targetHash);
-            const targetEl = document.querySelector(targetHash);
-            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            history.replaceState(null, '', targetHash);
-          } else if (targetHash === '#pairs' || targetHash === '#feeds') {
-            const d = document.getElementById(targetHash === '#pairs' ? 'pairsDisclosure' : 'adminDisclosure');
-            if (d) d.open = true;
-          }
-        });
-      });
-      function handleHashDisclosure() {
-        const h = window.location.hash;
-        ensureQuickModeForHash(h);
         if (h === '#pairs') {
           const d = document.getElementById('pairsDisclosure');
           if (d) d.open = true;
@@ -4115,6 +4012,22 @@ ${tokensCss}
           const d = document.getElementById('adminDisclosure');
           if (d) d.open = true;
         }
+      }
+      document.querySelectorAll('a[href^="#"]').forEach((link) => {
+        if (link.hasAttribute('data-step-mode') || link.hasAttribute('data-foot-mode')) return;
+        link.addEventListener('click', (ev) => {
+          const targetHash = link.getAttribute('href') || '';
+          if (HASH_MODE_MAP[targetHash]) {
+            ev.preventDefault();
+            routeModeForHash(targetHash);
+            const targetEl = document.querySelector(targetHash);
+            if (targetEl) targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            history.replaceState(null, '', targetHash);
+          }
+        });
+      });
+      function handleHashDisclosure() {
+        routeModeForHash(window.location.hash);
       }
       window.addEventListener('hashchange', handleHashDisclosure);
       handleHashDisclosure();
@@ -6279,19 +6192,19 @@ ${tokensCss}
 
             const typedProd = document.getElementById('inpProduct').value.trim();
             const activeDrive = selectedDriveProduct || matchDriveProductByInput(typedProd);
-            refreshPrompt();
+            setActiveMode('quick');
+            if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (activeDrive || typedProd) {
               clearProductError();
               copyToClipboard(
                 document.getElementById('promptPreview').textContent,
-                '@' + found.handle + ' のお手本構成で指示文をコピーしました。手順2へ進んでください',
+                '@' + found.handle + ' のお手本構成で指示文をコピーしました。「Meta Muse を開く」へ進んでください',
                 triggerStep1CopySuccess
               );
             } else {
-              document.getElementById('step1').scrollIntoView({ behavior: 'smooth', block: 'start' });
               document.getElementById('inpProduct').focus({ preventScroll: true });
-              showToast('お手本構成をセットしました。手順1で商品を選んで「指示文をコピーする」を押してください');
+              showToast('お手本構成をセットしました。1. 案件を選んで「指示文をコピーする」を押してください');
             }
           });
         });
