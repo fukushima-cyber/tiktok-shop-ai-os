@@ -2579,6 +2579,7 @@ ${tokensCss}
               <label class="field-label" for="fltPeriod">集計期間</label>
               <select class="select-ctrl" id="fltPeriod">
                 <option value="">直近90日の好調動画</option>
+                <option value="recent_14d">直近2週間の新着のみ</option>
                 <option value="直近1ヶ月">直近30日以内の急上昇のみ</option>
               </select>
             </div>
@@ -3337,9 +3338,27 @@ ${tokensCss}
         return Boolean(fmt.default_climax_first);
       }
 
+      function daysSincePosted(postedAt) {
+        const s = String(postedAt || '').slice(0, 10);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return 999;
+        const syncDay = String(DATA.syncedAt || '').slice(0, 10);
+        const refMs = /^\d{4}-\d{2}-\d{2}$/.test(syncDay) ? Date.parse(syncDay + 'T00:00:00Z') : Date.now();
+        const postMs = Date.parse(s + 'T00:00:00Z');
+        if (!Number.isFinite(refMs) || !Number.isFinite(postMs)) return 999;
+        return Math.max(0, Math.round((refMs - postMs) / 86400000));
+      }
+
+      function formatPostedDateJa(postedAt) {
+        const s = String(postedAt || '').slice(0, 10);
+        return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s.replace(/-/g, '/') : '';
+      }
+
       function scoreReferenceForSelection(ref, caseObj, effectiveFormatCode, climaxOn) {
         let score = 0;
         if (ref.is_canonical) score += 20;
+        const ageDays = daysSincePosted(ref.posted_at);
+        if (ageDays <= 14) score += 6;
+        else if (ageDays <= 30) score += 3;
         const refTagList = (ref.category_tags || []).map((t) => String(t || '').trim().toLowerCase()).filter(Boolean);
         const isUniversal = refTagList.some((t) => t.includes('全ジャンル万能'));
         if (caseObj && Array.isArray(ref.recommended_case_keys)) {
@@ -3983,6 +4002,8 @@ ${tokensCss}
           slice.forEach((r) => {
             const isChecked = selectedRefMode === 'video' && selectedCatalogRef && selectedCatalogRef.id === r.id;
             const isCaseFit = Boolean(caseObj && Array.isArray(r.recommended_case_keys) && r.recommended_case_keys.includes(caseObj.product_key));
+            const postedLabel = formatPostedDateJa(r.posted_at);
+            const isFreshRef = daysSincePosted(r.posted_at) <= 14;
             cardsHtml.push(
               '<label class="radio-card">' +
                 '<input class="radio-input" type="radio" name="step1RefChoice" value="' + esc(r.id) + '"' + (isChecked ? ' checked' : '') + '>' +
@@ -3990,12 +4011,13 @@ ${tokensCss}
                   '<span class="radio-card-top">' +
                     '<span class="radio-card-title">@' + esc(r.handle) + '</span>' +
                     '<span class="radio-card-badge">' + esc(r.views_label) + '</span>' +
+                    (isFreshRef ? '<span class="radio-card-badge radio-card-badge--accent">新着</span>' : '') +
                     (isCaseFit ? '<span class="radio-card-badge radio-card-badge--accent">この案件に相性◎</span>' : '') +
                   '</span>' +
                   '<span class="radio-card-desc"><strong>' + esc(r.ui_hook_headline) + '</strong></span>' +
                   '<span class="radio-card-desc">' + esc(r.ui_flow_summary) + '</span>' +
                   '<span class="radio-card-meta">' +
-                    '<span class="mono">' + esc(r.cut_tempo_label) + '</span>' +
+                    '<span class="mono">' + esc(r.cut_tempo_label) + (postedLabel ? ' · ' + esc(postedLabel) : '') + '</span>' +
                     '<a href="' + esc(r.url) + '" target="_blank" rel="noopener" data-stop-radio="1">実物を見る ↗</a>' +
                   '</span>' +
                 '</span>' +
@@ -7580,7 +7602,11 @@ ${tokensCss}
           if (filterCategory && e.category !== filterCategory) return false;
           const targetBrand = filterBrand === 'new' ? '新興・D2C商品' : filterBrand === 'known' ? '有名・定番商品' : filterBrand;
           if (targetBrand && String(e.brand_tier || '').replace(/商材/g, '商品') !== targetBrand) return false;
-          if (filterPeriod && e.period !== filterPeriod) return false;
+          if (filterPeriod === 'recent_14d') {
+            if (daysSincePosted(e.posted_at) > 14) return false;
+          } else if (filterPeriod && e.period !== filterPeriod) {
+            return false;
+          }
           if (filterQuery) {
             const hay = (e.hook_text + ' ' + e.caption_excerpt + ' ' + e.transcript_excerpt + ' ' + e.handle + ' ' + e.product_hint + ' ' + e.reusable_blueprint).toLowerCase();
             if (!hay.includes(filterQuery)) return false;
@@ -7621,11 +7647,14 @@ ${tokensCss}
           ) {
             bp = String(e.caption_excerpt).replace(/商材/g, '商品');
           }
+          const postedLabel = formatPostedDateJa(e.posted_at);
+          const isFreshEntry = daysSincePosted(e.posted_at) <= 14;
           return (
             '<article class="video-card">' +
               '<div>' +
                 '<div class="card-meta-top">' +
                   '<span class="card-vessel-tag">' + esc(vLabel) + '</span>' +
+                  (isFreshEntry ? '<span class="radio-card-badge radio-card-badge--accent">新着</span>' : '') +
                   '<span>' + esc(e.category) + '</span>' +
                 '</div>' +
                 '<h3 class="card-hook">' + esc(headline) + '</h3>' +
@@ -7633,6 +7662,7 @@ ${tokensCss}
                   '<span><strong>' + Number(e.views_per_day || 0).toLocaleString() + '</strong> 再生/日</span>' +
                   '<span>計 ' + Number(e.views || 0).toLocaleString() + '</span>' +
                   '<span>' + esc(durPart) + '</span>' +
+                  (postedLabel ? '<span>' + esc(postedLabel) + '</span>' : '') +
                 '</div>' +
                 (bp ? '<p class="card-blueprint" style="margin-top: var(--space-xs);">' + esc(bp) + '</p>' : '') +
               '</div>' +

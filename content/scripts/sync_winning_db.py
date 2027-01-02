@@ -160,6 +160,26 @@ CLEAN_CAPTION_WHITELIST_RE = re.compile(
     r"(?:寝坊した日|麻辣湯|サロンで買ってた|不器用な私も|横にライン引くだけで|油のみ取ってくれて)",
 )
 
+# Extra hygiene gate for fresh caption-only recent TikTok Shop videos (last 16 days)
+FRESH_CAPTION_EXTRA_NG_RE = re.compile(
+    r"カームセブン|calm7|センスウェア|senseware|ダーマユー|derma:?u|tymo|"
+    r"値下げ|やすくなってる|安くなってる|安すぎ|毛穴|いちご鼻|引き締め|フケ|痒|かゆ|ダイエット|美肌爆誕|肌だけどうにか|"
+    r"1ヶ月頑張って|一ヶ月頑張って|1ケ月頑張って|エイジングケア|縦ジワ|シワ|たるみ|くすみ|美白|シミ|ニキビ|肌トラブル|赤み|"
+    r"PR案件|鬼バズり|二度と買わへん|リピなし|神、|神すぎ|神アイテム|ヤバい|やばい|えぐい|最強|激アツ|"
+    r"おすすめだよ|めっちゃいい匂い|ネイルカチカチ|福袋|今がチャンス|買わなきゃ|見ろ|買いに行こ|"
+    r"バズってる.*おすすめ|TikTokショップに❣️|みんなにも教えてあげなきゃ|おすすめをご紹介|おすすめの.*をご紹介|これ試してみて|このタイミングで試してみて|"
+    r"過去一|女として見られない|振られた|黄ぐすみ|医師監修|裏技|髪質改善|ブラショーツ|公式LIVE|ここから買えます|ずっと探してた|"
+    r"マルチ修復|この値段|企業努力|早めにぽち|盛れるのに.*自まつ毛|自まつ毛.*盛れる|容姿イジり|腸活サプリ",
+    re.I,
+)
+
+FRESH_CONCRETE_SIGNAL_RE = re.compile(
+    r"タオル|ドライヤー|使ってみた|試してみた|検証|比べて|比べた|比較|朝|夜|外出|旅行|仕事|休日|不器用|時短|崩れ|塗った|塗って|つける|つけ方|仕込|とかす|巻け|香り|紅茶|ポーチ|乾燥|潤|ツヤ|束感|ベタ|べた|スティック|ブラシ|ミスト|ミルク|オイル|クリーム|セラム|リップ|ファンデ|マスカラ|パレット|アイロン|カール|ハンドクリーム|寝ぐせ|眉カラー",
+    re.I,
+)
+
+FOREIGN_SCRIPT_RE = re.compile(r"[\u0900-\u097F\u0E00-\u0E7F\u0400-\u04FF\u0600-\u06FF\uAC00-\uD7AF]")
+
 LOW_SIGNAL_HOOK_RE = re.compile(
     r"^(?:この\S+(?:めっちゃいい|凄すぎ|今までで一番|今までで1番)|これめっちゃえぐい|よく質問もらう|とさらで可愛すぎる|商品は本当にきちんと使えます|えっ\?\s*ないないない)"
 )
@@ -369,7 +389,7 @@ def classify_clean_format(
 
     # T2: Prior-method friction / daily stopping incident -> switch story (STOP)
     if re.search(
-        r"前は|今まで|ハサミで|クレンジングしても|サロンで買ってた|美容院|アイロンして|変えてから|乗り換え|うねり|カミソリで|立ってるだけで|損してた|無くなっちゃう|不器用な私も|リペア|乾燥しやすい",
+        r"前は|今まで|ハサミで|クレンジングしても|サロンで買ってた|美容院|アイロンして|変えてから|乗り換え|うねり|カミソリで|立ってるだけで|損してた|無くなっちゃう|不器用な私も|リペア|乾燥しやすい|寝ぐせ直し|外出先で",
         blob,
     ):
         return "T2_STOP_SWITCH"
@@ -379,7 +399,7 @@ def classify_clean_format(
         features.get("f_objection_handled")
         or features.get("f_dialogue_or_story")
         or re.search(
-            r"しみない|ゾワッと|本当に良いのかな|本当に変わるの|メリット・デメリット|正直|なんでみんな|練習しないと|半顔で試して|どーゆー構造|ボタンは何をするの|鏡越しに二人|嘘です|コメントが|検証|実験|試してみたい",
+            r"しみない|ゾワッと|本当に良いのかな|本当に変わるの|メリット・デメリット|正直|なんでみんな|練習しないと|半顔で試して|どーゆー構造|ボタンは何をするの|鏡越しに二人|嘘です|コメントが|検証|実験|試してみたい|比べてみました|どっちを選ぶ|思っていませんか|半信半疑",
             low,
         )
     ):
@@ -435,7 +455,7 @@ def parse_clean_ab_pairs(
     clean_entry_map: dict[str, dict[str, Any]],
 ) -> list[dict[str, Any]]:
     """Return 100% clean, verified same-account A/B pairs whose winning side is in our clean catalog."""
-    today_date = dt.date(2026, 12, 23)
+    today_date = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
     verified_specs = [
         {
             "handle": "by_hana7",
@@ -575,11 +595,16 @@ def build_live_payload() -> dict[str, Any]:
         and (v.get("metrics") or {}).get("period") in ("直近1ヶ月", "直近2〜3ヶ月")
     ]
 
+    today_date = (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=9)).date()
+    fresh_cutoff_str = (today_date - dt.timedelta(days=16)).isoformat()
+
     candidate_ids: set[str] = set()
     for v in vids_3m:
         candidate_ids.add(str(v["id"]))
     for vid, v in raw_videos.items():
         if int(v.get("views") or 0) >= 80000:
+            candidate_ids.add(str(vid))
+        elif str(v.get("postedAt") or "")[:10] >= fresh_cutoff_str and int(v.get("views") or 0) >= 1500:
             candidate_ids.add(str(vid))
     for vid in master_map:
         candidate_ids.add(vid)
@@ -589,7 +614,6 @@ def build_live_payload() -> dict[str, Any]:
 
     merged_rows: list[dict[str, Any]] = []
     purged_non_compliant_count = 0
-    today_date = dt.date(2026, 12, 23)
 
     for vid in candidate_ids:
         v = raw_videos.get(vid, {})
@@ -611,7 +635,9 @@ def build_live_payload() -> dict[str, Any]:
         likes = int(v.get("likes") or m.get("likes") or s.get("likes") or 0)
         comments = int(v.get("comments") or m.get("comments") or s.get("comments") or 0)
         shares = int(v.get("shares") or m.get("shares") or s.get("shares") or 0)
-        min_views = 3000 if vid in master_map else 9000
+        posted_early = str(v.get("postedAt") or m.get("posted_at") or s.get("posted_at") or "")[:10]
+        is_fresh_window = bool(posted_early and posted_early >= fresh_cutoff_str)
+        min_views = 1500 if (is_fresh_window and vid not in master_map) else (3000 if vid in master_map else 9000)
         if views < min_views:
             continue
 
@@ -635,12 +661,42 @@ def build_live_payload() -> dict[str, Any]:
         frame_hook = normalize_asr_text(str(m.get("hook_text") or "").strip())
 
         has_video_analysis = bool(frame_hook or hook_speech or hook_telop or cleaned_tx)
+        is_fresh_caption_intake = False
         if not has_video_analysis:
-            cap_clean = re.sub(r"#\S+", "", caption).strip()
-            if not CLEAN_CAPTION_WHITELIST_RE.search(cap_clean):
-                continue
-            primary_hook = trim_sentence_boundary(cap_clean.replace("\n", " "), 110)
-            hook_source = "確認済み投稿文"
+            cap_clean = re.sub(r"#\S+", "", caption)
+            cap_clean = re.sub(r"@\S+", "", cap_clean)
+            cap_clean = re.sub(r"\s+", " ", cap_clean).strip()
+            if CLEAN_CAPTION_WHITELIST_RE.search(cap_clean):
+                primary_hook = trim_sentence_boundary(cap_clean.replace("\n", " "), 110)
+                hook_source = "確認済み投稿文"
+            else:
+                dur_early = float(v.get("durationSeconds") or 0)
+                jp_chars = len(re.findall(r"[\u3040-\u309f\u30a0-\u30ff\u4e00-\u9fff]", cap_clean))
+                if (
+                    not is_fresh_window
+                    or dur_early < 8
+                    or dur_early > 65
+                    or jp_chars < 16
+                    or FOREIGN_SCRIPT_RE.search(caption)
+                    or FRESH_CAPTION_EXTRA_NG_RE.search(caption)
+                    or not FRESH_CONCRETE_SIGNAL_RE.search(cap_clean)
+                ):
+                    continue
+                try:
+                    age_early = max(1, (today_date - dt.date.fromisoformat(posted_early)).days)
+                except ValueError:
+                    continue
+                vpd_early = views / age_early
+                passes_fresh_bar = (
+                    (age_early <= 2 and views >= 1500)
+                    or (age_early <= 8 and views >= 4000 and vpd_early >= 800)
+                    or (age_early <= 16 and views >= 12000 and vpd_early >= 1500)
+                )
+                if not passes_fresh_bar:
+                    continue
+                primary_hook = trim_sentence_boundary(cap_clean.replace("\n", " "), 110)
+                hook_source = "最新確認済み投稿文"
+                is_fresh_caption_intake = True
         else:
             primary_hook = trim_sentence_boundary(
                 frame_hook
@@ -788,7 +844,7 @@ def build_live_payload() -> dict[str, Any]:
         richness_bonus = (
             (1.6 if (hook_speech or frame_hook) else 1.0)
             * (1.3 if blueprint else 1.0)
-            * (1.2 if period == "直近1ヶ月" else 1.0)
+            * (1.35 if age_days <= 14 else (1.2 if period == "直近1ヶ月" else 1.0))
         )
 
         merged_rows.append(
@@ -818,9 +874,26 @@ def build_live_payload() -> dict[str, Any]:
                 "objection_handling": normalize_asr_text(trim_sentence_boundary(objection_note, 190)).replace("商材", "商品") if objection_note else "",
                 "reusable_blueprint": normalize_asr_text(trim_sentence_boundary(blueprint, 230)).replace("商材", "商品") if blueprint else "",
                 "_rank_key": vpd * richness_bonus,
+                "_is_fresh_caption": is_fresh_caption_intake,
             }
         )
 
+    # Deduplicate near-identical fresh caption reposts (same handle + first 20 chars) and cap max 2 fresh caption entries per handle
+    merged_rows.sort(key=lambda r: (0 if not r["_is_fresh_caption"] else 1, -r["_rank_key"], r["posted_at"]))
+    deduped_rows: list[dict[str, Any]] = []
+    seen_fresh_sig: set[tuple[str, str]] = set()
+    fresh_handle_counts: dict[str, int] = {}
+    for r in merged_rows:
+        if r["_is_fresh_caption"]:
+            sig = (r["handle"], re.sub(r"\s+", "", r["hook_text"])[:20])
+            if sig in seen_fresh_sig:
+                continue
+            if fresh_handle_counts.get(r["handle"], 0) >= 2:
+                continue
+            seen_fresh_sig.add(sig)
+            fresh_handle_counts[r["handle"]] = fresh_handle_counts.get(r["handle"], 0) + 1
+        deduped_rows.append(r)
+    merged_rows = deduped_rows
     merged_rows.sort(key=lambda r: -r["_rank_key"])
 
     # Balanced clean selection across T1..T4 up to 100 ultra-clean entries
@@ -844,6 +917,11 @@ def build_live_payload() -> dict[str, Any]:
     selected.sort(key=lambda r: (-r["views_per_day"], -r["views"]))
     for r in selected:
         r.pop("_rank_key", None)
+        r.pop("_is_fresh_caption", None)
+
+    recent_14d_cutoff = (today_date - dt.timedelta(days=14)).isoformat()
+    latest_entry_posted_at = max((str(r.get("posted_at") or "") for r in selected), default="")
+    recent_14d_curated_count = sum(1 for r in selected if str(r.get("posted_at") or "") >= recent_14d_cutoff)
 
     vessel_counts = {
         f["id"]: sum(1 for r in selected if r["vessel_id"] == f["id"]) for f in CLEAN_FORMATS
@@ -887,7 +965,33 @@ def build_live_payload() -> dict[str, Any]:
         )
 
     clean_entry_map = {r["id"]: r for r in selected}
+    clean_entry_by_url = {r["url"]: r for r in selected}
     clean_ab_pairs = parse_clean_ab_pairs(raw_videos, sqlite_map, master_map, clean_entry_map)
+
+    # Keep script_pairs.v1.json views_per_day & fetched_at synchronized with live entries
+    if script_pairs and script_pairs_path.exists():
+        sp_changed = False
+        if (script_pairs.get("source") or {}).get("fetched_at") != today_date.isoformat():
+            script_pairs.setdefault("source", {})["fetched_at"] = today_date.isoformat()
+            sp_changed = True
+        for p in script_pairs.get("pairs", []):
+            hu = str((p.get("higher") or {}).get("url") or "")
+            if hu in clean_entry_by_url:
+                live_vpd = int(clean_entry_by_url[hu]["views_per_day"])
+                if p["higher"].get("views_per_day") != live_vpd:
+                    p["higher"]["views_per_day"] = live_vpd
+                    sp_changed = True
+        for ex in script_pairs.get("exemplars", []):
+            eu = str(ex.get("url") or "")
+            if eu in clean_entry_by_url:
+                live_vpd = int(clean_entry_by_url[eu]["views_per_day"])
+                if ex.get("views_per_day") != live_vpd:
+                    ex["views_per_day"] = live_vpd
+                    sp_changed = True
+        if sp_changed:
+            script_pairs_path.write_text(
+                json.dumps(script_pairs, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+            )
 
     payload: dict[str, Any] = {
         "schema": "tiktok_shop_ai_os.winning_hooks_live.v1",
@@ -909,6 +1013,8 @@ def build_live_payload() -> dict[str, Any]:
             "purged_non_compliant_candidates": purged_non_compliant_count,
             "monitored_creators": len(creators),
             "curated_catalog_count": len(selected),
+            "latest_entry_posted_at": latest_entry_posted_at,
+            "recent_14d_curated_count": recent_14d_curated_count,
             "monid_daily_calls_used": (state.get("quota") or {}).get("daily_calls", 0),
             "vessel_distribution": vessel_counts,
         },

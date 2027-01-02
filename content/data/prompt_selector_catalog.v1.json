@@ -1,7 +1,7 @@
 {
   "schema": "tiktok_shop_ai_os.prompt_selector_catalog.v1",
   "version": "18.1.0",
-  "synced_at": "2027-01-02 17:33:13 JST",
+  "synced_at": "2027-01-02 17:47:38 JST",
   "watched_source_enriched": true,
   "cases": [],
   "custom_case_template": {
@@ -146,6 +146,7 @@
       "video_id": "7697468444173733141",
       "handle": "urayari492",
       "url": "https://www.tiktok.com/@urayari492/video/7697468444173733141",
+      "posted_at": "",
       "views": 8523000,
       "views_label": "852.3万再生",
       "duration_sec": 26,
@@ -184,6 +185,7 @@
       "video_id": "7717223270948277511",
       "handle": "sana_bihada",
       "url": "https://www.tiktok.com/@sana_bihada/video/7717223270948277511",
+      "posted_at": "",
       "views": 166000,
       "views_label": "16.6万再生",
       "duration_sec": 20,
@@ -222,6 +224,7 @@
       "video_id": "7717262861323570433",
       "handle": "hapiko_beauty",
       "url": "https://www.tiktok.com/@hapiko_beauty/video/7717262861323570433",
+      "posted_at": "",
       "views": 3638000,
       "views_label": "363.8万再生",
       "duration_sec": 24,
@@ -260,6 +263,7 @@
       "video_id": "7713135509593148690",
       "handle": "asu_kurashi",
       "url": "https://www.tiktok.com/@asu_kurashi/video/7713135509593148690",
+      "posted_at": "",
       "views": 5138000,
       "views_label": "513.8万再生",
       "duration_sec": 16,
@@ -298,6 +302,7 @@
       "video_id": "7706070910213623046",
       "handle": "kai_mensbeauty",
       "url": "https://www.tiktok.com/@kai_mensbeauty/video/7706070910213623046",
+      "posted_at": "",
       "views": 212139,
       "views_label": "21.2万再生",
       "duration_sec": 13,
@@ -334,6 +339,7 @@
       "video_id": "7717288391649332488",
       "handle": "gadget_king01",
       "url": "https://www.tiktok.com/@gadget_king01/video/7717288391649332488",
+      "posted_at": "",
       "views": 6311,
       "views_label": "6,311再生",
       "duration_sec": 26,
@@ -372,6 +378,7 @@
       "video_id": "7715387462675139846",
       "handle": "aisa.1029",
       "url": "https://www.tiktok.com/@aisa.1029/video/7715387462675139846",
+      "posted_at": "2026-12-04",
       "views": 5533770,
       "views_label": "553.4万再生",
       "duration_sec": 51,
@@ -408,6 +415,7 @@
       "video_id": "7720937023128800519",
       "handle": "miyabichan27",
       "url": "https://www.tiktok.com/@miyabichan27/video/7720937023128800519",
+      "posted_at": "2026-12-19",
       "views": 951147,
       "views_label": "95.1万再生",
       "duration_sec": 58,
@@ -443,6 +451,7 @@
       "video_id": "7716438728054410503",
       "handle": "hachimichi59",
       "url": "https://www.tiktok.com/@hachimichi59/video/7716438728054410503",
+      "posted_at": "",
       "views": 5658000,
       "views_label": "565.8万再生",
       "duration_sec": 53,
@@ -481,6 +490,7 @@
       "video_id": "7701231756875255048",
       "handle": "kotorin___",
       "url": "https://www.tiktok.com/@kotorin___/video/7701231756875255048",
+      "posted_at": "",
       "views": 5480000,
       "views_label": "548.0万再生",
       "duration_sec": 55,
@@ -519,6 +529,7 @@
       "video_id": "7699498244698688789",
       "handle": "_2ji_shinmamanichijo_",
       "url": "https://www.tiktok.com/@_2ji_shinmamanichijo_/video/7699498244698688789",
+      "posted_at": "2026-10-22",
       "views": 1491144,
       "views_label": "149.1万再生",
       "duration_sec": 20,
@@ -555,6 +566,7 @@
       "video_id": "7718016875287891201",
       "handle": "emiiseyo",
       "url": "https://www.tiktok.com/@emiiseyo/video/7718016875287891201",
+      "posted_at": "2026-12-11",
       "views": 1037100,
       "views_label": "103.7万再生",
       "duration_sec": 175,
@@ -593,6 +605,7 @@
       "video_id": "7717593028575202581",
       "handle": "atrise_no_kurashi",
       "url": "https://www.tiktok.com/@atrise_no_kurashi/video/7717593028575202581",
+      "posted_at": "2026-12-10",
       "views": 558532,
       "views_label": "55.9万再生",
       "duration_sec": 24,
@@ -631,6 +644,7 @@
       "video_id": "7720473135241334024",
       "handle": "kota_cosme",
       "url": "https://www.tiktok.com/@kota_cosme/video/7720473135241334024",
+      "posted_at": "2026-12-18",
       "views": 83343,
       "views_label": "8.3万再生",
       "duration_sec": 17,
@@ -667,6 +681,7 @@
       "video_id": "7717182575285947700",
       "handle": "x8_oe_",
       "url": "https://www.tiktok.com/@x8_oe_/video/7717182575285947700",
+      "posted_at": "2026-12-09",
       "views": 156451,
       "views_label": "15.6万再生",
       "duration_sec": 22,
@@ -706,6 +721,7 @@
       "video_id": "7717551718334025012",
       "handle": "52retzsv8yp",
       "url": "https://www.tiktok.com/@52retzsv8yp/video/7717551718334025012",
+      "posted_at": "",
       "views": 684316,
       "views_label": "68.4万再生",
       "duration_sec": 16,
@@ -745,6 +761,7 @@
       "video_id": "7716511382186888456",
       "handle": "chi_pu_pu",
       "url": "https://www.tiktok.com/@chi_pu_pu/video/7716511382186888456",
+      "posted_at": "",
       "views": 39199,
       "views_label": "3.9万再生",
       "duration_sec": 12,
@@ -781,6 +798,7 @@
       "video_id": "7713137227752164629",
       "handle": "tamukun_36",
       "url": "https://www.tiktok.com/@tamukun_36/video/7713137227752164629",
+      "posted_at": "2026-11-28",
       "views": 1628618,
       "views_label": "162.9万再生",
       "duration_sec": 17,
@@ -819,6 +837,7 @@
       "video_id": "7707562353516088583",
       "handle": "remi...chan",
       "url": "https://www.tiktok.com/@remi...chan/video/7707562353516088583",
+      "posted_at": "",
       "views": 3089712,
       "views_label": "309.0万再生",
       "duration_sec": 12,
@@ -857,6 +876,7 @@
       "video_id": "7716558682258951444",
       "handle": "m_kyna",
       "url": "https://www.tiktok.com/@m_kyna/video/7716558682258951444",
+      "posted_at": "",
       "views": 110534,
       "views_label": "11.1万再生",
       "duration_sec": 22,
@@ -895,6 +915,7 @@
       "video_id": "7718290396148665607",
       "handle": "ai_kira0",
       "url": "https://www.tiktok.com/@ai_kira0/video/7718290396148665607",
+      "posted_at": "",
       "views": 83745,
       "views_label": "8.4万再生",
       "duration_sec": 25,
@@ -933,6 +954,7 @@
       "video_id": "7715027594617441554",
       "handle": "by_hana7",
       "url": "https://www.tiktok.com/@by_hana7/video/7715027594617441554",
+      "posted_at": "2026-12-03",
       "views": 858514,
       "views_label": "85.9万再生",
       "duration_sec": 22,
@@ -964,12 +986,48 @@
       }
     },
     {
+      "id": "yiligst",
+      "video_id": "7722417152652889362",
+      "handle": "yiligst",
+      "url": "https://www.tiktok.com/@yiligst/video/7722417152652889362",
+      "posted_at": "2026-12-23",
+      "views": 362887,
+      "views_label": "36.3万再生",
+      "duration_sec": 34,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "スキンケア・美容液",
+        "T1型"
+      ],
+      "ui_hook_headline": "憧れの「ガラス肌」に近づく毎日ケア✨ とろみのある濃密美容液で、角質層までしっかり潤ってぷるんと水光肌に💧",
+      "ui_flow_summary": "34秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：憧れの「ガラス肌」に近づく毎日ケア✨ とろみのある濃密美容液で、角質層までしっかり潤ってぷるんと水光肌に💧（実測元尺 34秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 憧れの「ガラス肌」に近づく毎日ケア✨ とろみのある濃密美容液で、角質層までしっかり潤ってぷるんと水光肌に💧",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "36.3万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "kota_cosme_7656",
       "video_id": "7710073762946747656",
       "handle": "kota_cosme",
       "url": "https://www.tiktok.com/@kota_cosme/video/7710073762946747656",
-      "views": 716500,
-      "views_label": "71.7万再生",
+      "posted_at": "2026-11-20",
+      "views": 738457,
+      "views_label": "73.8万再生",
       "duration_sec": 24,
       "cut_tempo_label": "22秒目安・16カット（1カット約0.8秒）",
       "format_code": "T2",
@@ -999,10 +1057,46 @@
       }
     },
     {
+      "id": "riiinodesu",
+      "video_id": "7723957518581370133",
+      "handle": "riiinodesu",
+      "url": "https://www.tiktok.com/@riiinodesu/video/7723957518581370133",
+      "posted_at": "2026-12-27",
+      "views": 114987,
+      "views_label": "11.5万再生",
+      "duration_sec": 41,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "2026 BEST COSMETICS 🎀🤍 今年もたくさんのコスメを使ってきたけど、今回は底見えするほど愛用したお気に入りのコスメでメイクしてみたよ💕 みんなの今年のベスコスもぜひ教",
+      "ui_flow_summary": "41秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：2026 BEST COSMETICS 🎀🤍 今年もたくさんのコスメを使ってきたけど、今回は底見えするほど愛用したお気に入りのコスメでメイクしてみたよ💕 みんなの今年のベスコスもぜひ教（実測元尺 41秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 2026 BEST COSMETICS 🎀🤍 今年もたくさんのコスメを使ってきたけど、今回は底見えするほど愛用したお気に入りのコスメでメイクしてみたよ💕 みんなの今年のベスコスもぜひ教",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "11.5万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "m_kyna",
       "video_id": "7711908340363758868",
       "handle": "m_kyna",
       "url": "https://www.tiktok.com/@m_kyna/video/7711908340363758868",
+      "posted_at": "2026-11-27",
       "views": 552714,
       "views_label": "55.3万再生",
       "duration_sec": 17,
@@ -1013,7 +1107,7 @@
         "メイク・コスメ",
         "T1型"
       ],
-      "ui_hook_headline": "横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ @ミルフィー公式 MilleFée official",
+      "ui_hook_headline": "横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ MilleFée official",
       "ui_flow_summary": "17秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
       "is_canonical": false,
       "prompt_dna": {
@@ -1021,9 +1115,9 @@
         "target_duration_sec": 17.0,
         "target_cuts": 12,
         "median_shot_sec": 1.4,
-        "opening_0_to_2s_anatomy": "0.0〜2.5s：横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ @ミルフィー公式 MilleFée official（実測元尺 17秒 → 短尺 17秒へ凝縮トレース）",
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ MilleFée official（実測元尺 17秒 → 短尺 17秒へ凝縮トレース）",
         "second_by_second_phases": [
-          "0.0〜2.5s (冒頭フック): 横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ @ミルフィー公式 MilleFée official",
+          "0.0〜2.5s (冒頭フック): 横にライン引くだけで簡単にぷっくり涙袋爆誕する🎂から忙しい朝とか重宝してるㅠ‪ ̫ㅠ♡ 🍨01 バニラ&クッキー🍪ﾀﾞﾖｯｯ MilleFée official",
           "2.5〜7.7s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
           "7.7〜13.9s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
           "13.9〜17.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
@@ -1037,6 +1131,7 @@
       "video_id": "7718343888896871700",
       "handle": "rurubeauty2023",
       "url": "https://www.tiktok.com/@rurubeauty2023/video/7718343888896871700",
+      "posted_at": "2026-12-12",
       "views": 25874,
       "views_label": "2.6万再生",
       "duration_sec": 92,
@@ -1068,36 +1163,37 @@
       }
     },
     {
-      "id": "rin50961",
-      "video_id": "7720586344396868870",
-      "handle": "rin50961",
-      "url": "https://www.tiktok.com/@rin50961/video/7720586344396868870",
-      "views": 49771,
-      "views_label": "5万再生",
-      "duration_sec": 23,
+      "id": "mam_s0122",
+      "video_id": "7723238714612206849",
+      "handle": "mam_s0122",
+      "url": "https://www.tiktok.com/@mam_s0122/video/7723238714612206849",
+      "posted_at": "2026-12-25",
+      "views": 101934,
+      "views_label": "10.2万再生",
+      "duration_sec": 26,
       "cut_tempo_label": "22秒目安・16カット（1カット約1.4秒）",
-      "format_code": "T2",
+      "format_code": "T1",
       "recommended_case_keys": [],
       "category_tags": [
-        "メイク・コスメ",
-        "T2型"
+        "美容家電・ツール",
+        "T1型"
       ],
-      "ui_hook_headline": "まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ",
-      "ui_flow_summary": "23秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "ui_hook_headline": "クリスマスヘア投稿できなくてごめんなさい🥲 最近落ちてたから気分上げるためにTikTok Shopで自動カールアイロンを買って自分にクリスマスプレゼント🎁🎄 みんなは自分に何かクリスマ",
+      "ui_flow_summary": "26秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
       "is_canonical": false,
       "prompt_dna": {
-        "trace_blueprint_id": "TRACE_BP_02_SWITCH_REGRET_20S",
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
         "target_duration_sec": 22.0,
         "target_cuts": 16,
         "median_shot_sec": 1.4,
-        "opening_0_to_2s_anatomy": "0.0〜2.5s：まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ（実測元尺 23秒 → 短尺 22秒へ凝縮トレース）",
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：クリスマスヘア投稿できなくてごめんなさい🥲 最近落ちてたから気分上げるためにTikTok Shopで自動カールアイロンを買って自分にクリスマスプレゼント🎁🎄 みんなは自分に何かクリスマ（実測元尺 26秒 → 短尺 22秒へ凝縮トレース）",
         "second_by_second_phases": [
-          "0.0〜2.5s (冒頭フック): まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ",
+          "0.0〜2.5s (冒頭フック): クリスマスヘア投稿できなくてごめんなさい🥲 最近落ちてたから気分上げるためにTikTok Shopで自動カールアイロンを買って自分にクリスマスプレゼント🎁🎄 みんなは自分に何かクリスマ",
           "2.5〜9.9s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
           "9.9〜18.0s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
           "18.0〜22.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
         ],
-        "why_it_converts": "5万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "why_it_converts": "10.2万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
         "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
       }
     },
@@ -1106,6 +1202,7 @@
       "video_id": "7717619412190137606",
       "handle": "x8_oe_",
       "url": "https://www.tiktok.com/@x8_oe_/video/7717619412190137606",
+      "posted_at": "2026-12-10",
       "views": 30243,
       "views_label": "3万再生",
       "duration_sec": 13,
@@ -1137,10 +1234,46 @@
       }
     },
     {
+      "id": "gummy_0008",
+      "video_id": "7721606716047084807",
+      "handle": "gummy_0008",
+      "url": "https://www.tiktok.com/@gummy_0008/video/7721606716047084807",
+      "posted_at": "2026-12-21",
+      "views": 95546,
+      "views_label": "9.6万再生",
+      "duration_sec": 23,
+      "cut_tempo_label": "22秒目安・16カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "日本限定カラーは色よりふんわり感が出る感じでした！✨ 眉カラー初心者おすすめカラーですね💕",
+      "ui_flow_summary": "23秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 22.0,
+        "target_cuts": 16,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：日本限定カラーは色よりふんわり感が出る感じでした！✨ 眉カラー初心者おすすめカラーですね💕（実測元尺 23秒 → 短尺 22秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 日本限定カラーは色よりふんわり感が出る感じでした！✨ 眉カラー初心者おすすめカラーですね💕",
+          "2.5〜9.9s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.9〜18.0s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "18.0〜22.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "9.6万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "saki0507live",
       "video_id": "7715342771606916359",
       "handle": "saki0507live",
       "url": "https://www.tiktok.com/@saki0507live/video/7715342771606916359",
+      "posted_at": "2026-12-04",
       "views": 61383,
       "views_label": "6.1万再生",
       "duration_sec": 28,
@@ -1172,44 +1305,11 @@
       }
     },
     {
-      "id": "me_216_me",
-      "video_id": "7719083779372944648",
-      "handle": "me_216_me",
-      "url": "https://www.tiktok.com/@me_216_me/video/7719083779372944648",
-      "views": 57621,
-      "views_label": "5.8万再生",
-      "duration_sec": 14,
-      "cut_tempo_label": "14秒目安・10カット（1カット約1.4秒）",
-      "format_code": "T1",
-      "recommended_case_keys": [],
-      "category_tags": [
-        "メイク・コスメ",
-        "T1型"
-      ],
-      "ui_hook_headline": "ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖",
-      "ui_flow_summary": "14秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
-      "is_canonical": false,
-      "prompt_dna": {
-        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
-        "target_duration_sec": 14.0,
-        "target_cuts": 10,
-        "median_shot_sec": 1.4,
-        "opening_0_to_2s_anatomy": "0.0〜2.5s：ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖（実測元尺 14秒 → 短尺 14秒へ凝縮トレース）",
-        "second_by_second_phases": [
-          "0.0〜2.5s (冒頭フック): ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖",
-          "2.5〜6.3s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
-          "6.3〜11.5s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
-          "11.5〜14.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
-        ],
-        "why_it_converts": "5.8万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
-        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
-      }
-    },
-    {
       "id": "rurubeauty2023_9348",
       "video_id": "7717969336027139348",
       "handle": "rurubeauty2023",
       "url": "https://www.tiktok.com/@rurubeauty2023/video/7717969336027139348",
+      "posted_at": "2026-12-11",
       "views": 17145,
       "views_label": "1.7万再生",
       "duration_sec": 84,
@@ -1241,10 +1341,116 @@
       }
     },
     {
+      "id": "riiinodesu_0804",
+      "video_id": "7725072436336790804",
+      "handle": "riiinodesu",
+      "url": "https://www.tiktok.com/@riiinodesu/video/7725072436336790804",
+      "posted_at": "2026-12-30",
+      "views": 17083,
+      "views_label": "1.7万再生",
+      "duration_sec": 31,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "2026年 CANMAKEベストコスメ🎀 今年本当にお気に入りだったキャンメイクのコスメでピンクメイクしてみたよ♡ みんなの今年のベスコスも教えてほしい🥹💕 🎀 使用コスメ 🎀 【CA",
+      "ui_flow_summary": "31秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：2026年 CANMAKEベストコスメ🎀 今年本当にお気に入りだったキャンメイクのコスメでピンクメイクしてみたよ♡ みんなの今年のベスコスも教えてほしい🥹💕 🎀 使用コスメ 🎀 【CA（実測元尺 31秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 2026年 CANMAKEベストコスメ🎀 今年本当にお気に入りだったキャンメイクのコスメでピンクメイクしてみたよ♡ みんなの今年のベスコスも教えてほしい🥹💕 🎀 使用コスメ 🎀 【CA",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "1.7万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "runarun000",
+      "video_id": "7722493067130932500",
+      "handle": "runarun000",
+      "url": "https://www.tiktok.com/@runarun000/video/7722493067130932500",
+      "posted_at": "2026-12-23",
+      "views": 44149,
+      "views_label": "4.4万再生",
+      "duration_sec": 15,
+      "cut_tempo_label": "15秒目安・11カット（1カット約1.4秒）",
+      "format_code": "T3",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T3型"
+      ],
+      "ui_hook_headline": "バズってる「佃煮リップ」ガチ検証してみた…！笑 塗った瞬間は「え、ガチで黒いけど大丈夫そ？」って半信半疑だったんだけど、5分後に衝撃……🫨 使ったのは02番だよ！",
+      "ui_flow_summary": "15秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_03_TWO_PERSON_BANTER_22S",
+        "target_duration_sec": 15.0,
+        "target_cuts": 11,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：バズってる「佃煮リップ」ガチ検証してみた…！笑 塗った瞬間は「え、ガチで黒いけど大丈夫そ？」って半信半疑だったんだけど、5分後に衝撃……🫨 使ったのは02番だよ！（実測元尺 15秒 → 短尺 15秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): バズってる「佃煮リップ」ガチ検証してみた…！笑 塗った瞬間は「え、ガチで黒いけど大丈夫そ？」って半信半疑だったんだけど、5分後に衝撃……🫨 使ったのは02番だよ！",
+          "2.5〜6.8s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "6.8〜12.3s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "12.3〜15.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "4.4万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "laboworkshop",
+      "video_id": "7724564286739107080",
+      "handle": "laboworkshop",
+      "url": "https://www.tiktok.com/@laboworkshop/video/7724564286739107080",
+      "posted_at": "2026-12-29",
+      "views": 17257,
+      "views_label": "1.7万再生",
+      "duration_sec": 50,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T3",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "スキンケア・美容液",
+        "T3型"
+      ],
+      "ui_hook_headline": "保湿クリームってどれも同じだと思っていませんか？？",
+      "ui_flow_summary": "50秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_03_TWO_PERSON_BANTER_22S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：保湿クリームってどれも同じだと思っていませんか？？（実測元尺 50秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 保湿クリームってどれも同じだと思っていませんか？？",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "1.7万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "asu_kurashi_1874",
       "video_id": "7717143002921241874",
       "handle": "asu_kurashi",
       "url": "https://www.tiktok.com/@asu_kurashi/video/7717143002921241874",
+      "posted_at": "2026-12-09",
       "views": 19976,
       "views_label": "2万再生",
       "duration_sec": 26,
@@ -1276,10 +1482,81 @@
       }
     },
     {
+      "id": "buzzitem_review",
+      "video_id": "7722825555082546450",
+      "handle": "buzzitem.review",
+      "url": "https://www.tiktok.com/@buzzitem.review/video/7722825555082546450",
+      "posted_at": "2026-12-24",
+      "views": 32777,
+      "views_label": "3.3万再生",
+      "duration_sec": 31,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T2",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "ヘアケア",
+        "T2型"
+      ],
+      "ui_hook_headline": "外出先で髪のうねりや広がりが気になる人はこれ持ち歩いてほしい！ コードレスでサッと使えて、とかすだけでまとまりのある髪に仕上げられる便利アイテム😳",
+      "ui_flow_summary": "31秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_02_SWITCH_REGRET_20S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：外出先で髪のうねりや広がりが気になる人はこれ持ち歩いてほしい！ コードレスでサッと使えて、とかすだけでまとまりのある髪に仕上げられる便利アイテム😳（実測元尺 31秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 外出先で髪のうねりや広がりが気になる人はこれ持ち歩いてほしい！ コードレスでサッと使えて、とかすだけでまとまりのある髪に仕上げられる便利アイテム😳",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "3.3万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "rin50961",
+      "video_id": "7720586344396868870",
+      "handle": "rin50961",
+      "url": "https://www.tiktok.com/@rin50961/video/7720586344396868870",
+      "posted_at": "2026-12-18",
+      "views": 49771,
+      "views_label": "5万再生",
+      "duration_sec": 23,
+      "cut_tempo_label": "22秒目安・16カット（1カット約1.4秒）",
+      "format_code": "T2",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T2型"
+      ],
+      "ui_hook_headline": "まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ",
+      "ui_flow_summary": "23秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_02_SWITCH_REGRET_20S",
+        "target_duration_sec": 22.0,
+        "target_cuts": 16,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ（実測元尺 23秒 → 短尺 22秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): まつ毛コーディング美容液といえばコレ‼️ わたしはPHENIX EYE クリアタイプを使ってるよ😻ずっとサロンで買ってたんだけど、まさかTikTok shopで買えるよー❣️ カールキ",
+          "2.5〜9.9s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.9〜18.0s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "18.0〜22.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "5万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "rurubeauty2023_0356",
       "video_id": "7717855241986690356",
       "handle": "rurubeauty2023",
       "url": "https://www.tiktok.com/@rurubeauty2023/video/7717855241986690356",
+      "posted_at": "2026-12-11",
       "views": 9701,
       "views_label": "9,701再生",
       "duration_sec": 52,
@@ -1311,10 +1588,116 @@
       }
     },
     {
+      "id": "me_216_me",
+      "video_id": "7719083779372944648",
+      "handle": "me_216_me",
+      "url": "https://www.tiktok.com/@me_216_me/video/7719083779372944648",
+      "posted_at": "2026-12-14",
+      "views": 57621,
+      "views_label": "5.8万再生",
+      "duration_sec": 14,
+      "cut_tempo_label": "14秒目安・10カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖",
+      "ui_flow_summary": "14秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 14.0,
+        "target_cuts": 10,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖（実測元尺 14秒 → 短尺 14秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): ペリペリクセになる！ 麻辣湯も余裕で食べられるし、飲み会も余裕だった🥺🤍 ずっと可愛くて気に入ってる！ 今回は新作の07番ブラックグアバ使ってるよ🦩💖",
+          "2.5〜6.3s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "6.3〜11.5s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "11.5〜14.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "5.8万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "kota_cosme_3234",
+      "video_id": "7720599371678633234",
+      "handle": "kota_cosme",
+      "url": "https://www.tiktok.com/@kota_cosme/video/7720599371678633234",
+      "posted_at": "2026-12-18",
+      "views": 45120,
+      "views_label": "4.5万再生",
+      "duration_sec": 20,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "これ初代パケの時代から何年も何年も愛用してる一軍ファンデ🫧 製薬会社との共同開発で、医薬部外品だから成分ガチなのも推せる、、！ 新色2色ともかわいいからぜひ試してみてね◎",
+      "ui_flow_summary": "20秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：これ初代パケの時代から何年も何年も愛用してる一軍ファンデ🫧 製薬会社との共同開発で、医薬部外品だから成分ガチなのも推せる、、！ 新色2色ともかわいいからぜひ試してみてね◎（実測元尺 20秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): これ初代パケの時代から何年も何年も愛用してる一軍ファンデ🫧 製薬会社との共同開発で、医薬部外品だから成分ガチなのも推せる、、！ 新色2色ともかわいいからぜひ試してみてね◎",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "4.5万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "choa_cosme",
+      "video_id": "7721310035439127815",
+      "handle": "choa_cosme",
+      "url": "https://www.tiktok.com/@choa_cosme/video/7721310035439127815",
+      "posted_at": "2026-12-20",
+      "views": 36958,
+      "views_label": "3.7万再生",
+      "duration_sec": 33,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "朝これだけ仕込んだら、夕方6時まで崩れなかった🥹💖 2026年本当に使ってよかったベスコス7選をまとめたよ🪄 ベースメイクからポイントメイクまで、毎日使いたくなるお気に入りばかり♡…",
+      "ui_flow_summary": "33秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：朝これだけ仕込んだら、夕方6時まで崩れなかった🥹💖 2026年本当に使ってよかったベスコス7選をまとめたよ🪄 ベースメイクからポイントメイクまで、毎日使いたくなるお気に入りばかり♡…（実測元尺 33秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 朝これだけ仕込んだら、夕方6時まで崩れなかった🥹💖 2026年本当に使ってよかったベスコス7選をまとめたよ🪄 ベースメイクからポイントメイクまで、毎日使いたくなるお気に入りばかり♡…",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "3.7万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "braveloveworld",
       "video_id": "7717828664825630004",
       "handle": "braveloveworld",
       "url": "https://www.tiktok.com/@braveloveworld/video/7717828664825630004",
+      "posted_at": "2026-12-10",
       "views": 8969,
       "views_label": "8,969再生",
       "duration_sec": 30,
@@ -1350,6 +1733,7 @@
       "video_id": "7716907544769334536",
       "handle": "lumiskin555",
       "url": "https://www.tiktok.com/@lumiskin555/video/7716907544769334536",
+      "posted_at": "2026-12-08",
       "views": 25872,
       "views_label": "2.6万再生",
       "duration_sec": 17,
@@ -1385,6 +1769,7 @@
       "video_id": "7717933146532220168",
       "handle": "remi...chan",
       "url": "https://www.tiktok.com/@remi...chan/video/7717933146532220168",
+      "posted_at": "2026-12-11",
       "views": 7457,
       "views_label": "7,457再生",
       "duration_sec": 22,
@@ -1419,6 +1804,7 @@
       "video_id": "7716385861977328916",
       "handle": "__o5e.m",
       "url": "https://www.tiktok.com/@__o5e.m/video/7716385861977328916",
+      "posted_at": "2026-12-07",
       "views": 27195,
       "views_label": "2.7万再生",
       "duration_sec": 40,
@@ -1454,6 +1840,7 @@
       "video_id": "7716394696385318165",
       "handle": "extensionsalonr",
       "url": "https://www.tiktok.com/@extensionsalonr/video/7716394696385318165",
+      "posted_at": "2026-12-07",
       "views": 17345,
       "views_label": "1.7万再生",
       "duration_sec": 170,
@@ -1485,10 +1872,46 @@
       }
     },
     {
+      "id": "a_r_kitty",
+      "video_id": "7725365142648671508",
+      "handle": "a.r.kitty",
+      "url": "https://www.tiktok.com/@a.r.kitty/video/7725365142648671508",
+      "posted_at": "2026-12-31",
+      "views": 4815,
+      "views_label": "4,815再生",
+      "duration_sec": 23,
+      "cut_tempo_label": "22秒目安・16カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "ボディ・香り・オーラル",
+        "T1型"
+      ],
+      "ui_hook_headline": "香水好きさんにぜひ試してほしい、紅茶の香りの香水見つけた♡",
+      "ui_flow_summary": "23秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 22.0,
+        "target_cuts": 16,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：香水好きさんにぜひ試してほしい、紅茶の香りの香水見つけた♡（実測元尺 23秒 → 短尺 22秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 香水好きさんにぜひ試してほしい、紅茶の香りの香水見つけた♡",
+          "2.5〜9.9s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.9〜18.0s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "18.0〜22.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "4,815再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "remi_chan_8710",
       "video_id": "7717530978226408710",
       "handle": "remi...chan",
       "url": "https://www.tiktok.com/@remi...chan/video/7717530978226408710",
+      "posted_at": "2026-12-10",
       "views": 9278,
       "views_label": "9,278再生",
       "duration_sec": 20,
@@ -1519,12 +1942,118 @@
       }
     },
     {
+      "id": "mimi154465403",
+      "video_id": "7725399782260247826",
+      "handle": "mimi154465403",
+      "url": "https://www.tiktok.com/@mimi154465403/video/7725399782260247826",
+      "posted_at": "2027-01-01",
+      "views": 2261,
+      "views_label": "2,261再生",
+      "duration_sec": 19,
+      "cut_tempo_label": "19秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "美容家電・ツール",
+        "T1型"
+      ],
+      "ui_hook_headline": "このタオル… 本当にびっくり😳✨ タオルドライがあっという間💕 ドライヤー時間も短く感じました😊 今では私の1番のお気に入りです🥰 気になったら🛒黄色いカゴをチェックしてみてね💛",
+      "ui_flow_summary": "19秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 19.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：このタオル… 本当にびっくり😳✨ タオルドライがあっという間💕 ドライヤー時間も短く感じました😊 今では私の1番のお気に入りです🥰 気になったら🛒黄色いカゴをチェックしてみてね💛（実測元尺 19秒 → 短尺 19秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): このタオル… 本当にびっくり😳✨ タオルドライがあっという間💕 ドライヤー時間も短く感じました😊 今では私の1番のお気に入りです🥰 気になったら🛒黄色いカゴをチェックしてみてね💛",
+          "2.5〜8.6s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "8.6〜15.6s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "15.6〜19.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "2,261再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "inmist_official",
+      "video_id": "7725060520419527942",
+      "handle": "inmist_official",
+      "url": "https://www.tiktok.com/@inmist_official/video/7725060520419527942",
+      "posted_at": "2026-12-30",
+      "views": 6548,
+      "views_label": "6,548再生",
+      "duration_sec": 26,
+      "cut_tempo_label": "22秒目安・16カット（1カット約1.4秒）",
+      "format_code": "T3",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "スキンケア・美容液",
+        "T3型"
+      ],
+      "ui_hook_headline": "年末の旅支度。ポーチにあと1本入るなら、黄色とピンク、どっちを選ぶ？ IN MISTの2種類を比べてみました🍋",
+      "ui_flow_summary": "26秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_03_TWO_PERSON_BANTER_22S",
+        "target_duration_sec": 22.0,
+        "target_cuts": 16,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：年末の旅支度。ポーチにあと1本入るなら、黄色とピンク、どっちを選ぶ？ IN MISTの2種類を比べてみました🍋（実測元尺 26秒 → 短尺 22秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 年末の旅支度。ポーチにあと1本入るなら、黄色とピンク、どっちを選ぶ？ IN MISTの2種類を比べてみました🍋",
+          "2.5〜9.9s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.9〜18.0s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "18.0〜22.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "6,548再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "gadget_king01_1880",
+      "video_id": "7723243278862191880",
+      "handle": "gadget_king01",
+      "url": "https://www.tiktok.com/@gadget_king01/video/7723243278862191880",
+      "posted_at": "2026-12-25",
+      "views": 16563,
+      "views_label": "1.7万再生",
+      "duration_sec": 36,
+      "cut_tempo_label": "20秒目安・14カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "メイク・コスメ",
+        "T1型"
+      ],
+      "ui_hook_headline": "肌の印象変えたいなら、マジでこのファンデがおすすめ🥹 スティックタイプやから手が汚れないし、反対側にブラシが着いてるからめっちゃ助かる😭 メンズメイク始めてみたい人はチェックしてね！",
+      "ui_flow_summary": "36秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 20.0,
+        "target_cuts": 14,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：肌の印象変えたいなら、マジでこのファンデがおすすめ🥹 スティックタイプやから手が汚れないし、反対側にブラシが着いてるからめっちゃ助かる😭 メンズメイク始めてみたい人はチェックしてね！（実測元尺 36秒 → 短尺 20秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 肌の印象変えたいなら、マジでこのファンデがおすすめ🥹 スティックタイプやから手が汚れないし、反対側にブラシが着いてるからめっちゃ助かる😭 メンズメイク始めてみたい人はチェックしてね！",
+          "2.5〜9.0s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "9.0〜16.4s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "16.4〜20.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "1.7万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "lip_lab98",
       "video_id": "7717190714253184263",
       "handle": "lip_lab98",
       "url": "https://www.tiktok.com/@lip_lab98/video/7717190714253184263",
-      "views": 39419,
-      "views_label": "3.9万再生",
+      "posted_at": "2026-12-09",
+      "views": 40225,
+      "views_label": "4万再生",
       "duration_sec": 18,
       "cut_tempo_label": "18秒目安・10カット（1カット約2.0秒）",
       "format_code": "T1",
@@ -1558,6 +2087,7 @@
       "video_id": "7716809976445979911",
       "handle": "remi...chan",
       "url": "https://www.tiktok.com/@remi...chan/video/7716809976445979911",
+      "posted_at": "2026-12-08",
       "views": 11277,
       "views_label": "1.1万再生",
       "duration_sec": 10,
@@ -1593,6 +2123,7 @@
       "video_id": "7716805452113169682",
       "handle": "remi...chan",
       "url": "https://www.tiktok.com/@remi...chan/video/7716805452113169682",
+      "posted_at": "2026-12-08",
       "views": 10554,
       "views_label": "1.1万再生",
       "duration_sec": 20,
@@ -1627,6 +2158,7 @@
       "video_id": "7717210444338826504",
       "handle": "furutftz7f6",
       "url": "https://www.tiktok.com/@furutftz7f6/video/7717210444338826504",
+      "posted_at": "2026-12-09",
       "views": 7984,
       "views_label": "7,984再生",
       "duration_sec": 26,
@@ -1657,10 +2189,81 @@
       }
     },
     {
+      "id": "nemunemu_chaan",
+      "video_id": "7724511257184750869",
+      "handle": "nemunemu_chaan",
+      "url": "https://www.tiktok.com/@nemunemu_chaan/video/7724511257184750869",
+      "posted_at": "2026-12-29",
+      "views": 6237,
+      "views_label": "6,237再生",
+      "duration_sec": 15,
+      "cut_tempo_label": "15秒目安・11カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "スキンケア・美容液",
+        "T1型"
+      ],
+      "ui_hook_headline": "韓国でバズってるコスメセットがきたぞ！ オングリディエンツっていうメーカーさんからローション、セラム、ミストのセットが登場！ 気になった人は詳細見てみてねー！",
+      "ui_flow_summary": "15秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 15.0,
+        "target_cuts": 11,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：韓国でバズってるコスメセットがきたぞ！ オングリディエンツっていうメーカーさんからローション、セラム、ミストのセットが登場！ 気になった人は詳細見てみてねー！（実測元尺 15秒 → 短尺 15秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 韓国でバズってるコスメセットがきたぞ！ オングリディエンツっていうメーカーさんからローション、セラム、ミストのセットが登場！ 気になった人は詳細見てみてねー！",
+          "2.5〜6.8s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "6.8〜12.3s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "12.3〜15.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "6,237再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
+      "id": "yukie_days",
+      "video_id": "7720470047688264980",
+      "handle": "yukie.days",
+      "url": "https://www.tiktok.com/@yukie.days/video/7720470047688264980",
+      "posted_at": "2026-12-18",
+      "views": 22777,
+      "views_label": "2.3万再生",
+      "duration_sec": 17,
+      "cut_tempo_label": "17秒目安・12カット（1カット約1.4秒）",
+      "format_code": "T1",
+      "recommended_case_keys": [],
+      "category_tags": [
+        "美容全般",
+        "T1型"
+      ],
+      "ui_hook_headline": "🎄 今夜21時、YUKIE DAYS LIVE 🎄 テレビ通販・深夜の女王がTikTokに登場！ 日本人初オイルセラピスト YUKIEが贈る、 ホリデーシーズンの スペシャルライブ🎁 ",
+      "ui_flow_summary": "17秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。",
+      "is_canonical": false,
+      "prompt_dna": {
+        "trace_blueprint_id": "TRACE_BP_01_FAST_OFFER_15S",
+        "target_duration_sec": 17.0,
+        "target_cuts": 12,
+        "median_shot_sec": 1.4,
+        "opening_0_to_2s_anatomy": "0.0〜2.5s：🎄 今夜21時、YUKIE DAYS LIVE 🎄 テレビ通販・深夜の女王がTikTokに登場！ 日本人初オイルセラピスト YUKIEが贈る、 ホリデーシーズンの スペシャルライブ🎁 （実測元尺 17秒 → 短尺 17秒へ凝縮トレース）",
+        "second_by_second_phases": [
+          "0.0〜2.5s (冒頭フック): 🎄 今夜21時、YUKIE DAYS LIVE 🎄 テレビ通販・深夜の女王がTikTokに登場！ 日本人初オイルセラピスト YUKIEが贈る、 ホリデーシーズンの スペシャルライブ🎁 ",
+          "2.5〜7.7s (実演・転換): 開始3.5秒以内に使用動作へ入り、予想を覆す質感や手軽さを手元寄りで見せる",
+          "7.7〜13.9s (証拠・正直条件): 接写証拠と★1〜2に基づく現実的な使いこなし条件を1拍開示",
+          "13.9〜17.0s (締め・誘導): 商品正面＋左下公式リンクからカート追加＆真っ直ぐ赤下矢印"
+        ],
+        "why_it_converts": "2.3万再生を獲得したクリーン実績動画。冒頭の具体フックから実演証拠へ繋ぐ構造。",
+        "strict_transfer_boundary": "カット速度と感情の反転順だけを1:1でトレースし、商品名・固有セリフ・他社映像は一切持ち込まず対象案件の確定事実と生口コミへ完全置換する。"
+      }
+    },
+    {
       "id": "stme6020",
       "video_id": "7708235856628239637",
       "handle": "stme6020",
       "url": "https://www.tiktok.com/@stme6020/video/7708235856628239637",
+      "posted_at": "2026-11-15",
       "views": 24232,
       "views_label": "2.4万再生",
       "duration_sec": 39,
@@ -1695,6 +2298,7 @@
       "video_id": "7716796411341196562",
       "handle": "x8_oe_",
       "url": "https://www.tiktok.com/@x8_oe_/video/7716796411341196562",
+      "posted_at": "2026-12-08",
       "views": 3013,
       "views_label": "3,013再生",
       "duration_sec": 15,

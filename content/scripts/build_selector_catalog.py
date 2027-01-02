@@ -1370,6 +1370,11 @@ def build_reference_videos(
     refs: list[dict[str, Any]] = []
     seen_video_ids: set[str] = set()
     seen_ids: set[str] = set()
+    live_posted_by_id: dict[str, str] = {
+        str(e.get("id") or ""): str(e.get("posted_at") or "")
+        for e in winning_hooks.get("entries", [])
+        if e.get("id")
+    }
 
     for spec in canonical_specs:
         vid = str(spec["video_id"])
@@ -1394,6 +1399,7 @@ def build_reference_videos(
             "video_id": vid,
             "handle": spec["handle"],
             "url": spec["url"],
+            "posted_at": live_posted_by_id.get(vid, ""),
             "views": int(spec["views"]),
             "views_label": format_views_ja(int(spec["views"])),
             "duration_sec": dur,
@@ -1472,7 +1478,7 @@ def build_reference_videos(
             bp_clean[:115] + ("…" if len(bp_clean) > 115 else "")
             if bp_clean
             else (
-                "声なし曲切り替えの前後比較構成。Before2カットから曲の転換点でAfterへ切り替え、最後に商品正面と下矢印で締める構成。"
+                "声なし曲切り替えの前後比較構成。使用前2カットから曲の転換点で使用後へ切り替え、最後に商品正面と下矢印で締める構成。"
                 if fcode == "T4-B"
                 else f"{int(round(dur_raw))}秒の実績動画。0秒フックから開始3.5秒以内の実演→証拠→左下購入案内へ繋ぐ構成。"
             )
@@ -1526,6 +1532,7 @@ def build_reference_videos(
                 "video_id": vid,
                 "handle": handle,
                 "url": url,
+                "posted_at": str(entry.get("posted_at") or ""),
                 "views": int(entry.get("views") or 0),
                 "views_label": format_views_ja(int(entry.get("views") or 0)),
                 "duration_sec": int(round(dur_raw)),
