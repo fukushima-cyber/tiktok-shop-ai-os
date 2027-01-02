@@ -54,6 +54,10 @@ npm run serve
 npm test
 ```
 
+> **スターター素材バイナリを再生成する場合（`python3 content/scripts/build_starter_kit.py --force`）**：
+> リポジトリには生成済みスターター素材23点が同梱済みのため通常ビルドには追加依存不要ですが、`--force` で矢印PNG・背景MP4を再生成する場合は Python 3.12+・`Pillow`・`ffmpeg` が必要です。
+> また `sync_winning_db.py` は環境変数 `TIKTOK_VAULT_DATA_DIR` が未設定の場合、同梱のクリーンDBをそのまま安全に維持します。
+
 ### 3. CLI で自分の案件JSON（`workspace_config.v1.json`）からプロンプト生成・提出前検査
 
 ```bash

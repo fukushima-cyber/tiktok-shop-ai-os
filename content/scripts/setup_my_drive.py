@@ -70,25 +70,40 @@ def make_slug_key(folder_name: str) -> str:
 
 def parse_case_memo_text(raw_text: str) -> dict[str, Any]:
     out: dict[str, Any] = {}
+    current_list_key: str | None = None
     for line in raw_text.splitlines():
         m = re.match(r"^\s*([^:：]+)\s*[:：]\s*(.*?)\s*$", line)
         if not m:
+            cont = line.strip().lstrip("-・* ").strip()
+            if cont and current_list_key in ("confirmed_facts", "ng_words"):
+                out.setdefault(current_list_key, []).append(cont)
+            elif cont and current_list_key == "required_legal_note":
+                prev = str(out.get("required_legal_note") or "")
+                out["required_legal_note"] = (prev + "\n" + cont).strip()
             continue
         k, v = m.group(1).strip(), m.group(2).strip()
-        if not v:
-            continue
+        current_list_key = None
         if k in ("商品名", "案件名"):
-            out["display_name"] = v
+            if v:
+                out["display_name"] = v
         elif k in ("カテゴリ", "ジャンル"):
-            out["category"] = v
+            if v:
+                out["category"] = v
         elif k in ("前後比較", "使用前後比較"):
-            out["before_after_eligible"] = bool(re.match(r"^(ok|true|yes|あり|可|使える)$", v, re.I))
+            if v:
+                out["before_after_eligible"] = bool(re.match(r"^(ok|true|yes|あり|可|使える)$", v, re.I))
         elif k in ("確定事実", "特徴"):
-            out["confirmed_facts"] = [s.strip() for s in re.split(r"[/／|｜]", v) if s.strip()]
+            current_list_key = "confirmed_facts"
+            if v:
+                out["confirmed_facts"] = [s.strip() for s in re.split(r"[/／|｜]", v) if s.strip()]
         elif k in ("NGワード", "NG", "注意点"):
-            out["ng_words"] = [s.strip() for s in re.split(r"[,、/／]", v) if s.strip()]
+            current_list_key = "ng_words"
+            if v:
+                out["ng_words"] = [s.strip() for s in re.split(r"[,、/／]", v) if s.strip()]
         elif k in ("常時注記",):
-            out["required_legal_note"] = v.replace("\\n", "\n")
+            current_list_key = "required_legal_note"
+            if v:
+                out["required_legal_note"] = v.replace("\\n", "\n")
     return out
 
 

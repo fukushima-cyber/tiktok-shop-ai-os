@@ -908,8 +908,8 @@ def _build_cli_case_fixtures() -> list[dict[str, Any]]:
                     "folder_url": "",
                     "primary_anchor_asset": {
                         "name": "36829376-2165-48AF-B3C7-773BBCE41ED5.MOV",
-                        "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-                        "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                        "id": "",
+                        "download_url": "",
                     },
                     "color_note": "自社撮影SDR 5本（テスト用CLIフィクスチャ）",
                     "image_count": 0,
@@ -919,8 +919,8 @@ def _build_cli_case_fixtures() -> list[dict[str, Any]]:
                     "clips": [
                         {
                             "name": "C0135783-81FD-4FCF-B921-D38004C3A02B.MOV",
-                            "id": "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
-                            "download_url": "https://drive.google.com/uc?export=download&id=1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+                            "id": "",
+                            "download_url": "",
                             "source_group": "自社撮影",
                             "shot_label": "15：開栓〜スポイト糸引き〜先端の白い濃厚ドロップ接写",
                         }
@@ -1114,6 +1114,8 @@ def _score_selector_ref(
     score = 0.0
     if ref.get("is_canonical"):
         score += 20.0
+    ref_tag_list = [str(t).strip().lower() for t in (ref.get("category_tags") or []) if str(t).strip()]
+    is_universal = any("全ジャンル万能" in t for t in ref_tag_list)
     if case_obj:
         rec_keys = ref.get("recommended_case_keys") or []
         pkey = case_obj.get("product_key")
@@ -1122,13 +1124,23 @@ def _score_selector_ref(
             if rec_keys[0] == pkey and len(rec_keys) <= 2:
                 score += 12.0
         cat = str(case_obj.get("category") or "").strip().lower()
-        ref_tags = " ".join(str(t) for t in (ref.get("category_tags") or [])).lower()
         if cat and cat != "その他":
-            cat_tokens = [tok for tok in re.split(r"[・/\s]+", cat) if len(tok) >= 2]
-            if cat in ref_tags:
-                score += 36.0
-            elif any(tok in ref_tags for tok in cat_tokens):
-                score += 22.0
+            # Exact category match only (avoid cross-category false positives like ガジェット・家電 -> 美容家電)
+            exact_cat_match = any(t == cat for t in ref_tag_list)
+            sub_match = False
+            if not exact_cat_match and cat not in ("ガジェット・家電", "キッチン・日用品", "食品・ドリンク", "アパレル・雑貨"):
+                cat_tokens = [tok for tok in re.split(r"[・/\s]+", cat) if len(tok) >= 3]
+                sub_match = any(any(tok in t for tok in cat_tokens) for t in ref_tag_list)
+            if exact_cat_match:
+                score += 42.0
+            elif sub_match:
+                score += 24.0
+            elif is_universal:
+                score += 28.0
+        elif is_universal:
+            score += 22.0
+    elif is_universal:
+        score += 22.0
     target_fmt = (
         ((case_obj.get("recommended_formats") or ["T2"])[0] if case_obj else "T2")
         if effective_format == "AUTO"
@@ -1586,21 +1598,37 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         if tts_dict:
             tts_str = "、".join(f"{k}→{v}" for k, v in tts_dict.items())
             lines.append(f"・読み上げ辞書（tts_pronunciations）：{tts_str}")
-        lines.append(f"・Google Drive素材直結（{drive_json_url} ／ フォルダ：{drive_sum.get('folder_url', '')}）：")
-        if anchor.get("download_url"):
-            lines.append(f"  - 基準アンカー @Image1（{anchor.get('name', 'anchor')}）：{anchor['download_url']}")
+        folder_url = str(drive_sum.get("folder_url") or "").strip()
+        anchor_url = str(anchor.get("download_url") or "").strip()
+        clips = drive_sum.get("clips") or []
+        has_remote_clip = any(str(cl.get("download_url") or "").startswith("https://") for cl in clips)
+        has_remote_assets = anchor_url.startswith("https://") or has_remote_clip or folder_url.startswith("https://")
+        if has_remote_assets:
+            folder_part = f" ／ フォルダ：{folder_url}" if folder_url else ""
+            lines.append(f"・マイGoogle Drive素材連携（{drive_json_url}{folder_part}）：")
+            if anchor_url.startswith("https://"):
+                lines.append(f"  - 基準アンカー @Image1（{anchor.get('name', 'anchor')}）：{anchor_url}")
+        else:
+            lines.append(f"・ローカル同期素材パック（直DLリンク未発行のため Meta Muse チャットへ写真・実写動画を直接添付して使用）：")
+            if anchor.get("name"):
+                rel_hint = f"（{anchor['rel_path']}）" if anchor.get("rel_path") else ""
+                lines.append(f"  - 基準アンカー @Image1：{anchor['name']}{rel_hint} ※チャットへ直接添付")
         if drive_sum.get("color_note"):
             lines.append(f"  - 色空間・素材注意：{drive_sum['color_note']}")
-        clips = drive_sum.get("clips") or []
         if clips:
             lines.append(
                 f"  - 利用可能な自社実写動画クリップ（計{len(clips)}本・実写最優先／不足1〜3カットのみ Muse 2 R15連続性ロックでハイブリッド補完）："
             )
             for cl in clips:
-                lines.append(f"    * [{cl['name']}] {cl['shot_label']} ｜ 直DL: {cl['download_url']}")
+                dl_url = str(cl.get("download_url") or "").strip()
+                if dl_url.startswith("https://"):
+                    lines.append(f"    * [{cl['name']}] {cl['shot_label']} ｜ 直DL: {dl_url}")
+                else:
+                    rel_hint = f"（{cl['rel_path']}）" if cl.get("rel_path") else ""
+                    lines.append(f"    * [{cl['name']}] {cl['shot_label']}{rel_hint} ｜ チャットへ直接添付")
             if not any("実写×AIハイブリッド連続性ロック" in str(cr) for cr in (case_obj.get("clip_rules") or [])):
                 lines.append(
-                    "  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル（カームセブン実写の大粒クリアビジュー盛りロングネイル＋明るいツヤ肌等）がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『洗面台のティッシュ／鏡前の目元・引き』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。"
+                    "  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル・肌質・照明がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『生活小物／鏡前の引きカット』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。"
                 )
         else:
             lines.append(
@@ -1656,7 +1684,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
 
     if climax_on:
         lines.append(
-            "・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:\"whip_flash\"（sfx:\"whip-gesture1\", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。"
+            "・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:\"whip_flash\"（sfx:\"whip_flash\", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。"
         )
     elif effective_code == "T4-B":
         lines.append(
@@ -1734,7 +1762,7 @@ def cmd_prompt(args: argparse.Namespace) -> int:
         )
     elif climax_on:
         lines.append(
-            '  - `clip_trims`: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに `transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11`、後半ピーク再実演に `protected_source` を明記'
+            '  - `clip_trims`: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに `transition: "whip_flash", sfx: "whip_flash", sfx_offset_sec: -0.11`、後半ピーク再実演に `protected_source` を明記'
         )
     else:
         lines.append(

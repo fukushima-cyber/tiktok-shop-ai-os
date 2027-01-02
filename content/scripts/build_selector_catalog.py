@@ -308,7 +308,7 @@ def build_cases(
                 "clip_rules": [
                     "自社撮影SDR 5本（04頬塗布・05頬タッチ・10ラベル正面・15糸引きドロップ・19朝のツヤ頬）を最優先で使用（背景の外箱に未確認「第1位」シールが映る13本は除外済み）",
                     "0.0秒ピーク先出し時は『15 糸引き超接写（zoom:1.35〜1.50、0.9〜1.2s）』→『05 表面サラサラ頬タッチ（1.0〜1.2s）』の2連打でギャップを見せ切ってから whip_flash で巻き戻し、中盤の再登場時は0秒と同じ秒区間を繰り返さず『開栓〜引き上げ→04 頬の白い筋から塗り広げなじみ連続実写』へ展開する",
-                    "実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル（カームセブン実写の大粒クリアビジュー盛りロングネイル＋明るいツヤ肌等）がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『洗面台のティッシュ／鏡前の目元・引き』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。",
+                    "実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル・肌質・照明がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『生活小物／鏡前の引きカット』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。",
                 ],
                 "drive_assets_summary": {
                     "folder_url": prod["folder_url"],
@@ -1004,7 +1004,7 @@ def build_reference_videos(
                 "opening_0_to_2s_anatomy": "0.0〜3.1sで終盤の最も驚くリアクションの一部を先にフラッシュフォワードで見せ、3.7sで引きの日常画面へ巻き戻し『何やってんの』と本編を始める。",
                 "second_by_second_phases": [
                     "0.0〜2.4s (Cuts 1〜2): 終盤ピーク映像＋驚き声の先出し（『え、どういうこと！？』）で0秒フックロック",
-                    "2.4〜5.2s (Cuts 3〜4): whip_flash（whip-gesture1）で日常の引き場面へ巻き戻し、ツッコミ『何やってんの』から前の困りごとを提示",
+                    "2.4〜5.2s (Cuts 3〜4): whip_flash（whip_flash.wav）で日常の引き場面へ巻き戻し、ツッコミ『何やってんの』から前の困りごとを提示",
                     "5.2〜12.5s (Cuts 5〜9): 商品使用手順と質感の検証実演（正直な使いこなし条件も1拍開示）",
                     "12.5〜17.5s (Cuts 10〜12): 冒頭で先出ししたピーク瞬間を今度は着地まで完全回収（protected_source保護）して納得爆発",
                     "17.5〜21.0s (Cuts 13〜14): 声の余韻を切り、箱・本体正面＋左下赤下矢印2.5〜3秒で締める",
@@ -1153,7 +1153,7 @@ def build_reference_videos(
             "median_shot_sec": 1.13,
             "format_code": "T4-A",
             "recommended_case_keys": ["senseware_whitemusk", "calm7", "tymo_curl"],
-            "category_tags": ["声なし・手元実演", "物理開封・打音", "1.13秒刻み"],
+            "category_tags": ["声なし・手元実演", "全ジャンル万能", "物理開封・打音", "1.13秒刻み"],
             "ui_hook_headline": "0〜1.6秒 箱並べ硬い打音→声なし連続マクロ実演（1.13秒刻み）",
             "ui_flow_summary": "声ゼロ・BGMと硬い打音・開閉音だけでパッケージの質感と中身の使用感を連続マクロで見せ切る声なし手元実演母型。",
             "prompt_dna": {
@@ -1185,7 +1185,7 @@ def build_reference_videos(
             "median_shot_sec": 0.94,
             "format_code": "T4-A",
             "recommended_case_keys": ["calm7", "senseware_whitemusk", "derma_u"],
-            "category_tags": ["声なし・手元実演", "1.2秒結果先出し→巻き戻し", "0.94秒刻み"],
+            "category_tags": ["声なし・手元実演", "全ジャンル万能", "1.2秒結果先出し→巻き戻し", "0.94秒刻み"],
             "ui_hook_headline": "1.2秒結果先出し→2.6秒から使用過程へ巻き戻し→終盤再提示（声なし0.94s刻み）",
             "ui_flow_summary": "説明の声ゼロで冒頭に最も気持ちいいピークを先出しし、音楽の区切りで使用過程へ巻き戻してから終盤に再提示して締める声なし母型。",
             "prompt_dna": {
@@ -1399,7 +1399,7 @@ def build_reference_videos(
             "duration_sec": dur,
             "cut_tempo_label": sanitize_ui_text(tempo_label),
             "format_code": spec["format_code"],
-            "recommended_case_keys": list(spec["recommended_case_keys"]),
+            "recommended_case_keys": [],
             "category_tags": [sanitize_ui_text(t) for t in spec["category_tags"]],
             "ui_hook_headline": sanitize_ui_text(spec["ui_hook_headline"]),
             "ui_flow_summary": sanitize_ui_text(spec["ui_flow_summary"]),
@@ -1531,7 +1531,7 @@ def build_reference_videos(
                 "duration_sec": int(round(dur_raw)),
                 "cut_tempo_label": sanitize_ui_text(tempo_label),
                 "format_code": fcode,
-                "recommended_case_keys": rec_cases,
+                "recommended_case_keys": [],
                 "category_tags": [cat, f"{fcode}型"],
                 "ui_hook_headline": hook_clean or f"@{handle} の好調構成",
                 "ui_flow_summary": sanitize_ui_text(flow_summary),

@@ -40,7 +40,6 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             "data/winning_hooks_live.v1.json",
             "data/win_loss_benchmarks.v1.json",
             "data/vessels_and_prompts.v1.json",
-            "data/cases_db.v1.json",
             "data/muse2_prompt_brain.v1.json",
             "data/auto_research_brain.v1.json",
             "data/ugc_structure_brain.v1.json",
@@ -58,6 +57,14 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
             p = DIST_DIR / rel
             self.assertTrue(p.exists(), f"Missing required dist endpoint: {rel}")
             self.assertGreater(p.stat().st_size, 100, f"Empty dist endpoint: {rel}")
+        for private_rel in (
+            "cases/calm7.md",
+            "cases/senseware.md",
+            "cases/golden-plan-example.md",
+            "data/cases_db.v1.json",
+            "data/legacy_pre_v16_fixtures.v1.json",
+        ):
+            self.assertFalse((DIST_DIR / private_rel).exists(), f"Private case fixture must NOT be published in dist/: {private_rel}")
 
     def test_02_single_url_llms_txt_fukushima_engine_and_clean_digest(self) -> None:
         llms = (DIST_DIR / "llms.txt").read_text(encoding="utf-8")
@@ -358,9 +365,9 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
         self.assertIn('id="copySpaceSetupBtn"', html)
         self.assertIn('id="inpProductError"', html)
         self.assertIn('<details class="disclosure-box"', html)
-        self.assertIn("(OS v9.2)", html)
+        self.assertIn("(OS v20.0)", html)
         llms_head = (DIST_DIR / "llms.txt").read_text(encoding="utf-8").splitlines()[0]
-        self.assertIn("v9.2", llms_head)
+        self.assertIn("v20.0", llms_head)
 
     def test_08_self_explanatory_3step_ux_and_whole_reply_parser(self) -> None:
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
@@ -570,7 +577,7 @@ assert.strictEqual(res.subtitles.length, 1);
             self.assertNotIn("anoisesrc", fc_no_rt)
 
         # 3. No double-CTA (ありがとう + 左下) and official readings + natural Japanese in cases_db.v1.json and dist/llms.txt
-        cases_db = json.loads((DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
+        cases_db = json.loads((CONTENT_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
         cases_by_id = {c["case_id"]: c for c in cases_db["cases"]}
         self.assertEqual(cases_by_id["calm7"]["tts_pronunciations"]["KINUI"], "きぬゆい")
         self.assertEqual(cases_by_id["senseware_whitemusk"]["tts_pronunciations"]["MAGINA"], "マギナ")
@@ -655,8 +662,12 @@ assert.strictEqual(res.subtitles.length, 1);
         self.assertEqual(drive.get("usable_products"), [])
 
         # 2. Verify dropper-bottle accuracy (zero "2プッシュ" in llms.txt, SCRIPT_HANDBOOK.md, cases_db.v1.json)
-        for rel in ("llms.txt", "muse/SCRIPT_HANDBOOK.md", "data/cases_db.v1.json"):
-            txt = (DIST_DIR / rel).read_text(encoding="utf-8")
+        for base_dir, rel in (
+            (DIST_DIR, "llms.txt"),
+            (DIST_DIR, "muse/SCRIPT_HANDBOOK.md"),
+            (CONTENT_DIR, "data/cases_db.v1.json"),
+        ):
+            txt = (base_dir / rel).read_text(encoding="utf-8")
             self.assertNotIn("2プッシュ", txt, f"Dropper bottle physical mismatch ('2プッシュ') still in {rel}")
         self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "llms.txt").read_text(encoding="utf-8"))
         self.assertIn("ドバっと出しすぎると重いけど", (DIST_DIR / "muse/SCRIPT_HANDBOOK.md").read_text(encoding="utf-8"))
@@ -988,7 +999,7 @@ assert.strictEqual(jet[jet.length - 1].text, '固定ブロック\\nそのまま'
         )
 
         # 2. Zero "ありがとう" and zero weak disconnected "今の価格チェックしてみて" in cases_db, vessels, SAMPLE_FINISHER_JSON, and calm7 plan
-        cases_text = (DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
+        cases_text = (CONTENT_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
         self.assertNotIn("ありがとう", cases_text)
         self.assertNotIn("今の価格チェックしてみて", cases_text)
         self.assertIn("カートに追加してみて", cases_text)
@@ -1825,7 +1836,7 @@ assert.ok(partialMatch.slotFiles[1] && partialMatch.slotFiles[1].name === 'muse_
             self.assertIn("hstack=inputs=2", fc_split)
             self.assertIn("drawbox=x=537:y=0:w=6:h=1920:color=white:t=fill", fc_split)
 
-        cases_db = json.loads((DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
+        cases_db = json.loads((CONTENT_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8"))
         for cid in ("calm7", "senseware_whitemusk"):
             case = next(c for c in cases_db["cases"] if c["case_id"] == cid)
             for ex in case["clean_format_exemplars"]:
@@ -1899,7 +1910,7 @@ assert.ok(partialMatch.slotFiles[1] && partialMatch.slotFiles[1].name === 'muse_
         self.assertEqual(res_c7.returncode, 0, f"calm7_v11 audit failed: {res_c7.stdout}")
 
         # 2. Zero banned copywriter phrases in cases_db.v1.json and calm7_v11_saleswriting_plan.json
-        cases_raw = (DIST_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
+        cases_raw = (CONTENT_DIR / "data/cases_db.v1.json").read_text(encoding="utf-8")
         banned_copywriter_phrases = ("買わないで", "白い練乳", "ノンシリコン", "11万本売れのこれ1本")
         for phrase in banned_copywriter_phrases:
             self.assertNotIn(phrase, cases_raw, f"Banned copywriter phrase '{phrase}' in cases_db.v1.json")
@@ -3849,11 +3860,9 @@ assert.strictEqual(rawOut.subtitles[0].position, 'upper');
             "CICA",
             "ティッシュ",
             "朝1滴",
-            "https://drive.google.com/uc?export=download&id=",
             "単一型集中ロック",
             "T2",
             "whip_flash",
-            "whip-gesture1",
             "@sana_bihada",
             "0.93",
             "スポイト",
@@ -5937,6 +5946,215 @@ setImmediate(() => {
         )
         self.assertEqual(proc_v20.returncode, 0, f"v20.0 Browser E2E failed:\n{proc_v20.stdout}\n{proc_v20.stderr}")
         self.assertIn("V200_PER_USER_ISOLATION_AND_DRIVE_OK", proc_v20.stdout)
+
+    def test_33_v201_oss_security_drive_ux_and_fork_hardening(self) -> None:
+        import importlib.util
+
+        # 1. Zero private Drive IDs in dist/fonts/manifest.json, dist/scripts/muse_vm_finisher.py, dist/scripts/muse_studio.py
+        old_ids = (
+            "1ER4mtP0_wsecSrJ_5AAryWeNlwwUyido",
+            "1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
+            "14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
+            "1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
+            "1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
+            "1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
+            "1tL9qS6JcAtMoSYblupRa7hoEfn_TqXOa",
+        )
+        for rel in ("fonts/manifest.json", "scripts/muse_vm_finisher.py", "scripts/muse_studio.py", "index.html", "llms.txt"):
+            txt = (DIST_DIR / rel).read_text(encoding="utf-8")
+            for oid in old_ids:
+                self.assertNotIn(oid, txt, f"Old Drive ID {oid} leaked into dist/{rel}")
+
+        # 2. Zero old case keys in prompt_selector_catalog.v1.json & zero stale UI wording / setWorkspaceMode crash
+        cat = json.loads((DIST_DIR / "data/prompt_selector_catalog.v1.json").read_text(encoding="utf-8"))
+        for r in cat.get("reference_videos") or []:
+            self.assertEqual(r.get("recommended_case_keys"), [], f"Old case keys leaked in ref {r.get('id')}")
+
+        html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
+        html_no_payload = re.sub(r'<script id="osPayload"[\s\S]*?</script>', "", html)
+        self.assertNotIn("setWorkspaceMode", html)
+        for stale in ("v9.2", "共有ドライブ", "共有素材フォルダ", "共有フォルダの実写"):
+            self.assertNotIn(stale, html_no_payload, f"Stale UI text '{stale}' in dist/index.html")
+        self.assertNotIn("NotoSansJP.ttf", (DIST_DIR / "fonts/ライセンス.md").read_text(encoding="utf-8"))
+        self.assertNotIn("KINUI", (DIST_DIR / "llms.txt").read_text(encoding="utf-8"))
+        self.assertNotIn("TYMO", (DIST_DIR / "data/vessels_and_prompts.v1.json").read_text(encoding="utf-8"))
+
+        # 3. SFX resolution: both whip_flash and legacy alias whip-gesture1 resolve to starter-kit/sfx/whip_flash.wav
+        fin_spec = importlib.util.spec_from_file_location("muse_vm_finisher_v201", MUSE_VM_FINISHER)
+        assert fin_spec is not None and fin_spec.loader is not None
+        fin_mod = importlib.util.module_from_spec(fin_spec)
+        fin_spec.loader.exec_module(fin_mod)
+        p_wf = fin_mod._resolve_sfx_path("whip_flash", None)
+        p_wg = fin_mod._resolve_sfx_path("whip-gesture1", None)
+        self.assertIsNotNone(p_wf)
+        self.assertIsNotNone(p_wg)
+        self.assertEqual(p_wf.name, "whip_flash.wav")
+        self.assertTrue(p_wg.is_file())
+
+        # 4. GAS hardening: fail-closed checkAuth_, POST-only write/delete in doGet, retry helper, no hardcoded 23
+        gas_txt = (DIST_DIR / "starter-kit/google_drive_auto_setup.gs").read_text(encoding="utf-8")
+        self.assertIn("if (!storedKey) return false;", gas_txt)
+        self.assertIn('if (action !== "sync")', gas_txt)
+        self.assertIn("function fetchWithRetry_", gas_txt)
+        self.assertNotIn("buildWorkspacePayload_(root, 23)", gas_txt)
+
+        # 5. CLI custom case prompt has zero calm7 nail leak & zero empty 直DL: for local-only setup_my_drive assets
+        with tempfile.TemporaryDirectory() as tmp:
+            td = Path(tmp)
+            r_init = subprocess.run(
+                [sys.executable, str(CONTENT_DIR / "scripts/setup_my_drive.py"), "--target-dir", str(td), "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            root_dir = Path(json.loads(r_init.stdout)["root_dir"])
+            cdir = root_dir / "01_案件素材" / "ガジェット充電器X"
+            cdir.mkdir(parents=True, exist_ok=True)
+            (cdir / "案件メモ.txt").write_text(
+                "商品名: ガジェット充電器X\nカテゴリ: ガジェット・家電\n前後比較: NG\n確定事実:\n- 65W出力\n- 折りたたみプラグ\n",
+                encoding="utf-8",
+            )
+            (cdir / "prod.jpg").write_bytes(b"\xff\xd8\xff\xe0jpg")
+            (cdir / "demo.mp4").write_bytes(b"ftypmp42")
+            r_scan = subprocess.run(
+                [sys.executable, str(CONTENT_DIR / "scripts/setup_my_drive.py"), "--target-dir", str(td), "--json"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            cfg_path = Path(json.loads(r_scan.stdout)["config_path"])
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            self.assertEqual(cfg["cases"][0]["confirmed_facts"], ["65W出力", "折りたたみプラグ"])
+            r_pr = subprocess.run(
+                [sys.executable, str(MUSE_STUDIO_CLI), "prompt", "--case-json", str(cfg_path), "--vessel", "T1", "--climax-first"],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            self.assertNotIn("カームセブン", r_pr.stdout)
+            self.assertNotIn("直DL: \n", r_pr.stdout)
+            self.assertIn("チャットへ直接添付", r_pr.stdout)
+            self.assertIn("@asu_kurashi", r_pr.stdout)
+
+        # 6. Fork reproducibility: build.mjs --base-url rewrites all Fork-facing files cleanly
+        with tempfile.TemporaryDirectory() as tmp:
+            fork_copy = Path(tmp) / "repo"
+            shutil.copytree(
+                REPO_ROOT,
+                fork_copy,
+                ignore=shutil.ignore_patterns(".git", "node_modules", ".venv", "workspace", "dist"),
+            )
+            fork_url = "https://thirdparty-dev.github.io/my-tiktok-fork"
+            r_fork = subprocess.run(
+                ["node", "build.mjs", "--base-url", fork_url],
+                cwd=str(fork_copy),
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+            for rel in (
+                "llms.txt",
+                "starter-kit/google_drive_auto_setup.gs",
+                "scripts/install_muse_skill.sh",
+                "muse/SKILL.md",
+                "muse/SPACE_APP.md",
+                "scripts/muse_studio.py",
+            ):
+                ftxt = (fork_copy / "dist" / rel).read_text(encoding="utf-8")
+                self.assertIn(fork_url, ftxt, f"Fork URL missing in dist/{rel}")
+                self.assertNotIn("fukushima-cyber.github.io", ftxt, f"Upstream URL leaked in Fork dist/{rel}")
+
+        # 7. Browser E2E: #navDriveSetupBtn opens panel without crash, secret stripping in backup, local-only case prompts photo attachment
+        node_v201 = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+const elements = new Map();
+function makeEl(id, tag='div') {
+  if (elements.has(id)) return elements.get(id);
+  const listeners = {}; const attrs = {};
+  const el = {
+    id, tagName: tag.toUpperCase(), value: '', textContent: '', innerHTML: '', hidden: id === 'driveSetupPanel' || id === 'caseEditorPanel',
+    checked: id === 'chkClimaxFirst', disabled: false, open: false, href: '', download: '',
+    options: [{ value: '1.0' }, { value: '1.15' }], files: [],
+    classList: { add(){}, remove(){}, contains(){ return false; } },
+    setAttribute(k, v){ attrs[k] = String(v); }, getAttribute(k){ return attrs[k] ?? null; },
+    removeAttribute(k){ delete attrs[k]; }, hasAttribute(k){ return k in attrs; },
+    addEventListener(ev, fn){ (listeners[ev] ||= []).push(fn); },
+    click(){ (listeners['click'] || []).forEach(fn => fn({ preventDefault(){}, stopPropagation(){}, target: el })); },
+    dispatch(ev){ (listeners[ev] || []).forEach(fn => fn({ preventDefault(){}, stopPropagation(){}, target: el })); },
+    querySelector(){ return null; }, querySelectorAll(){ return []; },
+    appendChild(){}, remove(){}, focus(){}, scrollIntoView(){},
+    getContext(){ return new Proxy({}, { get: (t, p) => p === 'measureText' ? () => ({ width: 50 }) : (p === 'createLinearGradient' ? () => ({ addColorStop(){} }) : () => {}) }); }
+  };
+  elements.set(id, el);
+  return el;
+}
+for (const m of html.matchAll(/\bid="([^"]+)"/g)) makeEl(m[1]);
+elements.get('osPayload').textContent = payloadMatch[1];
+elements.get('selAudio').value = 'auto_best';
+elements.get('selPersona').value = 'auto_persona';
+elements.get('selVideoStyle').value = 'auto_mix';
+elements.get('selBurnSubs').value = 'yes';
+elements.get('inpSpeed').value = '1.15';
+elements.get('inpTrimTail').value = '0.45';
+elements.get('inpArrowSec').value = '14.5';
+elements.get('selPdcaChannel').value = 'screenshot_auto';
+const store = new Map();
+const copied = [];
+const sandbox = {
+  console, Math, Date, JSON, RegExp, Error, Promise, Set, Map, Array, Object, Number, String, Boolean, URL, URLSearchParams,
+  setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {},
+  encodeURIComponent, decodeURIComponent, parseInt, parseFloat, isNaN, isFinite,
+  localStorage: { getItem: k => store.has(k) ? store.get(k) : null, setItem: (k, v) => store.set(k, String(v)), removeItem: k => store.delete(k) },
+  navigator: { clipboard: { writeText: (t) => { copied.push(t); return Promise.resolve(); } } },
+  history: { replaceState(){} },
+  location: { protocol: 'https:', origin: 'https://thirdparty.github.io', hostname: 'thirdparty.github.io', pathname: '/tiktok-shop-ai-os/', search: '?space=https://www.meta.ai/spaces/demo', hash: '' },
+  document: { documentElement: {}, head: { appendChild(){} }, body: { appendChild(){} }, getElementById: id => elements.get(id) || null, querySelector: () => null, querySelectorAll: () => [], createElement: tag => makeEl('_d' + Math.random(), tag) },
+  getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
+  window: null,
+};
+sandbox.window = sandbox;
+sandbox.window.addEventListener = () => {};
+sandbox.window.scrollTo = () => {};
+vm.runInNewContext(scriptMatch[1], sandbox);
+
+// #navDriveSetupBtn works without throwing
+elements.get('navDriveSetupBtn').click();
+assert.strictEqual(elements.get('driveSetupPanel').hidden, false, 'navDriveSetupBtn must open driveSetupPanel');
+
+// ?space= propagates to mobile dock and PDCA link
+assert.strictEqual(elements.get('mobileOpenMuseLink').href, 'https://www.meta.ai/spaces/demo');
+assert.strictEqual(elements.get('openMusePdcaLink').href, 'https://www.meta.ai/spaces/demo');
+
+// Local-only imported case (empty download_url) must NOT claim 写真添付は不要
+const localWs = JSON.stringify({
+  schema: 'tiktok_shop_ai_os.user_workspace.v1',
+  drive_connection: { mode: 'gas_webapp', gas_webapp_url: 'https://script.google.com/macros/s/abc/exec?key=SECRET123', gas_sync_key: 'SECRET123' },
+  cases: [{ product_key: 'loc1', display_name: 'ローカル商品A', short_label: 'ローカル商品A', category: '食品・ドリンク', image_count: 1, first_party_video_count: 1, images: [{ name: 'a.jpg', download_url: '' }], videos: [{ name: 'v.mp4', download_url: '' }], primary_anchor_asset: { name: 'a.jpg', download_url: '' } }]
+});
+elements.get('inpWorkspaceBackupFile').files = [{ text: () => Promise.resolve(localWs) }];
+elements.get('inpWorkspaceBackupFile').dispatch('change');
+setImmediate(() => {
+  elements.get('inpProduct').value = 'ローカル商品A';
+  elements.get('inpProduct').dispatch('input');
+  assert.ok(!elements.get('driveSelectedCard').innerHTML.includes('写真添付は不要'), 'Local-only asset must not claim 写真添付は不要');
+  assert.ok(elements.get('step1PromptPreview').textContent.includes('チャットへ直接添付'), 'Prompt must guide direct chat attachment for local-only assets');
+  // Export backup strips secrets
+  elements.get('exportWorkspaceBtn').click();
+  assert.ok(copied.length > 0 && !copied[copied.length - 1].includes('SECRET123'), 'Backup export must strip GAS sync key');
+  // Reset browser wipes localStorage
+  elements.get('resetBrowserWorkspaceBtn').click();
+  assert.strictEqual(store.has('tts_studio_user_workspace_v1'), false, 'Reset button must clear localStorage');
+  console.log('V201_HARDENING_ALL_OK');
+});
+"""
+        proc_v201 = subprocess.run(["node", "-e", node_v201, str(DIST_DIR / "index.html")], capture_output=True, text=True, check=False)
+        self.assertEqual(proc_v201.returncode, 0, f"v20.1 Browser E2E failed:\n{proc_v201.stdout}\n{proc_v201.stderr}")
+        self.assertIn("V201_HARDENING_ALL_OK", proc_v201.stdout)
 
 
 if __name__ == "__main__":

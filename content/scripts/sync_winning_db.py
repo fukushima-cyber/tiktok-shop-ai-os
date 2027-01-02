@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import os
 import re
 import sqlite3
 from pathlib import Path
@@ -28,21 +29,23 @@ OUTPUT_JSON_PATH = CONTENT_DATA_DIR / "winning_hooks_live.v1.json"
 WINNING_100_PATH = CONTENT_DATA_DIR / "winning_videos_100.json"
 BENCHMARKS_JSON_PATH = CONTENT_DATA_DIR / "win_loss_benchmarks.v1.json"
 
-VAULT_DATA_DIR = Path.home() / "VaultData" / "tiktok-shop-beauty-daily"
+_ENV_VAULT_DATA = os.environ.get("TIKTOK_VAULT_DATA_DIR", "").strip()
+_ENV_OBSIDIAN_VAULT = os.environ.get("TIKTOK_OBSIDIAN_VAULT_DIR", "").strip()
+VAULT_DATA_DIR = Path(_ENV_VAULT_DATA).expanduser() if _ENV_VAULT_DATA else Path("__UNSET_VAULT_DATA_DIR__")
 AI_WATCHED_300_PATH = (
-    Path.home()
-    / "Documents"
-    / "Obsidian Vault"
+    Path(_ENV_OBSIDIAN_VAULT).expanduser()
     / "outputs"
     / "2026-12-16_tiktok1038"
     / "AI詳細確認済.jsonl"
+    if _ENV_OBSIDIAN_VAULT
+    else Path("__UNSET_AI_WATCHED_300__")
 )
 ANALYSIS_DIR = (
-    Path.home()
-    / "Documents"
-    / "Obsidian Vault"
+    Path(_ENV_OBSIDIAN_VAULT).expanduser()
     / "outputs"
     / "2026-12-17_tiktok100_analysis"
+    if _ENV_OBSIDIAN_VAULT
+    else Path("__UNSET_ANALYSIS_DIR__")
 )
 
 EXCLUDED_HANDLES = {"naaaaako1227", "littlegirl59363", "52retzsv8yp", "kiritampo"}

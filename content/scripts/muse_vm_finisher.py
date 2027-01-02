@@ -247,7 +247,7 @@ V16_SPEAKER_ICE_CYAN_BOTTOM_RGB = (152, 228, 255)   # #98E4FF
 FONT_PRESETS: dict[str, dict[str, Any]] = {
     "rounded_black": {
         "file": "MPLUSRounded1c-Black.ttf",
-        "drive_id": "1KeCsz4BXMQCJR6r140pcwc_BTYs9_KTT",
+        "source_rel_url": "fonts/MPLUSRounded1c-Black.ttf",
         "sha256": "d5981a59ccc5f00da1bd3ae46750fa95cd165b0e6b3a5fc7a1945f94c59449e3",
         "family": "M PLUS Rounded 1c",
         "weight": "Black",
@@ -255,7 +255,7 @@ FONT_PRESETS: dict[str, dict[str, Any]] = {
     },
     "rounded_extrabold": {
         "file": "MPLUSRounded1c-ExtraBold.ttf",
-        "drive_id": "14UZet-r7D_XVF3Ckx-E12t8__Mtm3B1J",
+        "source_rel_url": "fonts/MPLUSRounded1c-ExtraBold.ttf",
         "sha256": "8e7c15901dca87f1451b356dda594f7d092ba252a5dcc47da74523a242493c36",
         "family": "M PLUS Rounded 1c",
         "weight": "ExtraBold",
@@ -263,7 +263,7 @@ FONT_PRESETS: dict[str, dict[str, Any]] = {
     },
     "rounded_bold": {
         "file": "MPLUSRounded1c-Bold.ttf",
-        "drive_id": "1z1I8b0IlF8iNbt5YrPc0ALxpxvPk4N6G",
+        "source_rel_url": "fonts/MPLUSRounded1c-Bold.ttf",
         "sha256": "c358630584e8e2d8fbd6121d0f4693255ffef6d1e6d4f3441fd6e5a963a11f9e",
         "family": "M PLUS Rounded 1c",
         "weight": "Bold",
@@ -271,7 +271,7 @@ FONT_PRESETS: dict[str, dict[str, Any]] = {
     },
     "maru_black": {
         "file": "ZenMaruGothic-Black.ttf",
-        "drive_id": "1iyDaLOPfF3-cdhUnBw_VAcbacFuHNyrl",
+        "source_rel_url": "fonts/ZenMaruGothic-Black.ttf",
         "sha256": "6bd74fe76cd39ee0ec18775c3661d845343fb3f6f8fa09a3076638417baf741f",
         "family": "Zen Maru Gothic",
         "weight": "Black",
@@ -279,7 +279,7 @@ FONT_PRESETS: dict[str, dict[str, Any]] = {
     },
     "klee_semibold": {
         "file": "KleeOne-SemiBold.ttf",
-        "drive_id": "1_kMhXttpCHodsNRRs9thllQGp2U5CAJZ",
+        "source_rel_url": "fonts/KleeOne-SemiBold.ttf",
         "sha256": "b031ec426c23ca1143ef1f7d58bee7a79efe119ed654152f121c922202b303fd",
         "family": "Klee One",
         "weight": "SemiBold",
@@ -2386,6 +2386,18 @@ def _build_hdr_to_sdr_filter(ffmpeg_bin: str) -> str:
     return "eq=gamma=0.92:saturation=0.95:contrast=1.03,"
 
 
+SFX_ALIASES: dict[str, tuple[str, ...]] = {
+    "whip-gesture1": ("whip_flash", "whip_flash.wav"),
+    "whip-gesture1.mp3": ("whip_flash", "whip_flash.wav"),
+    "whip_flash": ("whip_flash.wav", "whip-gesture1.mp3"),
+    "pa1": ("pa_pop", "pa_pop.wav"),
+    "pikon": ("pikon_point", "pikon_point.wav"),
+    "don": ("don_impact", "don_impact.wav"),
+    "shakin": ("shakin_reveal", "shakin_reveal.wav"),
+    "chime": ("cta_chime", "cta_chime.wav"),
+}
+
+
 def _resolve_sfx_path(sfx_name: str, sfx_dir: Path | None) -> Path | None:
     raw = str(sfx_name or "").strip()
     if not raw:
@@ -2397,14 +2409,27 @@ def _resolve_sfx_path(sfx_name: str, sfx_dir: Path | None) -> Path | None:
     if sfx_dir is not None:
         search_dirs.append(sfx_dir)
     repo_root = Path(__file__).resolve().parent.parent.parent
-    search_dirs.extend([Path.cwd() / "workspace" / "sfx", repo_root / "workspace" / "sfx"])
-    for d in search_dirs:
-        if not d.is_dir():
-            continue
-        for cand_name in (raw, f"{raw}.mp3", f"{raw}.wav", f"{raw}.m4a"):
-            p = d / cand_name
-            if p.is_file():
-                return p
+    search_dirs.extend(
+        [
+            Path.cwd() / "workspace" / "sfx",
+            repo_root / "workspace" / "sfx",
+            repo_root / "content" / "starter-kit" / "sfx",
+            repo_root / "dist" / "starter-kit" / "sfx",
+            Path(__file__).resolve().parent.parent / "starter-kit" / "sfx",
+        ]
+    )
+    cand_bases: list[str] = [raw]
+    for alias in SFX_ALIASES.get(raw.lower(), ()):
+        if alias not in cand_bases:
+            cand_bases.append(alias)
+    for base in cand_bases:
+        for d in search_dirs:
+            if not d.is_dir():
+                continue
+            for cand_name in (base, f"{base}.wav", f"{base}.mp3", f"{base}.m4a"):
+                p = d / cand_name
+                if p.is_file():
+                    return p
     return None
 
 

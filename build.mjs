@@ -20,14 +20,34 @@ function ensureDir(dir) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
-function copyDir(src, dest) {
+const EXCLUDED_DIST_REL_PATHS = new Set([
+  'cases/calm7.md',
+  'cases/senseware.md',
+  'cases/golden-plan-example.md',
+  'data/cases_db.v1.json',
+  'data/legacy_pre_v16_fixtures.v1.json',
+]);
+
+const BASE_URL_REWRITE_REL_PATHS = [
+  'scripts/install_muse_skill.sh',
+  'muse/SKILL.md',
+  'muse/SPACE_APP.md',
+  'muse/SCRIPT_HANDBOOK.md',
+  'data/vessels_and_prompts.v1.json',
+  'scripts/muse_studio.py',
+  'skills/07-post-pdca.md',
+];
+
+function copyDir(src, dest, relPrefix = '') {
   ensureDir(dest);
   for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
     if (entry.name === '__pycache__' || entry.name === '.DS_Store') continue;
+    const relPosix = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+    if (EXCLUDED_DIST_REL_PATHS.has(relPosix)) continue;
     const srcPath = path.join(src, entry.name);
     const destPath = path.join(dest, entry.name);
     if (entry.isDirectory()) {
-      copyDir(srcPath, destPath);
+      copyDir(srcPath, destPath, relPosix);
     } else {
       fs.copyFileSync(srcPath, destPath);
     }
@@ -153,10 +173,21 @@ fs.rmSync(DIST_DIR, { recursive: true, force: true });
 copyDir(CONTENT_DIR, DIST_DIR);
 fs.writeFileSync(path.join(DIST_DIR, '.nojekyll'), '');
 
-// 1b. Inject BASE_URL into dist/starter-kit/google_drive_auto_setup.gs
+// 1b. Inject BASE_URL into dist/starter-kit/google_drive_auto_setup.gs and Fork-safe text assets
 const rawGasScript = readContent('starter-kit/google_drive_auto_setup.gs');
 const distGasScript = rawGasScript.replaceAll('__STARTER_BASE_URL__', BASE_URL);
 fs.writeFileSync(path.join(DIST_DIR, 'starter-kit', 'google_drive_auto_setup.gs'), distGasScript, 'utf8');
+
+for (const relPath of BASE_URL_REWRITE_REL_PATHS) {
+  const targetFile = path.join(DIST_DIR, relPath);
+  if (fs.existsSync(targetFile)) {
+    const raw = fs.readFileSync(targetFile, 'utf8');
+    const updated = raw.replaceAll('https://fukushima-cyber.github.io/tiktok-shop-ai-os', BASE_URL);
+    if (updated !== raw) {
+      fs.writeFileSync(targetFile, updated, 'utf8');
+    }
+  }
+}
 
 // 2. Load structured JSON brains, live Monid DB feed, live Google Drive asset catalog, starter kit & 3-axis selector catalog
 const liveDb = JSON.parse(readContent('data/winning_hooks_live.v1.json'));
@@ -416,8 +447,9 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TikTok Shop Studio（v9.2 Clean-Light ワークベンチ・Meta Muse連携）</title>
-  <meta name="description" content="1画面ワークベンチで案件・型・参考動画を選び、Meta Museへ貼る指示文を即生成。動画仕上げ器と48h改善もタブ切替で完結します。">
+  <title>TikTok Shop Studio（v20.0 OSS個人ワークベンチ・Meta Muse連携）</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M24 19l22 13-22 13z' fill='%23f43f5e'/%3E%3C/svg%3E">
+  <meta name="description" content="1画面ワークベンチで自分の案件・型・参考動画を選び、Meta Museへ貼る指示文を即生成。動画仕上げ器と48h改善もタブ切替で完結します。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -2138,8 +2170,14 @@ ${tokensCss}
                 <textarea class="textarea-ctrl" id="inpCaseDriveUrl" rows="2" placeholder="https://drive.google.com/drive/folders/... または https://drive.google.com/file/d/.../view"></textarea>
               </div>
               <div class="field">
-                <label class="field-label" for="inpCaseFiles">写真・実写動画ファイルをマイドライブへ追加（任意・ドライブ接続時に自動格納）</label>
+                <label class="field-label" for="inpCaseFiles">写真・実写動画ファイルをマイドライブへ追加（任意・ドライブ接続時に自動格納／GAS経由は1ファイル約15MBまで）</label>
                 <input class="input-ctrl" id="inpCaseFiles" type="file" multiple accept="image/*,video/*">
+              </div>
+              <div class="field">
+                <label class="check-chip" for="chkCaseShareWithLink">
+                  <input class="check-input" type="checkbox" id="chkCaseShareWithLink">
+                  <span>アップロード素材をリンク公開（リンクを知る全員が閲覧可）にしてMeta Museから直DLできるようにする（未公開商品はオフ推奨）</span>
+                </label>
               </div>
               <div class="empty-cases-actions">
                 <button type="button" class="btn-primary btn-compact" id="saveCaseBtn">保存してこの案件を選ぶ</button>
@@ -2161,10 +2199,21 @@ ${tokensCss}
                   <button type="button" class="btn-primary btn-compact" id="copyGasSetupBtn">自動構築コードをコピー</button>
                   <a class="btn-outline btn-compact" id="openScriptNewLink" href="https://script.new" target="_blank" rel="noopener">Google Apps Script を開く ↗</a>
                 </div>
-                <p class="field-hint">貼り付けて <code>setupMyDrive</code> を1回実行するとフォルダとフォント・汎用素材が自動格納されます。続けてウェブアプリ公開した専用接続URLを下に貼ると自動同期も有効になります。</p>
-                <div class="field">
-                  <label class="field-label" for="inpGasWebAppUrl">発行された専用接続URL（任意・同期とファイル格納が自動化されます）</label>
-                  <input class="input-ctrl" id="inpGasWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec?key=...">
+                <ol class="step2-checklist" style="margin: var(--space-xs) 0;">
+                  <li>上の「自動構築コードをコピー」を押し、開いた画面のエディタへ貼り付けて保存します。</li>
+                  <li>上部メニューで関数 <code>setupMyDrive</code> を選んで「実行」を1回押します（権限承認後、フォルダと23素材が自動作成されます）。</li>
+                  <li>自動同期も使う場合は、右上の「デプロイ → 新しいデプロイ → ウェブアプリ（アクセスできるユーザー：<strong>全員</strong>）」で公開します。</li>
+                  <li>発行されたウェブアプリURLと、実行ログに表示された <code>専用アクセスキー (key)</code> を下へ貼って接続します（URL末尾に <code>?key=...</code> を付けたままでも自動分離します）。</li>
+                </ol>
+                <div class="form-grid form-grid-2" style="margin-bottom: var(--space-xs);">
+                  <div class="field">
+                    <label class="field-label" for="inpGasWebAppUrl">ウェブアプリURL（任意・自動同期とファイル格納用）</label>
+                    <input class="input-ctrl" id="inpGasWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="inpGasSyncKey">専用アクセスキー（実行ログの key）</label>
+                    <input class="input-ctrl" id="inpGasSyncKey" type="password" autocomplete="off" placeholder="ログに表示された32文字のキー">
+                  </div>
                 </div>
                 <div class="empty-cases-actions">
                   <button type="button" class="btn-outline btn-compact" id="connectGasDriveBtn">接続してマイドライブを読み込む</button>
@@ -2173,6 +2222,7 @@ ${tokensCss}
 
               <div class="drive-setup-block">
                 <p class="drive-setup-block-title">方法2：Googleログイン1クリック自動構築（独自クライアントID利用）</p>
+                <p class="field-hint">※Googleの権限仕様（<code>drive.file</code>）上、この方法で接続した後にiPhone等のGoogleドライブアプリから直接追加したファイルは自動検出されません。後からドライブアプリで素材を足して自動同期したい場合は上の方法1（GAS）をご利用ください。</p>
                 <div class="field">
                   <label class="field-label" for="inpGoogleClientId">Google OAuth クライアントID</label>
                   <input class="input-ctrl" id="inpGoogleClientId" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com">
@@ -2183,14 +2233,15 @@ ${tokensCss}
               </div>
 
               <div class="drive-setup-block">
-                <p class="drive-setup-block-title">方法3：ローカル自動構築・設定ファイルの読み込み／書き出し</p>
+                <p class="drive-setup-block-title">方法3：ローカル自動構築・設定ファイルの読み込み／書き出し・ブラウザ初期化</p>
                 <div class="field">
-                  <label class="field-label" for="inpWorkspaceBackupFile">マイ案件・ドライブ設定ファイルを読み込む</label>
+                  <label class="field-label" for="inpWorkspaceBackupFile">マイ案件・ドライブ設定ファイル（<code>workspace_config.v1.json</code>）を読み込む</label>
                   <input class="input-ctrl" id="inpWorkspaceBackupFile" type="file" accept=".json">
                 </div>
                 <div class="empty-cases-actions">
-                  <button type="button" class="btn-outline btn-compact" id="exportWorkspaceBtn">自分の案件設定をバックアップ保存</button>
+                  <button type="button" class="btn-outline btn-compact" id="exportWorkspaceBtn">自分の案件設定をバックアップ保存（キー除外）</button>
                   <button type="button" class="btn-outline btn-compact" id="disconnectDriveBtn">接続を解除</button>
+                  <button type="button" class="btn-outline btn-compact" id="resetBrowserWorkspaceBtn">このブラウザの保存データを全消去</button>
                 </div>
               </div>
               <p class="field-hint" id="driveSetupStatus" aria-live="polite"></p>
@@ -2295,7 +2346,7 @@ ${tokensCss}
               <div class="disclosure-body disclosure-body--tight">
                 <ol class="step2-checklist" id="nextStepGuide" aria-live="polite">
                   <li>「Meta Muse を開く」から無料アカウントでログインします。</li>
-                  <li>チャット欄に<strong>商品の写真1枚を添付</strong>し、コピーした指示文を貼り付けて送信します（共有ドライブ登録案件は写真添付不要）。</li>
+                  <li>チャット欄に<strong>商品の写真1枚を添付</strong>し、コピーした指示文を貼り付けて送信します（マイドライブにリンク公開済みの素材がある案件は写真添付不要）。</li>
                   <li>生成された動画を保存し、Museの最後の返事をコピーして「動画仕上げ器」タブへ貼り付けます。</li>
                 </ol>
               </div>
@@ -2356,7 +2407,7 @@ ${tokensCss}
       <section id="finisher" class="workspace-panel" hidden aria-labelledby="finisherHeading">
         <div class="stage-head">
           <h2 class="stage-title" id="finisherHeading">動画仕上げ器（テロップ・左下矢印合成・ブラウザ内完結）</h2>
-          <p class="stage-desc">1番にMuseの最後の返事を貼り付け、2番で動画ファイルを選んで「完成動画を書き出す」を押してください（動画は外部サーバーへ送信されません）。</p>
+          <p class="stage-desc">1番にMuseの最後の返事を貼り付け、2番で動画ファイルを選んで「完成動画を書き出す」を押してください（動画は外部サーバーへ送信されません）。※BGM・効果音・自動ナレーション合成を使う場合はPython仕上げ器（<code>muse_vm_finisher.py</code>）をご利用ください。</p>
         </div>
 
         <div class="finisher-layout">
@@ -2565,7 +2616,7 @@ ${tokensCss}
             <details class="disclosure-box">
               <summary class="disclosure-summary">手元に商品の写真がない時でも作れますか？</summary>
               <div class="disclosure-body">
-                <p class="faq-answer">共有素材フォルダに登録済みの商品を選ぶ場合は、すでに実物写真と動画が連携されているため写真の用意は不要です。それ以外の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
+                <p class="faq-answer">マイドライブにリンク公開済みの写真・動画が連携されている案件を選ぶ場合は、そのまま直DL連携されるため写真の用意は不要です。ローカル同期のみの案件や未登録の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
               </div>
             </details>
             <details class="disclosure-box">
@@ -2679,7 +2730,7 @@ ${tokensCss}
     </main>
 
     <footer class="foot-colophon">
-      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v9.2) · Clean DB Sync: ${liveDb.synced_at} · Active 30d: ${liveDb.stats.active_30d_winners.toLocaleString()}</p>
+      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v20.0) · Clean DB Sync: ${liveDb.synced_at} · Active 30d: ${liveDb.stats.active_30d_winners.toLocaleString()}</p>
       <div class="foot-links">
         <a href="#step1" data-foot-mode="quick">プロンプト作成</a>
         <a href="#finisher" data-foot-mode="finisher">動画仕上げ器</a>
@@ -2694,7 +2745,7 @@ ${tokensCss}
     <p class="mobile-dock-summary" id="mobileDockSummary">T2 本音・乗り換え物語 · 自動セット</p>
     <div class="mobile-dock-actions">
       <button type="button" class="btn-primary" id="mobileCopyPromptBtn">指示文をコピー</button>
-      <a class="btn-outline" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
+      <a class="btn-outline" id="mobileOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
     </div>
   </div>
 
@@ -2734,6 +2785,7 @@ ${tokensCss}
           drive_connection: {
             mode: 'none',
             gas_webapp_url: '',
+            gas_sync_key: '',
             google_client_id: String(DATA.googleClientId || ''),
             root_folder_id: '',
             root_folder_name: (DATA.starterManifest && DATA.starterManifest.drive_root_default_name) || 'TikTok Shop Studio（マイ素材ドライブ）',
@@ -2742,6 +2794,42 @@ ${tokensCss}
           },
           cases: []
         };
+      }
+
+      function splitGasUrlAndKey(rawUrl, explicitKey) {
+        const cleaned = String(rawUrl || '').trim();
+        let baseUrl = cleaned;
+        let key = String(explicitKey || '').trim();
+        if (cleaned) {
+          try {
+            const u = new URL(cleaned);
+            const qKey = u.searchParams.get('key');
+            if (qKey && !key) key = String(qKey).trim();
+            u.searchParams.delete('key');
+            u.searchParams.delete('action');
+            baseUrl = u.origin + u.pathname + (u.search ? u.search : '');
+          } catch (_e) {}
+        }
+        return { baseUrl, key };
+      }
+
+      function stripSecretsFromWorkspace(ws) {
+        const clone = JSON.parse(JSON.stringify(ws || createEmptyWorkspace()));
+        if (clone.drive_connection && typeof clone.drive_connection === 'object') {
+          if (clone.drive_connection.gas_webapp_url) {
+            clone.drive_connection.gas_webapp_url = splitGasUrlAndKey(clone.drive_connection.gas_webapp_url, '').baseUrl;
+          }
+          clone.drive_connection.gas_sync_key = '';
+        }
+        return clone;
+      }
+
+      function hasCaseRemoteDriveAssets(caseItem) {
+        if (!caseItem || typeof caseItem !== 'object') return false;
+        const anchor = caseItem.primary_anchor_asset || {};
+        if (typeof anchor.download_url === 'string' && /^https:\\/\\//i.test(anchor.download_url.trim())) return true;
+        const allMedia = (Array.isArray(caseItem.images) ? caseItem.images : []).concat(Array.isArray(caseItem.videos) ? caseItem.videos : []);
+        return allMedia.some((m) => m && typeof m.download_url === 'string' && /^https:\\/\\//i.test(m.download_url.trim()));
       }
 
       function normalizeUserCase(raw) {
@@ -3248,6 +3336,8 @@ ${tokensCss}
       function scoreReferenceForSelection(ref, caseObj, effectiveFormatCode, climaxOn) {
         let score = 0;
         if (ref.is_canonical) score += 20;
+        const refTagList = (ref.category_tags || []).map((t) => String(t || '').trim().toLowerCase()).filter(Boolean);
+        const isUniversal = refTagList.some((t) => t.includes('全ジャンル万能'));
         if (caseObj && Array.isArray(ref.recommended_case_keys)) {
           const idx = ref.recommended_case_keys.indexOf(caseObj.product_key);
           if (idx === 0) {
@@ -3258,14 +3348,22 @@ ${tokensCss}
           }
         }
         if (caseObj && caseObj.category && caseObj.category !== 'その他') {
-          const catLow = String(caseObj.category).toLowerCase();
-          const refTags = (ref.category_tags || []).join(' ').toLowerCase();
-          const catTokens = catLow.split(/[・\\/\\s]+/).filter((t) => t.length >= 2);
-          if (refTags.includes(catLow)) {
-            score += 40;
-          } else if (catTokens.some((tok) => refTags.includes(tok))) {
-            score += 24;
+          const catLow = String(caseObj.category).trim().toLowerCase();
+          const exactCatMatch = refTagList.some((t) => t === catLow);
+          let subMatch = false;
+          if (!exactCatMatch && !['ガジェット・家電', 'キッチン・日用品', '食品・ドリンク', 'アパレル・雑貨'].includes(catLow)) {
+            const catTokens = catLow.split(/[・\\/\\s]+/).filter((t) => t.length >= 3);
+            subMatch = refTagList.some((t) => catTokens.some((tok) => t.includes(tok)));
           }
+          if (exactCatMatch) {
+            score += 42;
+          } else if (subMatch) {
+            score += 24;
+          } else if (isUniversal) {
+            score += 28;
+          }
+        } else if (isUniversal) {
+          score += 22;
         }
         const targetFmt = effectiveFormatCode === 'AUTO'
           ? (caseObj && caseObj.recommended_formats && caseObj.recommended_formats[0]) || 'T2'
@@ -3467,18 +3565,36 @@ ${tokensCss}
             const ttsPairs = Object.entries(caseObj.tts_pronunciations).map(([k, v]) => k + '→' + v).join('、');
             lines.push('・読み上げ辞書（tts_pronunciations）：' + ttsPairs);
           }
-          lines.push('・Google Drive素材直結（' + driveJsonUrl + ' ／ フォルダ：' + (driveSum.folder_url || '') + '）：');
-          if (anchor.download_url) {
-            lines.push('  - 基準アンカー @Image1（' + (anchor.name || 'anchor') + '）：' + anchor.download_url);
+          const folderUrl = String(driveSum.folder_url || '').trim();
+          const anchorUrl = String(anchor.download_url || '').trim();
+          const clips = driveSum.clips || [];
+          const hasRemoteClip = clips.some((cl) => /^https:\\/\\//i.test(String((cl && cl.download_url) || '').trim()));
+          const hasRemoteAssets = /^https:\\/\\//i.test(anchorUrl) || hasRemoteClip || /^https:\\/\\//i.test(folderUrl);
+          if (hasRemoteAssets) {
+            lines.push('・マイGoogle Drive素材連携（' + driveJsonUrl + (folderUrl ? (' ／ フォルダ：' + folderUrl) : '') + '）：');
+            if (/^https:\\/\\//i.test(anchorUrl)) {
+              lines.push('  - 基準アンカー @Image1（' + (anchor.name || 'anchor') + '）：' + anchorUrl);
+            }
+          } else {
+            lines.push('・ローカル同期素材パック（直DLリンク未発行のため Meta Muse チャットへ写真・実写動画を直接添付して使用）：');
+            if (anchor.name) {
+              const relHint = anchor.rel_path ? ('（' + anchor.rel_path + '）') : '';
+              lines.push('  - 基準アンカー @Image1：' + anchor.name + relHint + ' ※チャットへ直接添付');
+            }
           }
           if (driveSum.color_note) {
             lines.push('  - 色空間・素材注意：' + driveSum.color_note);
           }
-          const clips = driveSum.clips || [];
           if (clips.length > 0) {
             lines.push('  - 利用可能な自社実写動画クリップ（計' + clips.length + '本・実写最優先／不足1〜3カットのみ Muse 2 R15連続性ロックでハイブリッド補完）：');
             clips.forEach((cl) => {
-              lines.push('    * [' + cl.name + '] ' + cl.shot_label + ' ｜ 直DL: ' + cl.download_url);
+              const dlUrl = String((cl && cl.download_url) || '').trim();
+              if (/^https:\\/\\//i.test(dlUrl)) {
+                lines.push('    * [' + cl.name + '] ' + cl.shot_label + ' ｜ 直DL: ' + dlUrl);
+              } else {
+                const relHint = cl.rel_path ? ('（' + cl.rel_path + '）') : '';
+                lines.push('    * [' + cl.name + '] ' + cl.shot_label + relHint + ' ｜ チャットへ直接添付');
+              }
             });
             if (!(caseObj.clip_rules || []).some((cr) => String(cr).includes('実写×AIハイブリッド連続性ロック'))) {
               lines.push('  - 実写×AIハイブリッド連続性ロック（ネイル・肌質別人バレ防止）：実写クリップに特徴的な手元・ネイル・照明がある場合、AI補完カットに別人の素爪や異なる肌質の手を長く映すのは厳禁。frame_sheet.py --extract-ref で抜いた実写手元フレームを @Image2 に固定してネイル・肌色・照明を一致させるか、手や爪を映さない『生活小物／鏡前の引きカット』等で 1カット・1.2〜1.5秒以内 に留めてすぐ実写へ戻すこと（AI補完カットの2ビート連続・2.0秒超え禁止）。');
@@ -3527,7 +3643,7 @@ ${tokensCss}
         }
 
         if (climaxOn) {
-          lines.push('・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:"whip_flash"（sfx:"whip-gesture1", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。');
+          lines.push('・【0.0秒ピーク先出し＆whip_flash巻き戻し：ON】：0.0〜2.4秒には参考動画の元の0秒セリフ（「もっと早く買えばよかった」等の結論・後悔）を絶対に混ぜず、①ピーク現象の超接写（0.0〜1.2s：糸引き・宙返り・膨張等）＋②その見た目と逆のギャップ結果（1.2〜2.4s：例「え、どういうこと！？」「こんな糸引く濃さなのに、表面サラッサラ！？」と驚きの答えまで2カットで見せ切る）で完結させてから、2.4sで transition:"whip_flash"（sfx:"whip_flash", sfx_offset_sec:-0.11）により前の習慣の無自覚な損へ巻き戻すこと。参考動画の冒頭後悔・結論フレーズは巻き戻し後の中盤転換（6〜8秒付近）へ移せ（異種フック2つの冒頭合体・時制ズレ・空虚な繋ぎカードは厳禁）。');
         } else if (effectiveCode === 'T4-B') {
           lines.push('・【0.0秒ピーク先出し：OFF】：0.0秒から本編の時系列フック（T4-Bの強Before2カット＋😢→4.2s曲ドロップrgb_flash After＋😎）で直進せよ。空虚な繋ぎカード（「何枚も比べたけど」「いいから見てて」等）は厳禁。');
         } else {
@@ -3578,7 +3694,7 @@ ${tokensCss}
         if (effectiveCode === 'T4-B') {
           lines.push('  - clip_trims: 2.0〜2.5秒刻み（5〜6カット）。4.2秒曲ドロップ転換カットに transition: "rgb_flash" を明記');
         } else if (climaxOn) {
-          lines.push('  - clip_trims: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに transition: "whip_flash", sfx: "whip-gesture1", sfx_offset_sec: -0.11、後半ピーク再実演に protected_source を明記');
+          lines.push('  - clip_trims: 0.9〜1.5秒刻み。0秒先出し巻き戻しカットに transition: "whip_flash", sfx: "whip_flash", sfx_offset_sec: -0.11、後半ピーク再実演に protected_source を明記');
         } else {
           lines.push('  - clip_trims: 0.9〜1.5秒刻み（0秒ピーク先出しOFFのため冒頭巻き戻し whip_flash は不要。本編の時系列順でテンポ良く切替）');
         }
@@ -4014,11 +4130,14 @@ ${tokensCss}
           if (activeDrive.red_video_count) cntParts.push('補助素材 ' + activeDrive.red_video_count + '本');
           const totalDriveVideos = (activeDrive.first_party_video_count || 0) + (activeDrive.red_video_count || 0);
           const totalAssetsCount = (activeDrive.image_count || 0) + totalDriveVideos;
+          const hasRemoteAssets = hasCaseRemoteDriveAssets(activeDrive);
           const driveSummaryHtml = totalAssetsCount === 0
             ? '案件メモ登録済み（Meta Museへ写真1枚を添付して作成できます）'
-            : (totalDriveVideos === 0
-              ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を自動連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
-              : esc(cntParts.join(' ＋ ')) + ' を自動連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）');
+            : (!hasRemoteAssets
+              ? esc(cntParts.join(' ＋ ') || ('登録素材 ' + totalAssetsCount + '件')) + ' をローカル／非公開で登録済（直DLリンク未発行のため、<strong>Meta Museへ写真・動画を直接添付</strong>して送信してください）'
+              : (totalDriveVideos === 0
+                ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を直DL連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
+                : esc(cntParts.join(' ＋ ')) + ' を直DL連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）'));
           const styleRecommendHtml = activeDrive.before_after_eligible
             ? '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・使用前後の比較（両方作れます）</span><br>'
             : '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・手元の実演（規約・商品特性上、使用前後の比較は使わず安全な型で作ります）</span><br>';
@@ -4049,9 +4168,9 @@ ${tokensCss}
 
           guide.innerHTML =
             '<li>上の「Meta Muse を開く」を押して、InstagramやFacebookと同じ無料アカウントでログインします。</li>' +
-            (totalAssetsCount > 0
+            (hasRemoteAssets
               ? '<li><strong>写真の準備や添付は不要です。</strong>チャット欄にそのまま貼り付けて送信するだけで、マイドライブの実物データを使って作成が始まります。</li>'
-              : '<li>チャット欄の「＋」から<strong>商品の写真を1枚添付</strong>して、コピーした指示文を貼り付けて送信します。</li>') +
+              : '<li>チャット欄の「＋」から<strong>商品の写真を1枚添付</strong>（手元に実写動画があれば一緒に添付）して、コピーした指示文を貼り付けて送信します。</li>') +
             '<li>Museの<strong>最後の返事の下にある「コピー」を押し</strong>（追加で作られた動画があれば保存し）、「動画仕上げ器」タブの1番に貼り付けてください。</li>';
         } else {
           card.hidden = true;
@@ -4150,8 +4269,15 @@ ${tokensCss}
           }
         }
         const gasInp = document.getElementById('inpGasWebAppUrl');
+        const gasKeyInp = document.getElementById('inpGasSyncKey');
         if (gasInp && conn.gas_webapp_url && !gasInp.value) {
-          gasInp.value = conn.gas_webapp_url;
+          const parsedGas = splitGasUrlAndKey(conn.gas_webapp_url, conn.gas_sync_key);
+          gasInp.value = parsedGas.baseUrl;
+          if (gasKeyInp && parsedGas.key && !gasKeyInp.value) {
+            gasKeyInp.value = parsedGas.key;
+          }
+        } else if (gasKeyInp && conn.gas_sync_key && !gasKeyInp.value) {
+          gasKeyInp.value = conn.gas_sync_key;
         }
         const cidInp = document.getElementById('inpGoogleClientId');
         if (cidInp && (conn.google_client_id || DATA.googleClientId) && !cidInp.value) {
@@ -4202,6 +4328,8 @@ ${tokensCss}
         }
         const fInp = document.getElementById('inpCaseFiles');
         if (fInp) fInp.value = '';
+        const shareChk = document.getElementById('chkCaseShareWithLink');
+        if (shareChk) shareChk.checked = false;
         document.getElementById('inpCaseName').focus();
       }
 
@@ -4214,6 +4342,19 @@ ${tokensCss}
       function deleteUserCaseByKey(pkey) {
         if (!pkey) return;
         const target = (userWorkspace.cases || []).find((c) => c.product_key === pkey);
+        const label = (target && (target.short_label || target.display_name)) || pkey;
+        const hasConfirm = typeof window !== 'undefined' && typeof window.confirm === 'function';
+        if (hasConfirm && !window.confirm('マイ案件「' + label + '」をこのブラウザから削除しますか？')) {
+          return;
+        }
+        let alsoTrashDrive = false;
+        const conn = (userWorkspace && userWorkspace.drive_connection) || {};
+        if (target && conn.mode === 'gas_webapp' && conn.gas_webapp_url) {
+          alsoTrashDrive = hasConfirm
+            ? window.confirm('マイGoogleドライブ上の案件フォルダ「' + (target.folder_name || label) + '」もゴミ箱へ移動しますか？（キャンセルするとドライブ側のファイルは残ります）')
+            : true;
+        }
+
         userWorkspace.cases = (userWorkspace.cases || []).filter((c) => c.product_key !== pkey);
         if (selectedDriveProduct && selectedDriveProduct.product_key === pkey) {
           selectedDriveProduct = null;
@@ -4228,11 +4369,12 @@ ${tokensCss}
         refreshPrompt();
         showToast('マイ案件を削除しました');
 
-        if (target && userWorkspace.drive_connection && userWorkspace.drive_connection.mode === 'gas_webapp' && userWorkspace.drive_connection.gas_webapp_url && typeof fetch === 'function') {
-          fetch(userWorkspace.drive_connection.gas_webapp_url, {
+        if (alsoTrashDrive && target && conn.mode === 'gas_webapp' && conn.gas_webapp_url && typeof fetch === 'function') {
+          const gasInfo = splitGasUrlAndKey(conn.gas_webapp_url, conn.gas_sync_key);
+          fetch(gasInfo.baseUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'delete_case', folder_name: target.folder_name || target.display_name })
+            body: JSON.stringify({ key: gasInfo.key, action: 'delete_case', folder_name: target.folder_name || target.display_name })
           }).catch(() => {});
         }
       }
@@ -4330,23 +4472,31 @@ ${tokensCss}
         });
       }
 
-      async function syncFromGasWebApp(gasUrl) {
-        const cleanUrl = String(gasUrl || '').trim();
-        if (!cleanUrl || !/^https:\\/\\/script\\.google\\.com\\//i.test(cleanUrl)) {
+      async function syncFromGasWebApp(gasUrl, explicitKey) {
+        const gasInfo = splitGasUrlAndKey(gasUrl, explicitKey);
+        if (!gasInfo.baseUrl || !/^https:\\/\\/script\\.google\\.com\\//i.test(gasInfo.baseUrl)) {
           setDriveSetupStatus('有効な Google Apps Script ウェブアプリURL（https://script.google.com/...）を入力してください。');
+          return;
+        }
+        if (!gasInfo.key) {
+          setDriveSetupStatus('専用アクセスキー（setupMyDrive の実行ログに表示された key）を入力してください。');
           return;
         }
         setDriveSetupStatus('マイGoogleドライブへ接続して案件一覧を同期しています…');
         try {
-          const sep = cleanUrl.includes('?') ? '&' : '?';
-          const resp = await fetch(cleanUrl + sep + 'action=sync');
+          const resp = await fetch(gasInfo.baseUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ key: gasInfo.key, action: 'sync' })
+          });
           if (!resp.ok) throw new Error('HTTP ' + resp.status);
           const data = await resp.json();
           if (data && data.ok === false) throw new Error(data.error || '認証キーまたは設定を確認してください');
           const conn = data.drive_connection || {};
           userWorkspace.drive_connection = Object.assign({}, userWorkspace.drive_connection, {
             mode: 'gas_webapp',
-            gas_webapp_url: cleanUrl,
+            gas_webapp_url: gasInfo.baseUrl,
+            gas_sync_key: gasInfo.key,
             root_folder_id: conn.root_folder_id || userWorkspace.drive_connection.root_folder_id || '',
             root_folder_name: conn.root_folder_name || userWorkspace.drive_connection.root_folder_name,
             root_folder_url: conn.root_folder_url || userWorkspace.drive_connection.root_folder_url || '',
@@ -4452,6 +4602,89 @@ ${tokensCss}
         return resp.json();
       }
 
+      async function upsertBlobToOauthDrive(token, folderId, fileName, mimeType, blobOrBytes) {
+        const existing = await oauthFileExists(token, folderId, fileName);
+        const meta = existing ? { name: fileName } : { name: fileName, parents: [folderId] };
+        const boundary = 'tts_studio_boundary_' + Date.now().toString(36);
+        const head =
+          '--' + boundary + '\\r\\n' +
+          'Content-Type: application/json; charset=UTF-8\\r\\n\\r\\n' +
+          JSON.stringify(meta) + '\\r\\n' +
+          '--' + boundary + '\\r\\n' +
+          'Content-Type: ' + (mimeType || 'application/octet-stream') + '\\r\\n\\r\\n';
+        const tail = '\\r\\n--' + boundary + '--';
+        const bodyBlob = new Blob([head, blobOrBytes, tail], { type: 'multipart/related; boundary=' + boundary });
+        const endpoint = existing
+          ? ('https://www.googleapis.com/upload/drive/v3/files/' + encodeURIComponent(existing.id) + '?uploadType=multipart&fields=id,name')
+          : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name';
+        const resp = await fetch(endpoint, {
+          method: existing ? 'PATCH' : 'POST',
+          headers: { Authorization: 'Bearer ' + token },
+          body: bodyBlob
+        });
+        if (!resp.ok) throw new Error('アップロード失敗 HTTP ' + resp.status);
+        return resp.json();
+      }
+
+      async function requestOauthToken(clientId, promptMode) {
+        const g = await loadGoogleIdentityScript();
+        return new Promise((resolve, reject) => {
+          const tc = g.accounts.oauth2.initTokenClient({
+            client_id: clientId,
+            scope: 'https://www.googleapis.com/auth/drive.file',
+            callback: (resp) => {
+              if (resp && resp.access_token) resolve(resp.access_token);
+              else reject(new Error((resp && resp.error) || 'Google認証がキャンセルされました'));
+            }
+          });
+          tc.requestAccessToken({ prompt: promptMode });
+        });
+      }
+
+      async function syncFromOauthDrive(clientId) {
+        const cleanCid = String(clientId || '').trim();
+        if (!cleanCid) {
+          setDriveSetupStatus('Google OAuth クライアントIDを入力してください。');
+          return;
+        }
+        setDriveSetupStatus('Googleドライブからアプリ管理案件を同期しています…');
+        try {
+          const token = oauthAccessToken || await requestOauthToken(cleanCid, '');
+          oauthAccessToken = token;
+          const rootId = (userWorkspace.drive_connection && userWorkspace.drive_connection.root_folder_id)
+            || await ensureOauthFolder(token, 'TikTok Shop Studio（マイ素材ドライブ）', '');
+          const cfgFile = await oauthFileExists(token, rootId, 'workspace_config.v1.json');
+          if (cfgFile && cfgFile.id) {
+            const resp = await fetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(cfgFile.id) + '?alt=media', {
+              headers: { Authorization: 'Bearer ' + token }
+            });
+            if (resp.ok) {
+              const remoteWs = await resp.json();
+              if (remoteWs && Array.isArray(remoteWs.cases)) {
+                const byKey = new Map((userWorkspace.cases || []).map((c) => [c.product_key, c]));
+                remoteWs.cases.map(normalizeUserCase).filter(Boolean).forEach((c) => byKey.set(c.product_key, c));
+                userWorkspace.cases = Array.from(byKey.values());
+              }
+            }
+          }
+          await upsertBlobToOauthDrive(
+            token,
+            rootId,
+            'workspace_config.v1.json',
+            'application/json',
+            new Blob([JSON.stringify(stripSecretsFromWorkspace(userWorkspace), null, 2)], { type: 'application/json' })
+          );
+          saveUserWorkspace();
+          renderDrivePills();
+          refreshPrompt();
+          setDriveSetupStatus('Googleドライブと同期しました（アプリ管理案件 ' + userWorkspace.cases.length + '件 ※ドライブアプリ直接追加ファイルはdrive.file仕様上対象外）。');
+          showToast('Googleドライブと同期しました');
+        } catch (err) {
+          oauthAccessToken = '';
+          setDriveSetupStatus('Google同期エラー：' + String(err && err.message ? err.message : err));
+        }
+      }
+
       async function provisionWithOauthDrive(clientId) {
         const cleanCid = String(clientId || '').trim();
         if (!cleanCid) {
@@ -4460,18 +4693,8 @@ ${tokensCss}
         }
         setDriveSetupStatus('Googleログインを準備しています…');
         try {
-          const g = await loadGoogleIdentityScript();
-          const token = await new Promise((resolve, reject) => {
-            const tc = g.accounts.oauth2.initTokenClient({
-              client_id: cleanCid,
-              scope: 'https://www.googleapis.com/auth/drive.file',
-              callback: (resp) => {
-                if (resp && resp.access_token) resolve(resp.access_token);
-                else reject(new Error((resp && resp.error) || 'Google認証がキャンセルされました'));
-              }
-            });
-            tc.requestAccessToken({ prompt: 'consent' });
-          });
+          const isReconnect = Boolean(userWorkspace.drive_connection && userWorkspace.drive_connection.root_folder_id);
+          const token = await requestOauthToken(cleanCid, isReconnect ? '' : 'consent');
           oauthAccessToken = token;
 
           let manifest = DATA.starterManifest;
@@ -4511,12 +4734,12 @@ ${tokensCss}
             root_folder_url: 'https://drive.google.com/drive/folders/' + rootId,
             starter_assets_count: assets.length
           });
-          await uploadBlobToOauthDrive(
+          await upsertBlobToOauthDrive(
             token,
             rootId,
             'workspace_config.v1.json',
             'application/json',
-            new Blob([JSON.stringify(userWorkspace, null, 2)], { type: 'application/json' })
+            new Blob([JSON.stringify(stripSecretsFromWorkspace(userWorkspace), null, 2)], { type: 'application/json' })
           );
           saveUserWorkspace();
           renderDrivePills();
@@ -4566,53 +4789,81 @@ ${tokensCss}
 
         // Handle optional direct file upload when Drive is connected
         const conn = userWorkspace.drive_connection || {};
+        const shareChk = document.getElementById('chkCaseShareWithLink');
+        const allowShareLink = Boolean(shareChk && shareChk.checked);
+        const MAX_GAS_UPLOAD_BYTES = 15 * 1024 * 1024;
+        const uploadErrors = [];
         if (pickedFiles.length > 0) {
           for (let i = 0; i < pickedFiles.length; i++) {
             const f = pickedFiles[i];
             const isVideo = /^video\\//i.test(f.type) || /\\.(mp4|mov|m4v|webm)$/i.test(f.name);
             let uploadedEntry = null;
             if (conn.mode === 'gas_webapp' && conn.gas_webapp_url && typeof fetch === 'function') {
+              if (Number(f.size || 0) > MAX_GAS_UPLOAD_BYTES) {
+                uploadErrors.push(f.name + '（約' + (f.size / (1024 * 1024)).toFixed(1) + 'MB：15MB上限超過のためGoogleドライブの案件フォルダへ直接追加後に同期してください）');
+                continue;
+              }
               try {
                 if (hintEl) hintEl.textContent = 'マイドライブへファイルを格納中 (' + (i + 1) + '/' + pickedFiles.length + ')…';
                 const b64 = await readFileAsBase64(f);
-                const resp = await fetch(conn.gas_webapp_url, {
+                const gasInfo = splitGasUrlAndKey(conn.gas_webapp_url, conn.gas_sync_key);
+                const resp = await fetch(gasInfo.baseUrl, {
                   method: 'POST',
                   headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                   body: JSON.stringify({
+                    key: gasInfo.key,
                     action: 'upload_asset',
                     folder_name: nameRaw,
                     file_name: f.name,
                     mime_type: f.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
                     base64: b64,
-                    share_with_link: true
+                    share_with_link: allowShareLink
                   })
                 });
                 const resJson = await resp.json();
+                if (!resp.ok || (resJson && resJson.ok === false)) {
+                  throw new Error((resJson && resJson.error) || ('HTTP ' + resp.status));
+                }
                 if (resJson && resJson.file && resJson.file.id) {
                   uploadedEntry = {
                     name: resJson.file.name || f.name,
                     id: resJson.file.id,
                     kind: isVideo ? 'video' : 'image',
-                    source_group: 'マイドライブ格納済',
-                    download_url: resJson.file.download_url
+                    source_group: resJson.file.shared_with_link ? 'マイドライブ格納済（リンク公開）' : 'マイドライブ格納済（非公開）',
+                    download_url: resJson.file.download_url || ''
                   };
                 }
-              } catch (_e) {}
+              } catch (upErr) {
+                uploadErrors.push(f.name + '（' + String(upErr && upErr.message ? upErr.message : upErr) + '）');
+                continue;
+              }
             } else if (conn.mode === 'oauth_drive' && oauthAccessToken && conn.root_folder_id) {
               try {
                 if (hintEl) hintEl.textContent = 'Googleドライブへファイルを格納中 (' + (i + 1) + '/' + pickedFiles.length + ')…';
                 const folderId = await ensureOauthFolderPath(oauthAccessToken, conn.root_folder_id, '01_案件素材/' + nameRaw);
                 const created = await uploadBlobToOauthDrive(oauthAccessToken, folderId, f.name, f.type || 'application/octet-stream', f);
                 if (created && created.id) {
+                  let dlUrl = '';
+                  if (allowShareLink) {
+                    await driveApiJson('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(created.id) + '/permissions', oauthAccessToken, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: JSON.stringify({ role: 'reader', type: 'anyone' })
+                    });
+                    dlUrl = 'https://drive.google.com/uc?export=download&id=' + created.id;
+                  }
                   uploadedEntry = {
                     name: created.name || f.name,
                     id: created.id,
                     kind: isVideo ? 'video' : 'image',
-                    source_group: 'マイドライブ格納済',
-                    download_url: 'https://drive.google.com/uc?export=download&id=' + created.id
+                    source_group: allowShareLink ? 'マイドライブ格納済（リンク公開）' : 'マイドライブ格納済（非公開）',
+                    download_url: dlUrl
                   };
                 }
-              } catch (_e) {}
+              } catch (upErr) {
+                uploadErrors.push(f.name + '（' + String(upErr && upErr.message ? upErr.message : upErr) + '）');
+                continue;
+              }
             }
             if (!uploadedEntry) {
               uploadedEntry = {
@@ -4626,6 +4877,12 @@ ${tokensCss}
             if (isVideo) videos.push(uploadedEntry);
             else images.push(uploadedEntry);
           }
+        }
+
+        if (uploadErrors.length > 0 && pickedFiles.length === uploadErrors.length && !existing && !driveUrlRaw) {
+          if (hintEl) hintEl.textContent = 'アップロードに失敗しました：' + uploadErrors.join(' / ');
+          showToast('ファイルアップロードに失敗しました（詳細をフォーム下部で確認）');
+          return;
         }
 
         const savedCase = normalizeUserCase({
@@ -4653,11 +4910,28 @@ ${tokensCss}
         saveUserWorkspace();
 
         if (conn.mode === 'gas_webapp' && conn.gas_webapp_url && typeof fetch === 'function') {
-          fetch(conn.gas_webapp_url, {
+          const gasInfo = splitGasUrlAndKey(conn.gas_webapp_url, conn.gas_sync_key);
+          fetch(gasInfo.baseUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'save_case', case: savedCase })
+            body: JSON.stringify({ key: gasInfo.key, action: 'save_case', case: savedCase })
           }).catch(() => {});
+        } else if (conn.mode === 'oauth_drive' && oauthAccessToken && conn.root_folder_id) {
+          upsertBlobToOauthDrive(
+            oauthAccessToken,
+            conn.root_folder_id,
+            'workspace_config.v1.json',
+            'application/json',
+            new Blob([JSON.stringify(stripSecretsFromWorkspace(userWorkspace), null, 2)], { type: 'application/json' })
+          ).catch(() => {});
+        }
+
+        if (uploadErrors.length > 0) {
+          if (hintEl) hintEl.textContent = '案件は保存しましたが、一部ファイルの格納に失敗しました：' + uploadErrors.join(' / ');
+          renderDrivePills();
+          applySelectCase(savedCase);
+          showToast('一部ファイルのアップロードに失敗しました');
+          return;
         }
 
         closeCaseEditor();
@@ -4699,7 +4973,8 @@ ${tokensCss}
       }
 
       function exportWorkspaceBackup() {
-        const payloadText = JSON.stringify(userWorkspace, null, 2);
+        const sanitized = stripSecretsFromWorkspace(userWorkspace);
+        const payloadText = JSON.stringify(sanitized, null, 2);
         try {
           const blob = new Blob([payloadText], { type: 'application/json' });
           const url = URL.createObjectURL(blob);
@@ -4710,9 +4985,9 @@ ${tokensCss}
           a.click();
           a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 1000);
-          showToast('workspace_config.v1.json を書き出しました');
+          showToast('workspace_config.v1.json を書き出しました（アクセスキーは自動除外）');
         } catch (_e) {
-          copyToClipboard(payloadText, '案件設定をクリップボードへコピーしました');
+          copyToClipboard(payloadText, '案件設定をクリップボードへコピーしました（アクセスキーは自動除外）');
         }
       }
 
@@ -4736,7 +5011,7 @@ ${tokensCss}
         if (openDriveBtn) openDriveBtn.addEventListener('click', toggleDrivePanel);
         const navDriveBtn = document.getElementById('navDriveSetupBtn');
         if (navDriveBtn) navDriveBtn.addEventListener('click', () => {
-          setWorkspaceMode('quick');
+          setActiveMode('quick');
           const dp = document.getElementById('driveSetupPanel');
           const cp = document.getElementById('caseEditorPanel');
           if (cp) cp.hidden = true;
@@ -4769,7 +5044,9 @@ ${tokensCss}
         if (connectGasBtn) {
           connectGasBtn.addEventListener('click', () => {
             const url = document.getElementById('inpGasWebAppUrl').value.trim();
-            syncFromGasWebApp(url);
+            const keyEl = document.getElementById('inpGasSyncKey');
+            const key = keyEl ? keyEl.value.trim() : '';
+            syncFromGasWebApp(url, key);
           });
         }
 
@@ -4778,9 +5055,9 @@ ${tokensCss}
           syncBtn.addEventListener('click', () => {
             const conn = userWorkspace.drive_connection || {};
             if (conn.mode === 'gas_webapp' && conn.gas_webapp_url) {
-              syncFromGasWebApp(conn.gas_webapp_url);
+              syncFromGasWebApp(conn.gas_webapp_url, conn.gas_sync_key);
             } else if (conn.mode === 'oauth_drive') {
-              provisionWithOauthDrive(conn.google_client_id || document.getElementById('inpGoogleClientId').value.trim());
+              syncFromOauthDrive(conn.google_client_id || document.getElementById('inpGoogleClientId').value.trim());
             }
           });
         }
@@ -4818,10 +5095,40 @@ ${tokensCss}
             userWorkspace.drive_connection = createEmptyWorkspace().drive_connection;
             const gasInp = document.getElementById('inpGasWebAppUrl');
             if (gasInp) gasInp.value = '';
+            const gasKeyInp = document.getElementById('inpGasSyncKey');
+            if (gasKeyInp) gasKeyInp.value = '';
             saveUserWorkspace();
             renderDrivePills();
             setDriveSetupStatus('マイGoogleドライブとの接続を解除しました（ローカル登録案件は残ります）。');
             showToast('ドライブ接続を解除しました');
+          });
+        }
+
+        const resetBrowserBtn = document.getElementById('resetBrowserWorkspaceBtn');
+        if (resetBrowserBtn) {
+          resetBrowserBtn.addEventListener('click', () => {
+            const hasConfirm = typeof window !== 'undefined' && typeof window.confirm === 'function';
+            if (hasConfirm && !window.confirm('このブラウザに保存されている案件・接続設定・アクセスキーをすべて消去しますか？（Googleドライブ側のファイルは消えません）')) {
+              return;
+            }
+            oauthAccessToken = '';
+            selectedDriveProduct = null;
+            userWorkspace = createEmptyWorkspace();
+            try {
+              if (typeof localStorage !== 'undefined' && localStorage) {
+                localStorage.removeItem(WORKSPACE_STORAGE_KEY);
+              }
+            } catch (_e) {}
+            const gasInp = document.getElementById('inpGasWebAppUrl');
+            if (gasInp) gasInp.value = '';
+            const gasKeyInp = document.getElementById('inpGasSyncKey');
+            if (gasKeyInp) gasKeyInp.value = '';
+            document.getElementById('inpProduct').value = '';
+            rebuildDriveFileIndex();
+            renderDrivePills();
+            refreshPrompt();
+            setDriveSetupStatus('このブラウザの保存データをすべて初期化しました。');
+            showToast('ブラウザ内の保存データを全消去しました');
           });
         }
 
@@ -5099,6 +5406,12 @@ ${tokensCss}
             spLink.href = parsedSp.href;
             spLink.hidden = false;
             document.getElementById('navOpenMuseLink').href = parsedSp.href;
+            const museWebEl = document.getElementById('openMuseWebLink');
+            if (museWebEl) museWebEl.href = parsedSp.href;
+            const musePdcaEl = document.getElementById('openMusePdcaLink');
+            if (musePdcaEl) musePdcaEl.href = parsedSp.href;
+            const museMobEl = document.getElementById('mobileOpenMuseLink');
+            if (museMobEl) museMobEl.href = parsedSp.href;
           }
         } catch (_e) {}
       }
@@ -5525,7 +5838,7 @@ ${tokensCss}
           const rowsHtml = sources.map((src, idx) => {
             const isDrive = src.kind === 'drive' || Boolean(src.driveId);
             const isAi = src.kind === 'muse_video' || src.kind === 'ai' || src.kind === 'generated';
-            const badgeText = isDrive ? '共有フォルダの実写' : (isAi ? 'Museで作った動画' : '手元の動画');
+            const badgeText = isDrive ? 'マイドライブの実写' : (isAi ? 'Museで作った動画' : '手元の動画');
             const badgeCls = isDrive
               ? 'hybrid-slot-badge hybrid-slot-badge--drive'
               : (isAi ? 'hybrid-slot-badge hybrid-slot-badge--ai' : 'hybrid-slot-badge');
@@ -5982,6 +6295,11 @@ ${tokensCss}
         ) {
           const bIdx = Math.max(0, Math.min(parsed.subtitles.length - 1, Math.round(Number(parsed.cta_arrow_from_beat)) - 1));
           document.getElementById('inpArrowSec').value = String(Number((parsed.subtitles[bIdx] && parsed.subtitles[bIdx].start) || 0));
+        } else if (Array.isArray(parsed.subtitles) && parsed.subtitles.length > 0) {
+          const maxEnd = parsed.subtitles.reduce((mx, s) => Math.max(mx, Number((s && s.end) || 0)), 0);
+          if (maxEnd > 0) {
+            document.getElementById('inpArrowSec').value = String(Number(Math.max(0, maxEnd - 2.5).toFixed(1)));
+          }
         }
         if (typeof parsed.caption === 'string' && parsed.caption.trim()) {
           outCaptionInput.value = parsed.caption.trim();
@@ -7147,7 +7465,9 @@ ${tokensCss}
             dlLink.hidden = false;
             stepProgress.step3Exported = true;
             updateStepperUi();
-            statusEl.textContent = '完成しました（' + outTimelineElapsed.toFixed(1) + '秒）· 「完成動画を保存」を押して端末に保存してください';
+            statusEl.textContent = isMp4
+              ? '完成しました（' + outTimelineElapsed.toFixed(1) + '秒 · MP4）· 「完成動画を保存」を押して端末に保存してください'
+              : '完成しました（' + outTimelineElapsed.toFixed(1) + '秒 · WebM）· iPhoneやTikTokアプリで読み込めない場合はSafari/Chrome最新版でMP4書き出しするか変換して投稿してください';
           } else if (recorder) {
             statusEl.textContent = '書き出しエラー：フレームを録画できませんでした';
           } else {
@@ -7441,6 +7761,6 @@ fs.writeFileSync(path.join(DIST_DIR, 'index.html'), html, 'utf8');
 const sizeKb = (Buffer.byteLength(html, 'utf8') / 1024).toFixed(1);
 const llmsKb = (Buffer.byteLength(expandedLlms, 'utf8') / 1024).toFixed(1);
 console.log(`Built dist/ successfully (BASE_URL=${BASE_URL})`);
-console.log(`- index.html (OS v9.2 Self-Explanatory 3-Step Narrative Workflow + Drive Sync + Finisher): ${sizeKb} KB`);
+console.log(`- index.html (OS v20.0 OSS Self-Service Workbench + Drive Sync + Finisher): ${sizeKb} KB`);
 console.log(`- llms.txt (1-URL Self-Contained Master Brain + Clean Monid Digest): ${llmsKb} KB`);
 console.log(`- Clean catalog entries: ${cleanEntries.length}, Clean formats: ${liveDb.vessels.length}, Clean A/B pairs: ${(liveDb.same_account_ab_pairs || []).length}`);

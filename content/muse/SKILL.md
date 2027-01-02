@@ -3,7 +3,7 @@ name: tiktok-shop-muse2-os
 description: 禁止型・違反リスク動画を完全排除したクリーンDBと福島式・構成＆台本エンジン（MOL×STOP/PAYOFF/CHOOSE → 疑問の会話順プロット＆アイロニー → 当事者独り言原稿 → 敵対的N1選抜）を用い、未知の商品名/URLと実物写真（@Image1）からリサーチ・台本・Muse Image 2 / Video 2 直接生成・仕上げJSON・48h仮説検証PDCAまでを100% Meta Muse内で完結させるスキル。
 compatibility: Meta Muse (Muse Spark + Muse Image 2 + Muse Video 2 + Muse Spaces / Muse Code)
 metadata:
-  version: "9.2"
+  version: "20.0"
   guide_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/llms.txt"
   studio_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/"
   finisher_app_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/#finisher"
@@ -12,7 +12,6 @@ metadata:
   winning_hooks_live_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/winning_hooks_live.v1.json"
   vessels_and_prompts_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/vessels_and_prompts.v1.json"
   script_handbook_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SCRIPT_HANDBOOK.md"
-  cases_db_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/cases_db.v1.json"
   research_brain_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/auto_research_brain.v1.json"
   prompt_brain_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/data/muse2_prompt_brain.v1.json"
   space_blueprint_url: "https://fukushima-cyber.github.io/tiktok-shop-ai-os/muse/SPACE_APP.md"

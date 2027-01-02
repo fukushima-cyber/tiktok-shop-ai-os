@@ -158,9 +158,9 @@
     "hybrid_asset_gapfill_spec": {
       "principle_id": "R15_HYBRID_REAL_AI_CONTINUITY_LOCK",
       "modes": [
-        "1. 実写完結：共有Driveや手元の実写動画で台本の全カットが揃う時は100%実写をジェットカット",
+        "1. 実写完結：マイドライブや手元の実写動画で台本の全カットが揃う時は100%実写をジェットカット",
         "2. ハイブリッド差分補完：商品ラベル接写・肌や手元の質感マクロ・終盤ボトル正面は実写を100%優先し、足りない1〜3カット（冒頭0〜2秒の日常失敗場面・引きの生活動線・別アングル反応等）のみ Muse Image 2 + Muse Video 2 で追加生成",
-        "3. 写真起点フルAI生成：動画0本・基準写真のみ（TYMOや写真1枚商材）は @Image1 固定で全カット生成"
+        "3. 写真起点フルAI生成：動画0本・基準写真のみ（基準写真1枚のみの商材）は @Image1 固定で全カット生成"
       ],
       "continuity_lock": "同じ手元距離で実写（ネイル・袖・HDR色味）とAI素爪を直結させず画角を2段階以上変える。同一空間で繋ぐAIカットは `scripts/frame_sheet.py --extract-ref <real_video> --at 0.5 --out ref_sdr.png` で実写からSDR bt709変換済み基準静止画を切り出して `@Image2` に渡し、壁面・色温度・袖口・爪の特徴を一致させる。",
       "finisher_contract": "混在時は仕上げJSONに `clip_sources`（`clip` / `kind: \"muse_video\" | \"drive\"` / `drive_id` / `label`）と `clip_trims` を出力し、`scripts/muse_vm_finisher.py` および公開サイト `#finisher` で自動整列・bt709統一・-46dB音床統一して1本に結合する。"

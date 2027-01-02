@@ -491,6 +491,8 @@ const DRIVE_ROOT_NAME = "TikTok Shop Studio（マイ素材ドライブ）";
 const PROP_ROOT_FOLDER_ID = "TTS_STUDIO_ROOT_FOLDER_ID";
 const PROP_SYNC_KEY = "TTS_STUDIO_SYNC_KEY";
 const PROP_BASE_URL = "TTS_STUDIO_STARTER_BASE_URL";
+const PROP_STARTER_COUNT = "TTS_STUDIO_STARTER_COUNT";
+const MAX_UPLOAD_BASE64_CHARS = 22 * 1024 * 1024; // ~16MB raw binary limit for GAS doPost stability
 
 const IMAGE_EXTS = { jpg: true, jpeg: true, png: true, webp: true };
 const VIDEO_EXTS = { mp4: true, mov: true, m4v: true, webm: true };
@@ -575,26 +577,59 @@ function makeSlugKey_(name, fallbackId) {
 
 function parseCaseMemoText_(rawText) {
   const out = {};
+  let currentListKey = null;
   const lines = String(rawText || "").split(/\r?\n/);
   for (let i = 0; i < lines.length; i++) {
     const m = lines[i].match(/^\s*([^:：]+)\s*[:：]\s*(.*)\s*$/);
-    if (!m) continue;
+    if (!m) {
+      const cont = lines[i].trim().replace(/^[-・*]\s*/, "").trim();
+      if (cont && (currentListKey === "confirmed_facts" || currentListKey === "ng_words")) {
+        if (!Array.isArray(out[currentListKey])) out[currentListKey] = [];
+        out[currentListKey].push(cont);
+      } else if (cont && currentListKey === "required_legal_note") {
+        out.required_legal_note = ((out.required_legal_note || "") + "\n" + cont).trim();
+      }
+      continue;
+    }
     const k = m[1].trim();
     const v = m[2].trim();
-    if (!v) continue;
-    if (k === "商品名" || k === "案件名") out.display_name = v;
-    else if (k === "カテゴリ" || k === "ジャンル") out.category = v;
-    else if (k === "前後比較" || k === "使用前後比較") {
-      out.before_after_eligible = /^(ok|true|yes|あり|可|使える)$/i.test(v);
+    currentListKey = null;
+    if (k === "商品名" || k === "案件名") {
+      if (v) out.display_name = v;
+    } else if (k === "カテゴリ" || k === "ジャンル") {
+      if (v) out.category = v;
+    } else if (k === "前後比較" || k === "使用前後比較") {
+      if (v) out.before_after_eligible = /^(ok|true|yes|あり|可|使える)$/i.test(v);
     } else if (k === "確定事実" || k === "特徴") {
-      out.confirmed_facts = v.split(/[\/／|｜]/).map((s) => s.trim()).filter(Boolean);
+      currentListKey = "confirmed_facts";
+      if (v) out.confirmed_facts = v.split(/[\/／|｜]/).map((s) => s.trim()).filter(Boolean);
     } else if (k === "NGワード" || k === "NG" || k === "注意点") {
-      out.ng_words = v.split(/[,、\/／]/).map((s) => s.trim()).filter(Boolean);
+      currentListKey = "ng_words";
+      if (v) out.ng_words = v.split(/[,、\/／]/).map((s) => s.trim()).filter(Boolean);
     } else if (k === "常時注記") {
-      out.required_legal_note = v.replace(/\\n/g, "\n");
+      currentListKey = "required_legal_note";
+      if (v) out.required_legal_note = v.replace(/\\n/g, "\n");
     }
   }
   return out;
+}
+
+function fetchWithRetry_(url, maxRetries) {
+  const attempts = Math.max(1, Number(maxRetries || 2));
+  let lastResp = null;
+  let lastErr = null;
+  for (let a = 1; a <= attempts; a++) {
+    try {
+      const resp = UrlFetchApp.fetch(url, { muteHttpExceptions: true });
+      if (resp.getResponseCode() === 200) return resp;
+      lastResp = resp;
+    } catch (err) {
+      lastErr = err;
+    }
+    if (a < attempts) Utilities.sleep(800 * a);
+  }
+  if (lastResp) return lastResp;
+  throw lastErr || new Error("Fetch failed: " + url);
 }
 
 function collectMediaFromFolder_(folder, sourceGroup, imagesOut, videosOut) {
@@ -727,10 +762,11 @@ function setupMyDrive(customBaseUrl) {
   let installed = 0;
   let skipped = 0;
   let totalManifestItems = 0;
+  const failed = [];
 
   if (baseUrl) {
     const manifestUrl = baseUrl + "/starter-kit/manifest.json";
-    const resp = UrlFetchApp.fetch(manifestUrl, { muteHttpExceptions: true });
+    const resp = fetchWithRetry_(manifestUrl, 2);
     if (resp.getResponseCode() !== 200) {
       throw new Error("starter-kit/manifest.json の取得に失敗しました (HTTP " + resp.getResponseCode() + "): " + manifestUrl);
     }
@@ -747,32 +783,45 @@ function setupMyDrive(customBaseUrl) {
         continue;
       }
       const assetUrl = baseUrl + "/" + String(item.source_rel_url || "").replace(/^\/+/, "");
-      const fileResp = UrlFetchApp.fetch(assetUrl, { muteHttpExceptions: true });
-      if (fileResp.getResponseCode() !== 200) {
-        Logger.log("Skip failed asset (" + fileResp.getResponseCode() + "): " + assetUrl);
-        continue;
+      try {
+        const fileResp = fetchWithRetry_(assetUrl, 2);
+        if (fileResp.getResponseCode() !== 200) {
+          failed.push(item.name + " (HTTP " + fileResp.getResponseCode() + ")");
+          Logger.log("Skip failed asset (" + fileResp.getResponseCode() + "): " + assetUrl);
+          continue;
+        }
+        const blob = fileResp.getBlob().setName(item.name);
+        targetFolder.createFile(blob);
+        installed++;
+      } catch (err) {
+        failed.push(item.name + " (" + String(err) + ")");
+        Logger.log("Skip failed asset (error): " + assetUrl + " -> " + String(err));
       }
-      const blob = fileResp.getBlob().setName(item.name);
-      targetFolder.createFile(blob);
-      installed++;
     }
   }
 
-  const payload = buildWorkspacePayload_(root, totalManifestItems);
+  const storedCount = installed + skipped;
+  props.setProperty(PROP_STARTER_COUNT, String(storedCount));
+  const payload = buildWorkspacePayload_(root, storedCount);
   writeOrReplaceTextFile_(root, "workspace_config.v1.json", JSON.stringify(payload, null, 2), "application/json");
 
   Logger.log("=== TikTok Shop Studio マイ素材ドライブ自動構築 完了 ===");
   Logger.log("マイドライブURL: https://drive.google.com/drive/folders/" + root.getId());
-  Logger.log("スターター素材: 新規格納 " + installed + "件 ／ 既存保持 " + skipped + "件");
+  Logger.log("スターター素材: 新規格納 " + installed + "件 ／ 既存保持 " + skipped + "件 ／ 目標 " + totalManifestItems + "件");
+  if (failed.length > 0) {
+    Logger.log("未取得ファイル（" + failed.length + "件・setupMyDriveを再実行すると未取得分のみ再開します）: " + failed.join(", "));
+  }
   Logger.log("検出されたマイ案件数: " + payload.cases.length + "件");
   Logger.log("専用アクセスキー (key): " + syncKey);
-  Logger.log("WebアプリURLをデプロイ後、末尾に ?key=" + syncKey + " を付けてWeb画面の「ドライブ自動設定」へ貼り付けてください。");
+  Logger.log("WebアプリURLをデプロイ後、Web画面の「ドライブ自動設定」へURLとアクセスキーを貼り付けてください。");
   return {
-    ok: true,
+    ok: failed.length === 0,
     root_folder_id: root.getId(),
     root_folder_url: "https://drive.google.com/drive/folders/" + root.getId(),
     installed: installed,
     skipped: skipped,
+    failed: failed,
+    starter_assets_count: storedCount,
     sync_key: syncKey,
     cases_count: payload.cases.length,
   };
@@ -785,18 +834,24 @@ function jsonOut_(obj) {
 function checkAuth_(e, bodyObj) {
   const props = PropertiesService.getScriptProperties();
   const storedKey = props.getProperty(PROP_SYNC_KEY);
-  if (!storedKey) return true;
-  const reqKey = (e && e.parameter && e.parameter.key) || (bodyObj && bodyObj.key) || "";
+  if (!storedKey) return false;
+  const reqKey = (bodyObj && bodyObj.key) || (e && e.parameter && e.parameter.key) || "";
   return String(reqKey) === String(storedKey);
+}
+
+function getStarterCount_(props) {
+  const raw = Number(props.getProperty(PROP_STARTER_COUNT) || 0);
+  return Number.isFinite(raw) && raw > 0 ? raw : 0;
 }
 
 function handleAction_(action, params, bodyObj) {
   const props = PropertiesService.getScriptProperties();
   const root = getOrCreateRootFolder_(props);
   const casesRoot = getOrCreateSubFolder_(root, "01_案件素材");
+  const starterCount = getStarterCount_(props);
 
   if (action === "sync") {
-    const payload = buildWorkspacePayload_(root, 23);
+    const payload = buildWorkspacePayload_(root, starterCount);
     writeOrReplaceTextFile_(root, "workspace_config.v1.json", JSON.stringify(payload, null, 2), "application/json");
     return Object.assign({ ok: true }, payload);
   }
@@ -807,7 +862,21 @@ function handleAction_(action, params, bodyObj) {
     if (!folderName) {
       return { ok: false, error: "案件名が必要です" };
     }
-    const targetFolder = getOrCreateSubFolder_(casesRoot, folderName);
+    let targetFolder = null;
+    if (caseData.folder_id) {
+      try {
+        const existingById = DriveApp.getFolderById(String(caseData.folder_id));
+        if (!existingById.isTrashed()) {
+          if (existingById.getName() !== folderName) {
+            existingById.setName(folderName);
+          }
+          targetFolder = existingById;
+        }
+      } catch (_e) {}
+    }
+    if (!targetFolder) {
+      targetFolder = getOrCreateSubFolder_(casesRoot, folderName);
+    }
     const metaToSave = {
       product_key: caseData.product_key || makeSlugKey_(folderName, targetFolder.getId()),
       case_id: caseData.case_id || caseData.product_key || makeSlugKey_(folderName, targetFolder.getId()),
@@ -831,7 +900,7 @@ function handleAction_(action, params, bodyObj) {
       "常時注記: " + String(metaToSave.required_legal_note || "").replace(/\r?\n/g, "\\n"),
     ];
     writeOrReplaceTextFile_(targetFolder, "案件メモ.txt", memoLines.join("\n") + "\n", "text/plain");
-    const payload = buildWorkspacePayload_(root, 23);
+    const payload = buildWorkspacePayload_(root, starterCount);
     writeOrReplaceTextFile_(root, "workspace_config.v1.json", JSON.stringify(payload, null, 2), "application/json");
     return Object.assign({ ok: true, folder_id: targetFolder.getId() }, payload);
   }
@@ -841,20 +910,25 @@ function handleAction_(action, params, bodyObj) {
     const fileName = String((bodyObj && bodyObj.file_name) || "").trim();
     const mimeType = String((bodyObj && bodyObj.mime_type) || "application/octet-stream").trim();
     const base64Data = String((bodyObj && bodyObj.base64) || "").trim();
-    const shareLink = Boolean(bodyObj && bodyObj.share_with_link);
+    const shareLink = bodyObj && bodyObj.share_with_link === true;
     if (!folderName || !fileName || !base64Data) {
       return { ok: false, error: "folder_name, file_name, base64 が必要です" };
+    }
+    if (base64Data.length > MAX_UPLOAD_BASE64_CHARS) {
+      return { ok: false, error: "ファイルサイズ上限（約15MB）を超えています。Googleドライブの案件フォルダへ直接追加後に同期してください。" };
     }
     const targetFolder = getOrCreateSubFolder_(casesRoot, folderName);
     const bytes = Utilities.base64Decode(base64Data);
     const blob = Utilities.newBlob(bytes, mimeType, fileName);
     const created = targetFolder.createFile(blob);
+    let shared = false;
     if (shareLink) {
       try {
         created.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+        shared = true;
       } catch (_e) {}
     }
-    const payload = buildWorkspacePayload_(root, 23);
+    const payload = buildWorkspacePayload_(root, starterCount);
     writeOrReplaceTextFile_(root, "workspace_config.v1.json", JSON.stringify(payload, null, 2), "application/json");
     return Object.assign(
       {
@@ -862,7 +936,8 @@ function handleAction_(action, params, bodyObj) {
         file: {
           id: created.getId(),
           name: created.getName(),
-          download_url: "https://drive.google.com/uc?export=download&id=" + created.getId(),
+          shared_with_link: shared,
+          download_url: shared ? ("https://drive.google.com/uc?export=download&id=" + created.getId()) : "",
         },
       },
       payload
@@ -882,7 +957,7 @@ function handleAction_(action, params, bodyObj) {
         f.setTrashed(true);
       }
     }
-    const payload = buildWorkspacePayload_(root, 23);
+    const payload = buildWorkspacePayload_(root, starterCount);
     writeOrReplaceTextFile_(root, "workspace_config.v1.json", JSON.stringify(payload, null, 2), "application/json");
     return Object.assign({ ok: true }, payload);
   }
@@ -892,10 +967,13 @@ function handleAction_(action, params, bodyObj) {
 
 function doGet(e) {
   if (!checkAuth_(e, null)) {
-    return jsonOut_({ ok: false, error: "Unauthorized: invalid key" });
+    return jsonOut_({ ok: false, error: "Unauthorized: run setupMyDrive() first and supply a valid key" });
   }
   const action = (e && e.parameter && e.parameter.action) || "sync";
-  return jsonOut_(handleAction_(action, (e && e.parameter) || {}, null));
+  if (action !== "sync") {
+    return jsonOut_({ ok: false, error: "POST required for write/delete actions" });
+  }
+  return jsonOut_(handleAction_("sync", (e && e.parameter) || {}, null));
 }
 
 function doPost(e) {
@@ -908,7 +986,7 @@ function doPost(e) {
     return jsonOut_({ ok: false, error: "Invalid request body" });
   }
   if (!checkAuth_(e, bodyObj)) {
-    return jsonOut_({ ok: false, error: "Unauthorized: invalid key" });
+    return jsonOut_({ ok: false, error: "Unauthorized: run setupMyDrive() first and supply a valid key" });
   }
   const action = bodyObj.action || (e && e.parameter && e.parameter.action) || "sync";
   return jsonOut_(handleAction_(action, (e && e.parameter) || {}, bodyObj));
