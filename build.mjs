@@ -2055,6 +2055,7 @@ ${tokensCss}
         </div>
       </div>
       <div class="nav-right">
+        <span class="panel-note" id="activeUserBadge" hidden></span>
         <button type="button" class="btn-outline btn-nav-compact nav-folder-link" id="navDriveSetupBtn">マイドライブ設定</button>
         <a class="btn-outline btn-nav-compact nav-folder-link" id="navOpenMyDriveLink" href="#" target="_blank" rel="noopener" hidden>マイドライブ ↗</a>
         <a class="btn-primary btn-nav-compact" id="navOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
@@ -2107,7 +2108,7 @@ ${tokensCss}
             </div>
 
             <div class="empty-cases-box" id="emptyMyCasesBox">
-              <p class="empty-cases-text">あなたが登録した案件だけがここに表示されます。初回はマイドライブを自動構築するとフォント・汎用素材も一式入ります。</p>
+              <p class="empty-cases-text" id="emptyMyCasesText">あなたが登録した案件だけがここに表示されます。初回はマイドライブを自動構築するとフォント・汎用素材も一式入ります。</p>
               <div class="empty-cases-actions">
                 <button type="button" class="btn-primary btn-compact" id="openAddCaseBtn">＋ 自分の案件を登録する</button>
                 <button type="button" class="btn-outline btn-compact" id="openDriveSetupEmptyBtn">マイドライブを自動構築</button>
@@ -2689,6 +2690,40 @@ ${tokensCss}
               </div>
             </details>
 
+            <details class="disclosure-box" id="perUserIssuerDisclosure">
+              <summary class="disclosure-summary" id="perUserIssuer">人別の専用リンクを発行する（初期状態で配布）</summary>
+              <div class="disclosure-body">
+                <p class="faq-answer" style="margin-bottom: var(--space-sm);">
+                  受け取る人の名前や番号を入れるだけで、その人専用の初期状態リンクを発行できます。同じパソコンやブラウザを複数人で使っても、登録した案件やドライブ設定が人ごとに完全に分かれます（1行に1名ずつ入れると複数人分をまとめて作成できます）。
+                </p>
+                <div class="form-grid form-grid-2" style="margin-bottom: var(--space-sm);">
+                  <div class="field">
+                    <label class="field-label" for="inpIssueUsers">発行する相手（1行に1名・複数可）</label>
+                    <textarea class="input-ctrl" id="inpIssueUsers" rows="3" placeholder="例:&#10;田中&#10;佐藤&#10;鈴木"></textarea>
+                  </div>
+                  <div class="field">
+                    <label class="field-label" for="inpIssueSharedSpace">任意：共有用の Meta Muse 専用ページリンク</label>
+                    <input class="input-ctrl" id="inpIssueSharedSpace" type="url" placeholder="https://www.meta.ai/...（未入力なら標準のMeta Museが開きます）">
+                    <label class="check-chip" for="chkIssueRandomSuffix" style="margin-top: var(--space-xs);">
+                      <input class="check-input" type="checkbox" id="chkIssueRandomSuffix">
+                      <span>推測されにくいランダム文字を末尾に付ける（例：田中-k8m2）</span>
+                    </label>
+                  </div>
+                </div>
+                <div class="prompt-frame" style="margin-bottom: var(--space-sm);">
+                  <div class="prompt-bar">
+                    <span class="prompt-caption" id="issuedLinksCaption">発行された人別の専用リンク</span>
+                  </div>
+                  <pre class="prompt-pre" id="issuedLinksOutput" tabindex="0">上の欄に相手の名前や番号を入力すると、ここに人別の専用リンクが表示されます。</pre>
+                </div>
+                <div class="action-row">
+                  <button type="button" class="btn-primary btn-compact" id="copyIssuedUrlsBtn">専用リンクをコピー</button>
+                  <button type="button" class="btn-outline btn-compact" id="copyIssuedMessageBtn">初回案内メッセージごとコピー</button>
+                  <a class="btn-outline btn-compact" id="openIssuedPreviewLink" href="#" target="_blank" rel="noopener" hidden>先頭のリンクを別タブで確認 ↗</a>
+                </div>
+              </div>
+            </details>
+
             <details class="disclosure-box" id="adminDisclosure">
               <summary class="disclosure-summary" id="feeds">管理者・開発者メニュー（チーム配布用リンクの作成 ／ 裏側のデータ一覧）</summary>
               <div class="disclosure-body">
@@ -2777,7 +2812,27 @@ ${tokensCss}
       })();
       const BASE = LIVE_SITE_BASE || DATA.baseUrl;
 
-      const WORKSPACE_STORAGE_KEY = 'tts_studio_user_workspace_v1';
+      function sanitizeUserProfileKey(raw) {
+        return String(raw || '')
+          .trim()
+          .replace(/[\\u0000-\\u001f\\u007f<>'"\\\\\\/?&#]+/g, '')
+          .replace(/\\s+/g, '-')
+          .slice(0, 40);
+      }
+
+      const ACTIVE_USER_PROFILE = (() => {
+        try {
+          const sp = new URLSearchParams((window.location && window.location.search) || '');
+          const raw = sp.get('user') || sp.get('u') || sp.get('member') || '';
+          return sanitizeUserProfileKey(raw);
+        } catch (_e) {
+          return '';
+        }
+      })();
+
+      const WORKSPACE_STORAGE_KEY = ACTIVE_USER_PROFILE
+        ? ('tts_studio_user_workspace_v1::' + encodeURIComponent(ACTIVE_USER_PROFILE))
+        : 'tts_studio_user_workspace_v1';
       let oauthAccessToken = '';
       let editingCaseKey = null;
       let myCaseSearchQuery = '';
@@ -2786,6 +2841,7 @@ ${tokensCss}
         return {
           schema: 'tiktok_shop_ai_os.user_workspace.v1',
           version: '20.0.0',
+          profile_name: ACTIVE_USER_PROFILE,
           synced_at: '',
           drive_connection: {
             mode: 'none',
@@ -5426,6 +5482,154 @@ ${tokensCss}
       document.getElementById('copySpaceSetupBtn').addEventListener('click', () => {
         copyToClipboard(buildSpaceSetupText(), '管理者用の専用Space作成文をコピーしました');
       });
+
+      // Active per-user workspace badge & greeting
+      (function applyActiveUserProfileUi() {
+        const badgeEl = document.getElementById('activeUserBadge');
+        const emptyTxtEl = document.getElementById('emptyMyCasesText');
+        if (ACTIVE_USER_PROFILE) {
+          if (badgeEl) {
+            badgeEl.textContent = '専用スペース：' + ACTIVE_USER_PROFILE;
+            badgeEl.hidden = false;
+          }
+          if (emptyTxtEl) {
+            emptyTxtEl.textContent = ACTIVE_USER_PROFILE + 'さんの専用スペースです。あなたが登録した案件だけがここに保存され、他の人のデータとは完全に分かれます。';
+          }
+        }
+      })();
+
+      // Per-user initial link issuer (single & bulk)
+      (function wirePerUserIssuer() {
+        const usersEl = document.getElementById('inpIssueUsers');
+        const spaceEl = document.getElementById('inpIssueSharedSpace');
+        const randEl = document.getElementById('chkIssueRandomSuffix');
+        const outEl = document.getElementById('issuedLinksOutput');
+        const capEl = document.getElementById('issuedLinksCaption');
+        const copyUrlsBtn = document.getElementById('copyIssuedUrlsBtn');
+        const copyMsgBtn = document.getElementById('copyIssuedMessageBtn');
+        const previewLink = document.getElementById('openIssuedPreviewLink');
+        if (!usersEl || !outEl) return;
+
+        const randomCache = new Map();
+        function getRandomSuffixFor(name) {
+          if (!randomCache.has(name)) {
+            const chars = 'abcdefghjkmnpqrstuvwxyz23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+              code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            randomCache.set(name, code);
+          }
+          return randomCache.get(name);
+        }
+
+        function buildIssuedEntries() {
+          const rawLines = String(usersEl.value || '')
+            .split(/\\r?\\n/)
+            .map((s) => s.trim())
+            .filter(Boolean);
+          const useRand = Boolean(randEl && randEl.checked);
+          const rawSpace = String((spaceEl && spaceEl.value) || '').trim();
+          let validSpace = '';
+          if (rawSpace) {
+            try {
+              const u = new URL(rawSpace);
+              const h = u.hostname.toLowerCase();
+              if (u.protocol === 'https:' && (h === 'meta.ai' || h.endsWith('.meta.ai') || h === 'meta.com' || h.endsWith('.meta.com'))) {
+                validSpace = u.href;
+              }
+            } catch (_e) {}
+          }
+          const baseRoot = BASE.replace(/\\/+$/, '') + '/';
+          const items = [];
+          rawLines.forEach((rawName) => {
+            const baseKey = sanitizeUserProfileKey(rawName);
+            if (!baseKey) return;
+            const finalKey = useRand ? (baseKey.slice(0, 35) + '-' + getRandomSuffixFor(baseKey)) : baseKey;
+            const params = new URLSearchParams();
+            params.set('user', finalKey);
+            if (validSpace) params.set('space', validSpace);
+            items.push({
+              label: rawName,
+              key: finalKey,
+              url: baseRoot + '?' + params.toString()
+            });
+          });
+          return items;
+        }
+
+        function refreshIssuedLinks() {
+          const items = buildIssuedEntries();
+          if (items.length === 0) {
+            outEl.textContent = '上の欄に相手の名前や番号を入力すると、ここに人別の専用リンクが表示されます。';
+            if (capEl) capEl.textContent = '発行された人別の専用リンク';
+            if (previewLink) previewLink.hidden = true;
+            return items;
+          }
+          if (capEl) capEl.textContent = '発行された人別の専用リンク（' + items.length + '名分）';
+          outEl.textContent = items.length === 1
+            ? items[0].url
+            : items.map((it) => it.label + '：' + it.url).join('\\n');
+          if (previewLink) {
+            previewLink.href = items[0].url;
+            previewLink.hidden = false;
+          }
+          return items;
+        }
+
+        usersEl.addEventListener('input', refreshIssuedLinks);
+        if (spaceEl) spaceEl.addEventListener('input', refreshIssuedLinks);
+        if (randEl) randEl.addEventListener('change', refreshIssuedLinks);
+
+        if (copyUrlsBtn) {
+          copyUrlsBtn.addEventListener('click', () => {
+            const items = refreshIssuedLinks();
+            if (!items.length) {
+              showToast('先に相手の名前や番号を入力してください');
+              usersEl.focus();
+              return;
+            }
+            const text = items.length === 1
+              ? items[0].url
+              : items.map((it) => it.label + '：' + it.url).join('\\n');
+            copyToClipboard(text, items.length + '名分の専用リンクをコピーしました');
+          });
+        }
+
+        if (copyMsgBtn) {
+          copyMsgBtn.addEventListener('click', () => {
+            const items = refreshIssuedLinks();
+            if (!items.length) {
+              showToast('先に相手の名前や番号を入力してください');
+              usersEl.focus();
+              return;
+            }
+            const msg = items.length === 1
+              ? [
+                  items[0].label + 'さん専用の動画制作スタジオをお送りします（初期状態・他の方とはデータが完全に分かれています）。',
+                  '',
+                  '▼ 専用リンク',
+                  items[0].url,
+                  '',
+                  '【はじめての使い方（3ステップ）】',
+                  '1. 上の専用リンクを開きます（右上に専用スペース名が表示されます）。',
+                  '2. 自分の商品を「＋ 自分の案件を登録する」から登録します（素材管理したい場合は「マイドライブ設定」から自分専用フォルダを自動作成できます）。',
+                  '3. 「指示文をコピーする」を押して Meta Muse に貼り付けると、台本と動画が完成します。'
+                ].join('\\n')
+              : [
+                  '各自専用の動画制作スタジオのリンクをお送りします（初期状態・人ごとにデータが完全に分かれています）。',
+                  '',
+                  items.map((it) => '・' + it.label + 'さん：' + it.url).join('\\n'),
+                  '',
+                  '【はじめての使い方（3ステップ）】',
+                  '1. ご自身の専用リンクを開きます。',
+                  '2. 「＋ 自分の案件を登録する」から商品を登録します（必要に応じて「マイドライブ設定」から自分専用フォルダを作成できます）。',
+                  '3. 「指示文をコピーする」を押して Meta Muse に貼り付けてご利用ください。'
+                ].join('\\n');
+            copyToClipboard(msg, items.length + '名分の初回案内メッセージをコピーしました');
+          });
+        }
+      })();
 
       const sharedSpaceParam = new URLSearchParams(window.location.search).get('space');
       if (sharedSpaceParam) {

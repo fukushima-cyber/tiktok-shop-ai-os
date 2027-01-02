@@ -6169,6 +6169,113 @@ setImmediate(() => {
         self.assertEqual(proc_v201.returncode, 0, f"v20.1 Browser E2E failed:\n{proc_v201.stdout}\n{proc_v201.stderr}")
         self.assertIn("V201_HARDENING_ALL_OK", proc_v201.stdout)
 
+    def test_34_per_user_profile_isolation_and_url_issuer(self) -> None:
+        """Per-person ?user= links must isolate localStorage even in the same browser and issue clean links."""
+        node_per_user = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert');
+const html = fs.readFileSync(process.argv[1], 'utf8');
+const payloadMatch = html.match(/<script id="osPayload" type="application\/json">([\s\S]*?)<\/script>/);
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
+const sharedStore = new Map();
+
+function bootWithSearch(search) {
+  const elements = new Map();
+  function makeEl(id, tag='div') {
+    if (elements.has(id)) return elements.get(id);
+    const listeners = {}; const attrs = {};
+    const el = {
+      id, tagName: tag.toUpperCase(), value: '', textContent: '', innerHTML: '',
+      hidden: id === 'driveSetupPanel' || id === 'caseEditorPanel' || id === 'activeUserBadge' || id === 'openIssuedPreviewLink',
+      checked: id === 'chkClimaxFirst', disabled: false, open: false, href: '', download: '',
+      options: [{ value: '1.0' }, { value: '1.15' }], files: [],
+      classList: { add(){}, remove(){}, contains(){ return false; } },
+      setAttribute(k, v){ attrs[k] = String(v); }, getAttribute(k){ return attrs[k] ?? null; },
+      removeAttribute(k){ delete attrs[k]; }, hasAttribute(k){ return k in attrs; },
+      addEventListener(ev, fn){ (listeners[ev] ||= []).push(fn); },
+      click(){ (listeners['click'] || []).forEach(fn => fn({ preventDefault(){}, stopPropagation(){}, target: el })); },
+      dispatch(ev){ (listeners[ev] || []).forEach(fn => fn({ preventDefault(){}, stopPropagation(){}, target: el })); },
+      querySelector(){ return null; }, querySelectorAll(){ return []; },
+      appendChild(){}, remove(){}, focus(){}, scrollIntoView(){},
+      getContext(){ return new Proxy({}, { get: (t, p) => p === 'measureText' ? () => ({ width: 50 }) : (p === 'createLinearGradient' ? () => ({ addColorStop(){} }) : () => {}) }); }
+    };
+    elements.set(id, el);
+    return el;
+  }
+  for (const m of html.matchAll(/\bid="([^"]+)"/g)) makeEl(m[1]);
+  elements.get('osPayload').textContent = payloadMatch[1];
+  elements.get('selAudio').value = 'auto_best';
+  elements.get('selPersona').value = 'auto_persona';
+  elements.get('selVideoStyle').value = 'auto_mix';
+  elements.get('selBurnSubs').value = 'yes';
+  elements.get('inpSpeed').value = '1.15';
+  elements.get('inpTrimTail').value = '0.45';
+  elements.get('inpArrowSec').value = '14.5';
+  elements.get('selPdcaChannel').value = 'screenshot_auto';
+  const copied = [];
+  const sandbox = {
+    console, Math, Date, JSON, RegExp, Error, Promise, Set, Map, Array, Object, Number, String, Boolean, URL, URLSearchParams,
+    setTimeout: () => 1, clearTimeout: () => {}, requestAnimationFrame: () => 1, cancelAnimationFrame: () => {},
+    encodeURIComponent, decodeURIComponent, parseInt, parseFloat, isNaN, isFinite,
+    localStorage: {
+      getItem: k => sharedStore.has(k) ? sharedStore.get(k) : null,
+      setItem: (k, v) => sharedStore.set(k, String(v)),
+      removeItem: k => sharedStore.delete(k)
+    },
+    navigator: { clipboard: { writeText: (t) => { copied.push(t); return Promise.resolve(); } } },
+    history: { replaceState(){} },
+    location: { protocol: 'https:', origin: 'https://fukushima-cyber.github.io', hostname: 'fukushima-cyber.github.io', pathname: '/tiktok-shop-ai-os/', search, hash: '' },
+    document: { documentElement: {}, head: { appendChild(){} }, body: { appendChild(){} }, getElementById: id => elements.get(id) || null, querySelector: () => null, querySelectorAll: () => [], createElement: tag => makeEl('_d' + Math.random(), tag) },
+    getComputedStyle: () => ({ getPropertyValue: () => '#000' }),
+    window: null,
+  };
+  sandbox.window = sandbox;
+  sandbox.window.addEventListener = () => {};
+  sandbox.window.scrollTo = () => {};
+  vm.runInNewContext(scriptMatch[1], sandbox);
+  return { elements, copied };
+}
+
+// 1. User A (?user=tanaka) opens clean workspace, sees badge, registers a case
+const tanaka = bootWithSearch('?user=tanaka');
+assert.strictEqual(tanaka.elements.get('activeUserBadge').hidden, false);
+assert.strictEqual(tanaka.elements.get('activeUserBadge').textContent, '専用スペース：tanaka');
+tanaka.elements.get('inpCaseName').value = '田中さん限定商品';
+tanaka.elements.get('selCaseCategory').value = 'ヘアケア';
+tanaka.elements.get('saveCaseBtn').click();
+assert.ok(sharedStore.has('tts_studio_user_workspace_v1::tanaka'), 'Tanaka workspace key must exist');
+assert.strictEqual(sharedStore.has('tts_studio_user_workspace_v1'), false, 'Default key must stay untouched');
+
+// 2. User B (?user=sato) opens in the EXACT SAME browser -> starts completely empty!
+const sato = bootWithSearch('?user=sato');
+assert.strictEqual(sato.elements.get('activeUserBadge').textContent, '専用スペース：sato');
+assert.ok(!sato.elements.get('driveProductPills').innerHTML.includes('田中さん限定商品'), 'Sato must not see Tanaka cases');
+sato.elements.get('inpCaseName').value = '佐藤さん限定商品';
+sato.elements.get('selCaseCategory').value = 'その他';
+sato.elements.get('saveCaseBtn').click();
+assert.ok(sharedStore.has('tts_studio_user_workspace_v1::sato'), 'Sato workspace key must exist');
+
+// 3. Resetting Tanaka ONLY clears Tanaka, preserving Sato!
+tanaka.elements.get('resetBrowserWorkspaceBtn').click();
+assert.strictEqual(sharedStore.has('tts_studio_user_workspace_v1::tanaka'), false, 'Tanaka key must be cleared');
+assert.strictEqual(sharedStore.has('tts_studio_user_workspace_v1::sato'), true, 'Sato key must stay intact');
+
+// 4. Bulk URL Issuer generates clean per-user URLs and ready-to-send onboarding message
+const admin = bootWithSearch('');
+admin.elements.get('inpIssueUsers').value = '田中\n佐藤';
+admin.elements.get('inpIssueUsers').dispatch('input');
+const issuedTxt = admin.elements.get('issuedLinksOutput').textContent;
+assert.ok(issuedTxt.includes('?user=%E7%94%B0%E4%B8%AD'), 'Must emit encoded Tanaka link: ' + issuedTxt);
+assert.ok(issuedTxt.includes('?user=%E4%BD%90%E8%97%A4'), 'Must emit encoded Sato link: ' + issuedTxt);
+admin.elements.get('copyIssuedMessageBtn').click();
+assert.ok(admin.copied.length > 0 && admin.copied[admin.copied.length - 1].includes('はじめての使い方'), 'Must copy onboarding message');
+console.log('PER_USER_ISOLATION_OK');
+"""
+        proc = subprocess.run(["node", "-e", node_per_user, str(DIST_DIR / "index.html")], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, f"Per-user isolation E2E failed:\n{proc.stdout}\n{proc.stderr}")
+        self.assertIn("PER_USER_ISOLATION_OK", proc.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
