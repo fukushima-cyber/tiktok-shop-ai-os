@@ -447,9 +447,9 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>TikTok Shop Studio（v20.0 OSS個人ワークベンチ・Meta Muse連携）</title>
+  <title>TikTok Shop 動画スタジオ</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111827'/%3E%3Cpath d='M24 19l22 13-22 13z' fill='%23f43f5e'/%3E%3C/svg%3E">
-  <meta name="description" content="1画面ワークベンチで自分の案件・型・参考動画を選び、Meta Museへ貼る指示文を即生成。動画仕上げ器と48h改善もタブ切替で完結します。">
+  <meta name="description" content="商品・動画の型・参考動画を選んでMeta Museへ貼る指示文を即作成。動画仕上げ器と投稿2日後の改善も1画面で完結します。">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -2045,13 +2045,13 @@ ${tokensCss}
 <body>
   <header class="top-nav">
     <div class="top-nav-inner">
-      <a class="nav-brand" href="#launch">TikTok Shop Studio</a>
+      <a class="nav-brand" href="#launch">TikTok Shop 動画スタジオ</a>
       <div class="nav-tabs-wrap">
         <div class="mode-tabs" role="tablist" aria-label="作業モード切替">
-          <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">プロンプト作成</button>
+          <button type="button" class="tab-btn" role="tab" id="tabQuick" aria-selected="true" data-mode="quick">指示文作成</button>
           <button type="button" class="tab-btn" role="tab" id="tabFinisher" aria-selected="false" data-mode="finisher">動画仕上げ器</button>
-          <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">48h改善</button>
-          <button type="button" class="tab-btn" role="tab" id="tabRef" aria-selected="false" data-mode="reference">データ・管理</button>
+          <button type="button" class="tab-btn" role="tab" id="tabPdca" aria-selected="false" data-mode="pdca">投稿2日後の改善</button>
+          <button type="button" class="tab-btn" role="tab" id="tabRef" aria-selected="false" data-mode="reference">お手本動画・管理</button>
         </div>
       </div>
       <div class="nav-right">
@@ -2131,7 +2131,7 @@ ${tokensCss}
               <div class="form-grid form-grid-2" style="margin-bottom: 0;">
                 <div class="field">
                   <label class="field-label" for="inpCaseName">案件名・商品名</label>
-                  <input class="input-ctrl" id="inpCaseName" type="text" placeholder="例: マイ独自セラムA / 折りたたみ日傘">
+                  <input class="input-ctrl" id="inpCaseName" type="text" placeholder="例: 自社美容液 / 折りたたみ日傘">
                 </div>
                 <div class="field">
                   <label class="field-label" for="selCaseCategory">商品ジャンル</label>
@@ -2158,7 +2158,7 @@ ${tokensCss}
               <div class="form-grid form-grid-2" style="margin-bottom: 0;">
                 <div class="field">
                   <label class="field-label" for="inpCaseFacts">商品の確定事実・特徴（任意）</label>
-                  <textarea class="textarea-ctrl" id="inpCaseFacts" rows="2" placeholder="例: 1本30ml / とろみがあるのにベタつきにくい（1行ずつ入力）"></textarea>
+                  <textarea class="textarea-ctrl" id="inpCaseFacts" rows="2" placeholder="例: 内容量30ミリリットル / とろみがあるのにベタつきにくい（1行ずつ入力）"></textarea>
                 </div>
                 <div class="field">
                   <label class="field-label" for="inpCaseNg">避けたい表現・注意点（任意）</label>
@@ -2166,17 +2166,17 @@ ${tokensCss}
                 </div>
               </div>
               <div class="field">
-                <label class="field-label" for="inpCaseDriveUrl">Googleドライブの案件フォルダまたは基準写真URL（任意・複数改行可）</label>
-                <textarea class="textarea-ctrl" id="inpCaseDriveUrl" rows="2" placeholder="https://drive.google.com/drive/folders/... または https://drive.google.com/file/d/.../view"></textarea>
+                <label class="field-label" for="inpCaseDriveUrl">Googleドライブの案件フォルダまたは商品写真のリンク（任意・複数改行可）</label>
+                <textarea class="textarea-ctrl" id="inpCaseDriveUrl" rows="2" placeholder="Googleドライブの共有リンクをそのまま貼り付け"></textarea>
               </div>
               <div class="field">
-                <label class="field-label" for="inpCaseFiles">写真・実写動画ファイルをマイドライブへ追加（任意・ドライブ接続時に自動格納／GAS経由は1ファイル約15MBまで）</label>
+                <label class="field-label" for="inpCaseFiles">写真・実写動画ファイルをマイドライブへ追加（任意・1ファイル約15メガバイトまで／大きい動画はGoogleドライブへ直接追加）</label>
                 <input class="input-ctrl" id="inpCaseFiles" type="file" multiple accept="image/*,video/*">
               </div>
               <div class="field">
                 <label class="check-chip" for="chkCaseShareWithLink">
                   <input class="check-input" type="checkbox" id="chkCaseShareWithLink">
-                  <span>アップロード素材をリンク公開（リンクを知る全員が閲覧可）にしてMeta Museから直DLできるようにする（未公開商品はオフ推奨）</span>
+                  <span>アップロード素材をリンク公開（リンクを知る全員が閲覧可）にしてMeta Museから自動で読み込めるようにする（未公開商品はオフ推奨）</span>
                 </label>
               </div>
               <div class="empty-cases-actions">
@@ -2188,30 +2188,30 @@ ${tokensCss}
             <!-- Inline Collapsible Automatic Google Drive Setup Panel -->
             <div class="inline-subpanel" id="driveSetupPanel" hidden>
               <div class="inline-subpanel-head">
-                <h2 class="inline-subpanel-title">マイGoogleドライブ自動構築 ＆ 同期設定</h2>
+                <h2 class="inline-subpanel-title">マイGoogleドライブ自動作成 ＆ 同期設定</h2>
                 <button type="button" class="btn-outline btn-compact" id="closeDriveSetupBtn">閉じる</button>
               </div>
-              <p class="empty-cases-text">あなた専用のGoogleドライブフォルダ「TikTok Shop Studio（マイ素材ドライブ）」を自動で作成し、丸太字フォント5種・矢印パーツ・汎用効果音・背景見本動画を最初から格納します。</p>
+              <p class="empty-cases-text">あなた専用のGoogleドライブフォルダを自動で作成し、丸太字フォント5種・矢印パーツ・汎用効果音・背景見本動画を最初から格納します。</p>
 
               <div class="drive-setup-block">
-                <p class="drive-setup-block-title">方法1：設定不要・無料Googleアカウントだけで自動構築（おすすめ）</p>
+                <p class="drive-setup-block-title">おすすめ：無料Googleアカウントだけで自動作成（設定不要）</p>
                 <div class="empty-cases-actions">
-                  <button type="button" class="btn-primary btn-compact" id="copyGasSetupBtn">自動構築コードをコピー</button>
-                  <a class="btn-outline btn-compact" id="openScriptNewLink" href="https://script.new" target="_blank" rel="noopener">Google Apps Script を開く ↗</a>
+                  <button type="button" class="btn-primary btn-compact" id="copyGasSetupBtn">自動作成コードをコピー</button>
+                  <a class="btn-outline btn-compact" id="openScriptNewLink" href="https://script.new" target="_blank" rel="noopener">自動作成ツールを開く ↗</a>
                 </div>
                 <ol class="step2-checklist" style="margin: var(--space-xs) 0;">
-                  <li>上の「自動構築コードをコピー」を押し、開いた画面のエディタへ貼り付けて保存します。</li>
-                  <li>上部メニューで関数 <code>setupMyDrive</code> を選んで「実行」を1回押します（権限承認後、フォルダと23素材が自動作成されます）。</li>
+                  <li>上の「自動作成コードをコピー」を押し、開いた画面のエディタへ貼り付けて保存します。</li>
+                  <li>上部メニューで <code>setupMyDrive</code> を選んで「実行」を1回押します（権限承認後、フォルダと23素材が自動作成されます）。</li>
                   <li>自動同期も使う場合は、右上の「デプロイ → 新しいデプロイ → ウェブアプリ（アクセスできるユーザー：<strong>全員</strong>）」で公開します。</li>
-                  <li>発行されたウェブアプリURLと、実行ログに表示された <code>専用アクセスキー (key)</code> を下へ貼って接続します（URL末尾に <code>?key=...</code> を付けたままでも自動分離します）。</li>
+                  <li>発行された接続先アドレスと、実行ログに表示された合言葉（アクセスキー）を下へ貼って接続します。</li>
                 </ol>
                 <div class="form-grid form-grid-2" style="margin-bottom: var(--space-xs);">
                   <div class="field">
-                    <label class="field-label" for="inpGasWebAppUrl">ウェブアプリURL（任意・自動同期とファイル格納用）</label>
-                    <input class="input-ctrl" id="inpGasWebAppUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">
+                    <label class="field-label" for="inpGasWebAppUrl">発行された接続先アドレス（任意・自動同期用）</label>
+                    <input class="input-ctrl" id="inpGasWebAppUrl" type="url" placeholder="発行されたウェブアプリのアドレスを貼り付け">
                   </div>
                   <div class="field">
-                    <label class="field-label" for="inpGasSyncKey">専用アクセスキー（実行ログの key）</label>
+                    <label class="field-label" for="inpGasSyncKey">合言葉（実行ログに表示された32文字のキー）</label>
                     <input class="input-ctrl" id="inpGasSyncKey" type="password" autocomplete="off" placeholder="ログに表示された32文字のキー">
                   </div>
                 </div>
@@ -2220,37 +2220,42 @@ ${tokensCss}
                 </div>
               </div>
 
-              <div class="drive-setup-block">
-                <p class="drive-setup-block-title">方法2：Googleログイン1クリック自動構築（独自クライアントID利用）</p>
-                <p class="field-hint">※Googleの権限仕様（<code>drive.file</code>）上、この方法で接続した後にiPhone等のGoogleドライブアプリから直接追加したファイルは自動検出されません。後からドライブアプリで素材を足して自動同期したい場合は上の方法1（GAS）をご利用ください。</p>
-                <div class="field">
-                  <label class="field-label" for="inpGoogleClientId">Google OAuth クライアントID</label>
-                  <input class="input-ctrl" id="inpGoogleClientId" type="text" placeholder="1234567890-xxxx.apps.googleusercontent.com">
-                </div>
-                <div class="empty-cases-actions">
-                  <button type="button" class="btn-outline btn-compact" id="connectOauthDriveBtn">Googleで接続してマイドライブを自動作成</button>
-                </div>
-              </div>
+              <details class="disclosure-box disclosure-box--compact">
+                <summary class="disclosure-summary">パソコン・管理者向けの別の接続方法 ＆ バックアップ／初期化</summary>
+                <div class="disclosure-body disclosure-body--tight">
+                  <div class="drive-setup-block">
+                    <p class="drive-setup-block-title">方法2：Googleログイン1クリック自動作成（独自クライアント番号利用）</p>
+                    <p class="field-hint">※Googleの権限仕様上、この方法で接続した後にスマホのGoogleドライブアプリから直接追加したファイルは自動検出されません。スマホから追加して同期したい場合は上の「おすすめ」方法をご利用ください。</p>
+                    <div class="field">
+                      <label class="field-label" for="inpGoogleClientId">Googleログイン用のクライアント番号</label>
+                      <input class="input-ctrl" id="inpGoogleClientId" type="text" placeholder="発行済みのクライアント番号を入力">
+                    </div>
+                    <div class="empty-cases-actions">
+                      <button type="button" class="btn-outline btn-compact" id="connectOauthDriveBtn">Googleで接続してマイドライブを自動作成</button>
+                    </div>
+                  </div>
 
-              <div class="drive-setup-block">
-                <p class="drive-setup-block-title">方法3：ローカル自動構築・設定ファイルの読み込み／書き出し・ブラウザ初期化</p>
-                <div class="field">
-                  <label class="field-label" for="inpWorkspaceBackupFile">マイ案件・ドライブ設定ファイル（<code>workspace_config.v1.json</code>）を読み込む</label>
-                  <input class="input-ctrl" id="inpWorkspaceBackupFile" type="file" accept=".json">
+                  <div class="drive-setup-block" style="margin-top: var(--space-sm);">
+                    <p class="drive-setup-block-title">方法3：設定ファイルの読み込み／書き出し・ブラウザ初期化</p>
+                    <div class="field">
+                      <label class="field-label" for="inpWorkspaceBackupFile">マイ案件・ドライブ設定ファイルを読み込む</label>
+                      <input class="input-ctrl" id="inpWorkspaceBackupFile" type="file" accept=".json">
+                    </div>
+                    <div class="empty-cases-actions">
+                      <button type="button" class="btn-outline btn-compact" id="exportWorkspaceBtn">自分の案件設定をバックアップ保存（キー除外）</button>
+                      <button type="button" class="btn-outline btn-compact" id="disconnectDriveBtn">接続を解除</button>
+                      <button type="button" class="btn-outline btn-compact" id="resetBrowserWorkspaceBtn">このブラウザの保存データを全消去</button>
+                    </div>
+                  </div>
                 </div>
-                <div class="empty-cases-actions">
-                  <button type="button" class="btn-outline btn-compact" id="exportWorkspaceBtn">自分の案件設定をバックアップ保存（キー除外）</button>
-                  <button type="button" class="btn-outline btn-compact" id="disconnectDriveBtn">接続を解除</button>
-                  <button type="button" class="btn-outline btn-compact" id="resetBrowserWorkspaceBtn">このブラウザの保存データを全消去</button>
-                </div>
-              </div>
+              </details>
               <p class="field-hint" id="driveSetupStatus" aria-live="polite"></p>
             </div>
 
             <div class="form-grid form-grid-2" style="margin-top: var(--space-sm); margin-bottom: 0;">
               <div class="field">
-                <label class="field-label" for="inpProduct">登録せず1回だけ作る商品名・URL（全ジャンル）</label>
-                <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / Amazon・楽天URL">
+                <label class="field-label" for="inpProduct">登録せず1回だけ作る商品名・ページアドレス（全ジャンル）</label>
+                <input class="input-ctrl" id="inpProduct" type="text" aria-describedby="inpProductHint inpProductError" placeholder="例: マーナ 冷凍ごはん容器 / 販売ページのアドレス">
                 <p class="field-error" id="inpProductError" hidden></p>
                 <p class="field-hint" id="inpProductHint">写真1枚（実写動画があれば一緒に添付）で作成可</p>
               </div>
@@ -2292,7 +2297,7 @@ ${tokensCss}
               <div class="ref-toolbar-controls">
                 <div class="ref-tabs-bar" id="refFilterTabs" role="tablist" aria-label="参考動画の選び方">
                   <button type="button" class="ref-tab-btn" role="tab" id="refTabListBtn" aria-selected="true" data-ref-tab="list">この型の動画から選ぶ</button>
-                  <button type="button" class="ref-tab-btn" role="tab" id="refTabCustomBtn" aria-selected="false" data-ref-tab="custom">URL・メモを直接入力</button>
+                  <button type="button" class="ref-tab-btn" role="tab" id="refTabCustomBtn" aria-selected="false" data-ref-tab="custom">リンク・メモを直接入力</button>
                 </div>
                 <div id="refSearchWrap" class="ref-search-inline" hidden>
                   <label class="sr-only" for="inpStep1RefSearch">この型の参考動画を絞り込む</label>
@@ -2305,8 +2310,8 @@ ${tokensCss}
               <div class="status-notice" id="driveRefFolderBanner" hidden style="margin-top: 0; margin-bottom: var(--space-xs);"></div>
               <div class="form-grid form-grid-2" style="margin-bottom: 0;">
                 <div class="field">
-                  <label class="field-label" for="inpCustomRefUrl">参考にする動画のURL（任意）</label>
-                  <input class="input-ctrl" id="inpCustomRefUrl" type="url" placeholder="例: https://www.tiktok.com/@.../video/...">
+                  <label class="field-label" for="inpCustomRefUrl">参考にする動画のリンク（任意）</label>
+                  <input class="input-ctrl" id="inpCustomRefUrl" type="url" placeholder="例: TikTok動画の共有リンクを貼り付け">
                 </div>
                 <div class="field">
                   <label class="field-label" for="inpCustomRefMemo">真似したいポイントメモ（任意）</label>
@@ -2334,7 +2339,7 @@ ${tokensCss}
             <button type="button" class="btn-primary btn-dock-copy" id="copyPromptBtn">指示文をコピーする</button>
             <div class="dock-secondary-row">
               <a class="btn-accent" id="openMuseWebLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse を開く ↗</a>
-              <a class="btn-primary" id="openSharedSpaceLink" href="#" target="_blank" rel="noopener" hidden>専用Spaceを開く ↗</a>
+              <a class="btn-primary" id="openSharedSpaceLink" href="#" target="_blank" rel="noopener" hidden>専用ページを開く ↗</a>
               <button type="button" class="btn-outline" id="goToStep3Btn">動画仕上げ器へ →</button>
               <button type="button" class="btn-outline" id="clearRefBtn" hidden>リセット</button>
             </div>
@@ -2367,17 +2372,17 @@ ${tokensCss}
                   <select class="select-ctrl" id="selVideoStyle">
                     <option value="auto_mix" selected>おまかせ：商品に合う型を3パターン提案（前後比較が使える商品は話し言葉型と両方提案）</option>
                     <option value="spoken_ugc">話し言葉の本音レビューで作る（体験・乗り換え・正直な検証）</option>
-                    <option value="t1_payoff">T1 結論・変化先出し（15〜20秒・11〜13カット）</option>
-                    <option value="t2_switch">T2 本音・乗り換え物語（18〜21.5秒・11〜13カット）</option>
-                    <option value="t3_banter">T3 疑問検証・2人掛け合い（18〜22秒・11〜13カット）</option>
-                    <option value="silent_macro">T4-A 台本なし・手元の実演だけで作る（とろみ・断面・動きと音で見せる）</option>
-                    <option value="before_after_drop">T4-B 台本なし・使用前後の比較で作る（😢→曲切り替え→😎 ※髪・メイク・掃除・収納など見た目が変わる商品向け）</option>
+                    <option value="t1_payoff">結論・変化先出し（15〜20秒・11〜13カット）</option>
+                    <option value="t2_switch">本音・乗り換え物語（18〜21.5秒・11〜13カット）</option>
+                    <option value="t3_banter">疑問検証・2人掛け合い（18〜22秒・11〜13カット）</option>
+                    <option value="silent_macro">声なし・手元の実演だけで作る（とろみ・断面・動きと音で見せる）</option>
+                    <option value="before_after_drop">声なし・使用前後の比較で作る（😢→曲切り替え→😎 ※髪・メイク・掃除・収納など見た目が変わる商品向け）</option>
                   </select>
                 </div>
                 <div class="form-grid form-grid-2" style="margin-bottom: var(--space-xs);">
                   <div class="field">
                     <label class="field-label" for="inpOffer">確認済みのセール価格・特典（任意）</label>
-                    <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%OFF">
+                    <input class="input-ctrl" id="inpOffer" type="text" placeholder="例: 公式ショップ20%オフ">
                   </div>
                   <div class="field">
                     <label class="field-label" for="selPersona">出演スタイルの詳細設定</label>
@@ -2407,7 +2412,7 @@ ${tokensCss}
       <section id="finisher" class="workspace-panel" hidden aria-labelledby="finisherHeading">
         <div class="stage-head">
           <h2 class="stage-title" id="finisherHeading">動画仕上げ器（テロップ・左下矢印合成・ブラウザ内完結）</h2>
-          <p class="stage-desc">1番にMuseの最後の返事を貼り付け、2番で動画ファイルを選んで「完成動画を書き出す」を押してください（動画は外部サーバーへ送信されません）。※BGM・効果音・自動ナレーション合成を使う場合はPython仕上げ器（<code>muse_vm_finisher.py</code>）をご利用ください。</p>
+          <p class="stage-desc">1番にMuseの最後の返事を貼り付け、2番で動画ファイルを選んで「完成動画を書き出す」を押してください（動画は外部サーバーへ送信されません）。※音楽や自動音声の合成はパソコン用の編集機能で対応しています。</p>
         </div>
 
         <div class="finisher-layout">
@@ -2420,7 +2425,7 @@ ${tokensCss}
                   <button type="button" class="btn-outline" id="loadSampleFinisherBtn">見本で動きを試す</button>
                 </div>
               </div>
-              <textarea class="textarea-ctrl" id="inpFinisherJson" spellcheck="false" placeholder="Museの返事の下にあるコピーボタンを押して、ここにそのまま貼り付けてください（{ &quot;product&quot;: … } の部分だけを自動で抜き出します）"></textarea>
+              <textarea class="textarea-ctrl" id="inpFinisherJson" spellcheck="false" placeholder="Museの返事の下にあるコピーボタンを押して、ここにそのまま貼り付けてください（必要なテロップと投稿文だけを自動で抜き出します）"></textarea>
               <p class="field-hint" id="jsonParseHint">まだ貼り付けられていません。先に動きを試したい時は「見本で動きを試す」を押してください。</p>
             </div>
 
@@ -2428,7 +2433,7 @@ ${tokensCss}
               <span class="field-label" id="clipFilesHeading">2. 動画ファイルを選ぶ（実写素材とMuseで作った動画を混ぜる時もまとめて選択）</span>
               <label class="file-label-wrap" for="inpClipFiles">
                 <input class="sr-file-input" id="inpClipFiles" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" multiple aria-labelledby="clipFilesHeading">
-                <span id="fileDropText">ここを押して保存した動画（MP4 / MOV / WebM）を選ぶ</span>
+                <span id="fileDropText">ここを押して保存した動画を選ぶ（複数まとめて選択できます）</span>
               </label>
               <p class="field-hint" id="clipListHint">複数選んだ場合はファイル順につなぎ、各クリップ末尾の無音も自動でカットします。</p>
               <div class="hybrid-checklist" id="hybridClipChecklist" hidden aria-live="polite"></div>
@@ -2442,7 +2447,7 @@ ${tokensCss}
             </div>
 
             <div class="field" style="margin-bottom: var(--space-sm);">
-              <label class="field-label" for="outCaptionPreview">3. TikTok投稿時に貼る説明文（#PR・ハッシュタグ付き）</label>
+              <label class="field-label" for="outCaptionPreview">3. TikTok投稿時に貼る説明文（広告表記・ハッシュタグ付き）</label>
               <div class="caption-copy-row">
                 <input class="input-ctrl" id="outCaptionPreview" type="text" readonly value="#PR 左下のリンクから詳細をチェックしてみてください #TikTokショップ">
                 <button type="button" class="btn-outline" id="copyCaptionBtn">投稿文をコピー</button>
@@ -2450,15 +2455,15 @@ ${tokensCss}
             </div>
 
             <details class="disclosure-box">
-              <summary class="disclosure-summary">文字の表示や倍速を細かく調整する（通常はそのままでOK）</summary>
+              <summary class="disclosure-summary">文字の表示や倍速を細かく調整する（通常はそのままで大丈夫です）</summary>
               <div class="disclosure-body">
                 <div class="form-grid form-grid-4" style="margin-bottom: 0;">
                   <div class="field">
-                    <label class="field-label" for="inpSpeed">テンポ倍速</label>
+                    <label class="field-label" for="inpSpeed">再生の速さ</label>
                     <select class="select-ctrl" id="inpSpeed">
-                      <option value="1.0">1.00x（等速）</option>
-                      <option value="1.15" selected>1.15x（標準推奨）</option>
-                      <option value="1.25">1.25x（速め）</option>
+                      <option value="1.0">そのままの速さ</option>
+                      <option value="1.15" selected>少し速め（おすすめ）</option>
+                      <option value="1.25">さらに速め</option>
                     </select>
                   </div>
                   <div class="field">
@@ -2491,8 +2496,8 @@ ${tokensCss}
       <!-- TAB 3: 48-Hour PDCA Tab Panel -->
       <section id="pdcaFields" class="workspace-panel" hidden aria-labelledby="pdcaHeading">
         <div class="stage-head">
-          <h2 class="stage-title" id="pdcaHeading">投稿後48時間改善（スクショ2枚で1箇所だけ差し替え）</h2>
-          <p class="stage-desc">TikTokの「視聴維持率グラフ」と「TikTok Shop売上画面」のスクリーンショット2枚を Meta Muse に貼るだけで、最初の2秒・途中の実演・最後の案内のうち直すべき1箇所だけを作り直します。</p>
+          <h2 class="stage-title" id="pdcaHeading">投稿から2日後の改善（スクショ2枚で1箇所だけ差し替え）</h2>
+          <p class="stage-desc">TikTokの「視聴維持率グラフ」と「ショップ売上画面」のスクリーンショット2枚を Meta Muse に貼るだけで、最初の2秒・途中の実演・最後の案内のうち直すべき1箇所だけを作り直します。</p>
         </div>
 
         <div class="status-notice status-notice--accent" id="pdcaDiagnosisBox" style="margin-bottom: var(--space-md);"></div>
@@ -2542,7 +2547,7 @@ ${tokensCss}
           <button type="button" class="btn-primary btn-hero-action" id="copyPdcaBtn">改善用の指示文をコピー</button>
           <a class="btn-accent btn-hero-action" id="openMusePdcaLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse を開く ↗</a>
         </div>
-        <p class="field-hint" style="margin-top: var(--space-xs);">コピーしたら Meta Muse を開き、「維持率グラフ」と「Shop売上」のスクショ2枚を添付して貼り付けてください。</p>
+        <p class="field-hint" style="margin-top: var(--space-xs);">コピーしたら Meta Muse を開き、「維持率グラフ」と「ショップ売上」のスクショ2枚を添付して貼り付けてください。</p>
       </section>
 
       <!-- TAB 4: Reference Gallery, FAQ & Admin -->
@@ -2550,7 +2555,7 @@ ${tokensCss}
         <section id="catalog" class="section-block" aria-labelledby="catalogHeading">
           <div class="section-head">
             <h2 class="section-title" id="catalogHeading">売れ筋のお手本動画から構成を選ぶ</h2>
-            <p class="section-desc">実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押すと、プロンプト作成タブへ自動で型と参考動画をセットします。</p>
+            <p class="section-desc">実際にTikTok Shopで伸びている動画カードの「この構成で作る」を押すと、指示文作成タブへ自動で型と参考動画をセットします。</p>
           </div>
 
           <div class="vessel-chips" role="group" aria-label="動画の切り口で絞り込む" id="vesselChips"></div>
@@ -2616,7 +2621,7 @@ ${tokensCss}
             <details class="disclosure-box">
               <summary class="disclosure-summary">手元に商品の写真がない時でも作れますか？</summary>
               <div class="disclosure-body">
-                <p class="faq-answer">マイドライブにリンク公開済みの写真・動画が連携されている案件を選ぶ場合は、そのまま直DL連携されるため写真の用意は不要です。ローカル同期のみの案件や未登録の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
+                <p class="faq-answer">マイドライブにリンク公開済みの写真・動画が連携されている案件を選ぶ場合は、自動で読み込まれるため写真の用意は不要です。ローカル同期のみの案件や未登録の新しい商品でも、写真なしで送信すれば先に口コミ調査と台本3案まで作ってくれます（パッケージそのままで動画にする時だけスマホ写真を1枚添付してください）。</p>
               </div>
             </details>
             <details class="disclosure-box">
@@ -2665,7 +2670,7 @@ ${tokensCss}
                   </div>
                   <div class="stat-cell">
                     <span class="stat-num">${liveDb.stats.monitored_creators.toLocaleString()}</span>
-                    <span class="stat-label">日次集計中のShop投稿者</span>
+                    <span class="stat-label">日次集計中のショップ投稿者</span>
                   </div>
                 </div>
                 <p class="faq-answer" style="margin-bottom: var(--space-md);">同じ投稿者でフォロワー数も同じでありながら、最初の2秒の見せ方で1日あたり再生数が${abSpanLabel}変わった実測ペアです。この法則はコピーされる指示文の参照データに最初から組み込まれています。</p>
@@ -2684,13 +2689,13 @@ ${tokensCss}
             </details>
 
             <details class="disclosure-box" id="adminDisclosure">
-              <summary class="disclosure-summary" id="feeds">管理者・開発者メニュー（配布用 Shared Space 作成 ／ 裏で送信される指示文・配信データ一覧）</summary>
+              <summary class="disclosure-summary" id="feeds">管理者・開発者メニュー（チーム配布用リンクの作成 ／ 裏側のデータ一覧）</summary>
               <div class="disclosure-body">
                 <p class="faq-answer" style="margin-bottom: var(--space-sm);">
-                  <strong>チームメンバーにコピペすらさせたくない場合（初回1回だけ）</strong>：下の「配布用Space作成文をコピー」を押して Meta Muse に貼り付け、作られた Space の右上メニュー「共有（Shared Space）」からリンクを発行して配ってください。また、このページのURL末尾に <code class="mono">?space=発行したURL</code> を付けて配ると、専用Spaceボタンが表示されます。
+                  <strong>チームメンバーにコピペすらさせたくない場合（初回1回だけ）</strong>：下の「チーム配布用の作成文をコピー」を押して Meta Muse に貼り付け、作られた専用ページの右上メニュー「共有」からリンクを発行して配ってください。また、このページのアドレス末尾に <code class="mono">?space=発行したリンク</code> を付けて配ると、専用ページボタンが表示されます。
                 </p>
                 <div class="action-row" style="margin-bottom: var(--space-md);">
-                  <button type="button" class="btn-outline" id="copySpaceSetupBtn">配布用Space作成文をコピー</button>
+                  <button type="button" class="btn-outline" id="copySpaceSetupBtn">チーム配布用の作成文をコピー</button>
                 </div>
 
                 <div class="prompt-frame" style="margin-bottom: var(--space-md);">
@@ -2730,19 +2735,18 @@ ${tokensCss}
     </main>
 
     <footer class="foot-colophon">
-      <p class="foot-meta">TikTok Shop × Meta Muse 2 Studio (OS v20.0) · Clean DB Sync: ${liveDb.synced_at} · Active 30d: ${liveDb.stats.active_30d_winners.toLocaleString()}</p>
+      <p class="foot-meta">TikTok Shop 動画スタジオ · データ更新：${String(liveDb.synced_at || '').replace(/\s*JST\s*$/i, '')} · 直近30日の好調動画：${liveDb.stats.active_30d_winners.toLocaleString()}本</p>
       <div class="foot-links">
-        <a href="#step1" data-foot-mode="quick">プロンプト作成</a>
+        <a href="#step1" data-foot-mode="quick">指示文作成</a>
         <a href="#finisher" data-foot-mode="finisher">動画仕上げ器</a>
-        <a href="#catalog" data-foot-mode="reference">参考データ</a>
-        <a href="./starter-kit/manifest.json" target="_blank" rel="noopener">同梱スターター素材 ↗</a>
+        <a href="#catalog" data-foot-mode="reference">お手本動画</a>
       </div>
     </footer>
   </div>
 
   <!-- Mobile Sticky Action Dock (< 60rem in quick mode) -->
   <div class="mobile-action-dock" id="mobileActionDock" role="region" aria-label="モバイル実行バー">
-    <p class="mobile-dock-summary" id="mobileDockSummary">T2 本音・乗り換え物語 · 自動セット</p>
+    <p class="mobile-dock-summary" id="mobileDockSummary">本音・乗り換え物語 · 自動セット</p>
     <div class="mobile-dock-actions">
       <button type="button" class="btn-primary" id="mobileCopyPromptBtn">指示文をコピー</button>
       <a class="btn-outline" id="mobileOpenMuseLink" href="https://www.meta.ai/" target="_blank" rel="noopener">Meta Muse ↗</a>
@@ -3726,6 +3730,13 @@ ${tokensCss}
         return lines.join('\\n');
       }
 
+      function plainFormatName(fmtObjOrLabel) {
+        const raw = typeof fmtObjOrLabel === 'string'
+          ? fmtObjOrLabel
+          : String((fmtObjOrLabel && (fmtObjOrLabel.ui_code || fmtObjOrLabel.code)) || '');
+        return raw.replace(/^(?:T[1-4](?:-[AB])?|AUTO)\s+/i, '').trim() || raw;
+      }
+
       function renderFormatRadioCards() {
         const wrap = document.getElementById('formatRadioCards');
         if (!wrap) return;
@@ -3760,7 +3771,7 @@ ${tokensCss}
               '<input class="radio-input" type="radio" name="videoFormatChoice" value="' + esc(fmt.code) + '"' + (isChecked ? ' checked' : '') + '>' +
               '<span class="radio-card-body">' +
                 '<span class="radio-card-top">' +
-                  '<span class="radio-card-title">' + esc(fmt.ui_code) + '</span>' +
+                  '<span class="radio-card-title">' + esc(plainFormatName(fmt)) + '</span>' +
                   badgeHtml +
                 '</span>' +
                 '<span class="radio-card-desc">' + esc(fmt.ui_short_desc) + '</span>' +
@@ -3845,9 +3856,9 @@ ${tokensCss}
           if (fmtRes.effectiveCode === 'AUTO') {
             axis3HeadingEl.textContent = '参考にする動画を選ぶ（型を選ぶとその型の動画が出ます）';
           } else if (fmtRes.fallbackTriggered) {
-            axis3HeadingEl.textContent = '自動切替後の型（' + fmtRes.formatObj.ui_code + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
+            axis3HeadingEl.textContent = '自動切替後の型（' + plainFormatName(fmtRes.formatObj) + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
           } else {
-            axis3HeadingEl.textContent = '選んだ型（' + fmtRes.formatObj.ui_code + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
+            axis3HeadingEl.textContent = '選んだ型（' + plainFormatName(fmtRes.formatObj) + '）の参考動画から選ぶ（' + allInFormat.length + '本）';
           }
         }
         if (tabListBtn) {
@@ -3889,7 +3900,7 @@ ${tokensCss}
             const cnt = (SELECTOR_CAT.reference_videos || []).filter((r) => r.format_code === code).length;
             return (
               '<button type="button" class="btn-outline" data-pick-format="' + esc(code) + '">' +
-                esc(fObj.ui_code) + '（' + cnt + '本）' +
+                esc(plainFormatName(fObj)) + '（' + cnt + '本）' +
               '</button>'
             );
           }).join('');
@@ -3963,7 +3974,7 @@ ${tokensCss}
         if (qText.trim() && ranked.length === 0) {
           cardsHtml.push(
             '<div class="ref-state-card">' +
-              '<p class="ref-state-title">この型（' + esc(fmtRes.formatObj.ui_code) + '）の中に一致する動画が見つかりませんでした</p>' +
+              '<p class="ref-state-title">この型（' + esc(plainFormatName(fmtRes.formatObj)) + '）の中に一致する動画が見つかりませんでした</p>' +
               '<p class="ref-state-desc">検索ワード「' + esc(qText.trim()) + '」をクリアすると、この型の参考動画 ' + allInFormat.length + '本をすべて表示します。</p>' +
               '<div><button type="button" class="btn-outline" id="clearStep1RefSearchBtn">検索ワードをクリア</button></div>' +
             '</div>'
@@ -3978,7 +3989,6 @@ ${tokensCss}
                 '<span class="radio-card-body">' +
                   '<span class="radio-card-top">' +
                     '<span class="radio-card-title">@' + esc(r.handle) + '</span>' +
-                    '<span class="radio-card-badge">' + esc(r.format_code) + '</span>' +
                     '<span class="radio-card-badge">' + esc(r.views_label) + '</span>' +
                     (isCaseFit ? '<span class="radio-card-badge radio-card-badge--accent">この案件に相性◎</span>' : '') +
                   '</span>' +
@@ -4058,7 +4068,7 @@ ${tokensCss}
         if (climaxHintEl) {
           if (fmtRes.effectiveCode === 'T4-B') {
             climaxHintEl.hidden = false;
-            climaxHintEl.textContent = '使用前後の比較型では0.0秒からBeforeを見せるため、0秒先出しは自動でオフになります。';
+            climaxHintEl.textContent = '使用前後の比較では最初から「使う前」の映像を見せるため、0秒先出しは自動でオフになります。';
           } else {
             climaxHintEl.hidden = true;
             climaxHintEl.textContent = '';
@@ -4074,19 +4084,19 @@ ${tokensCss}
         if (summaryBar) {
           const caseLabel = caseObj ? caseObj.short_label : (typedProd || '未選択（商品名を入力）');
           const fmtLabel = fmtRes.fallbackTriggered
-            ? fmtRes.formatObj.ui_code + '（安全自動切替）'
-            : fmtRes.formatObj.ui_code;
+            ? plainFormatName(fmtRes.formatObj) + '（安全自動切替）'
+            : plainFormatName(fmtRes.formatObj);
           let refLabel = '自動セット';
           if (selectedRefMode === 'custom') {
             const cUrl = (document.getElementById('inpCustomRefUrl') && document.getElementById('inpCustomRefUrl').value.trim()) || '';
             const cMemo = (document.getElementById('inpCustomRefMemo') && document.getElementById('inpCustomRefMemo').value.trim()) || '';
-            refLabel = cUrl || cMemo ? 'カスタム指定' : 'カスタム未入力';
+            refLabel = cUrl || cMemo ? '直接指定' : '未入力';
           } else if (fmtRes.effectiveCode === 'AUTO') {
             refLabel = '各型の王道母型を自動適用';
           } else if (selectedRefMode === 'none') {
             refLabel = '指定なし';
           } else if (selectedRefMode === 'video' && selectedCatalogRef) {
-            refLabel = '@' + selectedCatalogRef.handle + '（' + selectedCatalogRef.format_code + '）';
+            refLabel = '@' + selectedCatalogRef.handle;
           } else {
             const autoBest = pickAutoReference(caseObj, fmtRes.effectiveCode, climaxOn);
             refLabel = autoBest ? '自動（@' + autoBest.handle + '）' : '自動セット';
@@ -4116,7 +4126,7 @@ ${tokensCss}
         } else if (selectedFormatCode !== 'AUTO') {
           structureBanner.hidden = false;
           structureBanner.innerHTML =
-            '<strong>単一の型を指定中：' + esc(fmtRes.formatObj.ui_code) + '</strong>（別案へ分散せず、この型1本に集中して高精度に作ります）';
+            '<strong>単一の型を指定中：' + esc(plainFormatName(fmtRes.formatObj)) + '</strong>（別案へ分散せず、この型1本に集中して高精度に作ります）';
         } else {
           structureBanner.hidden = true;
           structureBanner.innerHTML = '';
@@ -4134,10 +4144,10 @@ ${tokensCss}
           const driveSummaryHtml = totalAssetsCount === 0
             ? '案件メモ登録済み（Meta Museへ写真1枚を添付して作成できます）'
             : (!hasRemoteAssets
-              ? esc(cntParts.join(' ＋ ') || ('登録素材 ' + totalAssetsCount + '件')) + ' をローカル／非公開で登録済（直DLリンク未発行のため、<strong>Meta Museへ写真・動画を直接添付</strong>して送信してください）'
+              ? esc(cntParts.join(' ＋ ') || ('登録素材 ' + totalAssetsCount + '件')) + ' をローカル／非公開で登録済（自動読み込みリンク未設定のため、<strong>Meta Museへ写真・動画を直接添付</strong>して送信してください）'
               : (totalDriveVideos === 0
-                ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を直DL連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
-                : esc(cntParts.join(' ＋ ')) + ' を直DL連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）'));
+                ? esc('基準写真 ' + (activeDrive.image_count || 1) + '枚') + ' を自動連携（実写動画がフォルダにないため、この実物写真から全シーンの動画を自動作成します・<strong>写真添付は不要</strong>）'
+                : esc(cntParts.join(' ＋ ')) + ' を自動連携・<strong>写真添付は不要</strong>（実写動画を優先し、台本で足りない場面だけAIが追加作成して1本に合成します）'));
           const styleRecommendHtml = activeDrive.before_after_eligible
             ? '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・使用前後の比較（両方作れます）</span><br>'
             : '<span>おすすめの使い分け：話し言葉の本音レビュー ／ 台本なし・手元の実演（規約・商品特性上、使用前後の比較は使わず安全な型で作ります）</span><br>';
@@ -4677,7 +4687,7 @@ ${tokensCss}
           saveUserWorkspace();
           renderDrivePills();
           refreshPrompt();
-          setDriveSetupStatus('Googleドライブと同期しました（アプリ管理案件 ' + userWorkspace.cases.length + '件 ※ドライブアプリ直接追加ファイルはdrive.file仕様上対象外）。');
+          setDriveSetupStatus('Googleドライブと同期しました（登録案件 ' + userWorkspace.cases.length + '件 ※ドライブアプリから直接追加したファイルは自動検出対象外）。');
           showToast('Googleドライブと同期しました');
         } catch (err) {
           oauthAccessToken = '';
@@ -6338,7 +6348,7 @@ ${tokensCss}
           resetFinisherControlsToDefault(false);
           jsonArea.setAttribute('aria-invalid', 'true');
           document.getElementById('jsonParseHint').textContent =
-            '仕上げデータが見つかりませんでした。Museの最後の返事（{ "product": … } を含むメッセージ）をコピーして貼り付けてください。';
+            '仕上げデータが見つかりませんでした。Museの最後の返事を丸ごとコピーして貼り付けてください。';
           stepProgress.step3Ready = clipFiles.length > 0;
           updateStepperUi();
           renderHybridChecklistAndOrder();
@@ -6398,7 +6408,7 @@ ${tokensCss}
           drawStaticPreviewFrame(1.0);
         } else {
           document.getElementById('fileDropText').textContent = 'ここを押して動画ファイルを選ぶ（複数まとめて選択OK）';
-          document.getElementById('clipListHint').textContent = 'スマホやパソコンに保存した動画（mp4 / mov / webm）を選べます。';
+          document.getElementById('clipListHint').textContent = 'スマホやパソコンに保存した動画を選べます。';
           statusEl.textContent = '縦型プレビュー待機中（1に返事を貼り、2で動画を選ぶと反映されます）';
           stepProgress.step3Ready = Boolean(finisherPlan);
           updateStepperUi();
@@ -7052,7 +7062,7 @@ ${tokensCss}
         ctx.fillStyle = CANVAS_MUTED;
         ctx.font = '600 38px "Geist", "Hiragino Kaku Gothic ProN", sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('完成動画プレビュー (縦型 9:16)', 540, 680);
+        ctx.fillText('完成動画プレビュー（スマホ縦画面）', 540, 680);
         ctx.font = '400 28px "Geist", "Hiragino Kaku Gothic ProN", sans-serif';
         if (clipFiles.length > 0 && finisherPlan) {
           ctx.fillText('動画 ' + clipFiles.length + '本 ＋ テロップ読込済', 540, 748);
@@ -7466,8 +7476,8 @@ ${tokensCss}
             stepProgress.step3Exported = true;
             updateStepperUi();
             statusEl.textContent = isMp4
-              ? '完成しました（' + outTimelineElapsed.toFixed(1) + '秒 · MP4）· 「完成動画を保存」を押して端末に保存してください'
-              : '完成しました（' + outTimelineElapsed.toFixed(1) + '秒 · WebM）· iPhoneやTikTokアプリで読み込めない場合はSafari/Chrome最新版でMP4書き出しするか変換して投稿してください';
+              ? '完成しました（' + outTimelineElapsed.toFixed(1) + '秒）· 「完成動画を保存」を押して端末に保存してください'
+              : '完成しました（' + outTimelineElapsed.toFixed(1) + '秒）· スマホで読み込めない場合はSafariまたはChromeの最新版でお試しください';
           } else if (recorder) {
             statusEl.textContent = '書き出しエラー：フレームを録画できませんでした';
           } else {

@@ -365,7 +365,7 @@ class TestTikTokShopAiOsV90(unittest.TestCase):
         self.assertIn('id="copySpaceSetupBtn"', html)
         self.assertIn('id="inpProductError"', html)
         self.assertIn('<details class="disclosure-box"', html)
-        self.assertIn("(OS v20.0)", html)
+        self.assertIn("TikTok Shop 動画スタジオ", html)
         llms_head = (DIST_DIR / "llms.txt").read_text(encoding="utf-8").splitlines()[0]
         self.assertIn("v20.0", llms_head)
 
@@ -5973,8 +5973,22 @@ setImmediate(() => {
         html = (DIST_DIR / "index.html").read_text(encoding="utf-8")
         html_no_payload = re.sub(r'<script id="osPayload"[\s\S]*?</script>', "", html)
         self.assertNotIn("setWorkspaceMode", html)
-        for stale in ("v9.2", "共有ドライブ", "共有素材フォルダ", "共有フォルダの実写"):
-            self.assertNotIn(stale, html_no_payload, f"Stale UI text '{stale}' in dist/index.html")
+        for stale in (
+            "v9.2",
+            "共有ドライブ",
+            "共有素材フォルダ",
+            "共有フォルダの実写",
+            "Clean DB Sync",
+            "Active 30d",
+            "MP4 / MOV / WebM",
+            "muse_vm_finisher.py",
+            "Shared Space",
+            "Google OAuth",
+            "drive.file",
+            "GAS経由",
+            "48h改善",
+        ):
+            self.assertNotIn(stale, html_no_payload, f"Stale/jargon UI text '{stale}' in dist/index.html")
         self.assertNotIn("NotoSansJP.ttf", (DIST_DIR / "fonts/ライセンス.md").read_text(encoding="utf-8"))
         self.assertNotIn("KINUI", (DIST_DIR / "llms.txt").read_text(encoding="utf-8"))
         self.assertNotIn("TYMO", (DIST_DIR / "data/vessels_and_prompts.v1.json").read_text(encoding="utf-8"))

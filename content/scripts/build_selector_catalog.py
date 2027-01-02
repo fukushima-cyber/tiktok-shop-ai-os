@@ -635,7 +635,7 @@ def build_formats() -> list[dict[str, Any]]:
         {
             "code": "T4-A",
             "ui_code": "T4-A 声なし・手元の実演",
-            "ui_short_desc": "ナレーションの声は入れず、BGM・効果音・短い中央テロップと手元の動きだけで見せ切ります。",
+            "ui_short_desc": "ナレーションの声は入れず、音楽・効果音・短い中央テロップと手元の動きだけで見せ切ります。",
             "ui_fit_note": "とろみ・質感・開封・動きが気持ちいい商品向け",
             "ui_duration_badge": "15〜18秒・10〜12カット",
             "legacy_style": "silent_macro",
@@ -653,7 +653,7 @@ def build_formats() -> list[dict[str, Any]]:
         {
             "code": "T4-B",
             "ui_code": "T4-B 声なし・使用前後の比較",
-            "ui_short_desc": "声なしでBeforeの2カットと😢から、曲の切り替えでAfterと😎へ一気に反転させます。",
+            "ui_short_desc": "声なしで使用前の2カットと😢から、曲の切り替えで使用後と😎へ一気に反転させます。",
             "ui_fit_note": "髪・美容家電・メイク・掃除など見た目が大きく変わる商品専用",
             "ui_duration_badge": "11〜14秒・5〜6カット",
             "ui_badge": "髪・家電・メイク向け",
@@ -1155,7 +1155,7 @@ def build_reference_videos(
             "recommended_case_keys": ["senseware_whitemusk", "calm7", "tymo_curl"],
             "category_tags": ["声なし・手元実演", "全ジャンル万能", "物理開封・打音", "1.13秒刻み"],
             "ui_hook_headline": "0〜1.6秒 箱並べ硬い打音→声なし連続マクロ実演（1.13秒刻み）",
-            "ui_flow_summary": "声ゼロ・BGMと硬い打音・開閉音だけでパッケージの質感と中身の使用感を連続マクロで見せ切る声なし手元実演母型。",
+            "ui_flow_summary": "声ゼロ・音楽と硬い打音・開閉音だけでパッケージの質感と中身の使用感を連続アップで見せ切る声なし手元実演母型。",
             "prompt_dna": {
                 "trace_blueprint_id": "TRACE_BP_04_BEAT_DROP_BA_12S",
                 "target_duration_sec": 17.0,
@@ -1218,8 +1218,8 @@ def build_reference_videos(
             "format_code": "T4-B",
             "recommended_case_keys": ["derma_u", "tymo_curl"],
             "category_tags": ["ヘアケア", "美容家電・ツール", "12秒曲切り替え前後比較"],
-            "ui_hook_headline": "12秒・強Before2カット😢 → 4.2秒曲切り替えAfter😎 → ボトル正面（前後比較母型）",
-            "ui_flow_summary": "説明をすべて削ぎ落とし、0〜4.2秒の強いBefore2カットと4.2秒の曲切り替えAfterの落差だけで見せ切る12秒前後比較の標準母型。",
+            "ui_hook_headline": "12秒・使用前2カット😢 → 4.2秒曲切り替え使用後😎 → ボトル正面（前後比較母型）",
+            "ui_flow_summary": "説明をすべて削ぎ落とし、0〜4.2秒の強い使用前2カットと4.2秒の曲切り替え使用後の落差だけで見せ切る12秒前後比較の標準母型。",
             "prompt_dna": {
                 "trace_blueprint_id": "TRACE_BP_04_BEAT_DROP_BA_12S",
                 "target_duration_sec": 11.4,
